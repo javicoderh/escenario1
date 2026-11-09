@@ -31,7 +31,7 @@ export function ZoneMap({ boatState, sceneRef, exploration, onOpenMap, content=[
   }
   return <section className="zone-map-panel">
     <div className="editor-section-title">Zona {current.id} · {current.name}</div>
-    <p className="editor-hint">{levelName(levelY)} · Y {levelY} m</p>
+    <p className="editor-hint">{levelName(levelY)} · Y {levelY.toFixed(1)} m</p>
     <button className="open-world-map" onClick={() => onOpenMap?.()}>Abrir mapa del mundo <kbd>M</kbd></button>
     {target && <div className={`zone-mission ${complete ? 'complete' : ''}`}>
       <span>{complete ? 'ZONA RESTAURADA' : 'MISIÓN · GRAN LOTO'}</span>
@@ -49,6 +49,7 @@ export function ZoneMap({ boatState, sceneRef, exploration, onOpenMap, content=[
         onClick={event => { if (item.energyRole === 'taker' && /^zone-[1-8]-taker-1$/.test(item.id)) { event.stopPropagation(); onOpenMap?.(item.id); } }}
         opacity={.3+.7*item.energy/item.capacity}><title>{item.name} · {Math.round(item.energy)}/{item.capacity} u</title></circle>)}
       <circle cx={120+boatState.x/10} cy={120+boatState.z/10} r="3" fill="white" stroke="#172b31"/>
+      {boatState.character?.active && <text x={120+boatState.character.boat.x/10} y={120+boatState.character.boat.z/10} fill="#b8d9fa" textAnchor="middle" pointerEvents="none"><title>Velero anclado</title>⚓</text>}
       {exploration && visibleWorldContent(exploration,content).filter(point=>point.y===levelY&&['cyclone','whirlpool'].includes(point.type)).map(point=><text key={point.id} x={120+point.x/10} y={122+point.z/10} textAnchor="middle" fill="#b0e3ec" onClick={event=>{event.stopPropagation();onOpenMap?.(point.id);}}><title>{point.name}</title>{CONTENT_TYPES[point.type].symbol}</text>)}
       {boatState.destination && <g pointerEvents="none" stroke="#c0fff1" fill="none"><path d={`M${120+boatState.x/10} ${120+boatState.z/10} L${120+boatState.destination.x/10} ${120+boatState.destination.z/10}`} strokeDasharray="2 3"/><circle cx={120+boatState.destination.x/10} cy={120+boatState.destination.z/10} r="5"/></g>}
     </svg><span>Toca un punto para navegar · Detener cancela el rumbo</span><span>Dorado: fuentes · Azul: receptores · Blanco: bote</span></div>

@@ -66,7 +66,7 @@ export function OrbHUD({ boatState, sceneRef, playing, suspended }) {
     <div className="orb-readout">
       <strong className="orb-title">{orb.active ? 'Salto etéreo' : 'Orbe ilusorio'}</strong>
       <span className="orb-status" role="status">{status}</span>
-      {[['Orbe', orb.signal], ['Velero', orb.boatSignal]].map(([name, signal])=><div className="orb-sensor" key={name}>
+      {[['Orbe', orb.signal], [boatState.character?.active?'Náyade':'Velero', orb.boatSignal]].map(([name, signal])=><div className="orb-sensor" key={name}>
         <span>{name}</span>
         <div className="orb-sense" role="progressbar" aria-label={`Detección de fuentes: ${name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((signal?.intensity || 0) * 100)} aria-valuetext={signal ? `Fuente entre ${signal.near} y ${signal.far} metros. Intensidad ${signal.band} de ${signal.bands}` : 'Sin señal'}>
           {Array.from({ length: signal?.bands || 5 }, (_, index)=><i key={index} className={index < (signal?.band || 0) ? 'lit' : ''}/>)}

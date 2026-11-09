@@ -1,5 +1,27 @@
 # Flamming Lottus
 
+## Isla del Alba y tutorial inicial
+
+Cuna del Alba comienza con la misión de iluminar su gran loto. Una ruta de luces y el botón **Seguir la ruta luminosa** ayudan a navegar hacia una fuente y a realizar la primera entrega. Después se explica cómo lanzar el orbe y leer su señal de proximidad; el tutorial exige que el orbe detecte una fuente real. Completar la carga del gran loto tras esa lección revela la zona y la Isla del Alba. El progreso del tutorial se guarda en `flamming-lottus-tutorial-v1`; las partidas que ya activaron el primer checkpoint comienzan en la llegada a la isla.
+
+La isla incluye un embarcadero, costa, colinas suaves, senderos y **ocho zonas de caza** señalizadas: Pradera del Despertar, Bosque de Seda, Claro de las Luciérnagas, Terrazas de Ámbar, Jardín de Bruma, Lomas del Viento, Santuario Lunar y Mirador del Alba. Los claros están separados y aparecen en el mapa al revelarse la isla. Por ahora son espacios de exploración, sin enemigos ni combate.
+
+Al desembarcar con **I** y alcanzar el muelle o la costa, el tigre aterriza y pliega las alas. **WASD / timón** permite caminar, **Shift / Correr** cambia a carrera y **Espacio / Saltar** ejecuta un salto con gravedad. **F / Subir** retoma el vuelo y **C / Bajar** permite aterrizar; sobre el mar conserva el vuelo rasante. El velero permanece anclado y no puede atravesar la isla. La última etapa del tutorial termina al alcanzar tierra firme en la isla.
+
+Terreno y puntos de caza: `src/island.js`; malla y decoración: `src/island-visual.js`; progresión: `src/tutorial.js`; ayuda en pantalla: `src/Tutorial.jsx`.
+
+## Prototipo del personaje · Náyade del loto
+
+Tigre lunar con la misma estética anime 3D de los lotos: seda violeta y azul, tramado de 16 bits, reflejos pintados y contornos de tinta. El cuerpo conserva las rayas felinas y las alas reutilizan las texturas y vetas de los pétalos de la paleta Luna. Mantiene el loto eléctrico en la espalda. Sus alas tienen plumas superpuestas y articulaciones de hombro, codo y muñeca; las puntas siguen el aleteo con un pequeño retraso. La relación entre el largo del cuerpo (sin cola) y la envergadura de las alas abiertas es 1:1,25. Descansa junto al loto de cubierta con las patas recogidas y las alas plegadas. Al desembarcar, el velero queda anclado; el personaje conserva la cámara, WASD, timón táctil y destinos del barco.
+
+- **I / Desembarcar:** anclar el velero y salir a su lado. **I / Embarcar** permite volver a bordo a menos de 6 m, incluyendo la diferencia de altura.
+- **Espacio / Impulso:** impulso vertical de aleteo; después recupera la altura de vuelo anterior.
+- **F / Subir** y **C / Bajar:** mantener para volar verticalmente; al soltar mantiene la altura. Al bajar al mínimo conserva el vuelo rasante, con una separación visual de 1,1 m sobre las olas y las patas suspendidas. La cota 0 sigue representando el plano de navegación del mar para el mapa, la energía y los accesos. Altura máxima del prototipo: 60 m.
+- **T, clic/toque, R:** seleccionar, lanzar y transportarse al orbe ilusorio. El salto mueve al personaje y conserva la posición del velero anclado. Durante el vuelo llega a la altura del orbe.
+- El mapa muestra un ancla en la posición del velero. La pausa y el mapa suspenden el movimiento; perder el foco libera los controles.
+
+El modelo procedural está en `src/character.js`, el cambio entre barco y personaje y el movimiento vertical en `src/character-motion.js`, y los botones en `src/CharacterControls.jsx`. La posición del personaje es temporal: recargar vuelve a iniciarlo a bordo. Este paso implementa el modelo y la movilidad; los atributos, niveles propios y nuevas habilidades del personaje quedan para la siguiente etapa.
+
 ## Actualización del 26 de octubre de 2026
 
 Cambios incorporados desde la versión publicada en GitHub con el commit `ed97dc5`:

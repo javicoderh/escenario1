@@ -41,6 +41,7 @@ test('energy controls continuous aura opacity, saturation and light in both dire
   try {
     for (const power of [1,.5,0,.25,.75,1]) {
       lotus.setSaturation(power); lotus.update(0,.85,power);
+      assert.equal(lotus.group.position.y,0,'flower rests at the waterline supplied by its parent');
       const uniforms=[], petals=[], lights=[];
       lotus.group.traverse(object => {
         if(object.material?.uniforms?.uPower) uniforms.push(object.material.uniforms.uPower.value);

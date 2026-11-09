@@ -195,3 +195,17 @@
 @media(max-width:760px){.navigation-mode .zone-entry{left:auto;right:14px;top:55px;width:58%;text-align:right;transform:none;animation:zone-arrival-mobile 3.4s ease both}.navigation-mode .zone-entry span{font-size:8px;letter-spacing:3px}.navigation-mode .zone-entry strong{font-size:24px;margin:8px 0}.navigation-mode .zone-entry small{font-size:8px;letter-spacing:0}}
 @keyframes zone-arrival-mobile{0%{opacity:0;transform:translateY(8px)}15%,80%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){.navigation-mode .zone-entry{animation:none}}
+.character-controls{position:absolute;right:24px;top:210px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:230px}
+.character-controls button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid #8bd5dc66;border-radius:8px;background:#102c38e8;color:#dbf8ef;font:inherit;font-size:11px;cursor:pointer;touch-action:none;user-select:none}
+.character-controls button:disabled{opacity:.4;cursor:default}.character-controls kbd{font:10px ui-monospace,monospace;color:#b8a6ff}
+.character-flight-buttons{display:flex;gap:4px}.character-flight-buttons button{flex-direction:column;gap:3px;padding:7px 10px}
+.character-controls small{text-align:right;font-size:10px;color:#b4dbdf;line-height:1.6;text-shadow:0 1px 4px #000}
+@media(max-width:760px){.navigation-mode .viewer{height:720px}.character-controls{top:210px;right:12px;max-width:185px}.character-controls button{min-height:42px;padding:7px 9px}.character-controls small{font-size:9px}.character-active .flight-help{display:none}}
+@media(max-height:520px){.viewer:fullscreen .character-controls{top:60px;left:160px;right:auto;gap:4px;flex-direction:row;max-width:none}.viewer:fullscreen .character-controls small,.viewer:fullscreen.character-active .flight-help{display:none}.viewer:fullscreen .character-flight-buttons button{min-height:32px;flex-direction:row}}
+.tutorial-banner{position:absolute;top:65px;left:22px;z-index:6;width:min(300px,calc(100% - 170px));box-sizing:border-box;padding:13px 15px;border:1px solid #c8dcaf60;border-radius:10px;background:#102c36ed;color:#dcebd7;box-shadow:0 5px 20px #0004}
+.tutorial-banner>span{font-size:8px;letter-spacing:1.5px;color:#9fcbbd}.tutorial-banner strong{display:block;font-size:14px;margin:7px 0}.tutorial-banner p{font-size:11px;line-height:1.6;margin:8px 0}.tutorial-banner button{min-height:38px;width:100%;border:1px solid #b9e5c360;border-radius:6px;background:#709f8d33;color:#e0f1d7;font-size:11px;padding:7px;cursor:pointer}.tutorial-banner button:disabled{opacity:.4}
+.viewer:has(.tutorial-banner) .sailing-hud{display:none}
+@media(max-width:760px){.tutorial-banner{top:56px;left:12px;width:calc(100% - 150px);padding:9px}.tutorial-banner strong{font-size:12px}.tutorial-banner p{font-size:9px;line-height:1.5}.tutorial-banner>span{font-size:7px;letter-spacing:.5px}.tutorial-banner button{font-size:10px;min-height:38px}.viewer:has(.tutorial-banner) .character-controls{top:270px}}
+@media(max-height:520px){.viewer:fullscreen .tutorial-banner{top:10px;left:150px;width:320px;padding:8px}.viewer:fullscreen .tutorial-banner p{font-size:9px;margin:4px 0}.viewer:fullscreen:has(.tutorial-banner) .character-controls{top:148px;left:150px}}
+.character-travel-actions{display:flex;gap:4px}.character-travel-actions button{font-size:10px}
+@media(max-width:760px){.character-controls:has([aria-pressed]) small{display:none}}

@@ -63,7 +63,9 @@ test('map rendering stays bounded while traveling and empty flowers remain visib
     field.update(lotuses,camera,now/1000,now+1000);
     assert.equal(field.detailedCount,0);
     const batches=field.group.children.filter(object=>object.isInstancedMesh);
-    assert.equal(batches.length,2);assert.ok(batches.every(batch=>batch.count===lotuses.length));
+    assert.equal(batches.length,3);
+    assert.ok(batches.slice(0,2).every(batch=>batch.count===lotuses.length));
+    assert.equal(batches[2].count,lotuses.length*3);
     const receiverIndex=lotuses.findIndex(item=>item.energyRole==='taker');
     const matrix=new THREE.Matrix4();batches[0].getMatrixAt(receiverIndex,matrix);
     assert.ok(new THREE.Vector3().setFromMatrixScale(matrix).length()>0);

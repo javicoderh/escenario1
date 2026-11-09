@@ -6,6 +6,8 @@ import { SailingPanel } from './SailingPanel.jsx';
 import { EnergyHUD } from './EnergyHUD.jsx';
 import { OrbHUD } from './OrbHUD.jsx';
 import { TouchHelm } from './TouchHelm.jsx';
+import { CharacterControls } from './CharacterControls.jsx';
+import { Tutorial } from './Tutorial.jsx';
 import { ZoneBanner } from './ZoneBanner.jsx';
 import { WorldMap } from './WorldMap.jsx';
 import { ZONES } from './world-zones.js';
@@ -26,10 +28,7 @@ const palettes = { sakura: ['#f9c4ce','#df708f','#983c67'], ember: ['#ef3d2d','#
 function App(){
   const [palette,setPalette]=useState('ember'),[bloom,setBloom]=useState(.85),[speed,setSpeed]=useState(1),[playing,setPlaying]=useState(true),[night,setNight]=useState(true),[ready,setReady]=useState(null),[info,setInfo]=useState(false),[sound,setSound]=useState(false);const sceneRef=useRef(),audioRef=useRef();
   const viewerRef=useRef(),fullscreenMusicRef=useRef();
-  const [editing,setEditing]=useState(false),[navigating,setNavigating]=useState(true),[layout,setLayout]=useState(()=>{
-    const saved=readLayout();
-    return {...saved,lotus:{...saved.lotus,visible:true}};
-  });
+  const [editing,setEditing]=useState(false),[navigating,setNavigating]=useState(true),[layout,setLayout]=useState(readLayout);
   const [selection,setSelection]=useState(()=>({x:layout.lotus.x,y:layout.lotus.y,z:layout.lotus.z})),[flightSpeed,setFlightSpeed]=useState(2);
   const [cameraPosition,setCameraPosition]=useState(()=>({x:layout.lotus.x+5.8*LOTUS_SCALE,y:layout.lotus.y+3.3*LOTUS_SCALE,z:layout.lotus.z+10.6*LOTUS_SCALE}));
   const [flightStatus,setFlightStatus]=useState('Arrastra para mirar · clic en la escena para usar WASD');
@@ -46,6 +45,7 @@ function App(){
   useEffect(()=>{
     const key=event=>{
       if(mapOpen||!navigating||info||event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.target.closest?.('input,textarea,select,[contenteditable=true]'))return;
+      if(event.code==='KeyI'){event.preventDefault();event.stopImmediatePropagation();sceneRef.current?.toggleCharacter();return;}
       if(event.code==='KeyE'){event.preventDefault();event.stopImmediatePropagation();sceneRef.current?.usePassage();return;}
       if(event.code==='KeyM'){event.preventDefault();event.stopImmediatePropagation();openMap();}
     };
@@ -62,11 +62,12 @@ function App(){
     music.preload='none';
     fullscreenMusicRef.current=music;
     const syncFullscreenMusic=()=>{
-      if(document.fullscreenElement===viewerRef.current && !editing){
+      if(sound && document.fullscreenElement===viewerRef.current && !editing){
         music.play().catch(error=>{if(error.name!=='AbortError')console.warn('No se pudo reproducir la música.',error);});
       }else music.pause();
     };
     document.addEventListener('fullscreenchange',syncFullscreenMusic);
+    syncFullscreenMusic();
     return()=>{
       document.removeEventListener('fullscreenchange',syncFullscreenMusic);
       music.pause();
@@ -74,7 +75,7 @@ function App(){
       music.load();
       fullscreenMusicRef.current=null;
     };
-  },[editing]);
+  },[editing,sound]);
   useEffect(()=>()=>audioRef.current?.close(),[]);
   async function toggleFullscreen(){
     const viewer=viewerRef.current;
@@ -82,7 +83,7 @@ function App(){
     try{
       if(document.fullscreenElement){await document.exitFullscreen();return;}
       // Start from the click before fullscreen consumes the user activation.
-      if(!editing) fullscreenMusicRef.current?.play().catch(()=>{});
+      if(sound && !editing) fullscreenMusicRef.current?.play().catch(()=>{});
       await viewer.requestFullscreen();
     }catch(error){
       fullscreenMusicRef.current?.pause();
@@ -100,14 +101,16 @@ function App(){
       <p>{editing?'Un kilómetro a la redonda. Cinco cotas para imaginar lo que viene.':navigating?'Toma el timón. Traza tu camino entre reflejos, espuma y luz.':'Un loto que vive entre lo orgánico y lo imaginario.'}</p>
     </section>
     <div className="workspace-toolbar"><div className="mode-switch" aria-label="Modo de la escena"><button aria-pressed={navigating} onClick={()=>setMode('sail')}>Navegar</button><button aria-pressed={editing} onClick={()=>setMode('build')}>Construir escenario</button><button aria-pressed={!editing&&!navigating} onClick={()=>setMode('lotus')}>Contemplar loto</button></div><span>MAR · X / Y / Z · METROS</span></div>
-    <section className="workspace"><div ref={viewerRef} className="viewer">
-      <div className="viewer-top"><span><span className="status-dot"/> {editing?'ESCENARIO EN CONSTRUCCIÓN':navigating?'AL TIMÓN · ESPÍRITU DE SEDA':'JARDÍN EN VIVO'}</span><span className="edition">{editing?'R 1.000 m / Ø 2.000 m':navigating?'UN MAR / MIL CAMINOS':'SPECIMEN 001 / FLAMMING'}</span></div>
+    <section className="workspace"><div ref={viewerRef} className={`viewer ${boatState.character?.active?'character-active':''}`}>
+      <div className="viewer-top"><span><span className="status-dot"/> {editing?'ESCENARIO EN CONSTRUCCIÓN':navigating?(boatState.character?.active?'NÁYADE · ESPÍRITU DEL LOTO':'AL TIMÓN · ESPÍRITU DE SEDA'):'JARDÍN EN VIVO'}</span><span className="edition">{editing?'R 1.000 m / Ø 2.000 m':navigating?'UN MAR / MIL CAMINOS':'SPECIMEN 001 / FLAMMING'}</span></div>
       <Garden {...{palette,bloom,speed,playing,night,sceneRef,editing,navigating,layout,selection,flightSpeed,boatSpeed,onWorldProgress,onZoneUnlocked,mapOpen}} onWorldContent={setWorldContent} infoOpen={info} suspended={info||mapOpen} onReady={setReady} onCameraPosition={setCameraPosition} onFlightStatus={setFlightStatus} onBoatState={setBoatState} onSailingStatus={setSailingStatus}/>
       {navigating && <div className="navigation-dock"><OrbHUD {...{boatState,sceneRef,playing}} suspended={info||mapOpen||!!boatState.transition}/><EnergyHUD boatState={boatState}/></div>}
       {navigating && <TouchHelm sceneRef={sceneRef} disabled={!playing || info || mapOpen || !!boatState.transition}/>}
+      {navigating && !mapOpen && <CharacterControls {...{boatState,sceneRef}} disabled={!playing || info || !!boatState.transition}/>}
+      {navigating && !mapOpen && <Tutorial {...{boatState,sceneRef}} disabled={!playing||info||!!boatState.transition}/>}
       {navigating && <ZoneBanner boatState={boatState}/>}
       {navigating && <button className="world-map-launcher" onClick={()=>openMap()} aria-label="Abrir mapa del mundo"><Compass size={17}/><span>Mapa</span><kbd>M</kbd></button>}
-      {navigating && <div className="navigation-layer" role="status">{boatState.transition?`Hacia ${levelName(boatState.transition.to)}`:levelName(boatState.levelY ?? 0)}<small>{boatState.transition?'La corriente te transporta':`Y ${boatState.levelY>0?'+':''}${boatState.levelY ?? 0} m`}</small></div>}
+      {navigating && <div className="navigation-layer" role="status">{boatState.transition?`Hacia ${levelName(boatState.transition.to)}`:levelName(boatState.levelY ?? 0)}<small>{boatState.transition?'La corriente te transporta':`Y ${boatState.levelY>0?'+':''}${(boatState.levelY ?? 0).toFixed(1)} m`}</small></div>}
       {navigating && !mapOpen && !!boatState.passages?.length && <div className="passage-control"><span>{boatState.passages[0].type==='cyclone'?'↟ CORRIENTE DE VIENTO':'◎ CORRIENTE MARINA'}</span><strong>{boatState.passages[0].name}</strong><button disabled={!playing||info} onClick={()=>sceneRef.current?.usePassage(boatState.passages[0].id)}><kbd>E</kbd>{boatState.passages[0].destinationY>boatState.passages[0].y?'Ascender':'Descender'} a {levelName(boatState.passages[0].destinationY)}</button></div>}
       {navigating && rewards.length>0 && !mapOpen && <div className="lotus-reward" role="status"><span>✿ GRAN LOTO RESTAURADO</span><strong>{ZONES.find(zone=>zone.id===rewards[0])?.name}</strong><p>Zona revelada · checkpoint activado</p><div><button onClick={()=>{openMap(`zone-${rewards[0]}-taker-1`);setRewards(previous=>previous.slice(1));}}>Ver mi mapa ↗</button><button aria-label="Cerrar recompensa" onClick={()=>setRewards(previous=>previous.slice(1))}><X size={15}/></button></div></div>}
       {navigating && mapOpen && <WorldMap {...{boatState,exploration}} content={worldContent} initialId={mapInitialId} paused={!playing} storageError={worldStorageError} onClose={closeMap}
@@ -118,7 +121,7 @@ function App(){
         <div className="camera-readout"><span>CÁMARA · METROS</span><b>X {cameraPosition.x.toFixed(1)} <i/> Y {cameraPosition.y.toFixed(1)} <i/> Z {cameraPosition.z.toFixed(1)}</b><small>{cameraPosition.y<0?'Bajo el nivel del mar':'Sobre el nivel del mar'}</small></div>
         <div className="flight-toolbar"><button onClick={()=>sceneRef.current?.startFlight()}>Volar · capturar cursor</button><button onClick={()=>sceneRef.current?.overview()}>Vista superior</button></div>
         <div className="flight-help"><span>{flightStatus}</span><small>WASD mover · Rueda zoom · E / Q subir y bajar · Shift acelerar · Esc liberar</small></div>
-      </>:navigating?<><div className="sailing-hud"><span>ESPÍRITU DE SEDA</span><b>{boatState.speed.toFixed(1)} <small>m/s</small></b><p>{boatState.destination?'Siguiendo tu rumbo':<><span className="desktop-only">WASD para tomar el timón</span><span className="touch-only">Usa el timón o toca el agua</span></>}</p></div><div className="flight-help"><span className="desktop-only">{playing?sailingStatus:'Navegación en pausa'}</span><span className="touch-only">{!playing?'Navegación en pausa':boatState.orb?.aiming?'Toca el escenario para lanzar · Cancelar descarta':sailingStatus}</span><small className="desktop-only">WASD navegar · Clic derecho destino · Arrastrar cámara · Rueda zoom</small><small className="touch-only">Toca el escenario para ir · arrastra para mirar</small></div></>:<div className="flower-caption"><span>{layout.lotus.visible?'01 — ESPÍRITU DE NUEVE COLAS':'ESCENARIO MARINO'}</span><h2>{layout.lotus.visible?'Flamming Lotus':'El mar en calma'}</h2><p>{layout.lotus.visible?'Nueve llamas. Un mismo latido.':'Sitúa el loto desde Construir escenario.'}</p></div>}
+      </>:navigating?<><div className="sailing-hud"><span>{boatState.character?.active?'NÁYADE DEL LOTO':'ESPÍRITU DE SEDA'}</span><b>{boatState.speed.toFixed(1)} <small>m/s</small></b><p>{boatState.destination?'Siguiendo tu rumbo':<><span className="desktop-only">{boatState.character?.active?'WASD para moverte':'WASD para tomar el timón'}</span><span className="touch-only">Usa el timón o toca el agua</span></>}</p></div><div className="flight-help"><span className="desktop-only">{playing?sailingStatus:'Navegación en pausa'}</span><span className="touch-only">{!playing?'Navegación en pausa':boatState.orb?.aiming?'Toca el escenario para lanzar · Cancelar descarta':sailingStatus}</span><small className="desktop-only">WASD navegar · Clic derecho destino · Arrastrar cámara · Rueda zoom</small><small className="touch-only">Toca el escenario para ir · arrastra para mirar</small></div></>:<div className="flower-caption"><span>{layout.lotus.visible?'01 — ESPÍRITU DE NUEVE COLAS':'ESCENARIO MARINO'}</span><h2>{layout.lotus.visible?'Flamming Lotus':'El mar en calma'}</h2><p>{layout.lotus.visible?'Nueve llamas. Un mismo latido.':'Sitúa el loto desde Construir escenario.'}</p></div>}
       <div className="viewer-tools"><button title="Restablecer vista" onClick={reset}><RotateCcw size={17}/></button><button title="Pantalla completa" onClick={toggleFullscreen}><Maximize2 size={17}/></button></div>
       {!editing&&!navigating&&<div className="interaction"><span className="mouse-icon"/> ARRASTRA PARA EXPLORAR <i/> SCROLL PARA ACERCAR</div>}
     </div>

@@ -11,3 +11,4 @@
 @media(max-height:520px){.atlas-layers{padding:6px 16px}.atlas-layers button{min-height:34px;padding:5px}.viewer:fullscreen .passage-control{bottom:auto;top:105px;width:270px}.viewer:fullscreen .navigation-layer{top:118px}}
 @media(max-width:760px){.passage-control{top:58px;bottom:auto;left:18px;transform:none;width:min(210px,calc(100% - 140px));padding:10px}.passage-control strong{font-size:11px;line-height:1.5}.passage-control>span{font-size:7px;letter-spacing:.8px}.passage-control button{font-size:10px;line-height:1.5}.viewer:has(.passage-control) .sailing-hud{visibility:hidden}}
 @media(max-height:520px){.viewer:fullscreen .passage-control{left:50%;transform:translateX(-50%);top:105px;width:270px}}
+@media(max-height:520px){.viewer:fullscreen .navigation-layer{top:160px}}

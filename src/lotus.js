@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { createLotusMagic } from './lotus-magic.js';
-import { WATER_LEVEL } from './pond.js';
 
 // Color stays deliberately limited; the silhouette and light are smoothly 3D.
 const COLORS = {
@@ -19,7 +18,7 @@ function noise(x, y, seed) {
   return value - Math.floor(value);
 }
 
-export function addInkOutline(material, palette, variant = 0) {
+export function addInkOutline(material, palette, variant = 0, { petalEdges = true, veins = true } = {}) {
   const ink = new THREE.Color(palette === 'moon' ? '#231c35' : '#301c28');
   const glint = new THREE.Color(palette === 'moon' ? '#e1eaff' : '#ffe4bc');
   // Paint the border in the existing draw call, so it follows the skinned mesh
@@ -29,7 +28,9 @@ export function addInkOutline(material, palette, variant = 0) {
     shader.uniforms.lotusInk = { value: ink };
     shader.uniforms.lotusGlint = { value: glint };
     shader.uniforms.lotusStrokePhase = { value: variant * .73 };
-    shader.fragmentShader = 'uniform float lotusSaturation;\nuniform vec3 lotusInk;\nuniform vec3 lotusGlint;\nuniform float lotusStrokePhase;\n' + shader.fragmentShader;
+    shader.uniforms.lotusPetalEdges = { value: petalEdges ? 1 : 0 };
+    shader.uniforms.lotusVeins = { value: veins ? 1 : 0 };
+    shader.fragmentShader = 'uniform float lotusSaturation;\nuniform vec3 lotusInk;\nuniform vec3 lotusGlint;\nuniform float lotusStrokePhase;\nuniform float lotusPetalEdges;\nuniform float lotusVeins;\n' + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
       vec2 lotusUV = vMapUv;
       float lotusStroke = 0.013 + 0.004 * sin(lotusUV.y * 24.0 + lotusUV.x * 7.0)
@@ -41,7 +42,7 @@ export function addInkOutline(material, palette, variant = 0) {
       float lotusTip = smoothstep(0.981 - lotusTipAA, 0.981 + lotusTipAA, lotusUV.y);
       float lotusFacing = abs(dot(normalize(nonPerturbedNormal), normalize(vViewPosition)));
       float lotusSilhouette = 1.0 - smoothstep(0.07, 0.22, lotusFacing);
-      float lotusInkMask = max(max(lotusBorder, lotusTip), lotusSilhouette * 0.88);
+      float lotusInkMask = max(max(lotusBorder, lotusTip) * lotusPetalEdges, lotusSilhouette * 0.88);
       // Fine painted highlights follow the veins and sit just inside the ink.
       float lotusLineAA = max(fwidth(lotusUV.x), 0.0007);
       float lotusVeinDistance = abs(lotusUV.x - 0.5 - sin(lotusUV.y * 9.0 + lotusStrokePhase) * 0.011);
@@ -55,7 +56,7 @@ export function addInkOutline(material, palette, variant = 0) {
       float lotusBrokenStroke = smoothstep(0.05, 0.65, sin(lotusUV.y * 12.0 + lotusStrokePhase));
       float lotusHighlights = (lotusVein * 0.22 + lotusSideLine * lotusBrokenStroke * 0.40
         + lotusEdgeLine * smoothstep(0.25, 0.65, lotusUV.y) * 0.55) * lotusLineFade;
-      outgoingLight += lotusGlint * lotusHighlights * (0.65 + 0.35 * lotusFacing);
+      outgoingLight += lotusGlint * lotusHighlights * (0.65 + 0.35 * lotusFacing) * lotusVeins;
       outgoingLight = mix(outgoingLight, lotusInk, lotusInkMask * 0.94);
       outgoingLight = mix(vec3(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722))), outgoingLight, lotusSaturation);
       outgoingLight = max(outgoingLight, vec3(0.0));
@@ -364,7 +365,9 @@ export function createLivingLotus(palette, renderer, worldScale = 1, { powerCont
         wind.direction = .8 + Math.sin(motionTime * .19) * .40;
         wind.strength = .52 + Math.sin(motionTime * .73) * .22 + Math.sin(motionTime * 1.61 + .6) * .12;
         for (const petal of petals) animatePetal(petal, motionTime, bloom, wind);
-        group.position.y = WATER_LEVEL + .085 + Math.sin(motionTime * .71) * .008;
+        // The scene owner supplies the water height and tilt. A local lift would
+        // scale with flower size and leave large blossoms hovering above it.
+        group.position.y = 0;
         group.rotation.y = Math.sin(motionTime * .13) * .045;
         lastPoseTime = motionTime; lastBloom = bloom;
       }

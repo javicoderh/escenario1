@@ -89,6 +89,7 @@ export function WorldMap({ boatState, exploration, content, initialId, paused, s
               </g>;
             })}
             {water && <circle cx={120+water.x/10} cy={120+water.z/10} r="2.8" fill="none" stroke="#d5fff0" strokeWidth=".7" pointerEvents="none"/>}
+            {boatState.character?.active && boatState.character.boat.y===layerY && <text x={120+boatState.character.boat.x/10} y={120+boatState.character.boat.z/10} fill="#b8d9fa" textAnchor="middle" pointerEvents="none"><title>Velero anclado</title>⚓</text>}
             {target && layerY===playerLevel && <path d={`M${120+boatState.x/10} ${120+boatState.z/10} L${120+target.x/10} ${120+target.z/10}`} fill="none" stroke="#d0e8df66" strokeWidth=".4" strokeDasharray="1.5 1.5" pointerEvents="none"/>}
             {layerY===playerLevel && <g transform={`translate(${120+boatState.x/10} ${120+boatState.z/10})`} pointerEvents="none"><circle r="4" fill="#d9f5ef14" stroke="#d9f5ef77" strokeWidth=".3"/><path d="M0 -2.5 1.6 1.8 0 1 -1.6 1.8Z" transform={`rotate(${boatState.heading*180/Math.PI+180})`} fill="#ecfff3"/></g>}
           </svg>

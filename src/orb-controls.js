@@ -29,7 +29,9 @@ export function createOrbControls(camera, canvas, boat, onStatus, onTeleport, on
   }
   function teleport() {
     if (!enabled || !playing || !state.active) return false;
-    const landing = orbLanding(state.position, lotuses,boat.position.y);
+    const level=boat.actor==='character'?state.position.y:boat.position.y;
+    const obstacles=boat.actor==='character'?lotuses.filter(l=>level>=l.y-1 && level<l.y+Math.max(.6,l.diameter*.5)).map(l=>({...l,y:level})):lotuses;
+    const landing = orbLanding(state.position, obstacles,level);
     if (!landing) { onStatus('Sin espacio para el velero junto al orbe · espera a que avance'); return false; }
     state.jaunt = { from: boat.position.clone(), to: landing.clone(), startedAt: state.time };
     const displacement = relocateBoat(boat, landing);

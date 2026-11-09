@@ -15,7 +15,7 @@ export function isValidPosition(position) {
 
 export function emptyLayout() {
   return { version: 1, radius: WORLD_RADIUS, units: 'meters', levels: LEVELS.map(level => level.y),
-    lotus: { x: 22, y: 0, z: -65, visible: false }, lotuses: [], markers: [], pointsOfInterest: [] };
+    lotus: { x: 22, y: 0, z: -65, visible: true }, lotuses: [], markers: [], pointsOfInterest: [] };
 }
 
 export function parseLayout(value) {

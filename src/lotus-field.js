@@ -4,6 +4,7 @@ import { LOTUS_REFERENCE_DIAMETER } from './lotus-scale.js';
 import { MAX_WATER_LOTUSES } from './world-zones.js';
 import { disposeMeshes } from './world-guides.js';
 import { sampleOcean } from './ocean-waves.js';
+import { createLilyPads } from './lily-pads.js';
 
 export const MAX_DETAILED_LOTUSES = 3;
 
@@ -43,6 +44,7 @@ export function createLotusField(renderer, textureCache) {
       }`,
   }),MAX_WATER_LOTUSES);
   halos.instanceMatrix.setUsage(THREE.DynamicDrawUsage); halos.frustumCulled=false; halos.count=0; group.add(halos);
+  const pads = createLilyPads(); group.add(pads.mesh);
   const pool=Array.from({length:MAX_DETAILED_LOTUSES},()=>({ flower:null, palette:null, group:new THREE.Group(), id:null }));
   pool.forEach(slot=>group.add(slot.group));
   const colors={ember:new THREE.Color('#ef633e'),sakura:new THREE.Color('#eca3bd'),moon:new THREE.Color('#b7b1ee')};
@@ -102,6 +104,7 @@ export function createLotusField(renderer, textureCache) {
         lastPose=now;
       }
       if(changed || now-lastInstances>=1000/30) {
+        pads.update(lotuses,time);
         const detailed=new Set(assignments.map(slot=>slot.id));
         flowers.count=halos.count=Math.min(lotuses.length,MAX_WATER_LOTUSES);
         for(let i=0;i<flowers.count;i++) {

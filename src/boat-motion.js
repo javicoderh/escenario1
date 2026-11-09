@@ -42,6 +42,7 @@ export function setBoatDestination(state, point) {
 // Sweep the hull's bounding circle against the real flower diameters. This
 // detects contact along the entire displacement, including low frame rates.
 export function moveBoatWithCollisions(state, delta, lotuses = []) {
+  const bodyRadius=state.radius ?? BOAT_RADIUS;
   const obstacles = lotuses.filter(lotus => lotus.visible !== false && lotus.y === state.position.y
     && Number.isFinite(lotus.x) && Number.isFinite(lotus.z) && lotus.diameter > 0);
   let collided = false;
@@ -54,7 +55,7 @@ export function moveBoatWithCollisions(state, delta, lotuses = []) {
     let corrected = false;
     for (const lotus of obstacles) {
       const normal = new THREE.Vector3(state.position.x - lotus.x, 0, state.position.z - lotus.z);
-      const radius = BOAT_RADIUS + lotus.diameter / 2 + .001;
+      const radius = bodyRadius + lotus.diameter / 2 + .001;
       const distance = normal.length();
       if (distance >= radius - 1e-8) continue;
       if (distance < 1e-8) normal.set(1, 0, 0); else normal.divideScalar(distance);
@@ -78,7 +79,7 @@ export function moveBoatWithCollisions(state, delta, lotuses = []) {
     }
     for (const lotus of obstacles) {
       const offset = new THREE.Vector3(state.position.x - lotus.x, 0, state.position.z - lotus.z);
-      const radius = BOAT_RADIUS + lotus.diameter / 2 + .001;
+      const radius = bodyRadius + lotus.diameter / 2 + .001;
       const b = offset.dot(remaining), c = offset.lengthSq() - radius * radius;
       const discriminant = b * b - a * c;
       if (b >= 0 || discriminant < 0) continue;

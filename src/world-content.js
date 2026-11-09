@@ -1,6 +1,7 @@
 import { ZONES, zoneAt } from './world-zones.js';
 import { seededPassages } from './world-passages.js';
 import { validLevel } from './world-levels.js';
+import { ISLAND_CONTENT } from './island.js';
 
 export const CONTENT_TYPES = {
   island: { label: 'Islas', singular: 'Isla', symbol: '▲' },
@@ -39,7 +40,7 @@ export function parseWorldContent(values) {
     ...(['cyclone','whirlpool'].includes(item.type) ? {destinationY:item.destinationY} : {}) }));
 }
 
-export function buildWorldContent(layout) {
+export function buildWorldContent(layout, {islandRevealed=false}={}) {
   const lotuses = (layout.lotuses || []).filter(item => item.visible !== false && item.y === 0);
   const checkpoints = ZONES.flatMap(zone => {
     const lotus = lotuses.find(item => item.id === `zone-${zone.id}-taker-1` && item.energyRole === 'taker');
@@ -47,5 +48,5 @@ export function buildWorldContent(layout) {
       x: lotus.x, y: 0, z: lotus.z, diameter: lotus.diameter, reveal: 'initial', available: true,
       discoveryRadius: 30, visitRadius: 30 }] : [];
   });
-  return [...checkpoints, ...parseWorldContent([...(Array.isArray(layout.pointsOfInterest) ? layout.pointsOfInterest : []), ...seededPassages(), ...RESERVED_CONTENT])];
+  return [...checkpoints, ...parseWorldContent([...ISLAND_CONTENT.map(p=>({...p,available:islandRevealed})),...(Array.isArray(layout.pointsOfInterest) ? layout.pointsOfInterest : []), ...seededPassages()])];
 }
