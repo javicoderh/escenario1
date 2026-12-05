@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createSailingControls } from '../src/sailing-controls.js';
+import { RUN_SPEED, SPRINT_SPEED } from '../src/character-motion.js';
 
 test('holding backward input keeps a straight course instead of chasing camera yaw', () => {
   const previousDocument = globalThis.document, previousWindow = globalThis.window;
@@ -22,5 +23,38 @@ test('holding backward input keeps a straight course instead of chasing camera y
     controls.dispose();
     if (previousDocument === undefined) delete globalThis.document; else globalThis.document = previousDocument;
     if (previousWindow === undefined) delete globalThis.window; else globalThis.window = previousWindow;
+  }
+});
+
+test('ground controls retreat and circle a selected enemy with keyboard or analogue helm', () => {
+  const previousDocument=globalThis.document,previousWindow=globalThis.window;
+  globalThis.document=new EventTarget();globalThis.window=new EventTarget();
+  const canvas=new EventTarget();document.activeElement=canvas;
+  const controls=createSailingControls(new THREE.PerspectiveCamera(),canvas,{x:0,z:0},()=>{});
+  const key=(code,down)=>document.dispatchEvent(Object.assign(new Event(down?'keydown':'keyup'),{code}));
+  const dt=1/60, target=new THREE.Vector3(182,3,-410);
+  const advance=frames=>{for(let i=0;i<frames;i++)controls.update(dt,5,true,[],dt,target);};
+  try {
+    controls.setEnabled(true);controls.setIslandEnabled(true);controls.toggleCharacter();
+    const {state}=controls;
+    state.position.set(170,0,-410);advance(1);
+    key('KeyS',true);advance(30);
+    assert.ok(state.position.x<168 && Math.abs(state.position.z+410)<.001);
+    assert.ok(Math.abs(state.velocity.length()-RUN_SPEED)<.01);
+    assert.ok(Math.sin(state.heading)<-.99,'facing the target to the east while retreating west');
+    key('KeyS',false);key('KeyW',true);key('ShiftLeft',true);advance(9);
+    assert.ok(state.velocity.x>SPRINT_SPEED*.85,'quick reversal into a sprint');
+    key('KeyD',true);advance(25);
+    assert.ok(Math.abs(state.velocity.length()-SPRINT_SPEED)<.02,'diagonals respect sprint speed');
+    key('KeyW',false);key('KeyD',false);key('ShiftLeft',false);advance(30);
+    const start=state.position.clone();
+    controls.setHelm(.5,0);advance(90);
+    assert.ok(state.position.z-start.z>2.8);
+    assert.ok(Math.abs(start.distanceTo(target)-state.position.distanceTo(target))<.25);
+    assert.ok(Math.abs(state.velocity.length()-RUN_SPEED*.5)<.01,'partial stick gives a walking pace');
+    const toward=target.clone().sub(state.position);toward.y=0;toward.normalize();
+    assert.ok(toward.dot(new THREE.Vector3(-Math.sin(state.heading),0,-Math.cos(state.heading)))>.99);
+  } finally {
+    controls.dispose();globalThis.document=previousDocument;globalThis.window=previousWindow;
   }
 });

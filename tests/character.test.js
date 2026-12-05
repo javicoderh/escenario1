@@ -20,7 +20,7 @@ test('wing boost returns to a perpetual hover; flight respects limits and pauses
     const state=createBoatState({x:0,z:0}),travel=createCharacterTravel(state);travel.toggle();
     assert.equal(travel.jump(),true);
     let peak=0;for(let i=0;i<fps;i++){travel.step({x:0,z:0},1/fps,5,[]);peak=Math.max(peak,state.position.y);}
-    assert.ok(peak>.9 && peak<1.1);assert.equal(state.position.y,0);
+    assert.ok(peak>1.50 && peak<1.53);assert.equal(state.position.y,0);
     for(let i=0;i<fps*2;i++)travel.step({x:0,z:0},1/fps,5,[],1);
     assert.ok(Math.abs(state.position.y-10)<1e-7);
     const before=state.position.clone();travel.step({x:1,z:1},0,5,[],1);assert.ok(state.position.equals(before));
@@ -30,6 +30,30 @@ test('wing boost returns to a perpetual hover; flight respects limits and pauses
     assert.equal(state.position.y,CHARACTER_MAX_HEIGHT);
     for(let i=0;i<fps*15;i++)travel.step({x:0,z:0},1/fps,5,[],-1);
     assert.equal(state.position.y,0);assert.equal(travel.flying,true,'descending never changes into a walking state');
+  }
+});
+
+test('ground jumps stay steerable, clear 1.8 m and land on the current slope',()=>{
+  for(const fps of [20,60,144]){
+    const state=createBoatState({x:0,z:0}),travel=createCharacterTravel(state);
+    travel.toggle();state.position.set(0,0,0);
+    const slope=x=>3-.12*x,dt=1/fps;
+    const move=(x,z,seconds=dt)=>travel.step({x,z},seconds,4.6,[],0,slope);
+    move(0,0);assert.ok(travel.grounded);assert.ok(travel.jump());
+    const takeoff=state.position.y;
+    let peak=takeoff;
+    for(let i=0;i<fps*1.3;i++){
+      move(i<fps*.4?0:1,i<fps*.4?-1:0);
+      peak=Math.max(peak,state.position.y);
+      if(i===2){
+        assert.equal(travel.jump(),false);
+        const p=state.position.clone(),v=travel.verticalSpeed;
+        move(0,0,0);assert.ok(p.equals(state.position));assert.equal(travel.verticalSpeed,v);
+      }
+    }
+    assert.ok(peak-takeoff>1.84 && peak-takeoff<1.88);
+    assert.ok(state.position.z<-1 && state.position.x>3);
+    assert.ok(travel.grounded);assert.equal(state.position.y,slope(state.position.x));
   }
 });
 

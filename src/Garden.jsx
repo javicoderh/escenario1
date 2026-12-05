@@ -32,6 +32,11 @@ import { createCharacter, CHARACTER_HOVER_CLEARANCE } from './character.js';
 import {createIsland} from './island-visual.js';
 import {ISLAND,DOCK,groundHeight} from './island.js';
 import {readTutorial,advanceTutorial,tutorialTarget,TUTORIAL_KEY} from './tutorial.js';
+import {SKILLS, ITEMS, readCombat, saveCombat, combatStats, grantCombatXp, applyDamage, stepCombat, consumeApple} from './combat.js';
+import {createRubyEncounter} from './ruby-encounter.js';
+import {SWORD_VALUE} from './ruby-hunt.js';
+import {createDamageNumbers,createHealthBar} from './combat-visuals.js';
+import {createArchery} from './archery.js';
 
 export function Garden(props) {
   const host = useRef(), options = useRef(props); options.current = props;
@@ -55,17 +60,106 @@ export function Garden(props) {
     controls.maxPolarAngle = Math.PI; controls.enablePan = true;
     const flight = createFreeCamera(camera, renderer.domElement, message => options.current.onFlightStatus(message));
     const sailing = createSailingControls(camera, renderer.domElement, options.current.layout.lotus,
-      message => options.current.onSailingStatus(message), orb => options.current.onBoatState(previous => ({ ...previous, orb })));
+      message => options.current.onSailingStatus(message), orb => options.current.onBoatState(previous => ({ ...previous, orb })), orderAttack);
+    const combat=readCombat(), targets=new Map(), orbHits=new Set();
+    const attackRay=new THREE.Raycaster(), attackPointer=new THREE.Vector2();
+    const targetPosition=new THREE.Vector3(), orbSegment=new THREE.Line3(), closestPoint=new THREE.Vector3();
+    const archery=createArchery(hitTarget), damageNumbers=createDamageNumbers(), heroBar=createHealthBar(true);
+    const nockPosition=new THREE.Vector3(), aimPosition=new THREE.Vector3();
+    scene.add(archery.group,damageNumbers.group,heroBar.sprite);
+    let attackTarget=null;
+    const combatStatsNow=()=>combatStats(combat,!sailing.character.active);
+    function combatActive() {
+      const o=options.current;
+      return o.navigating&&o.playing&&!o.suspended&&!document.hidden&&!contextLost&&!sailing.state.transit;
+    }
+    function orderAttack(event) {
+      if (!combatActive() || combat.hp<=0) return false;
+      const rect=renderer.domElement.getBoundingClientRect();
+      attackPointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
+      attackRay.setFromCamera(attackPointer,camera);
+      attackTarget=null;
+      for (const hit of attackRay.intersectObjects([...targets.keys(),...encounter.pickables.keys()],true)) {
+        let object=hit.object;
+        while(object&&!targets.has(object)&&!encounter.pickables.has(object)) object=object.parent;
+        const corpse=encounter.pickables.get(object);
+        if(corpse){
+          if(!encounter.loot(corpse,sailing.character.active?sailing.state.position:null))
+            options.current.onSailingStatus('Acércate al cuerpo para recoger el botín.');
+          return true;
+        }
+        if(targets.get(object)?.hp>0){attackTarget=object;break;}
+      }
+      if (!attackTarget) return false;
+      pendingDestination=null;
+      if (sailing.character.active) sailing.state.destination=null;
+      else sailing.stop();
+      attacking=sailing.character.active;
+      if (attackTarget.getWorldPosition(targetPosition).distanceTo(sailing.state.position)>combatStatsNow().range)
+        options.current.onSailingStatus('Objetivo fuera de alcance · acércate para atacar');
+      return true;
+    }
+    function hitTarget(object, damage, type) {
+      const target=targets.get(object);
+      const dealt=applyDamage(target,damage,type);
+      if (!dealt) return;
+      combat.engaged=5;
+      damageNumbers.show(object,dealt,type,camera);
+      target.onHit?.(dealt,target.hp);
+      if (target.hp===0) grantCombatXp(combat,target.xp);
+    }
+    sailing.orb.configureCombat({
+      canLaunch() {
+        if (combatActive()&&combat.hp>0&&combat.mana>=SKILLS.orb.cost) return true;
+        options.current.onSailingStatus('Orbe no disponible · requiere 12 de maná');
+        return false;
+      },
+      launched() { combat.mana-=SKILLS.orb.cost; orbHits.clear(); },
+      segment(start,end) {
+        if (!combatActive()||combat.hp<=0||start.equals(end)) return;
+        orbSegment.set(start,end);
+        for (const [object,target] of targets) {
+          if (target.hp<=0||orbHits.has(object)) continue;
+          object.getWorldPosition(targetPosition);
+          targetPosition.y+=target.centerY??0;
+          orbSegment.closestPointToPoint(targetPosition,true,closestPoint);
+          if (targetPosition.distanceTo(closestPoint)>(target.radius??1)) continue;
+          orbHits.add(object);
+          hitTarget(object,10+combatStatsNow().int+8*combat.ranks.orb,'magic');
+        }
+      },
+    });
     const orbVisual = createOrbVisual(); scene.add(orbVisual.group);
     const checkpointVisual = createCheckpointVisual(); scene.add(checkpointVisual.group);
     const passageVisual=createPassageVisual(),layerAtmosphere=createLayerAtmosphere();scene.add(passageVisual.group,layerAtmosphere.group);
     let exploration = readWorldProgress(), worldContent = [], migratedExploration = false, pendingDestination = null;
     let tutorial=readTutorial(exploration),islandRevealed=tutorial.step>=5;
     const island=createIsland();scene.add(island.group);
+    function registerCombatTarget(object, target) {
+      targets.set(object,target);
+      return () => { targets.delete(object); archery.forget(object); if(attackTarget===object) attackTarget=null; };
+    }
+    function damagePlayer(amount, type='physical', source=null) {
+      if (!combatActive()) return 0;
+      const dealt=applyDamage(combat,amount,type);
+      if (!dealt) return 0;
+      combat.engaged=5;
+      damageNumbers.show(character.group,dealt,type,camera,{incoming:true,source});
+      if (combat.hp===0) { attackTarget=null; attacking=false; sailing.stop(); }
+      return dealt;
+    }
+    const encounter=createRubyEncounter(combat,registerCombatTarget,damagePlayer,loot=>{
+      saveCombat(combat);
+      const contents=[loot.gp&&`${loot.gp} GP`, loot.apples&&`Manzana ×${loot.apples}`,
+        loot.swords&&`Espada gastada ×${loot.swords}`].filter(Boolean);
+      options.current.onSailingStatus(contents.length?'Botín recogido · '+contents.join(' · '):'Has revisado el cuerpo. Está vacío.');
+    });
+    scene.add(encounter.group);
     const route=new THREE.Group();scene.add(route);
     const routeGeometry=new THREE.SphereGeometry(.38,8,6),routeMaterial=new THREE.MeshBasicMaterial({color:'#bef8d7'});
     for(let i=0;i<18;i++)route.add(new THREE.Mesh(routeGeometry,routeMaterial));
     let characterLift=CHARACTER_HOVER_CLEARANCE;
+    let attacking=false;
     function persistTutorial(){try{localStorage.setItem(TUTORIAL_KEY,JSON.stringify(tutorial));}catch{}}
     function rebuildContent(){worldContent=buildWorldContent(options.current.layout,{islandRevealed});options.current.onWorldContent?.(worldContent);}
     function publishExploration() {
@@ -73,7 +167,7 @@ export function Garden(props) {
     }
     const atmosphere = createAtmosphere(scene, options.current.night);
     const pond = createPond(options.current.night); scene.add(pond.surface);
-    let t = 0, lastLotusHeight = 0;
+    let t = 0, actorTime = 0, lastLotusHeight = 0;
     const lotusWater = {}, waterUp = new THREE.Vector3(0, 1, 0), lotusNormal = new THREE.Vector3();
     const guides = createWorldGuides(); scene.add(guides.group);
     const lotusAnchor = new THREE.Group(); scene.add(lotusAnchor);
@@ -87,7 +181,7 @@ export function Garden(props) {
     let lotus = createLivingLotus(currentPalette, renderer, LOTUS_SCALE, { powerControlled: true, textureCache, detail: originDetail, pointLight: false }); lotusAnchor.add(lotus.group);
     let boat = createSailboat(renderer, currentPalette, { textureCache }); scene.add(boat.group);
     let deckLotus = createBoatLotus(renderer, currentPalette, { textureCache, detail: 'medium' }); boat.lotusMount.add(deckLotus.group);
-    const character = createCharacter(renderer, textureCache); boat.group.add(character.group);
+    const character = createCharacter(renderer); boat.group.add(character.group);
     const resonance = createEnergyState(), electricLink = createElectricLink(); scene.add(electricLink.group);
     let energyLayout, waterLotuses = [], fieldLotuses = [], saveElapsed = 0, detailBudget = 3;
     const hoverRay = new THREE.Raycaster(), hoverMouse = new THREE.Vector2();
@@ -170,12 +264,59 @@ export function Garden(props) {
     }
     props.sceneRef.current = {
       startFlight: flight.start, focusLotus, overview, goTo,
-      focusBoat: () => sailing.focus(), stopBoat: sailing.stop,
+      focusBoat: () => sailing.focus(), stopBoat: () => {attackTarget=null; sailing.stop();},
+      cancelAttackOrder: () => {attackTarget=null;},
       selectOrb: () => sailing.selectOrb(), teleportToOrb: () => sailing.teleportToOrb(),
       activateOrb: () => sailing.activateOrb(), cancelOrb: () => sailing.cancelOrb(),
       setHelm: (x, y) => sailing.setHelm(x, y), navigateTo: point => sailing.navigateTo(point),
       zoomBoat: factor => sailing.zoom(factor),
       setRunning: value => {sailing.setRunning(value);renderer.domElement.focus();},
+      registerCombatTarget, damagePlayer,
+      lootNearby() {
+        if(combatActive()&&combat.hp>0&&sailing.character.active)
+          encounter.loot(encounter.nearest,sailing.state.position);
+      },
+      eatApple() { if(combatActive())consumeApple(combat); },
+      sellSword() {
+        if(!combatActive()||combat.hp<=0||!combat.inventory.swords)return;
+        combat.inventory.swords--;
+        combat.inventory.gp+=SWORD_VALUE;
+        saveCombat(combat);
+      },
+      recoverPlayer() {
+        if (!combatActive()||combat.hp>0) return;
+        const stats=combatStatsNow();
+        combat.hp=stats.maxHp; combat.mana=stats.maxMana; combat.engaged=0;
+        sailing.returnToLotus(options.current.layout.lotus);
+      },
+      useCombatSkill(id) {
+        if (!combatActive()||combat.hp<=0||!Object.hasOwn(SKILLS,id)) return false;
+        if (id==='orb') { sailing.activateOrb(); return true; }
+        const stats=combatStatsNow(), skill=SKILLS.heal;
+        if (combat.cooldown>0||combat.mana<skill.cost||combat.hp>=stats.maxHp) return false;
+        combat.hp=Math.min(stats.maxHp,combat.hp+20+combat.ranks.heal*10+stats.int);
+        combat.mana-=skill.cost; combat.cooldown=skill.cooldown;
+        return true;
+      },
+      upgradeCombatSkill(id) {
+        if (!combatActive()||!Object.hasOwn(SKILLS,id)||combat.points<1||combat.ranks[id]>=5) return;
+        combat.ranks[id]++; combat.points--; saveCombat(combat);
+      },
+      equipCombatItem(id) {
+        if (!combatActive()||combat.engaged>0||combat.hp<=0||(id!==''&&!Object.hasOwn(ITEMS,id))) return;
+        combat.equipment=id;
+        const stats=combatStatsNow();
+        combat.hp=Math.min(combat.hp,stats.maxHp);
+        combat.mana=Math.min(combat.mana,stats.maxMana);
+        saveCombat(combat);
+      },
+      toggleAttackStance: () => {
+        const o=options.current;
+        if(!o.navigating||!o.playing||o.suspended||document.hidden||contextLost||!sailing.character.active)return;
+        attacking=!attacking;
+        if(!attacking) attackTarget=null;
+        renderer.domElement.focus();
+      },
       getTutorial:()=>tutorial,
       followTutorialRoute:()=>{
         const o=options.current;if(!o.navigating||!o.playing||o.suspended)return false;
@@ -188,7 +329,7 @@ export function Garden(props) {
         const o=options.current;
         if(!o.navigating || !o.playing || o.suspended || document.hidden || contextLost)return false;
         const result=sailing.toggleCharacter();
-        if(result.allowed){pendingDestination=null;renderer.domElement.focus();}
+        if(result.allowed){attackTarget=null;attacking=false;pendingDestination=null;renderer.domElement.focus();}
         return result.allowed;
       },
       jump: () => { if(options.current.playing && !options.current.suspended){sailing.jump();renderer.domElement.focus();} },
@@ -219,7 +360,7 @@ export function Garden(props) {
         const o = options.current;
         const travel = planCheckpointTravel(exploration, worldContent, sailing.state.position, id, waterLotuses,
           { paused: !o.playing || !o.navigating || o.infoOpen || contextLost || document.hidden,
-            inCombat: !!sailing.state.inCombat });
+            inCombat: combat.engaged>0 });
         if (!travel.allowed) return travel;
         pendingDestination = null; sailing.transferTo(travel.landing);
         exploration = { ...exploration, lastCheckpoint: id }; publishExploration(); saveEnergy();
@@ -230,7 +371,7 @@ export function Garden(props) {
       },
       getOrbState: () => sailing.orb.snapshot(),
       getCameraState: () => sailing.getCameraState(),
-      returnBoat: () => { sailing.returnToLotus(options.current.layout.lotus); pond.invalidate(); },
+      returnBoat: () => { attackTarget=null; attacking=false; sailing.returnToLotus(options.current.layout.lotus); pond.invalidate(); },
       resetView: () => options.current.navigating ? sailing.focus() : focusLotus(),
       getPerformance: () => ({ fps: measuredFps, pixelRatio: renderer.getPixelRatio(), detailedLotuses: field.detailedCount,
         calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries,
@@ -287,6 +428,7 @@ export function Garden(props) {
       }
       const simulationDt = o.playing && !o.suspended ? dt * o.speed : 0;
       t += simulationDt;
+      actorTime += navigating ? (o.playing && !o.suspended ? dt : 0) : simulationDt;
       opening = THREE.MathUtils.damp(opening, o.bloom, 5, dt);
       const origin = o.layout.lotus;
       if (origin.y === 0) sampleOcean(origin.x, origin.z, t, lotusWater);
@@ -320,12 +462,32 @@ export function Garden(props) {
       }
       const effectiveSpeed = chargedBoatSpeed(o.boatSpeed, resonance.energy / boatStats(resonance).capacity);
       sailing.setIslandEnabled(islandRevealed);
-      sailing.update(dt, effectiveSpeed, o.playing && !o.suspended, waterLotuses, Math.max(0, elapsed));
+      const aimPoint=sailing.character.active && attackTarget && combat.hp>0 ? attackTarget.getWorldPosition(aimPosition) : null;
+      sailing.update(dt, effectiveSpeed, o.playing && !o.suspended && combat.hp>0, waterLotuses, Math.max(0, elapsed), aimPoint);
       if (!navigating) pendingDestination = null;
       if (pendingDestination && navigating && !o.suspended && o.playing && sailing.navigateTo(pendingDestination)) pendingDestination = null;
       orbVisual.update(sailing.orb.state, t, navigating, sailing.state.position);
       const boatState = sailing.state;
       const vesselState = sailing.character.vessel, onFoot=sailing.character.active;
+      encounter.update(islandRevealed&&navigating,combatActive(),dt,onFoot&&combat.hp>0?boatState.position:null);
+      if (combatActive()) {
+        const stats=combatStatsNow();
+        stepCombat(combat,dt,stats);
+        archery.advance(dt);
+        let canAim=false;
+        if (attackTarget && !(targets.get(attackTarget)?.hp>0)) attackTarget=null;
+        if (attackTarget&&combat.hp>0) {
+          attackTarget.getWorldPosition(targetPosition);
+          if (targetPosition.distanceTo(boatState.position)<=stats.range) {
+            const dx=boatState.position.x-targetPosition.x, dz=boatState.position.z-targetPosition.z;
+            const bearing=Math.atan2(dx,dz);
+            if (!onFoot) boatState.heading=bearing;
+            canAim=!onFoot || Math.hypot(dx,dz)<.01 || Math.cos(bearing-boatState.heading)>.93;
+          }
+        }
+        if(archery.prepare(dt,canAim?attackTarget:null,stats,combat.attackTimer===0,targets.get(attackTarget)?.centerY??0))
+          combat.attackTimer=stats.interval;
+      }
       boat.group.position.x = vesselState.position.x; boat.group.position.z = vesselState.position.z;
       boat.group.rotation.y = vesselState.heading;
       const activeSeconds = o.playing && !o.suspended ? Math.max(0, elapsed) : 0;
@@ -371,17 +533,29 @@ export function Garden(props) {
         if(character.group.parent!==scene)scene.add(character.group);
         // Blend wave support out just above the surface, so takeoff is continuous.
         const waterSupport=oceanHeight(boatState.position.x,boatState.position.z,t)*Math.max(0,1-Math.abs(boatState.position.y)/2);
-        characterLift=THREE.MathUtils.damp(characterLift,sailing.character.flying?CHARACTER_HOVER_CLEARANCE:-.075,8,dt);
+        characterLift=THREE.MathUtils.damp(characterLift,sailing.character.flying?CHARACTER_HOVER_CLEARANCE:0,8,dt);
         character.group.position.set(boatState.position.x,boatState.position.y+(sailing.character.flying?waterSupport:0)+characterLift,boatState.position.z);
         character.group.rotation.set(0,boatState.heading,0);
         sailing.setSurfaceHeight(character.group.position.y);
-        character.getLinkPosition(linkTarget);
       } else {
         if(character.group.parent!==boat.group)boat.group.add(character.group);
-        character.group.position.set(-.38,.16,1.35);character.group.rotation.set(0,0,0);
+        character.group.position.set(-.27,.37,1.40);character.group.rotation.set(0,0,0);
         sailing.setSurfaceHeight(boat.group.position.y);deckLotus.getLinkPosition(linkTarget);
       }
-      character.update(t,{seated:!onFoot,grounded:onFoot&&!sailing.character.flying,running:sailing.running,speed:boatState.velocity.length(),heading:boatState.heading});
+      character.update(actorTime,{seated:!onFoot,grounded:onFoot&&sailing.character.grounded,
+        jumping:onFoot&&!sailing.character.flying&&!sailing.character.grounded,
+        attacking:onFoot&&attacking,shooting:archery.shooting,tension:archery.tension,recoil:archery.recoil,
+        velocity:boatState.velocity,speed:boatState.velocity.length(),heading:boatState.heading,
+        verticalSpeed:sailing.character.verticalSpeed});
+      if(combatActive()&&archery.shooting)archery.pose(character.getNockPosition(nockPosition));
+      if(combatActive())damageNumbers.update(dt);
+      heroBar.sprite.visible=navigating;
+      if(navigating){
+        character.getHeadPosition(heroBar.sprite.position);
+        heroBar.sprite.position.y+=.52;
+        heroBar.update(combat.hp,combatStatsNow().maxHp);
+      }
+      if(onFoot)character.getLinkPosition(linkTarget);
       const previousSource = resonance.linkPosition;
       if (previousSource) {
         const linked = waterLotuses.find(item => item.id === resonance.linkId);
@@ -392,6 +566,7 @@ export function Garden(props) {
         resonance.linkRole === 'taker' ? linkSource : linkTarget, resonance.linkOpacity);
       saveElapsed += activeSeconds;
       if (saveElapsed >= 5) { saveEnergy(); saveElapsed = 0; }
+      archery.group.visible=damageNumbers.group.visible=navigating;
       wake.update(o.playing && !o.suspended ? dt : 0, t, vesselState, o.night, !onFoot && navigating && !o.suspended && o.playing && vesselState.position.y===0 && !boatState.transit);
       destinationMarker.visible = navigating && !!boatState.destination;
       if (boatState.destination) {
@@ -414,7 +589,10 @@ export function Garden(props) {
         if (editing) o.onCameraPosition({ x: camera.position.x, y: camera.position.y, z: camera.position.z }); lastHud = now;
         if (navigating) o.onBoatState({ x: boatState.position.x, y:boatState.position.y, levelY:layerY, z: boatState.position.z, heading: boatState.heading,
           tutorial,
-          character:{active:onFoot,flying:sailing.character.flying,grounded:sailing.character.grounded,running:sailing.running,onLand:sailing.character.onLand,distanceToBoat:sailing.character.distanceToBoat,boat:{x:vesselState.position.x,y:vesselState.position.y,z:vesselState.position.z}},
+          character:{active:onFoot,attacking:onFoot&&attacking,flying:sailing.character.flying,grounded:sailing.character.grounded,running:sailing.running,onLand:sailing.character.onLand,distanceToBoat:sailing.character.distanceToBoat,boat:{x:vesselState.position.x,y:vesselState.position.y,z:vesselState.position.z}},
+          combat:{...combat,hunt:undefined,...combatStatsNow(),ranks:{...combat.ranks},inventory:{...combat.inventory},
+            nearbyCorpse:!!encounter.nearest&&onFoot,
+            target:attackTarget?{name:attackTarget.name,hp:targets.get(attackTarget)?.hp,maxHp:targets.get(attackTarget)?.maxHp}:null},
           transition:boatState.transit?{from:boatState.transit.from.y,to:boatState.transit.to.y,progress:boatState.transit.elapsed/boatState.transit.duration}:null,
           passages:boatState.transit?[]:nearbyPassages(worldContent,boatState.position),
           speed: o.playing && navigating ? boatState.velocity.length() : 0, distance: boatState.distance, maxSpeed: effectiveSpeed,
@@ -442,7 +620,7 @@ export function Garden(props) {
     frame = requestAnimationFrame(animate); options.current.onReady(true);
     return () => {
       saveEnergy();
-      persistTutorial();island.dispose();
+      persistTutorial();island.dispose();encounter.dispose();
       window.removeEventListener('pagehide', saveEnergy);
       field.dispose(); scene.remove(field.group);passageVisual.dispose();scene.remove(passageVisual.group);
       cancelAnimationFrame(frame); document.removeEventListener('visibilitychange', resetTiming);
@@ -451,6 +629,7 @@ export function Garden(props) {
       renderer.domElement.removeEventListener('pointermove', moveHover);
       renderer.domElement.removeEventListener('pointerleave', clearHover);
       observer.disconnect(); sailing.dispose(); flight.dispose(); controls.dispose(); lotus.dispose(); deckLotus.dispose(); character.dispose(); boat.dispose(); pond.dispose();
+      archery.dispose();damageNumbers.dispose();heroBar.dispose();
       disposeMeshes(scene); textureCache.dispose(); renderer.dispose(); el.removeChild(renderer.domElement); props.sceneRef.current = null;
     };
   }, []);

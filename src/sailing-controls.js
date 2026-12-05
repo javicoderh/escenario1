@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { createBoatState, setBoatDestination, stepBoat, relocateBoat, BOAT_SPEED } from './boat-motion.js';
 import { createOrbControls } from './orb-controls.js';
-import { createCharacterTravel } from './character-motion.js';
+import { createCharacterTravel, RUN_SPEED, SPRINT_SPEED } from './character-motion.js';
 import { groundHeight, islandObstacles } from './island.js';
 
 export const TELEPORT_CAMERA_SPEED = 130;
 
-export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChange) {
+export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChange, onAttackOrder) {
   const state = createBoatState(lotus), keys = new Set();
   const character = createCharacterTravel(state);
   let verticalInput = 0, currentLotuses = [];
@@ -28,7 +28,10 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     cameraTransfer = { offset, initialOffset: offset.clone(), elapsed: 0,
       length, duration, ramp, speed: length / (duration - ramp) };
   }
-  const orb = createOrbControls(camera, canvas, state, onStatus, startCameraTransfer, onOrbChange);
+  const orb = createOrbControls(camera, canvas, state, onStatus, displacement => {
+    character.arrive(state.position.y);
+    startCameraTransfer(displacement);
+  }, onOrbChange);
   const clear = () => { keys.clear(); verticalInput=0;running=false; helm.set(0, 0); dragging = false; lookGesture = null; orb.cancelAim(); };
   const keydown = event => {
     if (!enabled || document.activeElement !== canvas) return;
@@ -41,7 +44,9 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     }
     if (orb.keydown(event)) { dragging = false; lookGesture = null; return; }
     if (['KeyW','KeyA','KeyS','KeyD'].includes(event.code)) {
-      if (!keys.size || state.destination) onStatus('Al timón · clic derecho para marcar otro destino');
+      if (!keys.size || state.destination) onStatus(character.active
+        ? 'En movimiento · clic derecho en un enemigo para apuntar'
+        : 'Al timón · clic derecho para marcar otro destino');
       event.preventDefault(); keys.add(event.code);
     }
     if (event.code === 'Escape') { stop(); canvas.blur(); }
@@ -70,6 +75,10 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     if(state.transit){event.preventDefault();return;}
     canvas.focus();
     if (lookGesture) { lookGesture.moved = true; return; }
+    if (event.button === 2 && !orb.state.aiming && onAttackOrder?.(event)) {
+      event.preventDefault();
+      return;
+    }
     if (orb.pointerdown(event)) { dragging = false; return; }
     if (event.button === 2) {
       event.preventDefault();
@@ -97,7 +106,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     const tap = lookGesture.touch && !lookGesture.moved && Math.hypot(event.clientX - lookGesture.x, event.clientY - lookGesture.y) <= 8;
     dragging = false; lookGesture = null;
     if (canvas.hasPointerCapture?.(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
-    if (tap) navigateAtPointer(event);
+    if (tap && !onAttackOrder?.(event)) navigateAtPointer(event);
   };
   const cancelPointer = event => {
     if (event.pointerId === lookGesture?.id) { dragging = false; lookGesture = null; }
@@ -121,13 +130,15 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   canvas.addEventListener('blur', clear);
   document.addEventListener('keydown', keydown); document.addEventListener('keyup', keyup);
   document.addEventListener('visibilitychange', visibility); window.addEventListener('blur', stop);
-  function updateCamera(dt, snap = false) {
+  function updateCamera(dt, snap = false, aimHeading = null) {
     idleLook += dt;
     // Keep the camera-relative input basis stable while a key is held;
     // otherwise backward/sideways input and automatic yaw form a spiral.
-    if (!dragging && !orb.state.aiming && !keys.size && !helm.lengthSq() && idleLook > 2.5 && state.velocity.lengthSq() > .02) {
-      const difference = Math.atan2(Math.sin(state.heading - yaw), Math.cos(state.heading - yaw));
-      yaw += difference * (1 - Math.exp(-1.8 * dt));
+    const autoFollow = !keys.size && !helm.lengthSq() && state.velocity.lengthSq() > .02;
+    if (!dragging && !orb.state.aiming && idleLook > 2.5 && (aimHeading!==null || autoFollow)) {
+      const heading=aimHeading ?? state.heading;
+      const difference = Math.atan2(Math.sin(heading - yaw), Math.cos(heading - yaw));
+      yaw += difference * (1 - Math.exp(-(aimHeading!==null ? 4 : 1.8) * dt));
     }
     distance = THREE.MathUtils.damp(distance, desiredDistance, 10, dt);
     cameraHeight = snap ? surfaceHeight * .65 : THREE.MathUtils.damp(cameraHeight, surfaceHeight * .65, 3, dt);
@@ -212,7 +223,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       preservedMovement = !value && preserveMovement;
       orb.setEnabled(value);
     },
-    update(dt, speed = BOAT_SPEED, playing = true, lotuses = [], activeSeconds = dt) {
+    update(dt, speed = BOAT_SPEED, playing = true, lotuses = [], activeSeconds = dt, aimPoint = null) {
       sailingActive = playing;
       currentLotuses = lotuses;
       if (!playing) { keys.clear();running=false; verticalInput=0; helm.set(0, 0); dragging = false; lookGesture = null; }
@@ -221,22 +232,33 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       if (!enabled) return;
       const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS')) - helm.y;
       const sideways = Number(keys.has('KeyD')) - Number(keys.has('KeyA')) + helm.x;
-      const input = { x: -Math.sin(yaw) * forward + Math.cos(yaw) * sideways,
-        z: -Math.cos(yaw) * forward - Math.sin(yaw) * sideways };
+      let aimHeading=null;
+      if (aimPoint && character.active) {
+        const dx=state.position.x-aimPoint.x, dz=state.position.z-aimPoint.z;
+        aimHeading=Math.hypot(dx,dz)>.01 ? Math.atan2(dx,dz) : state.heading;
+      }
+      const bearing=aimHeading ?? yaw;
+      const input = { x: -Math.sin(bearing) * forward + Math.cos(bearing) * sideways,
+        z: -Math.cos(bearing) * forward - Math.sin(bearing) * sideways };
       const hadDestination = !!state.destination;
-      const manualSpeed = helm.lengthSq() && !keys.size ? speed * helm.length() : speed;
+      const inputScale = helm.lengthSq() ? Math.min(1,Math.hypot(forward,sideways)) : 1;
+      const manualSpeed = speed * inputScale;
       if (playing && state.transit) {
         const transit=state.transit;transit.elapsed=Math.min(transit.duration,transit.elapsed+dt);
         const u=transit.elapsed/transit.duration,s=u*u*(3-2*u);
         state.position.copy(transit.from).lerp(transit.to,s);
         if(u>=1){state.position.copy(transit.to);state.transit=null;character.arrive(state.position.y);}
-      } else if (playing && character.active) character.step(input,dt,character.onLand?(this.running?5.5:2.7):manualSpeed,lotuses,verticalInput || Number(keys.has('KeyF'))-Number(keys.has('KeyC')),
-        (x,z)=>islandEnabled?groundHeight(x,z):null,this.running);
+      } else if (playing && character.active) {
+        const groundSpeed=(this.running ? SPRINT_SPEED : RUN_SPEED)*inputScale;
+        character.step(input,dt,character.onLand ? groundSpeed : manualSpeed,lotuses,
+          verticalInput || Number(keys.has('KeyF'))-Number(keys.has('KeyC')),
+          (x,z)=>islandEnabled?groundHeight(x,z):null,aimHeading);
+      }
       else if (playing) stepBoat(state, input, dt, manualSpeed, navigationObstacles);
       if (hadDestination && !state.destination && !forward && !sideways) onStatus(state.blocked
         ? 'Un loto bloquea el rumbo · marca otro destino o usa el timón para rodearlo'
         : 'Destino alcanzado · el mar espera tu siguiente rumbo');
-      updateCamera(dt);
+      updateCamera(dt,false,aimHeading);
     },
     dispose() {
       stop();

@@ -18,13 +18,14 @@ export function CharacterControls({boatState,sceneRef,disabled}) {
     onKeyUp={e=>{if([' ','Enter'].includes(e.key))release();}} onBlur={release}><kbd>{code}</kbd>{label}</button>;
   return <div className="character-controls" aria-label="Controles del personaje">
     <div className="character-travel-actions"><button disabled={disabled} className="character-board" onClick={()=>{release();sceneRef.current?.toggleCharacter();}}><kbd>I</kbd>{character?.active?'Embarcar':'Desembarcar'}</button>
-    {character?.onLand&&<button disabled={disabled} aria-pressed={character.running} onClick={()=>sceneRef.current?.setRunning(!character.running)}><kbd>Shift</kbd>{character.running?'Caminar':'Correr'}</button>}</div>
+    {character?.onLand&&<button disabled={disabled} aria-pressed={character.running} onClick={()=>sceneRef.current?.setRunning(!character.running)}><kbd>Shift</kbd>Esprint</button>}</div>
     {character?.active && <>
+      <button disabled={disabled} aria-pressed={character.attacking} onClick={()=>sceneRef.current?.toggleAttackStance()}><kbd>Q</kbd>{character.attacking?'Guardar arco':'Preparar arco'}</button>
       <div className="character-flight-buttons">
         <button disabled={disabled} onClick={()=>sceneRef.current?.jump()}><kbd>Espacio</kbd>{character.onLand?'Saltar':'Impulso'}</button>
         {verticalButton('Subir','F',1)}{verticalButton('Bajar','C',-1)}
       </div>
-      <small>{character.onLand?(character.running?'Corriendo':'En tierra'):boatState.y<=.01?'Vuelo rasante':'En vuelo'} · {boatState.y.toFixed(1)} m<br/>Velero anclado a {Math.round(character.distanceToBoat)} m</small>
+      <small>{character.onLand?(character.grounded?'En tierra':'En el salto'):boatState.y<=.01?'Vuelo rasante':'En vuelo'} · {boatState.y.toFixed(1)} m<br/>Velero anclado a {Math.round(character.distanceToBoat)} m</small>
     </>}
   </div>;
 }

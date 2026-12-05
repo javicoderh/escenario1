@@ -7,6 +7,7 @@ import { EnergyHUD } from './EnergyHUD.jsx';
 import { OrbHUD } from './OrbHUD.jsx';
 import { TouchHelm } from './TouchHelm.jsx';
 import { CharacterControls } from './CharacterControls.jsx';
+import { CombatBar } from './CombatBar.jsx';
 import { Tutorial } from './Tutorial.jsx';
 import { ZoneBanner } from './ZoneBanner.jsx';
 import { WorldMap } from './WorldMap.jsx';
@@ -46,8 +47,10 @@ function App(){
     const key=event=>{
       if(mapOpen||!navigating||info||event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.target.closest?.('input,textarea,select,[contenteditable=true]'))return;
       if(event.code==='KeyI'){event.preventDefault();event.stopImmediatePropagation();sceneRef.current?.toggleCharacter();return;}
+      if(event.code==='KeyQ'){event.preventDefault();event.stopImmediatePropagation();sceneRef.current?.toggleAttackStance();return;}
       if(event.code==='KeyE'){event.preventDefault();event.stopImmediatePropagation();sceneRef.current?.usePassage();return;}
       if(event.code==='KeyM'){event.preventDefault();event.stopImmediatePropagation();openMap();}
+      if(event.code==='Escape')sceneRef.current?.cancelAttackOrder();
     };
     document.addEventListener('keydown',key,true);return()=>document.removeEventListener('keydown',key,true);
   },[mapOpen,navigating,info,openMap]);
@@ -105,6 +108,7 @@ function App(){
       <div className="viewer-top"><span><span className="status-dot"/> {editing?'ESCENARIO EN CONSTRUCCIÓN':navigating?(boatState.character?.active?'NÁYADE · ESPÍRITU DEL LOTO':'AL TIMÓN · ESPÍRITU DE SEDA'):'JARDÍN EN VIVO'}</span><span className="edition">{editing?'R 1.000 m / Ø 2.000 m':navigating?'UN MAR / MIL CAMINOS':'SPECIMEN 001 / FLAMMING'}</span></div>
       <Garden {...{palette,bloom,speed,playing,night,sceneRef,editing,navigating,layout,selection,flightSpeed,boatSpeed,onWorldProgress,onZoneUnlocked,mapOpen}} onWorldContent={setWorldContent} infoOpen={info} suspended={info||mapOpen} onReady={setReady} onCameraPosition={setCameraPosition} onFlightStatus={setFlightStatus} onBoatState={setBoatState} onSailingStatus={setSailingStatus}/>
       {navigating && <div className="navigation-dock"><OrbHUD {...{boatState,sceneRef,playing}} suspended={info||mapOpen||!!boatState.transition}/><EnergyHUD boatState={boatState}/></div>}
+      {navigating && !mapOpen && <CombatBar combat={boatState.combat} orb={boatState.orb} sceneRef={sceneRef} disabled={!playing||info||!!boatState.transition}/>}
       {navigating && <TouchHelm sceneRef={sceneRef} disabled={!playing || info || mapOpen || !!boatState.transition}/>}
       {navigating && !mapOpen && <CharacterControls {...{boatState,sceneRef}} disabled={!playing || info || !!boatState.transition}/>}
       {navigating && !mapOpen && <Tutorial {...{boatState,sceneRef}} disabled={!playing||info||!!boatState.transition}/>}

@@ -6,7 +6,8 @@ export function createOrbControls(camera, canvas, boat, onStatus, onTeleport, on
   const state = createOrbState(), ray = new THREE.Raycaster();
   const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const pointer = new THREE.Vector2(), target = new THREE.Vector3();
-  let enabled = false, playing = true, lotuses = [], gesture = null;
+  let enabled = false, playing = true, lotuses = [], gesture = null, combat;
+  const previousPosition = new THREE.Vector3();
   const notify = () => onChange(orbSnapshot(state));
   function finishGesture() {
     const previous = gesture; gesture = null;
@@ -52,13 +53,16 @@ export function createOrbControls(camera, canvas, boat, onStatus, onTeleport, on
       onStatus('Apunta hacia tu nivel, debajo del horizonte'); return false;
     }
     if (Math.hypot(target.x - boat.position.x, target.z - boat.position.z) < .01) return false;
+    if (combat && !combat.canLaunch()) return false;
     if (!launchOrb(state, buildOrbPath(boat.position, target))) return false;
+    combat?.launched();
     if (canvas.style) canvas.style.cursor = '';
     notify(); onStatus('Orbe ilusorio en vuelo · pulsa el icono o R para transportarte');
     return true;
   }
   return {
     state, select, teleport, snapshot: () => orbSnapshot(state),
+    configureCombat(hooks) { combat = hooks; },
     activate() { if (state.active) return teleport(); select(); },
     dismiss() { const changed = state.aiming || state.active; cancelAim(); dismissOrb(state); if (changed) notify(); },
     setEnabled(value) { enabled = value; if (!value) cancelAim(); },
@@ -101,7 +105,9 @@ export function createOrbControls(camera, canvas, boat, onStatus, onTeleport, on
       if (!active) finishGesture();
       if (active) {
         const wasFlying = state.active, wasCooling = state.cooldown > 0;
+        if (wasFlying && combat) previousPosition.copy(state.position);
         stepOrb(state, seconds, flowers);
+        if (wasFlying) combat?.segment(previousPosition, state.position);
         state.boatSignal = senseLotuses(boat.position, flowers);
         if (state.active !== wasFlying || (state.cooldown > 0) !== wasCooling) notify();
       }

@@ -209,3 +209,15 @@
 @media(max-height:520px){.viewer:fullscreen .tutorial-banner{top:10px;left:150px;width:320px;padding:8px}.viewer:fullscreen .tutorial-banner p{font-size:9px;margin:4px 0}.viewer:fullscreen:has(.tutorial-banner) .character-controls{top:148px;left:150px}}
 .character-travel-actions{display:flex;gap:4px}.character-travel-actions button{font-size:10px}
 @media(max-width:760px){.character-controls:has([aria-pressed]) small{display:none}}
+.combat-bar{position:absolute;z-index:5;bottom:18px;left:18px;width:min(305px,calc(100% - 36px));box-sizing:border-box;padding:8px;color:#dbf8ef;background:#102c38f2;border:1px solid #8bd5dc66;border-radius:9px;font-size:11px}
+.combat-bar button,.combat-bar select{border:1px solid #8bd5dc66;border-radius:5px;background:#123442;color:inherit;font:inherit;padding:5px;cursor:pointer}
+.combat-bar button:disabled{opacity:.5;cursor:default}
+.combat-bar button[aria-pressed=true]{outline:2px solid #b8a6ff}
+.combat-bar summary{cursor:pointer;margin-top:6px}
+.combat-bar details[open]{max-height:min(42vh,330px);overflow:auto}
+.combat-resources,.combat-slots,.combat-config-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:5px}
+.combat-resources{justify-content:space-between}
+.combat-bar kbd{color:#b8a6ff}
+.combat-bar small{display:block}
+@media(max-width:1050px){.combat-bar{bottom:160px}}
+@media(max-width:520px){.combat-bar{bottom:175px;left:10px;width:min(260px,calc(100% - 20px))}}

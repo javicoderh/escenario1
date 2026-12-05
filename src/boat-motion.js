@@ -99,7 +99,8 @@ export function moveBoatWithCollisions(state, delta, lotuses = []) {
   return collided;
 }
 
-export function stepBoat(state, input, dt, speed = BOAT_SPEED, lotuses = []) {
+export function stepBoat(state, input, dt, speed = BOAT_SPEED, lotuses = [],
+  { velocityResponse = 6, turnResponse = 5, facing = null } = {}) {
   if (!(dt > 0)) return;
   state.blocked = false;
   const direction = new THREE.Vector3(input.x, 0, input.z);
@@ -112,7 +113,7 @@ export function stepBoat(state, input, dt, speed = BOAT_SPEED, lotuses = []) {
   let desiredSpeed = speed;
   if (state.destination) desiredSpeed = Math.min(speed, state.position.distanceTo(state.destination) * 2.5);
   const targetVelocity = direction.multiplyScalar(desiredSpeed);
-  state.velocity.lerp(targetVelocity, 1 - Math.exp(-6 * dt));
+  state.velocity.lerp(targetVelocity, 1 - Math.exp(-velocityResponse * dt));
   const previous = state.position.clone();
   const delta = state.velocity.clone().multiplyScalar(dt);
   const arriving = state.destination && (delta.length() > state.position.distanceTo(state.destination)
@@ -127,10 +128,10 @@ export function stepBoat(state, input, dt, speed = BOAT_SPEED, lotuses = []) {
     const normal=new THREE.Vector3(state.position.x,0,state.position.z).normalize(),outward=state.velocity.dot(normal);
     if (outward > 0) state.velocity.addScaledVector(normal, -outward);
   }
-  if (state.velocity.lengthSq() > .001) {
-    const desired = Math.atan2(-state.velocity.x, -state.velocity.z);
+  if (facing !== null || state.velocity.lengthSq() > .001) {
+    const desired = facing ?? Math.atan2(-state.velocity.x, -state.velocity.z);
     const turn = Math.atan2(Math.sin(desired - state.heading), Math.cos(desired - state.heading));
-    state.heading += turn * (1 - Math.exp(-5 * dt));
+    state.heading += turn * (1 - Math.exp(-turnResponse * dt));
   }
   state.distance += previous.distanceTo(state.position);
 }

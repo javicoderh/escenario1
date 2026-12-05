@@ -1,232 +1,208 @@
 import * as THREE from 'three';
-import { createLivingLotus, addInkOutline, createLotusTextureCache } from './lotus.js';
-import { createElectricRibbon } from './electric-ribbon.js';
+import { createElfMesh } from './elf-mesh.js';
+import { JUMP_SPEED, SPRINT_SPEED } from './character-motion.js';
 
-export const WING_BODY_RATIO = 1.25;
 export const CHARACTER_HOVER_CLEARANCE = 1.1;
+const { clamp, damp, lerp, smoothstep } = THREE.MathUtils;
+const TAU = Math.PI*2;
 
-function featherGeometry(length, width, curve = .08) {
-  const positions=[],uvs=[],indices=[];
-  for(let i=0;i<=20;i++) {
-    const u=i/20, taper=Math.pow(Math.sin(Math.PI*u),.65)*(1-.28*u);
-    for(let j=0;j<=6;j++) {
-      const v=j/6, edge=(v-.5)*2;
-      positions.push(u*length,Math.sin(u*Math.PI)*curve+(1-edge*edge)*.022*taper,edge*width*taper + u*u*.055);
-      // Petal textures use cross-width U and root-to-tip V.
-      uvs.push(v,u);
-      if(i<20&&j<6){const k=i*7+j;indices.push(k,k+7,k+1,k+1,k+7,k+8);}
-    }
-  }
-  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-  geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geometry.setIndex(indices);geometry.computeVertexNormals();return geometry;
+function animateLeg(rig, side, phase, {stride, gait, flight, jump, pelvisDrop, shift, roll, beat,
+  support, forward, lateral, width, stagger, tuck, pace}) {
+  const contact=phase<support;
+  const u=contact?phase/support:(phase-support)/(1-support);
+  const sign=side==='R'?1:-1;
+  // During stance the ankle travels backwards at ground speed. Ease it
+  // forwards on the return stroke and solve the bent knee in the sagittal plane.
+  // Match ground speed at both ends of the swing so the boot rolls through
+  // toe-off and heel strike without a sudden reversal.
+  const swingZ=1-2*u*u*(3-2*u)+2*(1-support)/support*u*(1-u)*(1-2*u);
+  const stroke=contact?2*u-1:swingZ;
+  const z=sign*stagger+stride*stroke*forward;
+  const x=sign*width-shift-Math.min(stride,.21)*stroke*lateral;
+  const lift=contact?0:Math.sin(Math.PI*u)*(.075+stride*(.23+.165*pace))*(1+.28*Math.cos(Math.PI*u))*gait;
+  const thighLength=.404, shinLength=.424;
+  const hip=rig['Thigh'+side];
+  const height=thighLength+shinLength-.004-pelvisDrop-lift+hip.position.x*Math.sin(roll);
+  const planeHeight=Math.hypot(height,x);
+  const reach=clamp(Math.hypot(planeHeight,z),.4,thighLength+shinLength-.001);
+  const hipAngle=-Math.atan2(z,planeHeight)+Math.acos(clamp((thighLength**2+reach**2-shinLength**2)/(2*thighLength*reach),-1,1));
+  const kneeAngle=Math.acos(clamp((reach**2-thighLength**2-shinLength**2)/(2*thighLength*shinLength),-1,1));
+  const shin=rig['Shin'+side], foot=rig['Foot'+side];
+  // A planted foot compensates for the hips shifting over the supporting leg.
+  // In the air, the boot follows the hip and knee slightly later in the stroke.
+  const trailingPhase=beat-.50+sign*.53;
+  const trail=.06*Math.sin(beat*.43+sign);
+  hip.rotation.x=lerp(hipAngle,.04+sign*.10+.097*Math.sin(trailingPhase)+trail,flight)+jump*(.10+tuck*(.47+sign*.15));
+  hip.rotation.z=lerp(Math.atan2(x,height)-roll,sign*(.046+.027*Math.sin(trailingPhase-.3)),flight);
+  shin.rotation.x=lerp(-kneeAngle,-.45-sign*.12-.13*Math.sin(trailingPhase-.60)-trail,flight)-jump*(.12+.72*tuck);
+  const toeRoll=contact ? .12*Math.max(0,1-u*4)-.22*smoothstep(u,.65,1) :
+    lerp(-.22,.12,smoothstep(u,.1,.92));
+  foot.rotation.x=lerp(-hipAngle+kneeAngle+toeRoll*gait*forward,-.24-.085*Math.sin(trailingPhase-1.05),flight)-jump*(.13+.15*tuck);
+  foot.rotation.z=lerp(-roll-hip.rotation.z,.035*Math.sin(trailingPhase-.8),flight);
 }
 
-// A periodic stroke drives shoulders, wrists and delayed feathers in simulation time.
-export function wingPose(time, speed=0) {
-  const phase=time*3.6;
-  return {stroke:Math.sin(phase)+.18*Math.sin(phase*2),wrist:Math.sin(phase-.65),tip:Math.sin(phase-1.05),glide:THREE.MathUtils.clamp(speed/12,0,1)};
-}
-
-export function createCharacter(renderer, textureCache) {
-  const ownsCache=!textureCache;
-  textureCache ||= createLotusTextureCache();
-  const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  function silk(variant,{petal=false,bright=false}={}) {
-    const {map,bumpMap}=textureCache.get('moon',variant,anisotropy);
-    const material=addInkOutline(new THREE.MeshPhysicalMaterial({
-      map,bumpMap,bumpScale:petal?.022:.009,color:'#ffffff',roughness:.53,metalness:0,
-      sheen:.65,sheenRoughness:.7,sheenColor:'#f6c9ff',
-      emissive:'#aa80c9',emissiveMap:map,emissiveIntensity:petal?.24:.10,
-      side:petal?THREE.DoubleSide:THREE.FrontSide,
-    }),'moon',variant,{petalEdges:petal,veins:petal});
-    material.userData.characterSilk=true;material.userData.bright=bright;
-    return material;
+export function createCharacter(renderer) {
+  const texture=renderer ? new THREE.TextureLoader().load(new URL('./assets/elf-atlas.jpg',import.meta.url).href) : null;
+  if(texture) {
+    texture.colorSpace=THREE.SRGBColorSpace;
+    texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   }
-  const group=new THREE.Group();group.name='Náyade — tigre lunar alado';
-  group.userData={entityId:'player',entityType:'character',wingBodyRatio:WING_BODY_RATIO};
-  const body=new THREE.Group();body.name='Anatomía del tigre';group.add(body);
-  const fur=silk(2);
-  const compileSilk=fur.onBeforeCompile;
-  fur.onBeforeCompile=shader=>{
-    compileSilk(shader);
-    shader.vertexShader='attribute vec3 furCoord; varying vec3 vFur;\n'+shader.vertexShader;
-    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFur=furCoord;');
-    shader.fragmentShader='varying vec3 vFur;\n'+shader.fragmentShader;
-    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-      float band = abs(sin(vFur.z*21.0 + vFur.y*6.0 + sin(vFur.y*14.0 + vFur.z*5.0)*0.8 + sin(vFur.x*16.0)*0.35));
-      float aa=max(fwidth(band),0.015);
-      float stripe = (1.0-smoothstep(0.24-aa,0.24+aa,band))*smoothstep(0.07,0.23,abs(vFur.x));
-      diffuseColor.rgb=mix(diffuseColor.rgb,lotusInk,stripe*.90);
-      float edgeGlint=(1.0-smoothstep(.018,.045+aa,abs(band-.30)))*smoothstep(.12,.22,abs(vFur.x));
-      diffuseColor.rgb+=lotusGlint*edgeGlint*.07;`);
-  };
-  fur.customProgramCacheKey=()=> 'lotus-silk-tiger-ink-v1';
-  const ivory=silk(5,{bright:true});
-  const charcoal=new THREE.MeshStandardMaterial({color:'#231c35',roughness:.53});
-  const pink=silk(3);
-  const silver=silk(4,{bright:true});
-  const eyeMaterial=new THREE.MeshStandardMaterial({color:'#80b9ca',emissive:'#60cadd',emissiveIntensity:.55,roughness:.18});
-  const whiskerMaterial=new THREE.LineBasicMaterial({color:'#bacedd',transparent:true,opacity:.65});
-  function ellipsoid(parent,position,scale,material=fur,patternOffset=position) {
-    const geometry=new THREE.SphereGeometry(1,28,20);geometry.scale(...scale);
-    const p=geometry.attributes.position,coords=[];
-    for(let i=0;i<p.count;i++)coords.push(p.getX(i)+patternOffset[0],p.getY(i)+patternOffset[1],p.getZ(i)+patternOffset[2]);
-    geometry.setAttribute('furCoord',new THREE.Float32BufferAttribute(coords,3));
-    const uv=geometry.attributes.uv;
-    for(let i=0;i<uv.count;i++)uv.setY(i,material.userData.bright?.82+uv.getY(i)*.15:THREE.MathUtils.clamp(.3+coords[i*3+1]*.39,.25,.87));
-    const mesh=new THREE.Mesh(geometry,material);mesh.position.set(...position);parent.add(mesh);return mesh;
-  }
-  function tube(parent,points,radius,material) {
-    const geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),24,radius,6,false);
-    const mesh=new THREE.Mesh(geometry,material);parent.add(mesh);return mesh;
-  }
-  // Ribcage, tucked abdomen and powerful shoulder/hip masses form one silhouette.
-  const profile=new THREE.CatmullRomCurve3([
-    new THREE.Vector3(.015,.025,1.0),new THREE.Vector3(.18,.23,.97),new THREE.Vector3(.27,.31,.88),
-    new THREE.Vector3(.27,.28,.82),new THREE.Vector3(.22,.22,.81),new THREE.Vector3(.26,.26,.79),
-    new THREE.Vector3(.21,.21,.79),new THREE.Vector3(.005,.01,.80)]);
-  const skin=[],skinIndices=[],skinUV=[];
-  for(let ring=0;ring<=64;ring++){
-    const u=ring/64,p=profile.getPoint(u),z=-.73+u*1.43;
-    for(let j=0;j<=36;j++){
-      const a=j/36*Math.PI*2;skin.push(Math.sin(a)*p.x,p.z+Math.cos(a)*p.y,z);
-      skinUV.push(j/36,.3+(p.z+Math.cos(a)*p.y)*.39);
-      if(ring<64&&j<36){const k=ring*37+j;skinIndices.push(k,k+37,k+1,k+1,k+37,k+38);}
-    }
-  }
-  const skinGeometry=new THREE.BufferGeometry();skinGeometry.setAttribute('position',new THREE.Float32BufferAttribute(skin,3));
-  skinGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(skinUV,2));
-  skinGeometry.setAttribute('furCoord',new THREE.Float32BufferAttribute(skin,3));skinGeometry.setIndex(skinIndices);skinGeometry.computeVertexNormals();body.add(new THREE.Mesh(skinGeometry,fur));
-  const head=new THREE.Group();head.position.set(0,1.06,-.75);body.add(head);
-  ellipsoid(head,[0,0,0],[.205,.20,.235],fur,[0,1.06,-.75]);
-  ellipsoid(head,[0,-.12,-.19],[.135,.075,.15],ivory);
-  for(const sign of [-1,1]) {
-    ellipsoid(head,[sign*.073,-.065,-.205],[.083,.062,.11],ivory);
-    const eye=ellipsoid(head,[sign*.142,.04,-.165],[.044,.022,.026],eyeMaterial);eye.rotation.z=-sign*.22;
-    ellipsoid(head,[sign*.142,.04,-.19],[.006,.019,.007],charcoal);
-    const brow=ellipsoid(head,[sign*.147,.072,-.143],[.076,.024,.049],fur,[sign*.152,1.15,-.90]);brow.rotation.z=-sign*.2;
-    const ear=new THREE.Group();ear.position.set(sign*.175,.145,.025);ear.rotation.z=-sign*.32;head.add(ear);
-    ellipsoid(ear,[0,.03,0],[.068,.073,.045],fur,[sign*.22,1.3,-.70]);
-    ellipsoid(ear,[0,.035,-.036],[.044,.047,.013],pink);
-    const fang=new THREE.Mesh(new THREE.ConeGeometry(.027,.14,12),ivory);fang.rotation.z=Math.PI;fang.position.set(sign*.12,-.16,-.225);head.add(fang);
-    const cheek=ellipsoid(head,[sign*.178,-.055,.015],[.075,.11,.13],fur,[sign*.2,1.,-.72]);cheek.rotation.z=sign*.35;
-    for(let i=0;i<3;i++) {
-      const points=[new THREE.Vector3(sign*.11,-.09,-.285),new THREE.Vector3(sign*.26,-.08+i*.026,-.30),new THREE.Vector3(sign*.39,-.12+i*.045,-.27)];
-      head.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),whiskerMaterial));
-    }
-  }
-  ellipsoid(head,[0,-.035,-.306],[.058,.036,.025],charcoal);
-  tube(head,[[0,-.055,-.32],[0,-.11,-.305],[.07,-.13,-.28]],.006,charcoal);
-  tube(head,[[0,-.11,-.305],[-.07,-.13,-.28]],.006,charcoal);
-  const legs=[];
-  for(const rear of [false,true])for(const sign of [-1,1]) {
-    const z=rear?.41:-.42;
-    const hip=new THREE.Group();hip.position.set(sign*.205,.76,z);body.add(hip);
-    ellipsoid(hip,[0,-.10,0],[rear?.145:.12,.25,.16],fur,[sign*.205,.62,z]);
-    const knee=new THREE.Group();knee.position.set(0,-.33,rear?.09:0);hip.add(knee);
-    ellipsoid(knee,[0,-.13,0],[.075,.20,.078],fur,[sign*.205,.29,z]);
-    const paw=new THREE.Group();paw.position.set(0,-.28,-.04);knee.add(paw);
-    ellipsoid(paw,[0,0,-.015],[.085,.068,.12],ivory);
-    for(let toe=0;toe<3;toe++)ellipsoid(paw,[(toe-1)*.048,-.025,-.09],[.032,.038,.048],ivory);
-    legs.push({hip,knee,paw,rear,sign});
-  }
-  body.updateMatrixWorld(true);
-  const bodyBounds=new THREE.Box3().setFromObject(body),bodyLength=bodyBounds.max.z-bodyBounds.min.z;
-  const tailRoot=new THREE.Group();tailRoot.position.set(0,.83,.58);body.add(tailRoot);
-  const tailGeometry=new THREE.BufferGeometry(),tailVertices=new Float32Array(33*13*3),tailCoords=[],tailIndices=[],tailUV=[];
-  for(let i=0;i<=32;i++)for(let j=0;j<=12;j++){
-    tailCoords.push(.2,.75,.6+i/32);
-    tailUV.push(j/12,.45+i/32*.32);
-    if(i<32&&j<12){const k=i*13+j;tailIndices.push(k,k+1,k+13,k+1,k+14,k+13);}
-  }
-  tailGeometry.setAttribute('position',new THREE.BufferAttribute(tailVertices,3).setUsage(THREE.DynamicDrawUsage));
-  tailGeometry.setAttribute('furCoord',new THREE.Float32BufferAttribute(tailCoords,3));tailGeometry.setIndex(tailIndices);
-  tailGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(tailUV,2));
-  const tailMesh=new THREE.Mesh(tailGeometry,fur);tailMesh.frustumCulled=false;tailRoot.add(tailMesh);
-  const wingMaterial=silk(1,{petal:true});
-  const wingRig=new THREE.Group();wingRig.name='Alas articuladas · 1:1,25';body.add(wingRig);
-  const wings=[];
-  for(const sign of [-1,1]) {
-    const mirror=new THREE.Group();mirror.scale.x=sign;wingRig.add(mirror);
-    const shoulder=new THREE.Group();shoulder.position.set(.19,.97,-.25);mirror.add(shoulder);
-    ellipsoid(shoulder,[.22,0,.025],[.27,.065,.15],ivory);
-    const elbow=new THREE.Group();elbow.position.set(.40,0,.02);shoulder.add(elbow);
-    ellipsoid(elbow,[.20,0,.02],[.25,.045,.11],ivory);
-    const wrist=new THREE.Group();wrist.position.set(.37,0,-.01);elbow.add(wrist);
-    const feathers=[];
-    for(let i=0;i<10;i++) {
-      const pivot=new THREE.Group();pivot.position.set(.02*i,0,.065*i);pivot.rotation.y=.20-i*.16;wrist.add(pivot);
-      pivot.add(new THREE.Mesh(featherGeometry(.65+Math.sin(i/10*Math.PI)*.20,.10,.055),wingMaterial));
-      feathers.push({pivot,base:pivot.rotation.y,index:i,primary:true});
-    }
-    for(let i=0;i<9;i++) {
-      const pivot=new THREE.Group();pivot.position.set(.07*i,-.01,.06);pivot.rotation.y=-1.35;shoulder.add(pivot);
-      pivot.add(new THREE.Mesh(featherGeometry(.55+i*.02,.08,.04),wingMaterial));
-      feathers.push({pivot,base:pivot.rotation.y,index:i,primary:false});
-    }
-    for(let layer=0;layer<2;layer++)for(let i=0;i<9;i++) {
-      const feather=new THREE.Mesh(featherGeometry(.22+layer*.055,.05,.03),wingMaterial);
-      feather.position.set(.055*i,.035+layer*.017,.035+layer*.08);feather.rotation.y=-.88;shoulder.add(feather);
-    }
-    tube(shoulder,[[0,.04,0],[.22,.06,-.08],[.42,.03,-.05]],.013,silver);
-    wings.push({shoulder,elbow,wrist,feathers});
-  }
-  wingRig.updateMatrixWorld(true);
-  const wingBounds=new THREE.Box3().setFromObject(wingRig);
-  const wingScale=bodyLength*WING_BODY_RATIO/(wingBounds.max.x-wingBounds.min.x);
-  wingRig.scale.setScalar(wingScale);wingRig.position.y=.97*(1-wingScale);
-  group.userData.bodyLength=bodyLength;group.userData.wingSpan=bodyLength*WING_BODY_RATIO;
-  const back=new THREE.Group();back.position.set(0,1.075,.03);body.add(back);
-  const lotus=createLivingLotus('moon',renderer,1,{detail:'medium',pointLight:false,powerControlled:true,textureCache});
-  lotus.group.scale.setScalar(.10);back.add(lotus.group);
-  const lightning=createElectricRibbon(4,16,{width:.005,halo:.024});body.add(lightning.group);
-  const points=Array.from({length:17},()=>new THREE.Vector3());
-  let blend=null,lastTime=null,lastHeading=0,bank=0;
+  const {mesh,rig}=createElfMesh(texture);
+  rig.ThighL.rotation.order=rig.ThighR.rotation.order='ZXY';
+  const group=new THREE.Group();
+  group.name='Náyade — elfa alada';
+  group.userData={entityId:'player',entityType:'character'};
+  group.add(mesh);
+  const restY=rig.Hips.position.y;
+  const stowedBow=new THREE.Vector3(-.04,-.07,.23);
+  const stowedRotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,-.55));
+  const gripTransform=new THREE.Matrix4(), chestInverse=new THREE.Matrix4();
+  const gripPosition=new THREE.Vector3();
+  const readyRotation=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2);
+  const nockRest=rig.BowNock.position.x;
+  const reach=new THREE.Vector3(), pole=new THREE.Vector3(), elbowDir=new THREE.Vector3(), handDir=new THREE.Vector3();
+  const rotations=new THREE.Quaternion(), inverseArm=new THREE.Quaternion();
+  const vertical=new THREE.Vector3(0,1,0);
+  const upperRest=rig.ForearmR.position.clone().normalize(), lowerRest=rig.HandR.position.clone().normalize();
+  const upperLength=rig.ForearmR.position.length(), lowerLength=rig.HandR.position.length();
+  rig.Bow.position.copy(stowedBow);
+  rig.Bow.quaternion.copy(stowedRotation);
+  let draw=0;
+  let time=null, lastHeading=null, flight=0, jump=0, gait=0, phase=0, beat=0, bank=0, wingSpread=0;
+  let athletic=0, wasJumping=false, landingTime=1;
   return {group,
-    update(t,{seated=false,speed=0,heading=0,grounded=false,running=false}={}) {
-      const dt=lastTime===null?0:Math.max(0,Math.min(.1,t-lastTime));lastTime=t;
-      const target=seated||grounded?0:1;
-      blend=blend===null?target:THREE.MathUtils.damp(blend,target,5,dt);
-      const pose=wingPose(t,speed),amplitude=.56-pose.glide*.16;
-      const turn=Math.atan2(Math.sin(heading-lastHeading),Math.cos(heading-lastHeading));lastHeading=heading;
-      const desiredBank=dt>0?THREE.MathUtils.clamp(turn/dt*.11,-.16,.16):bank;
-      bank=THREE.MathUtils.damp(bank,desiredBank,3,dt);
-      body.position.y=THREE.MathUtils.lerp(seated?-.33:0,.025*Math.sin(t*3.6-1),blend);
-      body.rotation.x=blend*(-.035-pose.glide*.055+Math.sin(t*3.6)*.012);body.rotation.z=blend*bank;
-      head.rotation.x=-body.rotation.x*.6;head.rotation.y=Math.sin(t*.48)*.035;
-      for(const {hip,knee,paw,rear,sign} of legs) {
-        hip.rotation.x=THREE.MathUtils.lerp(rear?-1.2:-.2,rear?.35:-.24,blend);
-        knee.rotation.x=THREE.MathUtils.lerp(rear?1.8:-1.65,rear?-.85:-.55,blend);
-        paw.rotation.x=THREE.MathUtils.lerp(.15,.24,blend);
-        if(grounded&&!seated){const gait=Math.sin(t*(running?11:7)+(rear?Math.PI:0)+(sign>0?Math.PI:0))*Math.min(speed/5,.65);hip.rotation.x=gait;knee.rotation.x=Math.max(0,-gait)*.65;paw.rotation.x=-gait*.25;}
+    update(t,{seated=false,speed=0,velocity=null,heading=0,grounded=false,jumping=false,verticalSpeed=0,attacking=false,
+      shooting=false,tension=0,recoil=0}={}) {
+      const first=time===null, dt=first?0:clamp(t-time,0,.1);
+      if(!first && dt===0)return;
+      time=t;
+      const drawTarget=Number((attacking&&!seated)||shooting);
+      draw=first?drawTarget:clamp(draw+Math.sign(drawTarget-draw)*Math.min(Math.abs(drawTarget-draw),dt*3),0,1);
+      const stance=smoothstep(draw,0,1);
+      const airborne=!(grounded||seated||jumping);
+      const gaitTarget=grounded&&!seated?smoothstep(speed,.02,1.0):0;
+      flight=first?Number(airborne):damp(flight,Number(airborne),6,dt);
+      jump=first?Number(jumping):damp(jump,Number(jumping),12,dt);
+      const groundPose=Number(!seated && (grounded || jumping));
+      athletic=first?groundPose:damp(athletic,groundPose,10,dt);
+      landingTime=grounded&&wasJumping ? 0 : landingTime+dt;
+      wasJumping=jumping;
+      const landingPhase=Math.min(1,landingTime/.29);
+      const compression=Math.sin(Math.PI*landingPhase)*(1-landingPhase)*.14;
+      const tuck=jumping ? 1-smoothstep(Math.abs(verticalSpeed),0,JUMP_SPEED) : 0;
+      gait=first?gaitTarget:damp(gait,gaitTarget,10,dt);
+      const spreadTarget=airborne ? 1 : Math.max(.35*jump,(1-.22*stance)*gaitTarget);
+      wingSpread=first?spreadTarget:damp(wingSpread,spreadTarget,6,dt);
+      const pace=smoothstep(speed,2.7,SPRINT_SPEED);
+      const cadence=1.06+.77*smoothstep(speed,.12,2.7)+1.30*pace;
+      phase=(phase+dt*cadence*gait)%1;
+      const glide=clamp(speed/14,0,1);
+      beat+=dt*(4.4-glide*.8+.29*Math.sin(.85*t)+.16*Math.sin(1.41*t));
+      const turn=lastHeading===null?0:Math.atan2(Math.sin(heading-lastHeading),Math.cos(heading-lastHeading));
+      bank=damp(bank,dt?clamp(turn/dt*.1,-.26,.26):0,5,dt);
+      lastHeading=heading;
+      const support=lerp(.55,.44,pace);
+      const stride=Math.min(.408+.045*pace,speed*support/(2*cadence))*gait;
+      // Express actual travel in the archer's frame, including sideways and reverse steps.
+      const sin=Math.sin(heading), cos=Math.cos(heading);
+      const moving=velocity && speed>.015;
+      const forward=moving ? -(sin*velocity.x+cos*velocity.z)/speed : 1;
+      const lateral=moving ? (cos*velocity.x-sin*velocity.z)/speed : 0;
+      const hipYaw=-.52*lateral*stance*gait;
+      const idle=(1-gait)*(1-flight)*(1-jump);
+      const breath=Math.sin(1.62*t+.21*Math.sin(.50*t));
+      const weightShift=Math.sin(.84*t+.38*Math.sin(.31*t));
+      const stepSway=Math.sin(TAU*phase)*gait;
+      const shift=.015*weightShift*idle+.029*stepSway;
+      const roll=.019*weightShift*idle+.037*stepSway;
+      // Lower the hips slightly at full extension so the longer step reaches the ground.
+      const stepExtension=.018*smoothstep(stride,.28,.36)*Math.cos(TAU*phase)**2;
+      const pelvisDrop=(.016+.026*gait)*(1-flight)+athletic*(.060+.023*stance)*(1-.88*jump)
+        +compression+.018*Math.cos(TAU*phase*2)*gait+.0055*breath*idle+stepExtension;
+      // A downstroke lifts the body with a short delay. A slower drift changes
+      // the altitude between strokes, independently of the controller and camera.
+      const lift=-Math.sin(beat-.55)*(.058+.013*Math.sin(.97*t));
+      const drift=.052*Math.sin(1.19*t+.57*Math.sin(.39*t))+.019*Math.sin(.71*t+1.2);
+      rig.Hips.position.x=shift;
+      rig.Hips.position.y=restY-pelvisDrop+flight*(lift+drift)*(1-.30*glide);
+      const pelvisTurn=Math.cos(TAU*phase-.22)*gait;
+      rig.Hips.rotation.set(-flight*(.10+.12*clamp(speed/10,0,1))-.024*gait,hipYaw+pelvisTurn*.082,roll+bank*flight);
+      rig.Spine.rotation.set(-.018*breath-athletic*.06-gait*(.045+.085*pace)*forward-compression*.65,
+        0,-.68*roll-.065*lateral*gait);
+      rig.Chest.rotation.y=-hipYaw-pelvisTurn*.12+idle*.024*weightShift-.17*tension+.07*recoil;
+      rig.Head.rotation.set(-rig.Hips.rotation.x*.62,.032*Math.sin(t*.71),-rig.Hips.rotation.z*.5);
+      const legs={stride,gait,flight,jump,pelvisDrop,shift,roll,beat,support,tuck,pace,
+        forward:Math.cos(hipYaw)*forward-Math.sin(hipYaw)*lateral,
+        lateral:Math.cos(hipYaw)*lateral+Math.sin(hipYaw)*forward,
+        width:athletic*(.043+.040*stance),stagger:athletic*(.018+.055*stance)};
+      for(const [side,sign] of [['R',1],['L',-1]]) {
+        const legPhase=(phase+(side==='L'?.5:0))%1;
+        animateLeg(rig,side,legPhase,legs);
+        const swing=Math.cos(TAU*legPhase)*gait*forward;
+        const followingSwing=Math.cos(TAU*legPhase-.44)*gait;
+        const bow=side==='L';
+        const arm=rig['UpperArm'+side], elbow=rig['Forearm'+side], wrist=rig['Hand'+side];
+        const follow=beat+sign*.29;
+        const relax=idle*(.041*breath+sign*.028*weightShift);
+        arm.rotation.set(-(.36+.33*pace)*swing+.04*Math.sin(TAU*legPhase)*gait+relax+flight*(-.14+.095*Math.sin(follow)),
+          sign*(.042*followingSwing+.036*idle*weightShift+.060*flight*Math.sin(follow-.5)),
+          sign*(.045-.30*gait+.026*breath*idle+.03*followingSwing+jump*(.16+.20*tuck)+flight*(.15+.068*Math.sin(follow-.34))));
+        elbow.rotation.x=.12+(.34+.58*pace)*gait+Math.max(0,-followingSwing)*.24+jump*(.12+.22*tuck)
+          +idle*(.04-.032*breath)+flight*(.10+.087*Math.sin(follow-.78));
+        wrist.rotation.set(.06-.12*gait+.065*followingSwing
+          +.024*idle*Math.sin(1.62*t-.5)+.054*flight*Math.sin(follow-1.15),
+          sign*(.032*idle*weightShift+.047*flight*Math.sin(follow-.87)),
+          sign*(.025*followingSwing+.029*flight*Math.sin(follow-1.2)));
+        arm.rotation.x=lerp(arm.rotation.x,bow?1.32+.12*tension-.13*recoil:1.04,stance);
+        arm.rotation.z=lerp(arm.rotation.z,bow?-.12:-.42,stance);
+        if(bow&&stance>0)arm.quaternion.premultiply(rotations.setFromAxisAngle(vertical,-1.10*stance));
+        elbow.rotation.x=lerp(elbow.rotation.x,bow?.13:1.42,stance);
+        wrist.rotation.x=lerp(wrist.rotation.x,bow?-1.50:-.35,stance);
+        // Carry the open wings slightly aft on foot. Only flight adds a powered stroke.
+        rig['WingArm'+side].rotation.order='YZX';
+        rig['WingArm'+side].rotation.set(lerp(.04,-.20,wingSpread)-flight*(.20+.42*clamp(speed/10,0,1)),
+          -sign*(lerp(1.09,.22,wingSpread)+flight*(-.12+.08*Math.sin(beat-.5))),
+          sign*(lerp(-1.06,.09,wingSpread)+flight*.46*Math.sin(beat)
+            +.037*gait*Math.sin(TAU*legPhase-.48)));
+        rig['WingWrist'+side].rotation.set(0,-sign*(lerp(.44,.06,wingSpread)+flight*(-.06+.11*Math.sin(beat-.65))),
+          sign*(lerp(-.18,0,wingSpread)+flight*.16*Math.sin(beat-.65)));
+        rig['WingFingers'+side].rotation.set(.055*flight*Math.cos(beat),
+          -sign*(lerp(.24,0,wingSpread)+flight*.14*Math.sin(beat-1.12)),sign*.11*flight*Math.sin(beat-1.12));
+        rig['Skirt'+side].rotation.x=-.07+.35*rig['Thigh'+side].rotation.x-.15*flight;
+        rig['Skirt'+side].rotation.z=.42*rig['Thigh'+side].rotation.z*athletic;
       }
-      tailRoot.rotation.x=THREE.MathUtils.lerp(.55,-.15,blend);
-      for(let i=0;i<=32;i++)for(let j=0;j<=12;j++){
-        const u=i/32,a=j/12*Math.PI*2,r=.046*(1-.85*u),index=(i*13+j)*3;
-        tailVertices[index]=Math.sin(t*1.4-u*2.2)*.13*u+Math.cos(a)*r;
-        tailVertices[index+1]=-.08*u+Math.sin(t*.9-u*2)*.12*u+Math.sin(a)*r;
-        tailVertices[index+2]=u;
+      for (const [i,joint] of [rig.BraidBase,rig.BraidMiddle,rig.BraidEnd].entries()) {
+        joint.rotation.x=-.018-.085*flight+.033*Math.sin(beat-.55*i)*flight;
+        joint.rotation.z=.023*Math.sin(t*2.1-i*.54)+gait*.045*Math.cos(TAU*phase-i*.47)-bank*.24;
       }
-      tailGeometry.attributes.position.needsUpdate=true;tailGeometry.computeVertexNormals();
-      for(const {shoulder,elbow,wrist,feathers} of wings) {
-        shoulder.rotation.z=blend*(.13+pose.stroke*amplitude);
-        shoulder.rotation.y=THREE.MathUtils.lerp(-1.20,-.06+pose.wrist*.05,blend);
-        elbow.rotation.y=THREE.MathUtils.lerp(2.25,.12+pose.wrist*.16,blend);elbow.rotation.z=blend*pose.wrist*.14;
-        wrist.rotation.y=THREE.MathUtils.lerp(-.9,-.08+pose.tip*.20,blend);wrist.rotation.z=blend*pose.tip*.19;
-        for(const {pivot,base,index,primary} of feathers) {
-          pivot.rotation.y=base+blend*Math.sin(t*3.6-1.05-index*.07)*.035;
-          pivot.rotation.z=blend*Math.sin(t*3.6-1.15-index*.09)*(primary?.13:.055);
-        }
+      rig.HandL.updateWorldMatrix(true,false);
+      chestInverse.copy(rig.Chest.matrixWorld).invert();
+      gripTransform.multiplyMatrices(chestInverse,rig.HandL.matrixWorld);
+      gripPosition.setFromMatrixPosition(gripTransform);
+      rig.Bow.position.copy(stowedBow).lerp(gripPosition,stance);
+      rig.Bow.quaternion.copy(stowedRotation).slerp(readyRotation,stance);
+      rig.BowNock.position.x=nockRest-.25*tension;
+      if(stance>.001){
+        // Bring the drawing hand to the string, with the right elbow pointing out.
+        rig.BowNock.getWorldPosition(reach);
+        rig.Chest.worldToLocal(reach).sub(rig.UpperArmR.position);
+        reach.z+=recoil*.09;
+        const distance=clamp(reach.length(),.02,upperLength+lowerLength-.001);
+        reach.normalize();
+        pole.set(1,.15,.52).addScaledVector(reach,-reach.dot(pole)).normalize();
+        const along=(distance**2+upperLength**2-lowerLength**2)/(2*distance);
+        elbowDir.copy(reach).multiplyScalar(along).addScaledVector(pole,Math.sqrt(Math.max(0,upperLength**2-along**2)));
+        handDir.copy(reach).multiplyScalar(distance).sub(elbowDir).normalize();
+        rotations.setFromUnitVectors(upperRest,elbowDir.normalize());
+        rig.UpperArmR.quaternion.slerp(rotations,stance);
+        inverseArm.copy(rig.UpperArmR.quaternion).invert();
+        rotations.setFromUnitVectors(lowerRest,handDir.applyQuaternion(inverseArm));
+        rig.ForearmR.quaternion.slerp(rotations,stance);
       }
-      lotus.setSaturation(1);lotus.update(t,.82,1);
-      for(let arc=0;arc<4;arc++) {
-        const angle=arc*Math.PI/2;
-        for(let i=0;i<17;i++) {const u=i/16,r=.08+u*.22;points[i].set(Math.cos(angle)*r+Math.sin(t*14+i*2.4)*.015*Math.sin(u*Math.PI),1.1+Math.sin(u*Math.PI)*.13,.03+Math.sin(angle)*r);}
-        lightning.setPath(arc,points);
-      }
-      lightning.update(t,.6,1);
     },
-    getLinkPosition(target){return back.localToWorld(target.set(0,.08,0));},
-    dispose(){lotus.dispose();if(ownsCache)textureCache.dispose();},
+    getLinkPosition(target) { return rig.HandL.localToWorld(target.set(0,0,-.018)); },
+    getNockPosition(target) { return rig.BowNock.getWorldPosition(target); },
+    getHeadPosition(target) { return rig.Head.getWorldPosition(target); },
+    dispose() { mesh.skeleton.dispose(); texture?.dispose(); },
   };
 }
