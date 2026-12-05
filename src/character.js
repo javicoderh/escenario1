@@ -68,7 +68,7 @@ export function createCharacter(renderer) {
   rig.Bow.position.copy(stowedBow);
   rig.Bow.quaternion.copy(stowedRotation);
   let draw=0;
-  let time=null, lastHeading=null, flight=0, jump=0, gait=0, phase=0, beat=0, bank=0, wingSpread=0;
+  let time=null, lastHeading=null, flight=0, jump=0, gait=0, phase=0, beat=0, bank=0;
   let athletic=0, wasJumping=false, landingTime=1;
   return {group,
     update(t,{seated=false,speed=0,velocity=null,heading=0,grounded=false,jumping=false,verticalSpeed=0,attacking=false,
@@ -91,13 +91,15 @@ export function createCharacter(renderer) {
       const compression=Math.sin(Math.PI*landingPhase)*(1-landingPhase)*.14;
       const tuck=jumping ? 1-smoothstep(Math.abs(verticalSpeed),0,JUMP_SPEED) : 0;
       gait=first?gaitTarget:damp(gait,gaitTarget,10,dt);
-      const spreadTarget=airborne ? 1 : Math.max(.35*jump,(1-.22*stance)*gaitTarget);
-      wingSpread=first?spreadTarget:damp(wingSpread,spreadTarget,6,dt);
       const pace=smoothstep(speed,2.7,SPRINT_SPEED);
       const cadence=1.06+.77*smoothstep(speed,.12,2.7)+1.30*pace;
       phase=(phase+dt*cadence*gait)%1;
       const glide=clamp(speed/14,0,1);
-      beat+=dt*(4.4-glide*.8+.29*Math.sin(.85*t)+.16*Math.sin(1.41*t));
+      const wingTempo=lerp(2.15+.65*gait+.7*jump,4.4-glide*.8,flight);
+      beat+=dt*(wingTempo+.29*Math.sin(.85*t)+.16*Math.sin(1.41*t));
+      const wingStroke=lerp(.26+.085*gait+.16*jump,.64-.055*glide,flight);
+      const downstroke=Math.sin(beat)+.10*Math.sin(2*beat-.3);
+      const wristBeat=Math.sin(beat-.68), tipBeat=Math.sin(beat-1.22);
       const turn=lastHeading===null?0:Math.atan2(Math.sin(heading-lastHeading),Math.cos(heading-lastHeading));
       bank=damp(bank,dt?clamp(turn/dt*.1,-.26,.26):0,5,dt);
       lastHeading=heading;
@@ -146,28 +148,28 @@ export function createCharacter(renderer) {
         const relax=idle*(.041*breath+sign*.028*weightShift);
         arm.rotation.set(-(.36+.33*pace)*swing+.04*Math.sin(TAU*legPhase)*gait+relax+flight*(-.14+.095*Math.sin(follow)),
           sign*(.042*followingSwing+.036*idle*weightShift+.060*flight*Math.sin(follow-.5)),
-          sign*(.045-.30*gait+.026*breath*idle+.03*followingSwing+jump*(.16+.20*tuck)+flight*(.15+.068*Math.sin(follow-.34))));
+          sign*(.22-.30*gait+.026*breath*idle+.03*followingSwing+jump*(.16+.20*tuck)+flight*(.15+.068*Math.sin(follow-.34))));
         elbow.rotation.x=.12+(.34+.58*pace)*gait+Math.max(0,-followingSwing)*.24+jump*(.12+.22*tuck)
           +idle*(.04-.032*breath)+flight*(.10+.087*Math.sin(follow-.78));
         wrist.rotation.set(.06-.12*gait+.065*followingSwing
           +.024*idle*Math.sin(1.62*t-.5)+.054*flight*Math.sin(follow-1.15),
           sign*(.032*idle*weightShift+.047*flight*Math.sin(follow-.87)),
           sign*(.025*followingSwing+.029*flight*Math.sin(follow-1.2)));
+        if(side==='R')wrist.rotation.z+=Math.PI/5;
         arm.rotation.x=lerp(arm.rotation.x,bow?1.32+.12*tension-.13*recoil:1.04,stance);
         arm.rotation.z=lerp(arm.rotation.z,bow?-.12:-.42,stance);
         if(bow&&stance>0)arm.quaternion.premultiply(rotations.setFromAxisAngle(vertical,-1.10*stance));
         elbow.rotation.x=lerp(elbow.rotation.x,bow?.13:1.42,stance);
         wrist.rotation.x=lerp(wrist.rotation.x,bow?-1.50:-.35,stance);
-        // Carry the open wings slightly aft on foot. Only flight adds a powered stroke.
-        rig['WingArm'+side].rotation.order='YZX';
-        rig['WingArm'+side].rotation.set(lerp(.04,-.20,wingSpread)-flight*(.20+.42*clamp(speed/10,0,1)),
-          -sign*(lerp(1.09,.22,wingSpread)+flight*(-.12+.08*Math.sin(beat-.5))),
-          sign*(lerp(-1.06,.09,wingSpread)+flight*.46*Math.sin(beat)
-            +.037*gait*Math.sin(TAU*legPhase-.48)));
-        rig['WingWrist'+side].rotation.set(0,-sign*(lerp(.44,.06,wingSpread)+flight*(-.06+.11*Math.sin(beat-.65))),
-          sign*(lerp(-.18,0,wingSpread)+flight*.16*Math.sin(beat-.65)));
-        rig['WingFingers'+side].rotation.set(.055*flight*Math.cos(beat),
-          -sign*(lerp(.24,0,wingSpread)+flight*.14*Math.sin(beat-1.12)),sign*.11*flight*Math.sin(beat-1.12));
+        // The open shoulder leads each stroke. The wrist and trailing tips
+        // reverse in sequence, so the membrane flexes through the turn.
+        rig['WingArm'+side].rotation.set(-.14-flight*(.16+.30*glide),
+          -sign*(.16+.14*wingStroke*Math.cos(beat-.35)),
+          sign*(.11+wingStroke*downstroke+.025*gait*Math.sin(TAU*legPhase-.48)));
+        rig['WingWrist'+side].rotation.set(.08*wingStroke*Math.cos(beat-.68),
+          -sign*(.055+.20*wingStroke*wristBeat),sign*.32*wingStroke*wristBeat);
+        rig['WingFingers'+side].rotation.set(.13*wingStroke*Math.cos(beat-1.22),
+          -sign*.22*wingStroke*tipBeat,sign*.24*wingStroke*tipBeat);
         rig['Skirt'+side].rotation.x=-.07+.35*rig['Thigh'+side].rotation.x-.15*flight;
         rig['Skirt'+side].rotation.z=.42*rig['Thigh'+side].rotation.z*athletic;
       }

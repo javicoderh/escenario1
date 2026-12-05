@@ -187,31 +187,6 @@ export function createElfMesh(texture) {
         [713,727],[717,732],[720,738],[726,733],[727,729]][i]);
   }
 
-  // The rear view has an uninterrupted braid, the front has an unobscured
-  // wing on the viewer's left. Use that wing's paint for both sides.
-  for(const sign of [-1,1]) {
-    const side=sign===1?'R':'L', mx=x=>256+sign*(x-256);
-    const root=bone('WingArm'+side,chest,mx(237),101,13);
-    const wrist=bone('WingWrist'+side,root,mx(169),34,17);
-    const digits=bone('WingFingers'+side,wrist,mx(105),109,24);
-    const wingSkin = (x,y) => {
-      const outer = Math.max((156-x)/87,(y-111)/156);
-      if(x>176)return [root,wrist,1-smooth(x,177,225)];
-      return [wrist,digits,smooth(outer,.12,.98)];
-    };
-    tessellateRelief(contours.wing,6,16,(x,y,back,edgeDistance)=>{
-      const span=(235-x)/220;
-      const depth=15+span*23+(y-100)*.13+7*Math.sin(span*Math.PI);
-      // Slightly inflate the leather between its radial flight fingers.
-      const angle=Math.atan2(y-32,169-x);
-      const rib=Math.cos(angle*10.7)**8;
-      const thickness=Math.min(edgeDistance*.52,1.3+rib*2.6);
-      const id=positions.length/3;
-      vertex(mx(x),y,depth+(back?1:-1)*thickness,x,y,...wingSkin(x,y));
-      return id;
-    },quad);
-  }
-
   // Use the isolated profile of the bow. Its depth, bevels and string turn
   // on their own joint so the bow can move between the back and the hand.
   const grip=bone('Bow',chest,331,179,-13);
@@ -237,6 +212,38 @@ export function createElfMesh(texture) {
       [201,x+3,1,1,12+i]],rigid(quiver),front);
   }
 
+  // Keep the painted atlas coordinates while enlarging the wings about their
+  // shoulder sockets. The wrist and finger pivots follow the same transform.
+  const wingStart=indices.length, wingScale=1.15;
+  for(const sign of [-1,1]) {
+    const side=sign===1?'R':'L';
+    const wx=x=>256+sign*(237-256+(x-237)*wingScale);
+    const wy=y=>101+(y-101)*wingScale, wz=z=>13+(z-13)*wingScale;
+    const root=bone('WingArm'+side,chest,wx(237),wy(101),wz(13));
+    const wrist=bone('WingWrist'+side,root,wx(169),wy(34),wz(17));
+    const digits=bone('WingFingers'+side,wrist,wx(105),wy(109),wz(24));
+    root.rotation.order='YZX';
+    const wingSkin=(x,y)=>{
+      if(x>176)return [root,wrist,1-smooth(x,177,225)];
+      return [wrist,digits,smooth(Math.max((156-x)/87,(y-111)/156),.12,.98)];
+    };
+    // The two long fingers curve from the wrist to the painted scallops.
+    // Raise their ridges and let the thinner leather billow between them.
+    tessellateRelief(contours.wing,6,16,(x,y,back,edgeDistance)=>{
+      const span=(235-x)/220;
+      const outer=THREE.MathUtils.clamp((y-32)/265,0,1);
+      const inner=THREE.MathUtils.clamp((y-32)/165,0,1);
+      const outerX=mix(169,74,outer)-37*Math.sin(Math.PI*outer);
+      const innerX=mix(169,146,inner)-18*Math.sin(Math.PI*inner);
+      const rib=smooth(y,32,60)*Math.exp(-Math.min((x-outerX)**2,(x-innerX)**2)/48);
+      const camber=5*(1-rib)*smooth(edgeDistance,0,26);
+      const depth=15+span*23+(y-100)*.13+7*Math.sin(span*Math.PI)+camber;
+      const thickness=Math.min(edgeDistance*.52,1.3+rib*3.6);
+      const id=positions.length/3;
+      vertex(wx(x),wy(y),wz(depth+(back?1:-1)*thickness),x,y,...wingSkin(x,y));
+      return id;
+    },sign===1?quad:(a,b,c,d)=>quad(d,c,b,a));
+  }
   const geometry=new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
   geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
@@ -244,6 +251,8 @@ export function createElfMesh(texture) {
   geometry.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(joints,4));
   geometry.setAttribute('skinWeight',new THREE.Float32BufferAttribute(weights,4));
   geometry.setIndex(indices);
+  geometry.addGroup(0,wingStart,0);
+  geometry.addGroup(wingStart,indices.length-wingStart,1);
   geometry.computeVertexNormals();
   const material=new THREE.MeshStandardMaterial({map:texture,roughness:.8,
     side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:texture,emissiveIntensity:.22});
@@ -255,11 +264,14 @@ export function createElfMesh(texture) {
       'vec4 elfPaint=mix(texture2D(map,vMapUv),texture2D(map,vProfile.xy),vProfile.z); diffuseColor*=elfPaint;');
     shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=elfPaint.rgb;');
   };
-  const mesh=new THREE.SkinnedMesh(geometry,material);
+  // Reuse the painted scales and veins as fine relief under the scene lights.
+  const wingMaterial=new THREE.MeshStandardMaterial({map:texture,bumpMap:texture,bumpScale:.009,
+    roughness:.66,side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:texture,emissiveIntensity:.22});
+  const mesh=new THREE.SkinnedMesh(geometry,[material,wingMaterial]);
   mesh.name='Náyade · arquera alada';
   mesh.add(hips);
   mesh.bind(new THREE.Skeleton(bones));
-  // Wings change the static bounds considerably when folding and banking.
-  mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.98,0),1.65);
+  // Include the raised wingtips during the upstroke and bank.
+  mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.08,0),1.8);
   return {mesh,rig};
 }

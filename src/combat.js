@@ -1,9 +1,19 @@
 import { readInventory, readHunt } from './ruby-hunt.js';
 
 export const SKILLS = {
-  orb: { name: 'Orbe ilusorio', cost: 12 },
-  heal: { name: 'Recuperación', cost: 18, cooldown: 8 },
+  orb: { name: 'Orbe ilusorio', cost: 12, power: (rank, int) => 10 + int + 8 * rank },
+  heal: { name: 'Recuperación', cost: 18, cooldown: 8, power: (rank, int) => 20 + int + 10 * rank },
 };
+export const MAX_SKILL_RANK = 5;
+export const LEVEL_GAIN = { str: 2, agi: 3, int: 2, points: 1, attributePoints: 2 };
+export const ATTRIBUTES = { str: 'Fuerza', agi: 'Agilidad', int: 'Inteligencia' };
+
+export function experienceProgress(xp) {
+  const level = Math.floor(Math.sqrt(xp / 100)) + 1;
+  const start = 100 * (level - 1) ** 2;
+  const next = 100 * level ** 2;
+  return { level, earned: xp - start, required: next - start, remaining: next - xp };
+}
 
 export const ITEMS = {
   ring: { name: 'Anillo de seda', rarity: 'Común', agi: 3, range: 2 },
@@ -14,18 +24,27 @@ const SAVE_KEY = 'flamming-lottus-combat-v1';
 
 export function createCombat(save = {}) {
   const xp = Number.isSafeInteger(save.xp) && save.xp >= 0 ? save.xp : 0;
-  const level = Math.floor(Math.sqrt(xp / 100)) + 1;
+  const { level } = experienceProgress(xp);
   const equipment = Object.hasOwn(ITEMS, save.equipment) ? save.equipment : '';
   const ranks = { orb: 1, heal: 1 };
-  let points = level - 1;
+  let points = (level - 1) * LEVEL_GAIN.points;
   for (const id of Object.keys(ranks)) {
     const rank = save.ranks?.[id];
-    if (Number.isInteger(rank) && rank >= 1 && rank <= 5 && rank - 1 <= points) {
+    if (Number.isInteger(rank) && rank >= 1 && rank <= MAX_SKILL_RANK && rank - 1 <= points) {
       ranks[id] = rank;
       points -= rank - 1;
     }
   }
-  const state = { xp, level, equipment: Object.hasOwn(ITEMS, equipment) ? equipment : '', ranks, points, cooldown: 0, attackTimer: 0, engaged: 0 };
+  const allocations = { str: 0, agi: 0, int: 0 };
+  let attributePoints = (level - 1) * LEVEL_GAIN.attributePoints;
+  for (const id of Object.keys(allocations)) {
+    const spent = save.allocations?.[id];
+    if (Number.isSafeInteger(spent) && spent > 0 && spent <= attributePoints) {
+      allocations[id] = spent;
+      attributePoints -= spent;
+    }
+  }
+  const state = { xp, level, equipment, ranks, points, allocations, attributePoints, cooldown: 0, attackTimer: 0, engaged: 0 };
   const stats = combatStats(state);
   return { ...state, hp: stats.maxHp, mana: stats.maxMana,
     inventory: readInventory(save.inventory), hunt: readHunt(save.hunt, Date.now()/1000) };
@@ -36,8 +55,8 @@ export function readCombat() {
   catch { return createCombat(); }
 }
 
-export function saveCombat({ xp, equipment, ranks, inventory, hunt }) {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ xp, equipment, ranks, inventory, hunt })); }
+export function saveCombat({ xp, equipment, ranks, allocations, inventory, hunt }) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ xp, equipment, ranks, allocations, inventory, hunt })); }
   catch {}
 }
 
@@ -53,9 +72,9 @@ export function consumeApple(state) {
 export function combatStats(state, vessel = false) {
   const item = ITEMS[state.equipment] ?? {};
   const growth = state.level - 1;
-  const str = 8 + growth * 2 + (item.str ?? 0);
-  const agi = 12 + growth * 3 + (item.agi ?? 0);
-  const int = 9 + growth * 2 + (item.int ?? 0);
+  const str = 8 + growth * LEVEL_GAIN.str + (state.allocations?.str ?? 0) + (item.str ?? 0);
+  const agi = 12 + growth * LEVEL_GAIN.agi + (state.allocations?.agi ?? 0) + (item.agi ?? 0);
+  const int = 9 + growth * LEVEL_GAIN.int + (state.allocations?.int ?? 0) + (item.int ?? 0);
   return { str, agi, int, maxHp: 60 + str * 5, maxMana: 25 + int * 4,
     hpRegen: .6 + str * .08, manaRegen: 1 + int * .1,
     damage: ((vessel ? 12 : 6) + Math.max(str, agi, int)) * (item.damageMultiplier ?? 1),
@@ -65,10 +84,27 @@ export function combatStats(state, vessel = false) {
 export function grantCombatXp(state, xp) {
   if (!Number.isSafeInteger(xp) || xp <= 0 || !Number.isSafeInteger(state.xp + xp)) return;
   state.xp += xp;
-  const level = Math.floor(Math.sqrt(state.xp / 100)) + 1;
-  state.points += level - state.level;
+  const { level } = experienceProgress(state.xp);
+  state.points += (level - state.level) * LEVEL_GAIN.points;
+  state.attributePoints += (level - state.level) * LEVEL_GAIN.attributePoints;
   state.level = level;
   saveCombat(state);
+}
+
+export function allocateAttribute(state, id) {
+  if (!Object.hasOwn(ATTRIBUTES, id) || state.attributePoints < 1) return false;
+  state.allocations[id]++;
+  state.attributePoints--;
+  saveCombat(state);
+  return true;
+}
+
+export function upgradeCombatSkill(state, id) {
+  if (!Object.hasOwn(SKILLS, id) || state.points < 1 || state.ranks[id] >= MAX_SKILL_RANK) return false;
+  state.ranks[id]++;
+  state.points--;
+  saveCombat(state);
+  return true;
 }
 
 export function applyDamage(target, amount, type) {

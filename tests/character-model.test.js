@@ -138,7 +138,7 @@ test('resting keeps the boots planted; successive hover strokes move the limbs a
   } finally {elf.dispose();disposeMeshes(elf.group);}
 });
 
-test('walking alternates the supporting foot, flight opens the wings and pause freezes the pose',()=>{
+test('walking alternates the supporting foot and pause freezes the whole pose',()=>{
   const elf=createCharacter();
   try {
     const skin=elf.group.children[0];
@@ -150,8 +150,7 @@ test('walking alternates the supporting foot, flight opens the wings and pause f
     };
     const bounds=()=>{skin.computeBoundingBox();return skin.boundingBox.clone();};
     advance(60,{seated:true});
-    const folded=bounds();
-    assert.ok(Math.abs(folded.min.y)<.04);
+    assert.ok(Math.abs(bounds().min.y)<.04);
     for(const running of [false,true]){
       const differences=[],ankleZ=[];
       for(let i=0;i<65;i++){
@@ -161,15 +160,10 @@ test('walking alternates the supporting foot, flight opens the wings and pause f
       }
       assert.ok(Math.max(...differences)>.06 && Math.min(...differences)<-.06);
       if(!running)assert.ok(Math.max(...ankleZ)-Math.min(...ankleZ)>.65);
-      const walking=bounds();
-      assert.ok(walking.max.x-walking.min.x>(folded.max.x-folded.min.x)*1.4);
     }
     advance(90,{grounded:true,speed:0});
-    assert.ok(Math.abs(bounds().max.x-folded.max.x)<.04);
     advance(120,{speed:5});
-    const open=bounds();
-    assert.ok(open.max.x-open.min.x>(folded.max.x-folded.min.x)*1.4);
-    assert.ok(open.min.y+CHARACTER_HOVER_CLEARANCE>.5);
+    assert.ok(bounds().min.y+CHARACTER_HOVER_CLEARANCE>.5);
     const wingAngle=bone('WingWristR').rotation.z;
     advance(18,{speed:5,heading:.2});
     assert.notEqual(bone('WingWristR').rotation.z,wingAngle);
@@ -180,6 +174,36 @@ test('walking alternates the supporting foot, flight opens the wings and pause f
     skin.updateMatrixWorld(true);
     assert.deepEqual(pose(),previous);
     advance(150,{seated:true});
-    assert.ok(Math.abs(bounds().max.x-folded.max.x)<.04);
+    assert.ok(Math.abs(bounds().min.y)<.04);
   } finally {elf.dispose();disposeMeshes(elf.group);}
+});
+
+test('both wings stay spread and beat on deck, on land and in the air',()=>{
+  const elf=createCharacter(), skin=elf.group.children[0];
+  const {position,skinIndex}=skin.geometry.attributes;
+  const wings=skin.skeleton.bones.map(b=>b.name.startsWith('Wing'));
+  // Follow points on the membrane itself, including both sides of the body.
+  const samples=[];
+  for(let i=0;i<position.count;i+=9)if(wings[skinIndex.getX(i)])samples.push(i);
+  const point=new THREE.Vector3(), bounds=new THREE.Box3();
+  const shoulder=skin.skeleton.getBoneByName('WingArmR');
+  let frame=0;
+  try{
+    for(const state of [{seated:true},{grounded:true},{grounded:true,speed:6.2},
+      {grounded:true,attacking:true,tension:1},{jumping:true},{speed:5},{seated:true}]){
+      let low=Infinity,high=-Infinity;
+      for(let i=0;i<240;i++){
+        elf.update(++frame/60,state);
+        if(i%4)continue;
+        skin.updateMatrixWorld(true);
+        bounds.makeEmpty();
+        for(const index of samples)bounds.expandByPoint(skin.getVertexPosition(index,point));
+        assert.ok(bounds.min.x<-.65 && bounds.max.x>.65,'each wing extends past its shoulder');
+        assert.ok(bounds.min.y>0,'wingtips clear the ground or deck');
+        if(i>60){low=Math.min(low,shoulder.rotation.z);high=Math.max(high,shoulder.rotation.z);}
+      }
+      const flying=!(state.grounded || state.seated || state.jumping);
+      assert.ok(high-low>(flying?1.1:.45),'sustained stroke at rest and a broader stroke in flight');
+    }
+  }finally{elf.dispose();disposeMeshes(elf.group);}
 });

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { ITEMS, SKILLS } from './combat.js';
-import { SWORD_VALUE } from './ruby-hunt.js';
+import { Backpack, Crosshair, GitBranch, Leaf, Plus, Sword, Timer } from 'lucide-react';
+import { ATTRIBUTES, SKILLS, experienceProgress } from './combat.js';
+import { CharacterSheet } from './CharacterSheet.jsx';
+import { OrbIcon } from './OrbHUD.jsx';
 
 const STORAGE_KEY = 'flamming-lottus-skill-bar-v1';
 const KEYS = '1234567890BGJKLNOPUVXYZ'.split('');
@@ -8,100 +10,121 @@ const defaults = [
   { key: '1', skill: 'orb' }, { key: '2', skill: 'heal' },
   { key: '3', skill: '' }, { key: '4', skill: '' },
 ];
+const shortNames = { str: 'FUE', agi: 'AGI', int: 'INT' };
 
 function readSlots() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved?.length === defaults.length && new Set(saved.map(slot => slot.key)).size === defaults.length &&
+    if (Array.isArray(saved) && saved.length === defaults.length &&
+      new Set(saved.map(slot => slot.key)).size === defaults.length &&
       saved.every(({ key, skill }) => KEYS.includes(key) && (skill === '' || Object.hasOwn(SKILLS, skill)))) return saved;
   } catch {}
   return defaults;
 }
 
-export function CombatBar({ combat, orb, sceneRef, disabled }) {
+function VitalBar({ name, value, max, regen, kind }) {
+  return <div className={'hero-vital ' + kind} role="meter" aria-label={name}
+    aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} title={name + ' · +' + regen.toFixed(1) + ' por segundo'}>
+    <i style={{width: (value / max * 100) + '%'}}/>
+    <span>{name}</span><b>{value} / {max}</b>
+  </div>;
+}
+
+export function CombatBar({ combat, orb, onFoot, sceneRef, sheet, onSheetChange, disabled, blocked }) {
   const [slots, setSlots] = useState(readSlots);
-  const [selectedSkill, selectSkill] = useState('');
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(slots)); } catch {}
   }, [slots]);
+  const alive = combat?.hp > 0;
   useEffect(() => {
-    if (disabled || !combat || combat.hp <= 0) return;
+    if (disabled || sheet || !alive) return;
     function onKey(event) {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
         event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
       const slot = slots.find(item => item.key === event.key.toUpperCase());
-      if (!slot?.skill) return;
-      event.preventDefault();
-      sceneRef.current?.useCombatSkill(slot.skill);
+      if (slot?.skill) {
+        event.preventDefault();
+        sceneRef.current?.useCombatSkill(slot.skill);
+      }
     }
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [slots, sceneRef, disabled, combat?.hp > 0]);
+  }, [slots, sceneRef, disabled, sheet, alive]);
   if (!combat) return null;
 
   function assign(index, skill) {
     if (skill !== '' && !Object.hasOwn(SKILLS, skill)) return;
     setSlots(previous => previous.map((slot, i) => i === index ? { ...slot, skill } :
       skill && slot.skill === skill ? { ...slot, skill: '' } : slot));
-    selectSkill('');
   }
-
-  return <section className="combat-bar" aria-label="Combate">
-    <div className="combat-resources">
-      <span><b>HP</b> {Math.ceil(combat.hp)}/{combat.maxHp}</span>
-      <span><b>Maná</b> {Math.floor(combat.mana)}/{combat.maxMana}</span>
-      <span>Niv. {combat.level}</span>
+  function changeKey(index, key) {
+    setSlots(previous => previous.map((slot, i) => i === index ? { ...slot, key } :
+      slot.key === key ? { ...slot, key: previous[index].key } : slot));
+  }
+  const xp = experienceProgress(combat.xp);
+  const xpText = 'Faltan ' + xp.remaining + ' XP para el nivel ' + (xp.level + 1);
+  const contextActions = !alive || combat.nearbyCorpse || combat.inventory.apples > 0 || combat.target;
+  return <section className="hero-hud" aria-label="Panel de Náyade">
+    {contextActions && !sheet && !blocked && <div className="hero-context">
+      {combat.target && <span>{combat.target.name} · {Math.ceil(combat.target.hp)} / {combat.target.maxHp} HP</span>}
+      {!alive && <button disabled={disabled} onClick={() => sceneRef.current?.recoverPlayer()}>Regresar al loto</button>}
+      {alive && combat.nearbyCorpse && <button disabled={disabled} onClick={() => sceneRef.current?.lootNearby()}>Saquear cuerpo</button>}
+      {alive && combat.inventory.apples > 0 && <button disabled={disabled || combat.hp >= combat.maxHp}
+        title="Recupera el 15 % de tu vida máxima" onClick={() => sceneRef.current?.eatApple()}>Comer manzana · {combat.inventory.apples}</button>}
+    </div>}
+    <div className="hero-console">
+      <div className="hero-identity">
+        <button type="button" className="hero-portrait" aria-label={'Experiencia de Náyade, nivel ' + xp.level}
+          aria-describedby="hero-xp-tip" onClick={event => event.currentTarget.focus()}>
+          <span className="hero-xp-ring" role="progressbar" aria-label="Experiencia del nivel"
+            aria-valuemin={0} aria-valuemax={xp.required} aria-valuenow={xp.earned} aria-valuetext={xpText}
+            style={{'--xp': (xp.earned / xp.required * 100) + '%'}}><i/></span>
+          <b>{xp.level}</b>
+          <span className="hero-xp-tip" role="tooltip" id="hero-xp-tip"><strong>{xpText}</strong>{xp.earned} / {xp.required} XP del nivel actual</span>
+        </button>
+        <div className="hero-vitals">
+          <span className="hero-role">{onFoot ? 'Arquera del loto' : 'A bordo del velero'}</span>
+          <h2>Náyade</h2>
+          <VitalBar name="Vida" value={Math.ceil(combat.hp)} max={combat.maxHp} regen={combat.hpRegen} kind="health"/>
+          <VitalBar name="Maná" value={Math.floor(combat.mana)} max={combat.maxMana} regen={combat.manaRegen} kind="mana"/>
+        </div>
+      </div>
+      <div className="hero-stats">
+        <div className="hero-primary">{Object.entries(ATTRIBUTES).map(([id, name]) =>
+          <span key={id} className={'stat-' + id} title={name} aria-label={name + ' ' + combat[id]}>{shortNames[id]} <b>{combat[id]}</b></span>)}</div>
+        <div className="hero-secondary">
+          <span title="Daño de ataque"><Sword/>{+combat.damage.toFixed(1)}</span>
+          <span title="Alcance de ataque"><Crosshair/>{combat.range} m</span>
+          <span title="Intervalo entre ataques"><Timer/>{combat.interval.toFixed(2)} s</span>
+        </div>
+        {combat.attributePoints > 0 && <button className="hero-allocate" disabled={blocked} onClick={() => onSheetChange('attributes')}>
+          <Plus size={12}/> Asignar atributos · {combat.attributePoints}</button>}
+      </div>
+      <div className="hero-slots" aria-label="Atajos de habilidades">
+        {slots.map(({ key, skill }, index) => {
+          const jump = skill === 'orb' && orb?.active;
+          const label = jump ? 'Salto etéreo' : SKILLS[skill]?.name;
+          const cooldown = skill === 'heal' ? combat.cooldown : skill === 'orb' ? orb?.cooldown : 0;
+          return <button key={index} className={'hero-slot ' + (skill || 'empty')} type="button"
+            aria-label={label ? key + ' · ' + label : 'Configurar ranura ' + (index + 1)}
+            title={label ? label + ' · ' + key + ' · Rango ' + combat.ranks[skill] : 'Asignar habilidad'}
+            disabled={skill ? disabled || !alive : blocked}
+            onClick={() => skill ? sceneRef.current?.useCombatSkill(skill) : onSheetChange('bindings')}>
+            <span className="slot-art"><kbd>{key}</kbd>
+              {skill === 'orb' ? <OrbIcon jaunt={jump}/> : skill === 'heal' ? <Leaf/> : <Plus/>}
+              {cooldown > 0 && <span className="slot-cooldown">{cooldown.toFixed(1)} s</span>}
+            </span>
+            <span className="slot-label">{label || 'Libre'}</span>
+          </button>;
+        })}
+      </div>
+      <div className="hero-commands">
+        <button className="hero-tree-button" disabled={blocked} onClick={() => onSheetChange('skills')}>
+          <GitBranch size={16}/><span>Árbol de habilidades</span><b aria-label={combat.points + ' puntos de habilidad disponibles'}>{combat.points}</b>
+        </button>
+        <button className="hero-bag" disabled={blocked} onClick={() => onSheetChange('inventory')}><Backpack size={14}/> Equipo y botín</button>
+      </div>
     </div>
-    {combat.hp <= 0 && <button disabled={disabled} onClick={() => sceneRef.current?.recoverPlayer()}>Regresar al loto</button>}
-    {combat.nearbyCorpse && combat.hp>0 && <button disabled={disabled}
-      onClick={()=>sceneRef.current?.lootNearby()}>Saquear cuerpo</button>}
-    {combat.target && <div className="combat-resources"><strong>{combat.target.name}</strong>
-      <span>{Math.ceil(combat.target.hp)}{combat.target.maxHp ? ' / '+combat.target.maxHp : ''} HP</span></div>}
-    {combat.inventory.apples>0 && <button disabled={disabled || combat.hp<=0 || combat.hp>=combat.maxHp}
-      title="Recupera el 15 % del HP máximo" onClick={()=>sceneRef.current?.eatApple()}>Comer manzana · {combat.inventory.apples}</button>}
-    <div className="combat-slots">
-      {slots.map(({ key, skill }, index) => {
-        const cooldown = skill === 'heal' ? combat.cooldown : skill === 'orb' ? orb?.cooldown : 0;
-        const activeOrb = skill === 'orb' && orb?.active;
-        return <button key={index} type="button"
-          disabled={disabled || combat.hp <= 0}
-          onDragOver={event => event.preventDefault()}
-          onDrop={event => { event.preventDefault(); assign(index, event.dataTransfer.getData('application/x-lotus-skill')); }}
-          onClick={() => selectedSkill ? assign(index, selectedSkill) : skill && sceneRef.current?.useCombatSkill(skill)}>
-          <kbd>{key}</kbd> {activeOrb ? 'Salto etéreo' : SKILLS[skill]?.name ?? 'Vacía'}
-          {cooldown > 0 && <small>{cooldown.toFixed(1)} s</small>}
-        </button>;
-      })}
-    </div>
-    <details>
-      <summary>Habilidades y equipo</summary>
-      <p><b>Botín</b> · {combat.inventory.gp} GP · Manzanas ×{combat.inventory.apples} · Espadas gastadas ×{combat.inventory.swords}</p>
-      {combat.inventory.swords>0 && <button disabled={disabled || combat.hp<=0}
-        onClick={()=>sceneRef.current?.sellSword()}>Vender espada gastada · {SWORD_VALUE} GP</button>}
-      <p>STR {combat.str} · AGI {combat.agi} · INT {combat.int}<br/>
-        Daño {combat.damage.toFixed(1)} · Alcance {combat.range} m · Intervalo {combat.interval.toFixed(2)} s<br/>
-        Regen. {combat.hpRegen.toFixed(1)} HP/s · {combat.manaRegen.toFixed(1)} maná/s<br/>
-        XP {combat.xp}/{100 * combat.level ** 2} · Puntos {combat.points}</p>
-      <label>Equipo <select value={combat.equipment} disabled={disabled || combat.engaged > 0 || combat.hp <= 0}
-        onChange={event => sceneRef.current?.equipCombatItem(event.target.value)}>
-        <option value="">Sin accesorio</option>
-        {Object.entries(ITEMS).map(([id, item]) => <option key={id} value={id}>{item.name} · {item.rarity}</option>)}
-      </select></label>
-      <p>Arrastra una habilidad a una ranura o selecciónala y pulsa la ranura.</p>
-      {Object.entries(SKILLS).map(([id, skill]) => <div key={id} className="combat-config-row">
-        <button type="button" draggable aria-pressed={selectedSkill === id}
-          onDragStart={event => event.dataTransfer.setData('application/x-lotus-skill', id)}
-          onClick={() => selectSkill(selectedSkill === id ? '' : id)}>{skill.name} · Nv. {combat.ranks[id]} · {skill.cost} maná</button>
-        <button disabled={disabled || !combat.points || combat.ranks[id] >= 5} aria-label={`Mejorar ${skill.name}`}
-          onClick={() => sceneRef.current?.upgradeCombatSkill(id)}>+</button>
-      </div>)}
-      {slots.map(({ key, skill }, index) => <div className="combat-config-row" key={index}>
-        <label>Ranura {index + 1} <select value={key} onChange={event => {
-          const nextKey = event.target.value;
-          setSlots(previous => previous.map((slot, i) => i === index ? { ...slot, key: nextKey } : slot.key === nextKey ? { ...slot, key } : slot));
-        }}>{KEYS.map(value => <option key={value}>{value}</option>)}</select></label>
-        {skill && <button onClick={() => assign(index, '')}>Quitar {SKILLS[skill].name}</button>}
-      </div>)}
-    </details>
+    {sheet && <CharacterSheet {...{combat, slots, sceneRef, assign, changeKey}} keys={KEYS} page={sheet} onPage={onSheetChange} />}
   </section>;
 }

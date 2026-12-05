@@ -32,7 +32,7 @@ import { createCharacter, CHARACTER_HOVER_CLEARANCE } from './character.js';
 import {createIsland} from './island-visual.js';
 import {ISLAND,DOCK,groundHeight} from './island.js';
 import {readTutorial,advanceTutorial,tutorialTarget,TUTORIAL_KEY} from './tutorial.js';
-import {SKILLS, ITEMS, readCombat, saveCombat, combatStats, grantCombatXp, applyDamage, stepCombat, consumeApple} from './combat.js';
+import {SKILLS, ITEMS, readCombat, saveCombat, combatStats, grantCombatXp, upgradeCombatSkill, allocateAttribute, applyDamage, stepCombat, consumeApple} from './combat.js';
 import {createRubyEncounter} from './ruby-encounter.js';
 import {SWORD_VALUE} from './ruby-hunt.js';
 import {createDamageNumbers,createHealthBar} from './combat-visuals.js';
@@ -72,6 +72,9 @@ export function Garden(props) {
     function combatActive() {
       const o=options.current;
       return o.navigating&&o.playing&&!o.suspended&&!document.hidden&&!contextLost&&!sailing.state.transit;
+    }
+    function canManageCharacter() {
+      return combatActive() || (options.current.characterSheetOpen && !sailing.state.transit);
     }
     function orderAttack(event) {
       if (!combatActive() || combat.hp<=0) return false;
@@ -125,7 +128,7 @@ export function Garden(props) {
           orbSegment.closestPointToPoint(targetPosition,true,closestPoint);
           if (targetPosition.distanceTo(closestPoint)>(target.radius??1)) continue;
           orbHits.add(object);
-          hitTarget(object,10+combatStatsNow().int+8*combat.ranks.orb,'magic');
+          hitTarget(object,SKILLS.orb.power(combat.ranks.orb, combatStatsNow().int),'magic');
         }
       },
     });
@@ -278,7 +281,7 @@ export function Garden(props) {
       },
       eatApple() { if(combatActive())consumeApple(combat); },
       sellSword() {
-        if(!combatActive()||combat.hp<=0||!combat.inventory.swords)return;
+        if(!canManageCharacter()||combat.hp<=0||!combat.inventory.swords)return;
         combat.inventory.swords--;
         combat.inventory.gp+=SWORD_VALUE;
         saveCombat(combat);
@@ -294,16 +297,18 @@ export function Garden(props) {
         if (id==='orb') { sailing.activateOrb(); return true; }
         const stats=combatStatsNow(), skill=SKILLS.heal;
         if (combat.cooldown>0||combat.mana<skill.cost||combat.hp>=stats.maxHp) return false;
-        combat.hp=Math.min(stats.maxHp,combat.hp+20+combat.ranks.heal*10+stats.int);
+        combat.hp=Math.min(stats.maxHp,combat.hp+skill.power(combat.ranks.heal, stats.int));
         combat.mana-=skill.cost; combat.cooldown=skill.cooldown;
         return true;
       },
       upgradeCombatSkill(id) {
-        if (!combatActive()||!Object.hasOwn(SKILLS,id)||combat.points<1||combat.ranks[id]>=5) return;
-        combat.ranks[id]++; combat.points--; saveCombat(combat);
+        if (canManageCharacter()) return upgradeCombatSkill(combat,id);
+      },
+      allocateAttribute(id) {
+        if (canManageCharacter()) return allocateAttribute(combat,id);
       },
       equipCombatItem(id) {
-        if (!combatActive()||combat.engaged>0||combat.hp<=0||(id!==''&&!Object.hasOwn(ITEMS,id))) return;
+        if (!canManageCharacter()||combat.engaged>0||combat.hp<=0||(id!==''&&!Object.hasOwn(ITEMS,id))) return;
         combat.equipment=id;
         const stats=combatStatsNow();
         combat.hp=Math.min(combat.hp,stats.maxHp);
@@ -410,7 +415,7 @@ export function Garden(props) {
       }
       controls.enabled = !editing && !navigating && !o.suspended;
       flight.setEnabled(editing && !o.suspended);
-      sailing.setEnabled(navigating && !o.suspended, { preserveMovement: o.mapOpen });
+      sailing.setEnabled(navigating && !o.suspended, { preserveMovement: o.mapOpen || o.characterSheetOpen });
       if (!navigating) sailing.orb.dismiss();
       const desiredDetail = navigating || editing ? 'medium' : 'high';
       if (desiredDetail !== originDetail) {
@@ -590,7 +595,7 @@ export function Garden(props) {
         if (navigating) o.onBoatState({ x: boatState.position.x, y:boatState.position.y, levelY:layerY, z: boatState.position.z, heading: boatState.heading,
           tutorial,
           character:{active:onFoot,attacking:onFoot&&attacking,flying:sailing.character.flying,grounded:sailing.character.grounded,running:sailing.running,onLand:sailing.character.onLand,distanceToBoat:sailing.character.distanceToBoat,boat:{x:vesselState.position.x,y:vesselState.position.y,z:vesselState.position.z}},
-          combat:{...combat,hunt:undefined,...combatStatsNow(),ranks:{...combat.ranks},inventory:{...combat.inventory},
+          combat:{...combat,hunt:undefined,...combatStatsNow(),ranks:{...combat.ranks},allocations:{...combat.allocations},inventory:{...combat.inventory},
             nearbyCorpse:!!encounter.nearest&&onFoot,
             target:attackTarget?{name:attackTarget.name,hp:targets.get(attackTarget)?.hp,maxHp:targets.get(attackTarget)?.maxHp}:null},
           transition:boatState.transit?{from:boatState.transit.from.y,to:boatState.transit.to.y,progress:boatState.transit.elapsed/boatState.transit.duration}:null,

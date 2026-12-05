@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import { ORB_RANGE, ORB_COOLDOWN } from './illusory-orb.js';
 
-function SkillIcon({ jaunt = false }) {
+export function OrbIcon({ jaunt = false }) {
   const id = useId().replace(/:/g, '');
   return <svg viewBox="0 0 64 64" aria-hidden="true" className="orb-skill-icon">
     <defs>
@@ -49,7 +49,7 @@ export function OrbHUD({ boatState, sceneRef, playing, suspended }) {
     <div className="orb-actions" onPointerDown={event=>event.preventDefault()}>
       <div className="orb-slot">
         <button className={`orb-skill orb-cast ${orb.active ? 'orb-jaunt' : ''}`} aria-pressed={orb.aiming} aria-disabled={castDisabled} aria-label={actionLabel} aria-describedby="orb-cast-help" onClick={()=>{if(!castDisabled)sceneRef.current?.activateOrb();}}>
-          <span className="orb-skill-art"><SkillIcon jaunt={orb.active}/>{orb.cooldown > 0 && <span className="orb-cooldown-fill" style={{height:`${orb.cooldown / ORB_COOLDOWN * 100}%`}}/>}</span>
+          <span className="orb-skill-art"><OrbIcon jaunt={orb.active}/>{orb.cooldown > 0 && <span className="orb-cooldown-fill" style={{height:`${orb.cooldown / ORB_COOLDOWN * 100}%`}}/>}</span>
           <kbd>{orb.active ? 'R' : 'T'}</kbd>
           <span className="orb-action-name">{action}</span>
         </button>

@@ -8,7 +8,7 @@ export function SailingPanel({ boatState, boatSpeed, setBoatSpeed, sceneRef, nig
   const energy = boatState.energy || { charge: 0, connected: false, secondsRemaining: 0, distance: null };
   return <aside className="sailing-panel">
     <div className="eyebrow">{boatState.character?.active?'TU PERSONAJE':'TU VELERO'}</div><h2>{boatState.character?.active?'Náyade del loto':'Espíritu de seda'}</h2>
-    <p className="sailing-description">{boatState.character?.active?'Náyade, la arquera de alas carmesí, puede volar sobre el mar y explorar la isla a pie.':'Náyade descansa junto al loto con las alas plegadas. Pulsa I para anclar y emprender el vuelo.'}</p>
+    <p className="sailing-description">{boatState.character?.active?'Náyade, la arquera de alas carmesí, puede volar sobre el mar y explorar la isla a pie.':'Náyade descansa junto al loto con las alas desplegadas. Pulsa I para anclar y emprender el vuelo.'}</p>
     <p className="editor-hint">I · desembarcar / embarcar cerca del barco<br/>Espacio · saltar o dar impulso · F / C · subir / bajar volando<br/>WASD · mover · T / R · orbe ilusorio</p>
     <div className="sailing-compass"><span>N</span><div style={{ transform: `rotate(${-heading}deg)` }}>✧</div><b>{compass[Math.round(heading / 45) % 8]}</b><small>{Math.round(heading)}°</small></div>
     <div className="boat-coordinates"><div><span>POSICIÓN X</span><b>{boatState.x.toFixed(1)} <small>m</small></b></div><div><span>POSICIÓN Z</span><b>{boatState.z.toFixed(1)} <small>m</small></b></div><div><span>VELOCIDAD</span><b>{boatState.speed.toFixed(1)} <small>m/s</small></b></div><div><span>RECORRIDO</span><b>{boatState.distance.toFixed(0)} <small>m</small></b></div></div>
