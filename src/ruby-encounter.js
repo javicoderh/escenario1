@@ -65,13 +65,16 @@ export function createRubyEncounter(combat, register, damagePlayer, onCollect) {
     onCollect(contents);
     return true;
   }
-  function update(visible,active,dt,player){
+  function update(visible,active,dt,player,chooseTarget){
     group.visible=visible;
     if(active)time+=dt;
     const now=Date.now()/1000;
     for(const member of flock){
       const {slime,view}=member;
-      if(visible&&active)updateSlime(slime,combat.hunt,now,time,dt,player,damagePlayer);
+      if(visible&&active){
+        const victim=chooseTarget?chooseTarget(slime,player):player;
+        updateSlime(slime,combat.hunt,now,time,dt,victim,(amount,type,source)=>damagePlayer(amount,type,source,victim));
+      }
       const alive=visible&&slime.hp>0;
       if(alive&&!member.unregister)member.unregister=register(view.group,slime);
       if(!alive&&member.unregister){member.unregister();member.unregister=null;}

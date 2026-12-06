@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Backpack, Crosshair, GitBranch, Leaf, Plus, Sword, Timer } from 'lucide-react';
-import { ATTRIBUTES, SKILLS, experienceProgress } from './combat.js';
+import { Backpack, Crosshair, GitBranch, Leaf, PawPrint, Plus, Sword, Timer } from 'lucide-react';
+import { ATTRIBUTES, SKILLS, SLOT_SKILLS, experienceProgress } from './combat.js';
 import { CharacterSheet } from './CharacterSheet.jsx';
 import { OrbIcon } from './OrbHUD.jsx';
 
@@ -17,7 +17,7 @@ function readSlots() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (Array.isArray(saved) && saved.length === defaults.length &&
       new Set(saved.map(slot => slot.key)).size === defaults.length &&
-      saved.every(({ key, skill }) => KEYS.includes(key) && (skill === '' || Object.hasOwn(SKILLS, skill)))) return saved;
+      saved.every(({ key, skill }) => KEYS.includes(key) && (skill === '' || Object.hasOwn(SLOT_SKILLS, skill)))) return saved;
   } catch {}
   return defaults;
 }
@@ -53,7 +53,7 @@ export function CombatBar({ combat, orb, onFoot, sceneRef, sheet, onSheetChange,
   if (!combat) return null;
 
   function assign(index, skill) {
-    if (skill !== '' && !Object.hasOwn(SKILLS, skill)) return;
+    if (skill !== '' && !Object.hasOwn(SLOT_SKILLS, skill)) return;
     setSlots(previous => previous.map((slot, i) => i === index ? { ...slot, skill } :
       skill && slot.skill === skill ? { ...slot, skill: '' } : slot));
   }
@@ -109,9 +109,11 @@ export function CombatBar({ combat, orb, onFoot, sceneRef, sheet, onSheetChange,
             aria-label={label ? key + ' · ' + label : 'Configurar ranura ' + (index + 1)}
             title={label ? label + ' · ' + key + ' · Rango ' + combat.ranks[skill] : 'Asignar habilidad'}
             disabled={skill ? disabled || !alive : blocked}
-            onClick={() => skill ? sceneRef.current?.useCombatSkill(skill) : onSheetChange('bindings')}>
+            onClick={() => skill === 'companion' ? sceneRef.current?.toggleCompanionControl() :
+              skill ? sceneRef.current?.useCombatSkill(skill) : onSheetChange('bindings')}
+            onContextMenu={skill === 'companion' ? event=>{event.preventDefault();sceneRef.current?.toggleCompanionAuto();} : undefined}>
             <span className="slot-art"><kbd>{key}</kbd>
-              {skill === 'orb' ? <OrbIcon jaunt={jump}/> : skill === 'heal' ? <Leaf/> : <Plus/>}
+              {skill === 'orb' ? <OrbIcon jaunt={jump}/> : skill === 'heal' ? <Leaf/> : skill === 'companion' ? <PawPrint/> : <Plus/>}
               {cooldown > 0 && <span className="slot-cooldown">{cooldown.toFixed(1)} s</span>}
             </span>
             <span className="slot-label">{label || 'Libre'}</span>
@@ -119,6 +121,14 @@ export function CombatBar({ combat, orb, onFoot, sceneRef, sheet, onSheetChange,
         })}
       </div>
       <div className="hero-commands">
+        {combat.pet && <button type="button" className="hero-pet-auto" disabled={disabled || !alive}
+          aria-pressed={combat.pet.auto}
+          aria-label="Autoataque del lobo"
+          title={(combat.pet.auto?'Autoataque activo':'Autoataque desactivado')+' · Lobo N'+combat.pet.level+' · '+combat.pet.hp+'/'+Math.ceil(combat.pet.maxHp)+' HP · Tecla 2 para control manual'}
+          onClick={()=>sceneRef.current?.toggleCompanionAuto()}
+          onContextMenu={event=>{event.preventDefault();sceneRef.current?.toggleCompanionAuto();}}>
+          {combat.pet.auto?<Crosshair size={17}/>:<PawPrint size={17}/>}
+        </button>}
         <button className="hero-tree-button" disabled={blocked} onClick={() => onSheetChange('skills')}>
           <GitBranch size={16}/><span>Árbol de habilidades</span><b aria-label={combat.points + ' puntos de habilidad disponibles'}>{combat.points}</b>
         </button>

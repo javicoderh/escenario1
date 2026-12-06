@@ -214,7 +214,7 @@ export function createElfMesh(texture) {
 
   // Keep the painted atlas coordinates while enlarging the wings about their
   // shoulder sockets. The wrist and finger pivots follow the same transform.
-  const wingStart=indices.length, wingScale=1.15;
+  const wingStart=indices.length, wingScale=1.15, wingEdges=[];
   for(const sign of [-1,1]) {
     const side=sign===1?'R':'L';
     const wx=x=>256+sign*(237-256+(x-237)*wingScale);
@@ -222,6 +222,8 @@ export function createElfMesh(texture) {
     const root=bone('WingArm'+side,chest,wx(237),wy(101),wz(13));
     const wrist=bone('WingWrist'+side,root,wx(169),wy(34),wz(17));
     const digits=bone('WingFingers'+side,wrist,wx(105),wy(109),wz(24));
+    const edgePoint=(x,y,z)=>point(wx(x),wy(y),wz(z)).sub(origins[digits.userData.index]);
+    wingEdges.push({joint:digits,outer:edgePoint(14,222,54),inner:edgePoint(37,190,51)});
     root.rotation.order='YZX';
     const wingSkin=(x,y)=>{
       if(x>176)return [root,wrist,1-smooth(x,177,225)];
@@ -273,5 +275,5 @@ export function createElfMesh(texture) {
   mesh.bind(new THREE.Skeleton(bones));
   // Include the raised wingtips during the upstroke and bank.
   mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.08,0),1.8);
-  return {mesh,rig};
+  return {mesh,rig,wingEdges};
 }

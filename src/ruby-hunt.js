@@ -5,6 +5,8 @@ export const SLIME_COUNT = 18;
 export const RESPAWN_SECONDS = 40;
 export const CORPSE_SECONDS = 60;
 export const SLIME_HP = 36;
+export const SLIME_DAMAGE = 3;
+export const SLIME_XP = 12;
 export const SWORD_VALUE = 2;
 export const BITE_WINDUP = .34;
 export const BITE_RECOVERY = .18;
@@ -37,7 +39,7 @@ export function createRubySlimes(hunt) {
     const r = Math.sqrt((index + .5) / SLIME_COUNT) * (meadow.radius - 2);
     const homeX = meadow.x + Math.sin(phase) * r, homeZ = meadow.z + Math.cos(phase) * r;
     return { index, phase, homeX, homeZ, x: homeX, z: homeZ, y: terrainHeight(homeX, homeZ),
-      hp: hunt.respawns[index] ? 0 : SLIME_HP, maxHp: SLIME_HP, armor: 2, resistance: 0, xp: 12, radius: .93,
+      hp: hunt.respawns[index] ? 0 : SLIME_HP, maxHp: SLIME_HP, armor: 2, resistance: 0, xp: SLIME_XP, radius: .93,
       centerY: .72, heading: phase, alert: false, biteTimer: 1.1, biteWindup: 0, biteRecovery: 0, flash: 0 };
   });
 }
@@ -91,7 +93,7 @@ export function updateSlime(slime, hunt, now, time, dt, player, damagePlayer) {
     const aimX=player.x-slime.x, aimZ=player.z-slime.z;
     if (Math.hypot(aimX,aimZ)>.01) slime.heading=Math.atan2(aimX,aimZ);
     if (striking && slime.alert && Math.hypot(aimX,aimZ,player.y-slime.y)<2)
-      damagePlayer(3,'physical',slime);
+      damagePlayer(SLIME_DAMAGE,'physical',slime);
   }
 }
 

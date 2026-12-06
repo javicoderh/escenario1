@@ -1,13 +1,36 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { SUN_DIRECTION, MOON_DIRECTION } from './atmosphere.js';
 import { LOTUS_SCALE } from './lotus-scale.js';
 import { OCEAN_GLSL } from './ocean-waves.js';
 import { createOceanGeometry } from './ocean-geometry.js';
 
 export const WATER_LEVEL = 0;
 
-export function createPond(initialNight = false) {
+// A seamless height tile. RG encodes its slope and B the height of each ripple.
+function createRippleTexture() {
+  const size = 128, heights = new Float32Array(size * size);
+  const pixels = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const u = 2 * Math.PI * x / size, v = 2 * Math.PI * y / size;
+    const bend = .83 * Math.sin(2*v + Math.sin(u)) + .51 * Math.sin(3*u - v);
+    heights[y*size+x] = .46*Math.sin(3*u+2*v+bend) + .30*Math.sin(7*u+3*v+.9*Math.sin(2*u-3*v))
+      + .17*Math.sin(13*u-4*v+1.4*bend) + .07*Math.sin(21*u+2*v-.5*Math.sin(3*v));
+  }
+  const encode = value => Math.round(255 * THREE.MathUtils.clamp(.5 + .5*value, 0, 1));
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const i = y*size+x;
+    pixels[4*i] = encode(1.5 * (heights[y*size+(x+1)%size] - heights[y*size+(x+size-1)%size]));
+    pixels[4*i+1] = encode(1.5 * (heights[((y+1)%size)*size+x] - heights[((y+size-1)%size)*size+x]));
+    pixels[4*i+2] = encode(heights[i]); pixels[4*i+3] = 255;
+  }
+  const texture = new THREE.DataTexture(pixels, size, size);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter; texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true; texture.needsUpdate = true;
+  return texture;
+}
+
+export function createPond() {
   const resolution = 256;
   const surface = new Reflector(createOceanGeometry(), {
     textureWidth: resolution, textureHeight: resolution,
@@ -19,7 +42,8 @@ export function createPond(initialNight = false) {
         {
           color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null },
           uWorldReflection: { value: new THREE.Matrix4() },
-          uTime: { value: 0 }, uNight: { value: initialNight ? 1 : 0 },
+          uTime: { value: 0 }, uNight: { value: 0 },
+          uRipples: { value: null }, uDrift: { value: new THREE.Vector2() }, uWindSpeed: { value: 0 },
           uLotusPosition: { value: new THREE.Vector2() }, uLotusVisible: { value: 0 },
           uLotusScale: { value: LOTUS_SCALE },
           uTexel: { value: new THREE.Vector2(1 / resolution, 1 / resolution) },
@@ -27,8 +51,8 @@ export function createPond(initialNight = false) {
           uShallow: { value: new THREE.Color('#649b8b') },
           uSky: { value: new THREE.Color('#dbb09b') },
           uSun: { value: new THREE.Color('#ffd19a') },
-          uSunDirection: { value: SUN_DIRECTION.clone() },
-          uMoonDirection: { value: MOON_DIRECTION.clone() },
+          uSunDirection: { value: new THREE.Vector3() },
+          uMoonDirection: { value: new THREE.Vector3() },
           uMoon: { value: new THREE.Color('#bed7f6') },
         },
       ]),
@@ -63,6 +87,9 @@ export function createPond(initialNight = false) {
         uniform vec2 uTexel;
         uniform float uTime;
         uniform float uNight;
+        uniform sampler2D uRipples;
+        uniform vec2 uDrift;
+        uniform float uWindSpeed;
         uniform vec2 uLotusPosition;
         uniform float uLotusVisible;
         uniform float uLotusScale;
@@ -72,13 +99,15 @@ export function createPond(initialNight = false) {
         #include <fog_pars_fragment>
         ${OCEAN_GLSL}
 
-        vec3 waterNormal(vec2 p, vec2 swellSlope) {
-          vec2 a = vec2(0.85, 0.45);
-          vec2 b = vec2(-0.4, 0.9);
-          vec2 c = vec2(0.6, -0.8);
-          vec2 slope = swellSlope + a * (0.032 * cos(dot(p, a) * 2.0 + uTime * 0.65));
-          slope += b * (0.026 * cos(dot(p, b) * 3.4 - uTime * 0.55));
-          slope += c * (0.018 * cos(dot(p, c) * 7.0 + uTime * 0.8));
+        vec3 waterNormal(vec2 p, vec2 swellSlope, out float rippleHeight) {
+          mat2 crossWind = mat2(.8,-.6,.6,.8);
+          vec3 broad = texture2D(uRipples, crossWind * (p-uDrift*.58) / 15.8).rgb * 2.0 - 1.0;
+          vec3 fine = texture2D(uRipples, (p-uDrift) / 5.7 + broad.rg*.043).rgb * 2.0 - 1.0;
+          float footprint = max(length(dFdx(p)),length(dFdy(p)));
+          float detail = 1.0 - smoothstep(.10,1.6,footprint);
+          float strength = .75 + .45 * smoothstep(2.0,7.0,uWindSpeed);
+          vec2 slope = swellSlope + strength * (.125 * (broad.rg * crossWind) + .093 * fine.rg * detail);
+          rippleHeight = .60*broad.b + .40*fine.b*detail;
           vec2 local = (p - uLotusPosition) / uLotusScale;
           float radius = length(local);
           float phase = radius * 9.0 - uTime * 1.35;
@@ -102,15 +131,16 @@ export function createPond(initialNight = false) {
           vec2 local = (p - uLotusPosition) / uLotusScale;
           float radius = length(local);
           vec3 swell = oceanSurface(p, uTime);
-          vec3 normal = waterNormal(p, swell.yz);
+          float rippleHeight;
+          vec3 normal = waterNormal(p, swell.yz, rippleHeight);
           vec3 viewDirection = normalize(cameraPosition - vWaterPosition);
           float facing = clamp(dot(normal, viewDirection), 0.0, 1.0);
           float fresnel = 0.035 + 0.965 * pow(1.0 - facing, 5.0);
           float patches = sin(p.x * 0.63 + sin(p.y * 0.41)) * sin(p.y * 0.55 - uTime * 0.09);
-          vec3 base = mix(uDeep, color, 0.55 + patches * 0.09);
+          vec3 base = mix(uDeep, color, 0.55 + patches * 0.10 + rippleHeight * .14);
           base = mix(base, uShallow, exp(-radius * 0.23) * 0.18);
           base *= mix(vec3(1.12, 0.94, 0.88), vec3(0.80, 0.88, 1.0), uNight);
-          vec3 skyTint = mix(uSky, uMoon * 0.62, uNight);
+          vec3 skyTint = mix(uSky, uMoon * 0.44, uNight);
           base += skyTint * fresnel * 0.13;
           base *= mix(1.0, 0.43, uNight);
           // Broad painted bands make passing crests legible in moonlight.
@@ -128,16 +158,20 @@ export function createPond(initialNight = false) {
           vec3 water = base * (1.0 - clamp(reflected.a, 0.0, 1.0) * reflectionStrength)
             + reflected.rgb * reflectionStrength;
 
-          vec3 sunDirection = normalize(mix(uSunDirection, uMoonDirection, uNight));
-          vec3 halfDirection = normalize(viewDirection + sunDirection);
-          float sunFacing = max(dot(normal, halfDirection), 0.0);
-          float sparkle = pow(sunFacing, 140.0) * 0.38 + pow(sunFacing, 22.0) * 0.035;
-          water += mix(uSun, uMoon, uNight) * sparkle * (1.0 - uNight * 0.35);
+          vec3 sunHalf = viewDirection + uSunDirection;
+          vec3 moonHalf = viewDirection + uMoonDirection;
+          float sunFacing = max(dot(normal, sunHalf / max(length(sunHalf),.001)), 0.0);
+          float moonFacing = max(dot(normal, moonHalf / max(length(moonHalf),.001)), 0.0);
+          water += uSun * (pow(sunFacing,145.0)*.49 + pow(sunFacing,22.0)*.05)
+            * smoothstep(-.025,.085,uSunDirection.y);
+          water += uMoon * (pow(moonFacing,160.0)*.34 + pow(moonFacing,24.0)*.04)
+            * uNight * smoothstep(-.025,.085,uMoonDirection.y);
           float ripples = pow(max(0.0, sin(radius * 9.0 - uTime * 1.35)), 18.0);
           water += skyTint * ripples * exp(-radius * 0.52) * 0.025 * uLotusVisible;
-          float crest = smoothstep(0.25, 0.65, swell.x);
-          float brush = 0.65 + 0.35 * sin(p.x * 0.7 + p.y * 0.46);
-          water += skyTint * crest * brush * 0.032;
+          float crest = smoothstep(.24,.66,swell.x);
+          float spindrift = crest * smoothstep(.26,.71,rippleHeight) * smoothstep(2.2,6.8,uWindSpeed);
+          vec3 foam = mix(vec3(.65,.84,.77),vec3(.24,.39,.46),uNight);
+          water = mix(water,foam,spindrift*.38);
           float contact = exp(-dot(local, local) * 5.5) * 0.30 * uLotusVisible;
           water *= 1.0 - contact;
           gl_FragColor = vec4(water, 1.0);
@@ -149,6 +183,8 @@ export function createPond(initialNight = false) {
     },
   });
   surface.name = 'Mar de fondo — oleaje compartido';
+  const ripples = createRippleTexture();
+  surface.material.uniforms.uRipples.value = ripples;
   surface.rotation.x = -Math.PI / 2;
   surface.position.y = WATER_LEVEL;
   surface.material.fog = true;
@@ -177,12 +213,14 @@ export function createPond(initialNight = false) {
   const reflect = surface.onBeforeRender;
   const cameraWorld = new THREE.Matrix4(), cameraProjection = new THREE.Matrix4();
   const inverseSurface = new THREE.Matrix4();
+  const lastSunDirection = new THREE.Vector3();
   let lastReflection = -Infinity, dirty = true, lastTime = -1, lastNight = -1;
   surface.onBeforeRender = function(renderer, scene, camera) {
     const now = performance.now();
     const moved = !cameraWorld.equals(camera.matrixWorld) || !cameraProjection.equals(camera.projectionMatrix);
     const uniforms = surface.material.uniforms;
-    const lightingChanged = Math.abs(uniforms.uNight.value - lastNight) > .008;
+    const lightingChanged = Math.abs(uniforms.uNight.value - lastNight) > .008
+      || lastSunDirection.distanceToSquared(uniforms.uSunDirection.value) > .000025;
     const animationChanged = uniforms.uTime.value !== lastTime;
     if (now - lastReflection < 1000 / 15) return;
     if (!dirty && !moved && !lightingChanged && !animationChanged) return;
@@ -192,16 +230,24 @@ export function createPond(initialNight = false) {
     uniforms.uWorldReflection.value.copy(uniforms.textureMatrix.value).multiply(inverseSurface);
     cameraWorld.copy(camera.matrixWorld); cameraProjection.copy(camera.projectionMatrix);
     lastReflection = now; lastTime = uniforms.uTime.value; lastNight = uniforms.uNight.value;
+    lastSunDirection.copy(uniforms.uSunDirection.value);
     dirty = false;
   };
 
   return {
     surface,
-    update(time, night, dt, bloom, lotus, camera) {
+    update(time, light, wind, dt, bloom, lotus, camera) {
       const uniforms = surface.material.uniforms;
       uniforms.uTime.value = time;
       if (camera) surface.position.set(camera.position.x, WATER_LEVEL, camera.position.z);
-      uniforms.uNight.value = THREE.MathUtils.damp(uniforms.uNight.value, night ? 1 : 0, 4, dt);
+      uniforms.uNight.value = light.night;
+      uniforms.uSky.value.copy(light.horizon);
+      uniforms.uSun.value.copy(light.sunColor);
+      uniforms.uSunDirection.value.copy(light.sunDirection);
+      uniforms.uMoonDirection.value.copy(light.moonDirection);
+      uniforms.uWindSpeed.value = Math.hypot(wind.x, wind.z);
+      uniforms.uDrift.value.x += wind.x * dt * .16;
+      uniforms.uDrift.value.y += wind.z * dt * .16;
       if (lotus) {
         if (uniforms.uLotusPosition.value.x !== lotus.x || uniforms.uLotusPosition.value.y !== lotus.z
           || uniforms.uLotusVisible.value !== Number(lotus.visible && lotus.y === 0)) dirty = true;
@@ -213,6 +259,7 @@ export function createPond(initialNight = false) {
     },
     invalidate() { dirty = true; },
     dispose() {
+      ripples.dispose();
       surface.getRenderTarget().dispose();
       // The scene owner disposes the surface's geometry and material.
     },

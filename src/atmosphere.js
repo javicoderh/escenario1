@@ -1,26 +1,31 @@
 import * as THREE from 'three';
 
-// Shared by the visible sun, the petal lighting and the water highlights.
-export const SUN_DIRECTION = new THREE.Vector3(-.68, .045, -.73).normalize();
-export const MOON_DIRECTION = new THREE.Vector3(-.30, .105, -.948).normalize();
+export const DAY_LENGTH = 480;
+const presetPhase = { sunset: .49, moon: .74 };
+// East and the tilted noon direction span the plane of the celestial orbit.
+const east = new THREE.Vector3(.68, 0, .73).normalize();
+const noon = new THREE.Vector3(east.z * .56, Math.sqrt(1 - .56 ** 2), -east.x * .56);
 
-export function createAtmosphere(scene, initialNight = true) {
+export function createAtmosphere(scene, initialMode = 'cycle') {
   const group = new THREE.Group();
-  group.name = 'Clear full-moon sky';
-  const night = { value: initialNight ? 1 : 0 };
+  group.name = 'Cielo sobre el mar';
+  let phase = presetPhase[initialMode] ?? .435;
+  const light = { sunDirection: new THREE.Vector3(), moonDirection: new THREE.Vector3(),
+    horizon: new THREE.Color(), sunColor: new THREE.Color(), night: 0, daylight: 0 };
+  const night = { value: 0 };
   const time = { value: 0 };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(80, 40, 24), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, depthTest: false,
     uniforms: {
       uNight: night,
       uTime: time,
-      uSunDirection: { value: SUN_DIRECTION },
-      uMoonDirection: { value: MOON_DIRECTION },
+      uSunDirection: { value: light.sunDirection },
+      uMoonDirection: { value: light.moonDirection },
       uMoon: { value: new THREE.Color('#e5eafa') },
       uHorizon: { value: new THREE.Color('#edb38d') },
       uMiddle: { value: new THREE.Color('#9c7c91') },
       uZenith: { value: new THREE.Color('#454361') },
-      uSun: { value: new THREE.Color('#ffdcaa') },
+      uSun: { value: light.sunColor },
       uNightHorizon: { value: new THREE.Color('#172a45') },
       uNightZenith: { value: new THREE.Color('#060c1c') },
     },
@@ -76,7 +81,7 @@ export function createAtmosphere(scene, initialNight = true) {
         float glow = exp((sunFacing - 1.0) * 85.0);
         float halo = exp((sunFacing - 1.0) * 650.0);
         float disc = smoothstep(0.99957, 0.99982, sunFacing);
-        dusk += uSun * (glow * 0.22 + halo * 0.35 + disc * 2.2);
+        dusk += uSun * (glow * 0.22 + halo * 0.35 + disc * 2.2) * smoothstep(-0.045, 0.025, uSunDirection.y);
         // Long, quiet wisps soften the sky without concealing the sunset.
         float streak = sin(direction.x * 27.0 + direction.z * 19.0 + sin(height * 40.0));
         float cloud = smoothstep(0.40, 0.88, streak) * smoothstep(0.06, 0.16, height)
@@ -120,9 +125,7 @@ export function createAtmosphere(scene, initialNight = true) {
 
   // Warm grazing light plus a soft neutral fill keeps each petal's own hue.
   const sunlight = new THREE.DirectionalLight('#ffbf8b', 3.2);
-  sunlight.position.copy(SUN_DIRECTION).multiplyScalar(30);
   const moonlight = new THREE.DirectionalLight('#c5d8ff', 1.65);
-  moonlight.position.copy(MOON_DIRECTION).multiplyScalar(30);
   const fill = new THREE.DirectionalLight('#e5dce6', .95);
   fill.position.set(4, 5, 8);
   const hemisphere = new THREE.HemisphereLight('#c5bbd8', '#294343', 1.05);
@@ -130,24 +133,52 @@ export function createAtmosphere(scene, initialNight = true) {
   scene.add(group);
 
   const duskFog = new THREE.Color('#cb9a84');
+  const dayFog = new THREE.Color('#adcdd1');
   const nightFog = new THREE.Color('#172940');
   const duskSkyLight = new THREE.Color('#c5bbd8');
+  const daySkyLight = new THREE.Color('#d9ebed');
   const nightSkyLight = new THREE.Color('#a9c2ec');
-  scene.fog = new THREE.FogExp2(initialNight ? nightFog : duskFog, .00028);
-  function update(isNight, dt, elapsed = 0) {
-    night.value = THREE.MathUtils.damp(night.value, isNight ? 1 : 0, 4, dt);
+  const skyUniforms = sky.material.uniforms;
+  const duskHorizon = skyUniforms.uHorizon.value.clone(), dayHorizon = new THREE.Color('#c0e1df');
+  const duskMiddle = skyUniforms.uMiddle.value.clone(), dayMiddle = new THREE.Color('#83b9d2');
+  const duskZenith = skyUniforms.uZenith.value.clone(), dayZenith = new THREE.Color('#437daa');
+  const warmSun = new THREE.Color('#ffbd86'), highSun = new THREE.Color('#fff0ce');
+  scene.fog = new THREE.FogExp2(duskFog, .00028);
+  function update(mode, simulationDt, elapsed = 0, transitionDt = simulationDt) {
+    if (mode === 'cycle') phase += simulationDt / DAY_LENGTH;
+    else {
+      const target = presetPhase[mode] ?? phase;
+      const delta = THREE.MathUtils.euclideanModulo(target - phase + .5, 1) - .5;
+      phase += delta * -Math.expm1(-.48 * transitionDt);
+    }
+    phase = THREE.MathUtils.euclideanModulo(phase, 1);
+    const angle = phase * Math.PI * 2;
+    light.sunDirection.copy(east).multiplyScalar(Math.cos(angle)).addScaledVector(noon, Math.sin(angle));
+    light.moonDirection.copy(light.sunDirection).negate();
+    const altitude = light.sunDirection.y;
+    light.daylight = THREE.MathUtils.smoothstep(altitude, .035, .55);
+    light.night = 1 - THREE.MathUtils.smoothstep(altitude, -.25, .065);
+    night.value = light.night;
     time.value = elapsed;
-    sunlight.intensity = THREE.MathUtils.lerp(3.2, 0, night.value);
-    moonlight.intensity = night.value * 1.65;
+    skyUniforms.uHorizon.value.copy(duskHorizon).lerp(dayHorizon, light.daylight);
+    skyUniforms.uMiddle.value.copy(duskMiddle).lerp(dayMiddle, light.daylight);
+    skyUniforms.uZenith.value.copy(duskZenith).lerp(dayZenith, light.daylight);
+    light.horizon.copy(skyUniforms.uHorizon.value).lerp(skyUniforms.uNightHorizon.value, light.night);
+    light.sunColor.copy(warmSun).lerp(highSun, light.daylight);
+    sunlight.position.copy(light.sunDirection).multiplyScalar(30);
+    moonlight.position.copy(light.moonDirection).multiplyScalar(30);
+    sunlight.color.copy(light.sunColor);
+    sunlight.intensity = THREE.MathUtils.smoothstep(altitude, -.075, .12) * (2.65 + .55 * light.daylight);
+    moonlight.intensity = 1.65 * light.night * THREE.MathUtils.smoothstep(-altitude, -.03, .15);
     fill.intensity = THREE.MathUtils.lerp(.95, .48, night.value);
     hemisphere.intensity = THREE.MathUtils.lerp(1.05, .62, night.value);
-    hemisphere.color.copy(duskSkyLight).lerp(nightSkyLight, night.value);
-    scene.fog.color.copy(duskFog).lerp(nightFog, night.value);
+    hemisphere.color.copy(duskSkyLight).lerp(daySkyLight, light.daylight).lerp(nightSkyLight, night.value);
+    scene.fog.color.copy(duskFog).lerp(dayFog, light.daylight).lerp(nightFog, night.value);
     scene.fog.density = THREE.MathUtils.lerp(.00035, .00028, night.value);
   }
-  update(initialNight, 0);
+  update(initialMode, 0);
   return {
-    group,
+    group, light,
     update,
   };
 }

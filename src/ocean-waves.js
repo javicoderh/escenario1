@@ -12,6 +12,15 @@ export const OCEAN_WAVES = [
 
 export const MAX_SWELL_HEIGHT = OCEAN_WAVES.reduce((sum, wave) => sum + wave.amplitude, 0);
 
+// Wind velocity over the water, in world-space metres per second.
+export function sampleSeaWind(time, result = {}) {
+  const bearing = .57 + .48 * Math.sin(time * .071) + .17 * Math.sin(time * .19 + .4);
+  const gust = 4.7 + 1.35 * Math.sin(time * .43) + .95 * Math.sin(time * .87 + 1.1);
+  result.x = Math.cos(bearing) * gust;
+  result.z = Math.sin(bearing) * gust;
+  return result;
+}
+
 export function sampleOcean(x, z, time, result = {}) {
   result.height = 0; result.slopeX = 0; result.slopeZ = 0;
   for (const wave of OCEAN_WAVES) {

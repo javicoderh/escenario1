@@ -1,12 +1,33 @@
 import { readInventory, readHunt } from './ruby-hunt.js';
+import { readRangedRespawns } from './shadow-wolves.js';
 
-export const SKILLS = {
-  orb: { name: 'Orbe ilusorio', cost: 12, power: (rank, int) => 10 + int + 8 * rank },
-  heal: { name: 'Recuperación', cost: 18, cooldown: 8, power: (rank, int) => 20 + int + 10 * rank },
-};
 export const MAX_SKILL_RANK = 5;
+export const SKILLS = {
+  orb: { name: 'Orbe ilusorio', description: 'Daña a los enemigos que atraviesa. Puedes transportarte hasta el orbe.',
+    effect: 'Daño mágico', cost: 12, maxRank: MAX_SKILL_RANK, power: (rank, int) => 10 + int + 8 * rank },
+  heal: { name: 'Recuperación', description: 'Restaura parte de tu vida.',
+    effect: 'Vida recuperada', cost: 18, cooldown: 8, maxRank: MAX_SKILL_RANK, power: (rank, int) => 20 + int + 10 * rank },
+  companion: { name: 'Lobo de sombras', description: 'Invoca un lobo que gana experiencia contigo. Desde el rango 2, sus ataques pueden asestar los mismos críticos que los de Náyade.',
+    passive: true, minLevel: 6, maxRank: MAX_SKILL_RANK, effect: 'Bonificación del lobo' },
+  doubleShot: { name: 'Disparo doble', description: 'Tu ataque normal con el arco puede lanzar una segunda flecha al mismo objetivo.',
+    effect: 'Probabilidad', unit: ' %', passive: true, bindable: false, maxRank: 26,
+    power: rank => rank > 0 ? Math.min(100, 25 + 3 * (rank - 1)) : 0 },
+};
+export const SLOT_SKILLS = Object.fromEntries(Object.entries(SKILLS).filter(([,skill]) => skill.bindable !== false));
+const BONUS_SKILL_POINTS = 1;
 export const LEVEL_GAIN = { str: 2, agi: 3, int: 2, points: 1, attributePoints: 2 };
 export const ATTRIBUTES = { str: 'Fuerza', agi: 'Agilidad', int: 'Inteligencia' };
+
+export function companionRankBonus(rank) {
+  return { agi: rank * 5, damagePercent: rank * 10, canCrit: rank >= 2 };
+}
+
+export function rollPhysicalHit(damage, random = Math.random, canCrit = true) {
+  const roll = canCrit ? random() : 1;
+  if (roll < .05) return { damage: damage * 5, critical: 'exceptional' };
+  if (roll < .30) return { damage: damage * 2.5, critical: 'critical' };
+  return { damage, critical: null };
+}
 
 export function experienceProgress(xp) {
   const level = Math.floor(Math.sqrt(xp / 100)) + 1;
@@ -26,13 +47,16 @@ export function createCombat(save = {}) {
   const xp = Number.isSafeInteger(save.xp) && save.xp >= 0 ? save.xp : 0;
   const { level } = experienceProgress(xp);
   const equipment = Object.hasOwn(ITEMS, save.equipment) ? save.equipment : '';
-  const ranks = { orb: 1, heal: 1 };
-  let points = (level - 1) * LEVEL_GAIN.points;
-  for (const id of Object.keys(ranks)) {
+  const ranks = {};
+  let points = BONUS_SKILL_POINTS + (level - 1) * LEVEL_GAIN.points;
+  for (const [id, skill] of Object.entries(SKILLS)) {
+    const startingRank = skill.passive ? 0 : 1;
+    ranks[id] = startingRank;
     const rank = save.ranks?.[id];
-    if (Number.isInteger(rank) && rank >= 1 && rank <= MAX_SKILL_RANK && rank - 1 <= points) {
+    if (level >= (skill.minLevel ?? 1) && Number.isInteger(rank) && rank > startingRank &&
+        rank <= skill.maxRank && rank - startingRank <= points) {
       ranks[id] = rank;
-      points -= rank - 1;
+      points -= rank - startingRank;
     }
   }
   const allocations = { str: 0, agi: 0, int: 0 };
@@ -47,7 +71,11 @@ export function createCombat(save = {}) {
   const state = { xp, level, equipment, ranks, points, allocations, attributePoints, cooldown: 0, attackTimer: 0, engaged: 0 };
   const stats = combatStats(state);
   return { ...state, hp: stats.maxHp, mana: stats.maxMana,
-    inventory: readInventory(save.inventory), hunt: readHunt(save.hunt, Date.now()/1000) };
+    inventory: readInventory(save.inventory), hunt: readHunt(save.hunt, Date.now()/1000),
+    wolfRespawns: readRangedRespawns(save.wolfRespawns, Date.now()/1000),
+    golemRespawns: readRangedRespawns(save.golemRespawns, Date.now()/1000),
+    petXp: Number.isSafeInteger(save.petXp) && save.petXp>=0 ? save.petXp : 0,
+    petAuto: save.petAuto===true };
 }
 
 export function readCombat() {
@@ -55,8 +83,8 @@ export function readCombat() {
   catch { return createCombat(); }
 }
 
-export function saveCombat({ xp, equipment, ranks, allocations, inventory, hunt }) {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ xp, equipment, ranks, allocations, inventory, hunt })); }
+export function saveCombat({ xp, equipment, ranks, allocations, inventory, hunt, wolfRespawns, golemRespawns, petXp, petAuto }) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ xp, equipment, ranks, allocations, inventory, hunt, wolfRespawns, golemRespawns, petXp, petAuto })); }
   catch {}
 }
 
@@ -78,6 +106,7 @@ export function combatStats(state, vessel = false) {
   return { str, agi, int, maxHp: 60 + str * 5, maxMana: 25 + int * 4,
     hpRegen: .6 + str * .08, manaRegen: 1 + int * .1,
     damage: ((vessel ? 12 : 6) + Math.max(str, agi, int)) * (item.damageMultiplier ?? 1),
+    doubleShotPercent: SKILLS.doubleShot.power(state.ranks?.doubleShot ?? 0),
     range: (vessel ? 24 : 16) + (item.range ?? 0), interval: 1.5 / (1 + agi * .025) };
 }
 
@@ -100,7 +129,8 @@ export function allocateAttribute(state, id) {
 }
 
 export function upgradeCombatSkill(state, id) {
-  if (!Object.hasOwn(SKILLS, id) || state.points < 1 || state.ranks[id] >= MAX_SKILL_RANK) return false;
+  const skill=Object.hasOwn(SKILLS,id)?SKILLS[id]:null;
+  if (!skill || state.points < 1 || state.level<(skill.minLevel??1) || state.ranks[id] >= skill.maxRank) return false;
   state.ranks[id]++;
   state.points--;
   saveCombat(state);

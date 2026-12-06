@@ -1,5 +1,10 @@
 import * as THREE from 'three';
 
+const criticalStyles={
+  critical:{label:'CRÍTICO',color:'#ffba3b',glow:'#ec8b28',blur:3,scale:1.17},
+  exceptional:{label:'EXCEPCIONAL',color:'#ff66d5',glow:'#ff279d',blur:8,scale:1.40},
+};
+
 export function createHealthBar(player=false) {
   const width=64,height=8, pixels=new Uint8Array(width*height*4);
   const map=new THREE.DataTexture(pixels,width,height);
@@ -63,18 +68,29 @@ export function createDamageNumbers(){
       impact:null,contact:new THREE.Vector3(),offset:new THREE.Vector3()};
     pool.push(entry);return entry;
   }
-  return {group,show(object,damage,type,camera,{incoming=false,source=null}={}){
+  return {group,show(object,damage,type,camera,{incoming=false,source=null,critical=null,point=null}={}){
     const entry=pool.find(e=>!e.sprite.visible)??allocate();
     const {ctx,sprite,map}=entry;
     ctx.clearRect(0,0,192,80);ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.lineJoin='round';ctx.font='bold 48px system-ui';ctx.lineWidth=7;ctx.strokeStyle='#291c30';
     const label=damage<.05?'<0,1':String(Math.round(damage*10)/10).replace('.',',');
     const text=incoming?'−'+label:label;
-    ctx.strokeText(text,96,40);ctx.fillStyle=incoming?'#ff8b86':type==='magic'?'#acebff':'#ffe6a8';ctx.fillText(text,96,40);
+    const style=criticalStyles[critical];
+    ctx.save();
+    ctx.fillStyle=style?.color??(incoming?'#ff8b86':type==='magic'?'#acebff':'#ffe6a8');
+    if(style){
+      ctx.font='bold 19px system-ui';ctx.lineWidth=4;
+      ctx.strokeText(style.label,96,13);ctx.fillText(style.label,96,13);
+      ctx.font='bold 47px system-ui';ctx.lineWidth=7;
+      ctx.shadowColor=style.glow;ctx.shadowBlur=style.blur;
+    }
+    const baseline=style?51:40;
+    ctx.strokeText(text,96,baseline,180);ctx.fillText(text,96,baseline,180);
+    ctx.restore();
     map.needsUpdate=true;
-    object.getWorldPosition(sprite.position);
+    if(point)sprite.position.copy(point);else object.getWorldPosition(sprite.position);
     entry.follow=incoming?object:null;
-    let offset=0, height=2.03;
+    let offset=0, height=point?.isVector3 ? .42 : 2.03;
     if(incoming){
       let lane=0;
       while(pool.some(e=>e!==entry && e.sprite.visible && e.follow===object && e.lane===lane))lane++;
@@ -91,7 +107,7 @@ export function createDamageNumbers(){
     sprite.position.add(entry.offset);entry.baseY=sprite.position.y;
     sprite.name=incoming?'Daño a Náyade':'Daño al enemigo';
     sprite.renderOrder=incoming?10:0;sprite.material.depthTest=!incoming;
-    entry.age=0;sprite.visible=true;sprite.material.opacity=1;sprite.scale.set(1.75,.73,1);
+    entry.age=0;sprite.visible=true;sprite.material.opacity=1;sprite.scale.set(1.75,.73,1).multiplyScalar(style?.scale??1);
   },update(dt){
     for(const entry of pool){
       const sprite=entry.sprite;

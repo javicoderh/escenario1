@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Garden } from './Garden.jsx';
 import { WorldEditor } from './WorldEditor.jsx';
 import { SailingPanel } from './SailingPanel.jsx';
+import { AtmosphereControls } from './AtmosphereControls.jsx';
 import { EnergyHUD } from './EnergyHUD.jsx';
 import { OrbHUD } from './OrbHUD.jsx';
 import { TouchHelm } from './TouchHelm.jsx';
@@ -19,7 +20,7 @@ import { BOAT_SPEED, createBoatState } from './boat-motion.js';
 import { readLayout, STORAGE_KEY } from './world-layout.js';
 import { LOTUS_SCALE } from './lotus-scale.js';
 import fullscreenMusicUrl from '../Konoha peace ost.mp3';
-import { ArrowUpRight, Flower2, MoveUpRight, Pause, Play, RotateCcw, Volume2, VolumeX, Maximize2, Sparkles, Sunset, Moon, Waves, SlidersHorizontal, ChevronRight, X, Compass } from 'lucide-react';
+import { ArrowUpRight, Flower2, MoveUpRight, Pause, Play, RotateCcw, Volume2, VolumeX, Maximize2, Sparkles, Waves, SlidersHorizontal, ChevronRight, X, Compass } from 'lucide-react';
 import './style.css';
 import './editor.css';
 import './world-map.css';
@@ -28,7 +29,7 @@ import './hero-hud.css';
 const palettes = { sakura: ['#f9c4ce','#df708f','#983c67'], ember: ['#ef3d2d','#cb1426','#720b1b'], moon: ['#e3defb','#a39edb','#6963ac'] };
 
 function App(){
-  const [palette,setPalette]=useState('ember'),[bloom,setBloom]=useState(.85),[speed,setSpeed]=useState(1),[playing,setPlaying]=useState(true),[night,setNight]=useState(true),[ready,setReady]=useState(null),[info,setInfo]=useState(false),[sound,setSound]=useState(false);const sceneRef=useRef(),audioRef=useRef();
+  const [palette,setPalette]=useState('ember'),[bloom,setBloom]=useState(.85),[speed,setSpeed]=useState(1),[playing,setPlaying]=useState(true),[skyMode,setSkyMode]=useState('cycle'),[ready,setReady]=useState(null),[info,setInfo]=useState(false),[sound,setSound]=useState(false);const sceneRef=useRef(),audioRef=useRef();
   const viewerRef=useRef(),fullscreenMusicRef=useRef();
   const [editing,setEditing]=useState(false),[navigating,setNavigating]=useState(true),[layout,setLayout]=useState(readLayout);
   const [selection,setSelection]=useState(()=>({x:layout.lotus.x,y:layout.lotus.y,z:layout.lotus.z})),[flightSpeed,setFlightSpeed]=useState(2);
@@ -48,6 +49,9 @@ function App(){
   useEffect(()=>{
     const key=event=>{
       if(mapOpen||characterSheet||!navigating||info||event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.target.closest?.('input,textarea,select,[contenteditable=true]'))return;
+      if((event.code==='Digit2'||event.code==='Numpad2') && sceneRef.current?.toggleCompanionControl()){
+        event.preventDefault();event.stopImmediatePropagation();return;
+      }
       if(event.code==='KeyI'){event.preventDefault();event.stopImmediatePropagation();sceneRef.current?.toggleCharacter();return;}
       if(event.code==='KeyQ'){event.preventDefault();event.stopImmediatePropagation();sceneRef.current?.toggleAttackStance();return;}
       if(event.code==='KeyE'){event.preventDefault();event.stopImmediatePropagation();sceneRef.current?.usePassage();return;}
@@ -99,7 +103,7 @@ function App(){
   function reset(){sceneRef.current?.resetView();}
   function setMode(mode){setCharacterSheet(null);setMapOpen(false);setEditing(mode==='build');setNavigating(mode==='sail');}
   function save(){if(!sceneRef.current)return;const link=document.createElement('a');link.download='flamming-lottus.png';link.href=sceneRef.current.capture();link.click();}
-  return <div className={`app ${night?'night':''} ${editing?'editor-mode':''} ${navigating?'navigation-mode':''}`}>
+  return <div className={`app ${skyMode==='moon'?'night':''} ${editing?'editor-mode':''} ${navigating?'navigation-mode':''}`}>
     <header><a className="brand" href="./"><Flower2 size={29}/><span>flamming lottus<span className="brand-dot">®</span></span></a><nav><span className="nav-active">El jardín</span><button onClick={()=>setInfo(true)}>El concepto <ArrowUpRight size={13}/></button></nav><div className="header-note"><span className="status-dot"/> UN PEQUEÑO RESPIRO DIGITAL</div></header>
     <main><section className="intro"><div className="eyebrow"><span/> {editing?'UN OCÉANO DE POSIBILIDADES':navigating?'UN VIAJE ENTRE TINTA Y MAREA':'NATURALEZA EN OTRA DIMENSIÓN'}</div>
       <h1>{editing?<>El mar como <em>punto de partida.</em></>:navigating?<>Donde la calma <em>encuentra su rumbo.</em></>:<>Un instante.<br/>Infinitas <em>formas de florecer.</em></>}</h1>
@@ -109,7 +113,7 @@ function App(){
     <section className="workspace"><div ref={viewerRef} className={`viewer ${boatState.character?.active?'character-active':''}`}>
       <div className="viewer-stage">
       <div className="viewer-top"><span><span className="status-dot"/> {editing?'ESCENARIO EN CONSTRUCCIÓN':navigating?(boatState.character?.active?'NÁYADE · ESPÍRITU DEL LOTO':'AL TIMÓN · ESPÍRITU DE SEDA'):'JARDÍN EN VIVO'}</span><span className="edition">{editing?'R 1.000 m / Ø 2.000 m':navigating?'UN MAR / MIL CAMINOS':'SPECIMEN 001 / FLAMMING'}</span></div>
-      <Garden {...{palette,bloom,speed,playing,night,sceneRef,editing,navigating,layout,selection,flightSpeed,boatSpeed,onWorldProgress,onZoneUnlocked,mapOpen}} onWorldContent={setWorldContent} infoOpen={info} characterSheetOpen={!!characterSheet} suspended={info||mapOpen||!!characterSheet} onReady={setReady} onCameraPosition={setCameraPosition} onFlightStatus={setFlightStatus} onBoatState={setBoatState} onSailingStatus={setSailingStatus}/>
+      <Garden {...{palette,bloom,speed,playing,skyMode,sceneRef,editing,navigating,layout,selection,flightSpeed,boatSpeed,onWorldProgress,onZoneUnlocked,mapOpen}} onWorldContent={setWorldContent} infoOpen={info} characterSheetOpen={!!characterSheet} suspended={info||mapOpen||!!characterSheet} onReady={setReady} onCameraPosition={setCameraPosition} onFlightStatus={setFlightStatus} onBoatState={setBoatState} onSailingStatus={setSailingStatus}/>
       {navigating && <div className="navigation-dock"><OrbHUD {...{boatState,sceneRef,playing}} suspended={info||mapOpen||!!boatState.transition}/><EnergyHUD boatState={boatState}/></div>}
       {navigating && <TouchHelm sceneRef={sceneRef} disabled={!playing || info || mapOpen || !!boatState.transition}/>}
       {navigating && !mapOpen && <CharacterControls {...{boatState,sceneRef}} disabled={!playing || info || !!boatState.transition}/>}
@@ -135,11 +139,11 @@ function App(){
         sheet={characterSheet} onSheetChange={setCharacterSheet} sceneRef={sceneRef}
         disabled={!playing||info||mapOpen||!!boatState.transition} blocked={info||mapOpen||!!boatState.transition}/>}
     </div>
-    {editing?<WorldEditor {...{layout,setLayout,selection,setSelection,flightSpeed,setFlightSpeed,sceneRef,cameraPosition,storageStatus}}/>:navigating?<SailingPanel {...{boatState,boatSpeed,setBoatSpeed,sceneRef,night,setNight,exploration,worldContent}} onOpenMap={openMap} onSave={save} status={sailingStatus}/>:
+    {editing?<WorldEditor {...{layout,setLayout,selection,setSelection,flightSpeed,setFlightSpeed,sceneRef,cameraPosition,storageStatus}}/>:navigating?<SailingPanel {...{boatState,boatSpeed,setBoatSpeed,sceneRef,skyMode,setSkyMode,exploration,worldContent}} onOpenMap={openMap} onSave={save} status={sailingStatus}/>:
     <aside className="controls"><div className="panel-title"><span>Hazlo tuyo</span><SlidersHorizontal size={17}/></div><p className="panel-subtitle">Cada flor tiene su propia energía.</p><div className="control-section"><div className="field-label">01 <span>PALETA DE PÉTALOS</span></div><div className="swatches">{[['ember','Fuego'],['sakura','Sakura'],['moon','Luna']].map(([id,label])=><button key={id} className={palette===id?'swatch selected':'swatch'} onClick={()=>setPalette(id)} aria-pressed={palette===id}><span style={{background:`linear-gradient(135deg, ${palettes[id][0]}, ${palettes[id][2]})`}}/>{label}</button>)}</div></div>
     <div className="control-section"><div className="field-label">02 <span>APERTURA</span><b>{Math.round(bloom*100)}%</b></div><input aria-label="Apertura de los pétalos" type="range" min="0" max="1" step="0.01" value={bloom} onChange={e=>setBloom(+e.target.value)} style={{'--fill':`${bloom*100}%`}}/><div className="range-labels"><span>Brote</span><Flower2 size={14}/><span>Floración</span></div></div>
     <div className="control-section"><div className="field-label">03 <span>RITMO DE VIDA</span><b>{speed.toFixed(1)}×</b></div><input aria-label="Velocidad de animación" type="range" min="0.2" max="2" step="0.1" value={speed} onChange={e=>setSpeed(+e.target.value)} style={{'--fill':`${(speed-.2)/1.8*100}%`}}/><div className="range-labels"><span>Sereno</span><Waves size={14}/><span>Enérgico</span></div></div>
-    <div className="control-section light-section"><div className="field-label">04 <span>ATMÓSFERA</span></div><div className="segmented"><button className={!night?'active':''} onClick={()=>setNight(false)}><Sunset size={14}/> Ocaso</button><button className={night?'active':''} onClick={()=>setNight(true)}><Moon size={14}/> Luna llena</button></div></div><button className="capture" onClick={save}>Guardar este instante <MoveUpRight size={17}/></button><span className="capture-note">UN PEQUEÑO RECUERDO DE TU JARDÍN</span></aside>}</section>
+    <div className="control-section light-section"><div className="field-label">04 <span>ATMÓSFERA</span></div><AtmosphereControls mode={skyMode} onChange={setSkyMode}/></div><button className="capture" onClick={save}>Guardar este instante <MoveUpRight size={17}/></button><span className="capture-note">UN PEQUEÑO RECUERDO DE TU JARDÍN</span></aside>}</section>
     <div className="underbar"><div className="live-controls"><button onClick={()=>setPlaying(!playing)}>{playing?<Pause size={13}/>:<Play size={13}/>} {playing?'Pausar animación':'Reanudar animación'}</button><span/><button onClick={toggleSound}>{sound?<Volume2 size={15}/>:<VolumeX size={15}/>} Sonido {sound?'activado':'desactivado'}</button></div><div className="render-note"><span/> RENDERIZADO EN TIEMPO REAL <b>THREE.JS</b></div></div>
     <section className="story"><div className="story-icon"><Sparkles size={22}/></div><div><h3>Nueve colas. Una flor con vida propia.</h3><p>Pétalos de seda, vetas de color y curvas que danzan a su propio ritmo. Un espíritu de fuego con alma de 16 bits.</p></div><span className="story-tag">16-BIT SOUL. 3D HEART.</span></section>
     </main><footer><span>© 2026 Flamming Lottus</span><span>Hecho para florecer, sin prisa. <Flower2 size={13}/></span><button onClick={()=>setInfo(true)}>Acerca del proyecto <ArrowUpRight size={13}/></button></footer>

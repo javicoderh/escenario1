@@ -24,8 +24,8 @@ test('defenses reduce damage, defeated actors stay down and XP grants skill poin
   assert.equal(state.hp, 0);
   grantCombatXp(state, 400);
   assert.equal(state.level, 3);
-  assert.equal(state.points, 2);
-  assert.equal(createCombat({ xp: state.xp, ranks: { orb: 3 } }).points, 0);
+  assert.equal(state.points, 3);
+  assert.equal(createCombat({ xp: state.xp, ranks: { orb: 3 } }).points, 1);
 });
 
 test('the XP ring measures the current level and resets exactly at each threshold', () => {
@@ -49,10 +49,10 @@ test('automatic growth, free attributes and skill points are independent across 
   assert.equal(allocateAttribute(hero, 'invalid'), false);
   for (const attribute of ['str','agi','agi','int']) assert.equal(allocateAttribute(hero, attribute), true);
   assert.equal(allocateAttribute(hero, 'agi'), false);
-  assert.equal(hero.points, 1);
+  assert.equal(hero.points, 2);
   const loaded = createCombat(JSON.parse(JSON.stringify(hero)));
   assert.equal(loaded.attributePoints, 0);
-  assert.equal(loaded.points, 1);
+  assert.equal(loaded.points, 2);
   assert.deepEqual(loaded.allocations, {str:1, agi:2, int:1});
   const stats = combatStats(loaded);
   assert.deepEqual([stats.str,stats.agi,stats.int], [13,20,14]);
@@ -61,10 +61,28 @@ test('automatic growth, free attributes and skill points are independent across 
 test('old saves receive unspent attribute points and skill ranks cannot exceed five', () => {
   const hero = createCombat({xp:2500, ranks:{orb:5}, equipment:'ring'});
   assert.equal(hero.attributePoints, 10);
-  assert.equal(hero.points, 1);
+  assert.equal(hero.points, 2);
   assert.equal(upgradeCombatSkill(hero, 'orb'), false);
-  assert.equal(hero.points, 1);
+  assert.equal(hero.points, 2);
   const broken = createCombat({xp:100, allocations:{str:200, agi:-7, int:1}});
   assert.deepEqual(broken.allocations, {str:0, agi:0, int:1});
   assert.equal(broken.attributePoints, 1);
+});
+
+test('double shot starts unlearned, costs a point per rank and gains three percentage points per upgrade',()=>{
+  const previous=createCombat({xp:2500,ranks:{orb:2,heal:1,companion:1}});
+  assert.equal(previous.ranks.doubleShot,0);
+  assert.equal(combatStats(previous).doubleShotPercent,0);
+  const available=previous.points;
+  for(const percent of [25,28,31]){
+    assert.ok(upgradeCombatSkill(previous,'doubleShot'));
+    assert.equal(combatStats(previous).doubleShotPercent,percent);
+    assert.equal(combatStats(previous,true).doubleShotPercent,percent);
+  }
+  const restored=createCombat({xp:previous.xp,ranks:previous.ranks});
+  assert.equal(restored.points,available-3);
+  assert.deepEqual(restored.ranks,previous.ranks);
+  const guaranteed=createCombat({xp:90000,ranks:{doubleShot:26}});
+  assert.equal(combatStats(guaranteed).doubleShotPercent,100);
+  assert.equal(upgradeCombatSkill(guaranteed,'doubleShot'),false);
 });

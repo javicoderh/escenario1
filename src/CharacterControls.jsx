@@ -17,12 +17,12 @@ export function CharacterControls({boatState,sceneRef,disabled}) {
     onKeyDown={e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();sceneRef.current?.setVertical(value);}}}
     onKeyUp={e=>{if([' ','Enter'].includes(e.key))release();}} onBlur={release}><kbd>{code}</kbd>{label}</button>;
   return <div className="character-controls" aria-label="Controles del personaje">
-    <div className="character-travel-actions"><button disabled={disabled} className="character-board" onClick={()=>{release();sceneRef.current?.toggleCharacter();}}><kbd>I</kbd>{character?.active?'Embarcar':'Desembarcar'}</button>
-    {character?.onLand&&<button disabled={disabled} aria-pressed={character.running} onClick={()=>sceneRef.current?.setRunning(!character.running)}><kbd>Shift</kbd>Esprint</button>}</div>
+    <div className="character-travel-actions"><button disabled={disabled} className="character-board" onClick={()=>{release();sceneRef.current?.toggleCharacter();}}><kbd>I</kbd>{character?.returning?'Cancelar regreso':character?.active?'Volver al velero':'Desembarcar'}</button>
+    {character?.active&&<button disabled={disabled} aria-pressed={character.running} onPointerDown={e=>e.preventDefault()} onClick={()=>sceneRef.current?.setRunning(!character.running)}><kbd>Shift</kbd>{character.onLand?'Esprint':'Inclinarse'}</button>}</div>
     {character?.active && <>
       <button disabled={disabled} aria-pressed={character.attacking} onClick={()=>sceneRef.current?.toggleAttackStance()}><kbd>Q</kbd>{character.attacking?'Guardar arco':'Preparar arco'}</button>
       <div className="character-flight-buttons">
-        <button disabled={disabled} onClick={()=>sceneRef.current?.jump()}><kbd>Espacio</kbd>{character.onLand?'Saltar':'Impulso'}</button>
+        <button disabled={disabled} title="Con un objetivo, mantén una dirección y salta para rodar" onPointerDown={e=>e.preventDefault()} onClick={()=>sceneRef.current?.jump()}><kbd>Espacio</kbd>{character.onLand?'Saltar':'Impulso'}</button>
         {verticalButton('Subir','F',1)}{verticalButton('Bajar','C',-1)}
       </div>
       <small>{character.onLand?(character.grounded?'En tierra':'En el salto'):boatState.y<=.01?'Vuelo rasante':'En vuelo'} · {boatState.y.toFixed(1)} m<br/>Velero anclado a {Math.round(character.distanceToBoat)} m</small>

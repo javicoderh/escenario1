@@ -58,6 +58,7 @@ export function createBoatWake() {
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const samples = Array.from({ length: count }, () => ({ age: lifetime + 1, x: 0, z: 0, heading: 0, strength: 0, length: 1.6 }));
   const dummy = new THREE.Object3D(), moon = new THREE.Color('#b8d8f3'), sunset = new THREE.Color('#efc8a2');
+  const daylight = new THREE.Color('#c7e5df');
   const previous = new THREE.Vector3(); let hasPrevious = false, previousHeading = 0, distanceSinceStamp = 0, cursor = 0;
   function deposit(x, z, heading, speed) {
     const index = cursor++ % count, sample = samples[index];
@@ -67,8 +68,8 @@ export function createBoatWake() {
   for (let i = 0; i < count; i++) { dummy.scale.setScalar(0); dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix); }
   return {
     mesh,
-    update(dt, time, state, night, emitting = true) {
-      uniforms.uSky.value.copy(night ? moon : sunset);
+    update(dt, time, state, night, emitting = true, day = 0) {
+      uniforms.uSky.value.copy(sunset).lerp(daylight,day).lerp(moon,Number(night));
       if (!(dt > 0)) return;
       uniforms.uTime.value = time;
       const speed = state.velocity.length();

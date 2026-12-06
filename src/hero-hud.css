@@ -135,7 +135,7 @@
 .hero-slot.empty .slot-label { color: #a6b7c7; }
 .slot-cooldown { position: absolute; inset: 0; display: grid; place-items: center; background: #071015bc; color: white; font-size: 12px; }
 .hero-commands { display: grid; gap: 5px; }
-.hero-commands button, .hero-allocate, .hero-context button, .sheet-action, .attribute-row button, .skill-branch button {
+.hero-commands button, .hero-allocate, .hero-context button, .sheet-action, .attribute-row button {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid var(--line);
   border-radius: 4px; padding: 6px 8px; color: #d4e3ed; background: linear-gradient(#213c58,#172c46); font-size: 11px; line-height: 1.25;
 }
@@ -144,6 +144,8 @@
 }
 .hero-tree-button b { padding: 1px 4px; border-radius: 3px; background: #141d18; }
 .hero-tree-button svg, .hero-bag svg { flex-shrink: 0; }
+.hero-commands .hero-pet-auto { justify-self: start; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; }
+.hero-commands .hero-pet-auto[aria-pressed="true"] { color: #ffe1a3; border-color: #ffe1a3; }
 .hero-allocate { justify-self: start; padding: 3px 5px; font-size: 10px; }
 .hero-context { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 8px; border-bottom: 1px solid var(--line); font-size: 11px; }
 .hero-context button { padding: 4px 7px; }
@@ -167,20 +169,20 @@
 .sheet-body { margin-top: 16px; }
 .sheet-balance { display: flex; align-items: center; gap: 6px; color: #e9d39c; font-size: 13px; margin: 0 0 14px; }
 .sheet-balance strong { font-size: 18px; }
-.skill-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.skill-branch { padding: 12px 8px; text-align: center; background: linear-gradient(#303143, #1c272a); border: 1px solid #7975866b; border-radius: 6px; }
-.skill-branch.heal { background: linear-gradient(#2a3e34, #1c2927); border-color: #6e96796e; }
-.skill-emblem { display: inline-grid; place-items: center; width: 38px; height: 38px; border: 1px solid #b4a6da; border-radius: 50%; color: #d5c5f9; }
-.heal .skill-emblem { color: #bddbaa; border-color: #90b78a; }
 .sheet-body h3 { margin: 8px 0; font-size: 14px; font-weight: 600; }
-.skill-ranks { position: relative; isolation: isolate; display: flex; justify-content: space-between; padding: 0; margin: 14px 0; list-style: none; }
-.skill-ranks::before { content: ''; position: absolute; top: 50%; left: 4px; right: 4px; z-index: -1; height: 1px; background: #827d66; }
-.skill-ranks li { display: grid; place-items: center; width: 19px; height: 19px; border: 1px solid #757969; border-radius: 50%; background: #232b2b; color: #b0b7ac; font-size: 10px; }
-.skill-ranks li.learned { background: #685a39; color: #fff1c1; border-color: #d6bb76; }
-.skill-branch p, .attribute-row p { color: #d2d9cf; font-size: 12px; margin: 4px 0; }
-.skill-branch p b { display: block; margin-top: 4px; color: #f1e5c6; }
-.skill-branch small, .attribute-row small, .loot-grid small { font-size: 10px; color: #b8c1b5; }
-.skill-branch button { width: 100%; margin-top: 12px; }
+.skill-tree { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); grid-template-rows: auto minmax(7.4rem,auto); gap: 12px 6px; align-items: start; }
+.skill-icon { --ink: #cbb6ef; grid-row: 1; justify-self: center; display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 1px solid #68839b; border-radius: 50%; color: var(--ink); background: #162839; cursor: pointer; }
+.skill-icon.heal { --ink: #a9d9b0; }
+.skill-icon.companion { --ink: #8dd6cf; }
+.skill-icon.doubleShot { --ink: #f1be83; }
+.skill-icon[data-learned=true] { border-color: var(--ink); }
+.skill-icon[aria-expanded=true] { background: #304458; border-color: var(--ink); box-shadow: 0 0 0 3px #accde218; }
+.skill-detail { grid-row: 2; grid-column: 1 / -1; padding: 10px 13px; border: 1px solid var(--line); border-radius: 6px; background: #14283b; }
+.skill-detail h3 { margin: 0 0 3px; color: #f1e5c6; }
+.skill-detail p, .attribute-row p { color: #d2d9cf; font-size: 12px; margin: 4px 0; line-height: 1.45; }
+.skill-effect strong { margin-inline-start: 4px; color: #f1d99e; }
+.skill-purchase { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 7px; }
+.skill-purchase small, .attribute-row small, .loot-grid small { font-size: 10px; color: #b8c1b5; }
 .sheet-note { margin: 12px 0 0; color: #b6c2b8; font-size: 12px; line-height: 1.5; }
 .attribute-row, .binding-row { display: grid; align-items: center; grid-template-columns: 35px 1fr auto; gap: 9px; border-top: 1px solid #b4baaa29; padding: 10px 0; }
 .attribute-total { text-align: center; font: 500 21px Georgia, serif; }

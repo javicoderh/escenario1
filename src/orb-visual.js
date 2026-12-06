@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ORB_SPEED, ORB_HEIGHT } from './illusory-orb.js';
 import { oceanHeight } from './ocean-waves.js';
+import { createSenseAuras } from './lotus-sense-aura.js';
 
 export function createOrbVisual() {
   const group = new THREE.Group(); group.name = 'Orbe ilusorio';
@@ -63,20 +64,8 @@ export function createOrbVisual() {
     }
     positions.needsUpdate = true;
   }
-  const rings = Array.from({ length: 3 }, (_, index) => {
-    const ring = new THREE.Mesh(new THREE.RingGeometry(.92, 1, 48),
-      new THREE.MeshBasicMaterial({ color: '#82f7df', transparent: true,
-        side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
-    ring.rotation.x = -Math.PI / 2; ring.userData.phase = index / 3;
-    group.add(ring); return ring;
-  });
-  const boatRings = Array.from({ length: 3 }, () => {
-    const ring = new THREE.Mesh(new THREE.RingGeometry(.94, 1, 48),
-      new THREE.MeshBasicMaterial({ color: '#a2ffd0', transparent: true,
-        side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
-    ring.name = 'Sense del velero'; ring.rotation.x = -Math.PI / 2;
-    group.add(ring); return ring;
-  });
+  const updateSenseAuras=createSenseAuras(group);
+  let pulseAngle=0,lastTime=0;
   return {
     group,
     update(state, time, visible, boatPosition) {
@@ -88,9 +77,11 @@ export function createOrbVisual() {
         updateBurst(departure, state.jaunt.from, age, false, time);
         updateBurst(arrival, state.jaunt.to, age, true, time);
       }
-      const strength = state.signal?.intensity || 0;
+      const strength=updateSenseAuras(state,time,boatPosition);
+      pulseAngle=(pulseAngle+Math.max(0,state.time-lastTime)*(4+strength*5))%(2*Math.PI);
+      lastTime=state.time;
       if (state.active) {
-        const { x, y, z } = state.position, pulse = Math.sin(state.time * (5 + strength * 15));
+        const { x, y, z } = state.position, pulse = Math.sin(pulseAngle);
         orb.position.set(x, y + (y === 0 ? oceanHeight(x, z, time) : 0) + ORB_HEIGHT, z);
         core.rotation.set(state.time, state.time * .6, state.time * .4);
         core.scale.setScalar(1 + strength * .5 + pulse * .1);
@@ -100,27 +91,6 @@ export function createOrbVisual() {
         const remaining = (state.path.length - state.travelled) / ORB_SPEED;
         aura.material.uniforms.uUrgent.value = remaining < 1.5 ? (.5 + .5 * Math.sin(state.time * 16)) * .8 : 0;
       }
-      rings.forEach(ring => {
-        ring.visible = state.active && strength > 0;
-        if (!ring.visible) return;
-        const phase = (state.time * (.5 + strength * 1.8) + ring.userData.phase) % 1;
-        ring.position.set(state.position.x, state.position.y + (state.position.y === 0 ? oceanHeight(state.position.x, state.position.z, time) : 0) + .15, state.position.z);
-        ring.scale.setScalar(1 + phase * (3 + strength * 6));
-        ring.material.opacity = (1 - phase) * (.25 + strength * .6);
-      });
-      // Relay the remote signal at the hull; without a remote contact the boat
-      // displays its own local sensor, including when the skill is on cooldown.
-      const remote = state.active && state.signal;
-      const boatStrength = (remote || state.boatSignal)?.intensity || 0;
-      boatRings.forEach((ring, index) => {
-        ring.visible = !!boatPosition && boatStrength > 0;
-        if (!ring.visible) return;
-        const phase = (state.time * (.5 + boatStrength * 1.8) + index / 3) % 1;
-        ring.position.set(boatPosition.x, (boatPosition.y || 0) + ((boatPosition.y || 0) === 0 ? oceanHeight(boatPosition.x, boatPosition.z, time) : 0) + .18, boatPosition.z);
-        ring.scale.setScalar(2.8 + phase * (3 + boatStrength * 6));
-        ring.material.color.set(remote ? '#b7a2ff' : '#a2ffd0');
-        ring.material.opacity = (1 - phase) * (.25 + boatStrength * .6);
-      });
     },
   };
 }

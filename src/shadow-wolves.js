@@ -1,0 +1,121 @@
+import * as THREE from 'three';
+import {crearModelo} from '../Fabrica de modelos/modelos/lobo-de-sombras/modelo.mjs';
+import {crearModelo as crearGolem} from '../Fabrica de modelos/modelos/golem-de-madera/modelo.mjs';
+import {HUNTING_ZONES, terrainHeight} from './island.js';
+import {SLIME_HP, SLIME_DAMAGE, SLIME_XP} from './ruby-hunt.js';
+import {createHealthBar} from './combat-visuals.js';
+
+const count=5, respawnSeconds=30;
+const windup=.65, recovery=.40, interval=2.7;
+const maxHp=SLIME_HP*7, damage=SLIME_DAMAGE*1.2;
+const wolf={zone:HUNTING_ZONES[1],createModel:crearModelo,saveKey:'wolfRespawns',maxHp,damage,xp:SLIME_XP*2,
+  radius:.91,centerY:.87,barY:2.05,shotSize:.16,shotColor:0xbf83ff,haloColor:0x8351ee};
+const golem={...wolf,zone:HUNTING_ZONES[2],createModel:crearGolem,saveKey:'golemRespawns',maxHp:maxHp*15,damage:damage*1.3,xp:wolf.xp*5,
+  radius:1.35,centerY:1.65,barY:3.65,shotSize:.25,shotColor:0xffc45b,haloColor:0xe88728};
+
+export function readRangedRespawns(saved,now){
+  return Array.from({length:count},(_,i)=>{
+    const end=saved?.[i];
+    return Number.isFinite(end)&&end>now?Math.min(end,now+respawnSeconds):0;
+  });
+}
+
+export function createShadowWolves(combat, register, damagePlayer, save, now=()=>Date.now()/1000){
+  return createRangedEncounter(wolf,combat,register,damagePlayer,save,now);
+}
+
+export function createWoodGolems(combat, register, damagePlayer, save, now=()=>Date.now()/1000){
+  return createRangedEncounter(golem,combat,register,damagePlayer,save,now);
+}
+
+function createRangedEncounter(species,combat,register,damagePlayer,save,now){
+  const {zone,createModel,saveKey,maxHp,damage,radius,centerY,barY,shotSize,shotColor,haloColor}=species;
+  const respawns=combat[saveKey];
+  const group=new THREE.Group();
+  group.visible=false;
+  const boltGeometry=new THREE.SphereGeometry(shotSize,12,8);
+  const boltMaterial=new THREE.MeshBasicMaterial({color:shotColor});
+  const haloMaterial=new THREE.MeshBasicMaterial({color:haloColor,transparent:true,opacity:.38,depthWrite:false,blending:THREE.AdditiveBlending});
+  const members=Array.from({length:count},(_,i)=>{
+    const angle=i*2*Math.PI/count, x=zone.x+Math.cos(angle)*8, z=zone.z+Math.sin(angle)*8;
+    const model=createModel(), bar=createHealthBar();
+    const enemy={x,y:terrainHeight(x,z),z,hp:respawns[i]?0:maxHp,maxHp,
+      armor:2,resistance:0,xp:species.xp,radius,centerY};
+    model.grupo.position.set(x,enemy.y,z);
+    bar.sprite.position.y=barY;
+    model.grupo.add(bar.sprite);group.add(model.grupo);
+    const glow=new THREE.Mesh(boltGeometry,haloMaterial);
+    model.hocico.add(glow);glow.visible=false;
+    const bolt=new THREE.Mesh(boltGeometry,boltMaterial);
+    const halo=new THREE.Mesh(boltGeometry,haloMaterial);
+    halo.scale.setScalar(1.85);bolt.add(halo);bolt.visible=false;group.add(bolt);
+    const member={enemy,model,bar,glow,bolt,direction:new THREE.Vector3(),victim:null,remaining:0,timer:i*.28,charge:0,recover:0,unregister:null};
+    enemy.onHit=()=>{
+      if(enemy.hp>0)return;
+      respawns[i]=now()+respawnSeconds;
+      member.unregister?.();member.unregister=null;
+      model.grupo.visible=bolt.visible=false;
+      member.charge=member.recover=member.remaining=0;
+      save(combat);
+    };
+    return member;
+  });
+  const aim=new THREE.Vector3(), end=new THREE.Vector3(), nearest=new THREE.Vector3(), segment=new THREE.Line3();
+  let time=0;
+  return {group,
+    update(visible,active,dt,hero,range,chooseTarget){
+      group.visible=visible;
+      if(!visible)return;
+      if(active)time+=dt;
+      members.forEach((m,i)=>{
+        const {enemy,model,bar,bolt,glow}=m;
+        const player=chooseTarget?chooseTarget(enemy,hero):hero;
+        if(active && enemy.hp<=0 && now()>=respawns[i]){
+          enemy.hp=maxHp;respawns[i]=0;m.timer=.5+i*.25;
+        }
+        model.grupo.visible=enemy.hp>0;
+        if(!model.grupo.visible)return;
+        m.unregister ??= register(model.grupo,enemy);
+        bar.update(enemy.hp,maxHp);
+        if(!active)return;
+        if(player)aim.copy(player).y+=.85;
+        const inRange=player && Math.hypot(player.x-enemy.x,player.y-enemy.y,player.z-enemy.z)<=range;
+        if(inRange)model.grupo.rotation.y=Math.atan2(enemy.x-player.x,enemy.z-player.z);
+        m.timer=Math.max(0,m.timer-dt);
+        m.recover=Math.max(0,m.recover-dt);
+        if(bolt.visible){
+          const distance=Math.min(m.remaining,19*dt);
+          end.copy(bolt.position).addScaledVector(m.direction,distance);
+          segment.set(bolt.position,end);
+          const victim=m.victim;
+          const hit=victim && segment.closestPointToPoint(aim.copy(victim).addScaledVector(THREE.Object3D.DEFAULT_UP,.85),true,nearest).distanceToSquared(aim)<.72**2;
+          bolt.position.copy(end);m.remaining-=distance;
+          if(hit){bolt.visible=false;damagePlayer(damage,'magic',enemy,victim);}
+          else if(m.remaining<=0)bolt.visible=false;
+        }
+        if(m.charge>0){
+          m.charge=Math.max(0,m.charge-dt);
+          if(m.charge===0 && inRange){
+            model.posar('disparo',.5);
+            model.hocico.getWorldPosition(bolt.position);
+            m.victim=player;
+            aim.copy(player).y+=.85;
+            m.direction.subVectors(aim,bolt.position).normalize();
+            m.remaining=Math.max(range,bolt.position.distanceTo(aim));bolt.visible=true;m.recover=recovery;
+          }
+        }else if(inRange && m.timer===0 && !bolt.visible){
+          m.charge=windup;m.timer=interval;
+        }
+        if(m.charge>0)model.posar('disparo',.5*(1-m.charge/windup));
+        else if(m.recover>0)model.posar('disparo',1-.5*m.recover/recovery);
+        else model.posar('reposo',(time*.46+i*.19)%1);
+        glow.visible=m.charge>0;
+        glow.scale.setScalar(.45+1.25*(1-m.charge/windup));
+      });
+    },
+    dispose(){
+      for(const m of members){m.unregister?.();m.bar.dispose();m.model.liberar();}
+      boltGeometry.dispose();boltMaterial.dispose();haloMaterial.dispose();group.removeFromParent();
+    },
+  };
+}

@@ -5,14 +5,53 @@ import {createBoatState} from '../src/boat-motion.js';
 import {createCharacterTravel,CHARACTER_MAX_HEIGHT} from '../src/character-motion.js';
 import {createSailingControls} from '../src/sailing-controls.js';
 
-test('disembarking anchors the vessel and boarding restores its position and sailed distance',()=>{
+test('returning flies to the anchored vessel and restores its sailed distance only on arrival',()=>{
   const state=createBoatState({x:0,z:0}),travel=createCharacterTravel(state),start=state.position.clone();state.distance=42;
   assert.equal(travel.toggle().allowed,true);const anchor=travel.vessel.position.clone();
   for(let i=0;i<120;i++)travel.step({x:1,z:0},1/60,5,[]);
   assert.ok(travel.vessel.position.equals(anchor));assert.ok(state.position.distanceTo(start)>6);
-  assert.equal(travel.toggle().allowed,false);
-  state.position.copy(anchor).add(new THREE.Vector3(3,0,0));
-  assert.equal(travel.toggle().allowed,true);assert.ok(state.position.equals(start));assert.equal(state.distance,42);assert.equal(travel.active,false);
+  const before=state.position.clone();
+  assert.equal(travel.toggle().allowed,true);assert.ok(travel.returning && travel.flying);
+  assert.ok(state.position.equals(before));
+  for(let i=0;i<600 && travel.active;i++){
+    travel.step({x:0,z:0},1/60,5,[]);
+    assert.ok(travel.vessel.position.equals(anchor));
+  }
+  assert.ok(state.position.equals(start));assert.equal(state.distance,42);assert.equal(travel.active,false);
+});
+
+test('return takes off from terrain, clears a lotus, pauses and yields to manual movement',()=>{
+  const state=createBoatState({x:0,z:0}),travel=createCharacterTravel(state),anchor=state.position.clone();
+  travel.toggle();state.position.set(anchor.x+44,0,anchor.z);
+  const flower={x:anchor.x+20,z:anchor.z,y:0,diameter:12,visible:true};
+  const ground=x=>x>anchor.x+35?3:null;
+  const step=(x=0,dt=1/60)=>travel.step({x,z:0},dt,4,[flower],0,ground);
+  step();assert.ok(travel.grounded);
+  travel.toggle();step();assert.ok(travel.flying && state.position.y>3);
+  const paused=state.position.clone();step(0,0);assert.ok(state.position.equals(paused));
+  step(1);assert.ok(travel.active && !travel.returning);assert.equal(state.destination,null);
+  travel.toggle();let overFlower=false;
+  for(let i=0;i<600 && travel.active;i++){
+    step();
+    if(Math.abs(state.position.x-flower.x)<5){
+      assert.ok(state.position.y>=6);overFlower=true;
+    }
+  }
+  assert.ok(overFlower && !travel.active && state.position.equals(anchor));
+});
+
+test('return can descend to a submerged vessel underneath a surface lotus',()=>{
+  const state=createBoatState({x:0,z:0}),travel=createCharacterTravel(state);
+  state.position.y=-15;const anchor=state.position.clone();
+  travel.toggle();state.position.set(anchor.x+25,18,anchor.z);
+  const lotus={x:anchor.x,z:anchor.z,y:0,diameter:12,visible:true};
+  travel.toggle();
+  for(let i=0;i<900 && travel.active;i++){
+    travel.step({x:0,z:0},1/60,5,[lotus]);
+    if(state.position.y>=-1 && state.position.y<6)
+      assert.ok(Math.hypot(state.position.x-lotus.x,state.position.z-lotus.z)>=6.55);
+  }
+  assert.ok(!travel.active && state.position.equals(anchor));
 });
 
 test('wing boost returns to a perpetual hover; flight respects limits and pauses at different frame rates',()=>{

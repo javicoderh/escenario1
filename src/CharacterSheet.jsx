@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { GitBranch, Leaf, Orbit, Plus, X } from 'lucide-react';
-import { ATTRIBUTES, ITEMS, LEVEL_GAIN, MAX_SKILL_RANK, SKILLS } from './combat.js';
+import React, { useEffect, useRef, useState } from 'react';
+import { ChevronsRight, GitBranch, Leaf, Orbit, PawPrint, Plus, X } from 'lucide-react';
+import { ATTRIBUTES, ITEMS, LEVEL_GAIN, SKILLS, SLOT_SKILLS, companionRankBonus } from './combat.js';
 import { SWORD_VALUE } from './ruby-hunt.js';
 
 const pages = { skills: 'Habilidades', attributes: 'Atributos', bindings: 'Atajos', inventory: 'Equipo y botín' };
@@ -9,6 +9,69 @@ const attributeEffects = {
   agi: 'Reduce el tiempo entre ataques.',
   int: 'Aumenta el maná, su regeneración y la potencia de tus habilidades.',
 };
+
+const skillIcons = { orb: Orbit, heal: Leaf, companion: PawPrint, doubleShot: ChevronsRight };
+
+function skillEffectAt(skill, rank, intelligence) {
+  if (skill === SKILLS.companion) {
+    const {agi, damagePercent} = companionRankBonus(rank);
+    return '+' + agi + ' AGI · +' + damagePercent + ' % daño';
+  }
+  return skill.power(rank, intelligence) + (skill.unit ?? '');
+}
+
+function SkillTree({combat, sceneRef}) {
+  const [active, inspect] = useState(null);
+  return <div className="sheet-body">
+    <p className="sheet-balance" role="status"><GitBranch size={16}/><strong>{combat.points}</strong>
+      {combat.points === 1 ? 'punto disponible' : 'puntos disponibles'}</p>
+    <div className="skill-tree" role="group" aria-label="Habilidades de Náyade"
+      onPointerLeave={event => {
+        if (event.pointerType === 'mouse' && !event.currentTarget.contains(document.activeElement)) inspect(null);
+      }}
+      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) inspect(null); }}
+      onKeyDown={event => {
+        if (event.key === 'Escape' && active) {
+          event.preventDefault();
+          event.stopPropagation();
+          document.getElementById('skill-icon-' + active)?.focus();
+          inspect(null);
+        }
+      }}>
+      {Object.entries(SKILLS).map(([id, skill]) => {
+        const Icon = skillIcons[id], rank = combat.ranks[id];
+        const open = active === id, canGrow = rank < skill.maxRank;
+        const locked = combat.level < (skill.minLevel ?? 1);
+        const effectAt = level => skillEffectAt(skill, level, combat.int);
+        return <React.Fragment key={id}>
+          <button type="button" className={'skill-icon ' + id} id={'skill-icon-' + id}
+            data-learned={rank > 0} aria-label={skill.name} aria-expanded={open}
+            aria-controls={open ? 'skill-detail-' + id : undefined}
+            onPointerEnter={event => { if (event.pointerType !== 'touch') inspect(id); }}
+            onFocus={() => inspect(id)} onClick={() => inspect(id)}>
+            <Icon size={25} strokeWidth={1.65} aria-hidden="true"/>
+          </button>
+          {open && <section className="skill-detail" id={'skill-detail-' + id} aria-label={skill.name}>
+            <h3>{skill.name}</h3>
+            <p>{skill.description}</p>
+            <p className="skill-effect">{skill.effect}{rank === 0 && ' al aprender'} <strong>
+              {effectAt(rank || 1)}{rank > 0 && canGrow && <> → {effectAt(rank + 1)}</>}
+            </strong></p>
+            <div className="skill-purchase">
+              <small>{skill.passive ? 'Pasiva' : skill.cost + ' de maná'}
+                {skill.cooldown && ' · ' + skill.cooldown + ' s de recarga'}
+                {locked && ' · Requiere nivel ' + skill.minLevel}</small>
+              {canGrow ? <button type="button" className="sheet-action" disabled={locked || combat.points < 1}
+                aria-label={(rank ? 'Mejorar ' : 'Aprender ') + skill.name + ' por un punto'}
+                onClick={() => sceneRef.current?.upgradeCombatSkill(id)}>{rank ? 'Mejorar' : 'Aprender'} · 1 punto</button>
+                : <small>Aprendida</small>}
+            </div>
+          </section>}
+        </React.Fragment>;
+      })}
+    </div>
+  </div>;
+}
 
 export function CharacterSheet({ combat, slots, sceneRef, keys, assign, changeKey, page, onPage }) {
   const dialog = useRef(null);
@@ -36,27 +99,7 @@ export function CharacterSheet({ combat, slots, sceneRef, keys, assign, changeKe
         {Object.entries(pages).map(([id, name]) => <button key={id} aria-pressed={page === id}
           onClick={() => onPage(id)}>{name}</button>)}
       </div>
-      {page === 'skills' && <div className="sheet-body">
-        <p className="sheet-balance" role="status"><GitBranch size={16}/><strong>{combat.points}</strong> {combat.points === 1 ? 'punto de habilidad disponible' : 'puntos de habilidad disponibles'}</p>
-        <div className="skill-branches">
-          {Object.entries(SKILLS).map(([id, skill]) => {
-            const rank = combat.ranks[id], maxed = rank >= MAX_SKILL_RANK;
-            const amount = skill.power(rank, combat.int);
-            return <section key={id} className={'skill-branch ' + id}>
-              <div className="skill-emblem">{id === 'orb' ? <Orbit/> : <Leaf/>}</div>
-              <h3>{skill.name}</h3>
-              <ol className="skill-ranks" aria-label={'Rango ' + rank + ' de ' + MAX_SKILL_RANK}>
-                {Array.from({length: MAX_SKILL_RANK}, (_, i) => <li className={i < rank ? 'learned' : ''} key={i}>{i + 1}</li>)}
-              </ol>
-              <p>{id === 'orb' ? 'Daño mágico' : 'Vida recuperada'} <b>{amount}{!maxed && ' → ' + skill.power(rank + 1, combat.int)}</b></p>
-              <small>{skill.cost} de maná · Rango {rank}/{MAX_SKILL_RANK}</small>
-              <button disabled={!combat.points || maxed} aria-label={'Mejorar ' + skill.name}
-                onClick={() => sceneRef.current?.upgradeCombatSkill(id)}>{maxed ? 'Rango máximo' : 'Mejorar · 1 punto'}</button>
-            </section>;
-          })}
-        </div>
-        <p className="sheet-note">Ganas {LEVEL_GAIN.points} punto de habilidad al subir de nivel.</p>
-      </div>}
+      {page === 'skills' && <SkillTree combat={combat} sceneRef={sceneRef}/>}
       {page === 'attributes' && <div className="sheet-body">
         <p className="sheet-balance" role="status"><Plus size={16}/><strong>{combat.attributePoints}</strong> {combat.attributePoints === 1 ? 'punto de atributo disponible' : 'puntos de atributo disponibles'}</p>
         {Object.entries(ATTRIBUTES).map(([id, name]) => <div className="attribute-row" key={id}>
@@ -70,7 +113,7 @@ export function CharacterSheet({ combat, slots, sceneRef, keys, assign, changeKe
       </div>}
       {page === 'bindings' && <div className="sheet-body">
         <p className="sheet-note">Elige una tecla y una habilidad por ranura.</p>
-        <div className="binding-skills">{Object.entries(SKILLS).map(([id, skill]) => <span draggable key={id}
+        <div className="binding-skills">{Object.entries(SLOT_SKILLS).map(([id, skill]) => <span draggable key={id}
           onDragStart={event => event.dataTransfer.setData('application/x-lotus-skill', id)}>{skill.name}</span>)}</div>
         {slots.map(({ key, skill }, index) => <div className="binding-row" key={index}
           onDragOver={event => event.preventDefault()}
@@ -84,7 +127,7 @@ export function CharacterSheet({ combat, slots, sceneRef, keys, assign, changeKe
             {keys.map(value => <option key={value}>{value}</option>)}</select>
           <select value={skill} aria-label={'Habilidad de la ranura ' + (index + 1)} onChange={event => assign(index, event.target.value)}>
             <option value="">Libre</option>
-            {Object.entries(SKILLS).map(([id, value]) => <option value={id} key={id}>{value.name}</option>)}</select>
+            {Object.entries(SLOT_SKILLS).map(([id, value]) => <option value={id} key={id}>{value.name}</option>)}</select>
         </div>)}
       </div>}
       {page === 'inventory' && <div className="sheet-body">

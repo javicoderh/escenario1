@@ -4,6 +4,27 @@ import * as THREE from 'three';
 import {createCharacter,CHARACTER_HOVER_CLEARANCE} from '../src/character.js';
 import {disposeMeshes} from '../src/world-guides.js';
 
+test('both elbows stay outside their shoulders with the forearms bent ahead or inward',()=>{
+  const elf=createCharacter(),skeleton=elf.group.children[0].skeleton;
+  const chest=skeleton.getBoneByName('Chest');
+  const point=name=>chest.worldToLocal(skeleton.getBoneByName(name).getWorldPosition(new THREE.Vector3()));
+  let frame=0;
+  try{
+    for(const pose of [{seated:true},{grounded:true,speed:5},{speed:5,fastFlight:true},
+      {grounded:true,attacking:true,tension:0},{grounded:true,attacking:true,tension:1}]){
+      for(let i=0;i<90;i++){
+        elf.update(++frame/60,pose);
+        if(i<45)continue;
+        for(const [side,sign] of [['R',1],['L',-1]]){
+          const shoulder=point('UpperArm'+side),elbow=point('Forearm'+side),hand=point('Hand'+side);
+          assert.ok(sign*(elbow.x-shoulder.x)>.02);
+          assert.ok(sign*(elbow.x-hand.x)>.04 || elbow.z-hand.z>.06);
+        }
+      }
+    }
+  }finally{elf.dispose();disposeMeshes(elf.group);}
+});
+
 test('the elf skin binds its silhouette, equipment and braid to a single valid skeleton',()=>{
   const elf=createCharacter();
   try {

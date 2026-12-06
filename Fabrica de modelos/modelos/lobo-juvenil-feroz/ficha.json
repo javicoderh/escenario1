@@ -1,0 +1,13 @@
+{
+  "nombre": "Lobo juvenil feroz",
+  "referencia": "referencia.png",
+  "frente": "-Z",
+  "rasgos": ["Frente en V y ojos violeta rasgados bajo cejas en relieve", "Pecho bajo con gorguera, zarpas anchas y quijada articulada", "Rombo frontal, colmillos y vetas marfil en los hombros y la cola"],
+  "medidas": {"ancho":[1.1,1.45],"alto":[1.6,1.95],"fondo":[2.8,3.4]},
+  "acabado": "Cara y orejas pintadas con las elevaciones frontal y posterior de la lámina. Flancos tomados del perfil, con mechones carbón y amatista en relieve.",
+  "poses": {
+    "reposo":{"fases":[0,0.25,0.75,1],"controles":[{"nodo":"cuerpo","eje":"y","recorridoMin":0.03}]},
+    "trote":{"fases":[0,0.25,0.75,1],"controles":[{"nodo":"hocico","eje":"y","recorridoMin":0.03}]},
+    "mordida":{"fases":[0,0.265,0.5,0.67,1],"controles":[{"nodo":"cuerpo","eje":"y","fase":0.5,"rango":[-0.071,-0.069]},{"nodo":"punta-mandíbula","origen":"cabeza","eje":"y","recorridoMin":0.14},{"nodo":"hocico","eje":"z","recorridoMin":0.2}]}
+  }
+}

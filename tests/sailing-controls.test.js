@@ -4,6 +4,40 @@ import * as THREE from 'three';
 import { createSailingControls } from '../src/sailing-controls.js';
 import { RUN_SPEED, SPRINT_SPEED } from '../src/character-motion.js';
 
+test('manual flight lean and target-relative roll use current keyboard or helm input',()=>{
+  const previousDocument=globalThis.document,previousWindow=globalThis.window;
+  globalThis.document=new EventTarget();globalThis.window=new EventTarget();
+  const canvas=new EventTarget();document.activeElement=canvas;
+  let target=null;
+  const controls=createSailingControls(new THREE.PerspectiveCamera(),canvas,{x:0,z:0},()=>{},undefined,undefined,()=>target);
+  const key=(code,down)=>document.dispatchEvent(Object.assign(new Event(down?'keydown':'keyup'),{code}));
+  const advance=n=>{for(let i=0;i<n;i++)controls.update(1/60,5,true);};
+  try{
+    controls.setEnabled(true);controls.toggleCharacter();
+    key('ShiftRight',true);assert.equal(controls.fastFlight,false);
+    key('KeyD',true);assert.equal(controls.fastFlight,true);
+    key('Space',true);assert.equal(controls.character.roll,null);
+    key('KeyD',false);assert.equal(controls.fastFlight,false);advance(70);
+    target=controls.state.position.clone();target.x+=15;
+    const start=controls.state.position.clone();
+    key('KeyS',true);key('KeyD',true);key('Space',true);
+    const roll=controls.character.roll;assert.ok(roll && roll.direction.x<-.70 && roll.direction.z>.70);
+    assert.equal(controls.jump(),false);
+    key('KeyS',false);key('KeyD',false);advance(20);
+    assert.ok(roll.progress>0 && roll.progress<1);
+    assert.ok(controls.state.position.x<start.x && controls.state.position.z>start.z);
+    const progress=roll.progress;controls.update(.5,5,false);assert.equal(roll.progress,progress);
+    advance(60);assert.equal(controls.character.roll,null);
+    controls.setIslandEnabled(true);controls.state.position.set(170,0,-410);advance(1);
+    assert.ok(controls.character.grounded);
+    target=controls.state.position.clone();target.z-=15;
+    controls.setHelm(-.8,0);assert.ok(controls.jump());
+    assert.ok(controls.character.roll.direction.x<-.99);advance(80);
+    assert.ok(controls.character.grounded && !controls.character.roll);
+    controls.setHelm(0,0);assert.ok(controls.jump());assert.equal(controls.character.roll,null);
+  }finally{controls.dispose();globalThis.document=previousDocument;globalThis.window=previousWindow;}
+});
+
 test('holding backward input keeps a straight course instead of chasing camera yaw', () => {
   const previousDocument = globalThis.document, previousWindow = globalThis.window;
   globalThis.document = new EventTarget(); globalThis.window = new EventTarget();

@@ -1,0 +1,82 @@
+{
+  "nombre": "Lobo espíritu negro",
+  "referencia": "referencia.png",
+  "frente": "-Z",
+  "rasgos": [
+    "Hocico largo, orejas erguidas, ojos ámbar y marca dorada en la frente.",
+    "Melena negra en mechones puntiagudos con dos pinceladas turquesas en las mejillas.",
+    "Ocre y rojo en los hombros, línea turquesa por los flancos y cola espesa con franjas roja y ocre."
+  ],
+  "decisiones": "Escala de la mascota: 2,7 mm por píxel del perfil de Lobo espíritu negro_ seis vistas.png. Las cuatro patas se apoyan bajo el cuerpo en reposo. La cola cuelga apenas por encima de los talones.",
+  "medidas": {
+    "ancho": [0.37, 0.43],
+    "alto": [1.13, 1.17],
+    "fondo": [1.62, 1.70]
+  },
+  "cortes": [
+    {"nombre": "pecho con gorguera", "y": 0.62, "ancho": [0.35, 0.41]},
+    {"nombre": "hocico y cráneo sobre la gorguera", "y": 0.96, "ancho": [0.20, 0.29]}
+  ],
+  "acabado": "Pelaje mate con proyecciones de perfil, frente, dorso y planta superior de la misma lámina. La mandíbula y los dedos tienen volumen propio.",
+  "poses": {
+    "reposo": {
+      "fases": [0, 0.25, 0.5, 0.75, 1],
+      "controles": [
+        {"nodo":"Huella delantera D", "eje":"y", "fase":0, "rango":[-0.002, 0.002]},
+        {"nodo":"Punta de la cola", "eje":"x", "recorridoMin":0.075}
+      ]
+    },
+    "caminata": {
+      "fases": [0, 0.125, 0.25, 0.5, 0.625, 0.875, 1],
+      "controles": [
+        {"nodo":"Huella delantera D", "eje":"y", "fase":0.125, "rango":[0.045, 0.075]},
+        {"nodo":"Huella trasera I", "eje":"y", "fase":0.125, "rango":[-0.003, 0.003]},
+        {"nodo":"Huella delantera I", "eje":"y", "fase":0.625, "rango":[0.045, 0.075]},
+        {"nodo":"Huella trasera D", "eje":"y", "fase":0.875, "rango":[0.045, 0.075]}
+      ]
+    },
+    "trote": {
+      "fases": [0, 0.25, 0.5, 0.75, 1],
+      "controles": [
+        {"nodo":"Huella delantera D", "eje":"y", "fase":0.25, "rango":[0.10, 0.13]},
+        {"nodo":"Huella trasera I", "eje":"y", "fase":0.25, "rango":[0.10, 0.13]},
+        {"nodo":"Huella delantera I", "eje":"y", "fase":0.25, "rango":[-0.002, 0.002]}
+      ]
+    },
+    "mordida": {
+      "fases": [0, 0.25, 0.34, 0.55, 1],
+      "controles": [
+        {"nodo":"Nariz", "eje":"z", "recorridoMin":0.14},
+        {"nodo":"Mentón", "origen":"Cabeza", "eje":"y", "fase":0.34, "rango":[-0.14, -0.12]},
+        {"nodo":"Mentón", "origen":"Cabeza", "eje":"y", "fase":1, "rango":[-0.068, -0.057]}
+      ]
+    },
+    "arañazo": {
+      "fases": [0, 0.3, 0.54, 1],
+      "controles": [
+        {"nodo":"Huella delantera D", "eje":"y", "fase":0.3, "rango":[0.36, 0.42]},
+        {"nodo":"Huella delantera D", "eje":"x", "fase":0.54, "rango":[-0.06, -0.01]},
+        {"nodo":"Huella delantera D", "eje":"z", "fase":0.54, "rango":[-0.74, -0.68]},
+        {"nodo":"Huella delantera I", "eje":"y", "fase":0.54, "rango":[-0.004, 0.004]}
+      ]
+    },
+    "dash": {
+      "fases": [0, 0.25, 0.51, 0.58, 0.75, 1],
+      "controles": [
+        {"nodo":"Tronco", "eje":"y", "recorridoMin":0.10},
+        {"nodo":"Huella trasera D", "eje":"y", "fase":0.51, "rango":[0.12, 0.16]},
+        {"nodo":"Nariz", "eje":"z", "fase":0.51, "rango":[-0.93, -0.87]}
+      ]
+    },
+    "echado": {
+      "fases": [0, 0.25, 0.5, 0.75, 1],
+      "controles": [
+        {"nodo":"Tronco", "eje":"y", "fase":0, "rango":[0.21, 0.25]},
+        {"nodo":"Nariz", "eje":"y", "fase":0, "rango":[0.11, 0.16]},
+        {"nodo":"Huella delantera I", "eje":"z", "fase":0, "rango":[-0.70, -0.63]},
+        {"nodo":"Punta de la cola", "eje":"y", "fase":0, "rango":[0.005, 0.055]}
+      ]
+    }
+  },
+  "presupuesto": {"triangulos": 10500, "pasadas": 1, "geometrias": 1, "materiales": 1}
+}

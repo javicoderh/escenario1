@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {rollPhysicalHit} from './combat.js';
 import {disposeMeshes} from './world-guides.js';
 
 function makeArrow(){
@@ -21,7 +22,7 @@ function makeArrow(){
   return arrow;
 }
 
-export function createArchery(hit){
+export function createArchery(hit,random=Math.random){
   const group=new THREE.Group(), nocked=makeArrow(), flights=[];
   const end=new THREE.Vector3(), forward=new THREE.Vector3(), nose=new THREE.Vector3();
   const axis=new THREE.Vector3(0,0,1);
@@ -41,7 +42,8 @@ export function createArchery(hit){
       if(draw){draw.elapsed=Math.min(draw.duration,draw.elapsed+dt);return false;}
       if(!target||!canStart)return false;
       recoil=0;
-      draw={target,centerY,damage:stats.damage,duration:Math.min(.46,stats.interval*.52),elapsed:0};
+      draw={target,centerY,damage:stats.damage,duration:Math.min(.46,stats.interval*.52),elapsed:0,
+        doubleShotPercent:stats.doubleShotPercent??0};
       return true;
     },
     pose(nock){
@@ -55,9 +57,15 @@ export function createArchery(hit){
       if(!arrow.mesh.parent){group.add(arrow.mesh);flights.push(arrow);}
       arrow.start.copy(nock).addScaledVector(forward,.775);arrow.end.copy(end);
       arrow.mesh.position.copy(nock);arrow.mesh.quaternion.copy(nocked.quaternion);arrow.mesh.visible=true;
-      arrow.target=draw.target;arrow.damage=draw.damage;arrow.centerY=draw.centerY;arrow.elapsed=0;
+      const hitResult=rollPhysicalHit(draw.damage,random);
+      arrow.critical=hitResult.critical;arrow.damage=hitResult.damage;
+      arrow.target=draw.target;arrow.centerY=draw.centerY;arrow.elapsed=0;
       arrow.duration=Math.max(.08,arrow.start.distanceTo(end)/19);
-      draw=null;nocked.visible=false;recoil=.18;
+      // The second arrow draws on the same attack timer and cannot start another pair.
+      if(draw.doubleShotPercent>0 && random()*100<draw.doubleShotPercent){
+        draw={...draw,duration:Math.min(.19,draw.duration*.55),elapsed:0,doubleShotPercent:0};
+      }else draw=null;
+      nocked.visible=false;recoil=.18;
     },
     advance(dt){
       for(const arrow of flights){
@@ -72,7 +80,7 @@ export function createArchery(hit){
         arrow.mesh.quaternion.setFromUnitVectors(axis,forward);
         if(u===1){
           arrow.mesh.visible=false;
-          if(arrow.target)hit(arrow.target,arrow.damage,'physical');
+          if(arrow.target)hit(arrow.target,arrow.damage,'physical',arrow.critical);
           arrow.target=null;
         }
       }

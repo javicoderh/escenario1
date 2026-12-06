@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { addInkOutline, petalMaps } from './lotus.js';
 import { createBoatEnergy } from './boat-energy.js';
 import { createBoatBuoyancy } from './boat-buoyancy.js';
+import { sampleSeaWind } from './ocean-waves.js';
 
 function hullGeometry() {
   const positions = [], uvs = [], indices = [];
@@ -109,8 +110,9 @@ export function createSailboat(renderer, palette = 'ember', { textureCache } = {
   group.add(armor);
   tube([new THREE.Vector3(0, .75, -2.35), new THREE.Vector3(0, 2.8, -1.4), new THREE.Vector3(0, 4.8, -.25)], .009, rope);
   tube([new THREE.Vector3(0, 4.8, -.25), new THREE.Vector3(0, 2.6, 1), new THREE.Vector3(0, .7, 2.1)], .009, rope);
+  const rig = new THREE.Group(); rig.position.z = -.25; group.add(rig);
   const boom = new THREE.Mesh(new THREE.CylinderGeometry(.032, .045, 2.9, 10), timber);
-  boom.rotation.z = Math.PI / 2; boom.position.set(1.25, 1.1, -.25); group.add(boom);
+  boom.rotation.z = Math.PI / 2; boom.position.set(1.25, 1.1, 0); rig.add(boom);
   const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const { map, bumpMap } = textureCache ? textureCache.get(palette, 1, anisotropy) : petalMaps(palette, 1, anisotropy);
   if (!textureCache) textures.push(map, bumpMap);
@@ -147,7 +149,7 @@ export function createSailboat(renderer, palette = 'ember', { textureCache } = {
     const v = row / rows;
     for (let col = 0; col <= columns; col++) {
       const u = col / columns;
-      vertices.push(.08 + u * (2.7 * (1 - v) + .025), 1.12 + v * 3.65, -.25);
+      vertices.push(.08 + u * (2.7 * (1 - v) + .025), 1.12 + v * 3.65, 0);
       uvs.push(u, v);
       if (row < rows && col < columns) { const a = row * (columns + 1) + col, b = a + columns + 1; indices.push(a, a + 1, b, b, a + 1, b + 1); }
     }
@@ -155,10 +157,11 @@ export function createSailboat(renderer, palette = 'ember', { textureCache } = {
   const sailGeometry = new THREE.BufferGeometry();
   sailGeometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
   sailGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); sailGeometry.setIndex(indices); sailGeometry.computeVertexNormals();
-  const sail = new THREE.Mesh(sailGeometry, sailMaterial); sail.frustumCulled = false; group.add(sail);
+  sailGeometry.attributes.position.setUsage(THREE.DynamicDrawUsage);
+  const sail = new THREE.Mesh(sailGeometry, sailMaterial); sail.name = 'Vela de seda'; sail.frustumCulled = false; rig.add(sail);
   // The same raised golden veins as the lotus become a small petal crest.
   const crestMaterial = new THREE.MeshStandardMaterial({ color: '#ffe1a1', emissive: '#ffbe5b', emissiveIntensity: .35, roughness: .4 });
-  const crest = new THREE.Group(); crest.position.set(.9, 2.55, .17); group.add(crest);
+  const crest = new THREE.Group(); crest.position.set(.9, 2.55, 0); rig.add(crest);
   for (let i = 0; i < 5; i++) {
     const petal = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), crestMaterial);
     petal.scale.set(.08, .28, .025); petal.rotation.z = (i - 2) * .38;
@@ -167,7 +170,17 @@ export function createSailboat(renderer, palette = 'ember', { textureCache } = {
   const lanternMaterial = new THREE.MeshStandardMaterial({ color: '#b0e4db', emissive: '#5bd9df', emissiveIntensity: .3, roughness: .3 });
   const lantern = new THREE.Mesh(new THREE.IcosahedronGeometry(.11, 1), lanternMaterial); lantern.position.set(0, .85, -1.75); group.add(lantern);
   const lanternLight = new THREE.PointLight('#77e8ed', .25, 4); lanternLight.position.copy(lantern.position); group.add(lanternLight);
-  const pennant = new THREE.Mesh(new THREE.PlaneGeometry(.8, .22, 12, 2), sailMaterial); pennant.position.set(.4, 4.8, -.25); group.add(pennant);
+  const flagGeometry = new THREE.PlaneGeometry(.8, .22, 12, 2).translate(.4, 0, 0);
+  const pennant = new THREE.Mesh(flagGeometry, sailMaterial); pennant.position.set(0, 4.8, -.25); group.add(pennant);
+  const fallbackWind = {}, crestNormal = new THREE.Vector3(), fabricFront = new THREE.Vector3(0,0,1);
+  let pressure = 0, flutter = 0, windPhase = 0;
+  function sailDepth(u,v) {
+    // Luff and foot stay on the mast and boom. The unsupported leech twists and flutters.
+    const span = Math.sin(Math.PI*v)*(1-.54*v);
+    const belly = pressure*(.77*Math.sin(Math.PI*u)+.25*u);
+    const folds = Math.sin(windPhase-8*u+4*v) + .32*Math.sin(1.7*windPhase-12*u-6*v);
+    return span*(belly + u*u*flutter*folds);
+  }
   return {
     group,
     lotusMount,
@@ -180,21 +193,43 @@ export function createSailboat(renderer, palette = 'ember', { textureCache } = {
       crestMaterial.emissiveIntensity = .2 + power * .65;
       lanternLight.intensity = .25 + power * .55;
     },
-    update(time, speed, dt = previousTime === null ? 0 : Math.max(0, time - previousTime), levelY=0) {
+    update(time, speed, dt = previousTime === null ? 0 : Math.max(0, time - previousTime), levelY=0,
+      wind=sampleSeaWind(time,fallbackWind), velocity=null) {
       timeUniform.value = time; electricity.update(time);
       const pose = buoyancy.update(group.position, group.rotation.y, time, dt, speed);
       group.position.y = levelY===0 ? pose.height : levelY+.15+Math.sin(time*.8)*.08;
       group.rotation.x = pose.pitch*(levelY===0?1:.2); group.rotation.z = pose.roll*(levelY===0?1:.2);
+      if (time === previousTime && dt === 0) return;
+      const sinHeading = Math.sin(group.rotation.y), cosHeading = Math.cos(group.rotation.y);
+      const dx = wind.x - (velocity?.x ?? -speed*sinHeading);
+      const dz = wind.z - (velocity?.z ?? -speed*cosHeading);
+      const cross = cosHeading*dx - sinHeading*dz, fore = sinHeading*dx + cosHeading*dz;
+      const apparentSpeed = Math.hypot(cross,fore);
+      const trim = -.77*fore/(apparentSpeed+1);
+      rig.rotation.y = previousTime === null ? trim : THREE.MathUtils.damp(rig.rotation.y,trim,2.6,dt);
+      pressure = Math.tanh(.27*(cross*Math.sin(rig.rotation.y)+fore*Math.cos(rig.rotation.y)));
+      flutter = (.06+.12*(1-Math.abs(pressure)))*Math.min(1,apparentSpeed/3.5);
+      windPhase = time*4.1 + .72*Math.sin(time*.91);
       previousTime = time;
       const positions = sailGeometry.attributes.position;
       for (let i = 0; i < positions.count; i++) {
         const u = sailGeometry.attributes.uv.getX(i), v = sailGeometry.attributes.uv.getY(i);
-        const billow = Math.sin(Math.PI * u) * Math.sin(Math.PI * v) * (.4 + speed * .025);
-        const flutter = Math.sin(time * 2.5 + v * 9 - u * 6) * .055 * u;
-        positions.setZ(i, -.25 + billow + flutter);
+        positions.setZ(i, sailDepth(u,v));
       }
       positions.needsUpdate = true; sailGeometry.computeVertexNormals();
-      pennant.rotation.y = Math.sin(time * 2) * .25;
+      const crestV = (crest.position.y-1.12)/3.65, width = 2.7*(1-crestV)+.025;
+      const crestU = (crest.position.x-.08)/width;
+      const slopeX = (sailDepth(crestU+.01,crestV)-sailDepth(crestU-.01,crestV))/(.02*width);
+      const slopeY = ((sailDepth(crestU,crestV+.01)-sailDepth(crestU,crestV-.01))/.02 + slopeX*2.7*crestU)/3.65;
+      crest.position.z = sailDepth(crestU,crestV)+.025;
+      crest.quaternion.setFromUnitVectors(fabricFront,crestNormal.set(-slopeX,-slopeY,1).normalize());
+      if (apparentSpeed>.15) pennant.rotation.y = -Math.atan2(fore,cross);
+      const flag = flagGeometry.attributes.position;
+      for (let i=0;i<flag.count;i++) {
+        const u=flagGeometry.attributes.uv.getX(i);
+        flag.setZ(i,u*.10*Math.min(1,apparentSpeed/4)*Math.sin(windPhase*1.6-u*9));
+      }
+      flag.needsUpdate=true; flagGeometry.computeVertexNormals();
       lanternMaterial.emissiveIntensity = .3 + chargeUniform.value * (.8 + Math.sin(time * 2) * .12);
     },
     dispose() { textures.forEach(texture => texture.dispose()); },

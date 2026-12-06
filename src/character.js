@@ -47,7 +47,7 @@ export function createCharacter(renderer) {
     texture.colorSpace=THREE.SRGBColorSpace;
     texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   }
-  const {mesh,rig}=createElfMesh(texture);
+  const {mesh,rig,wingEdges}=createElfMesh(texture);
   rig.ThighL.rotation.order=rig.ThighR.rotation.order='ZXY';
   const group=new THREE.Group();
   group.name='Náyade — elfa alada';
@@ -62,17 +62,38 @@ export function createCharacter(renderer) {
   const nockRest=rig.BowNock.position.x;
   const reach=new THREE.Vector3(), pole=new THREE.Vector3(), elbowDir=new THREE.Vector3(), handDir=new THREE.Vector3();
   const rotations=new THREE.Quaternion(), inverseArm=new THREE.Quaternion();
-  const vertical=new THREE.Vector3(0,1,0);
-  const upperRest=rig.ForearmR.position.clone().normalize(), lowerRest=rig.HandR.position.clone().normalize();
-  const upperLength=rig.ForearmR.position.length(), lowerLength=rig.HandR.position.length();
+  const rollAxis=new THREE.Vector3(), rollRotation=new THREE.Quaternion();
+  const arms={};
+  for(const [side,sign] of [['L',-1],['R',1]]){
+    const upper=rig['UpperArm'+side], forearm=rig['Forearm'+side], hand=rig['Hand'+side];
+    arms[side]={upper,forearm,sign,upperRest:forearm.position.clone().normalize(),lowerRest:hand.position.clone().normalize(),
+      upperLength:forearm.position.length(),lowerLength:hand.position.length()};
+  }
+  // Solve in chest space: each elbow bends on its own side even when the
+  // torso banks, turns to aim or rotates through a directional roll.
+  function reachWithOpenElbow(arm, target, weight) {
+    const {upper,forearm,sign,upperRest,lowerRest,upperLength,lowerLength}=arm;
+    reach.subVectors(target,upper.position);
+    const distance=clamp(reach.length(),Math.abs(upperLength-lowerLength)+.001,upperLength+lowerLength-.001);
+    reach.normalize();
+    pole.set(sign,.24,.32).addScaledVector(reach,-reach.dot(pole)).normalize();
+    const along=(distance**2+upperLength**2-lowerLength**2)/(2*distance);
+    elbowDir.copy(reach).multiplyScalar(along).addScaledVector(pole,Math.sqrt(Math.max(0,upperLength**2-along**2)));
+    handDir.copy(reach).multiplyScalar(distance).sub(elbowDir).normalize();
+    rotations.setFromUnitVectors(upperRest,elbowDir.normalize());
+    upper.quaternion.slerp(rotations,weight);
+    inverseArm.copy(upper.quaternion).invert();
+    rotations.setFromUnitVectors(lowerRest,handDir.applyQuaternion(inverseArm));
+    forearm.quaternion.slerp(rotations,weight);
+  }
   rig.Bow.position.copy(stowedBow);
   rig.Bow.quaternion.copy(stowedRotation);
   let draw=0;
   let time=null, lastHeading=null, flight=0, jump=0, gait=0, phase=0, beat=0, bank=0;
-  let athletic=0, wasJumping=false, landingTime=1;
+  let athletic=0, wasJumping=false, landingTime=1, streamlining=0;
   return {group,
     update(t,{seated=false,speed=0,velocity=null,heading=0,grounded=false,jumping=false,verticalSpeed=0,attacking=false,
-      shooting=false,tension=0,recoil=0}={}) {
+      shooting=false,tension=0,recoil=0,fastFlight=false,parkourRoll=null}={}) {
       const first=time===null, dt=first?0:clamp(t-time,0,.1);
       if(!first && dt===0)return;
       time=t;
@@ -80,6 +101,10 @@ export function createCharacter(renderer) {
       draw=first?drawTarget:clamp(draw+Math.sign(drawTarget-draw)*Math.min(Math.abs(drawTarget-draw),dt*3),0,1);
       const stance=smoothstep(draw,0,1);
       const airborne=!(grounded||seated||jumping);
+      const fast=Number(airborne && fastFlight && !parkourRoll);
+      streamlining=first?fast:damp(streamlining,fast,7,dt);
+      const rollPhase=parkourRoll ? smoothstep(parkourRoll.progress,0,1) : 0;
+      const curl=Math.sin(Math.PI*rollPhase);
       const gaitTarget=grounded&&!seated?smoothstep(speed,.02,1.0):0;
       flight=first?Number(airborne):damp(flight,Number(airborne),6,dt);
       jump=first?Number(jumping):damp(jump,Number(jumping),12,dt);
@@ -128,11 +153,17 @@ export function createCharacter(renderer) {
       rig.Hips.position.x=shift;
       rig.Hips.position.y=restY-pelvisDrop+flight*(lift+drift)*(1-.30*glide);
       const pelvisTurn=Math.cos(TAU*phase-.22)*gait;
-      rig.Hips.rotation.set(-flight*(.10+.12*clamp(speed/10,0,1))-.024*gait,hipYaw+pelvisTurn*.082,roll+bank*flight);
-      rig.Spine.rotation.set(-.018*breath-athletic*.06-gait*(.045+.085*pace)*forward-compression*.65,
+      rig.Hips.rotation.set(-flight*(.19+.11*glide+.55*streamlining)-.024*gait,hipYaw+pelvisTurn*.082,roll+bank*flight);
+      rig.Spine.rotation.set(-.018*breath-athletic*.06-gait*(.045+.085*pace)*forward-compression*.65-.32*curl,
         0,-.68*roll-.065*lateral*gait);
       rig.Chest.rotation.y=-hipYaw-pelvisTurn*.12+idle*.024*weightShift-.17*tension+.07*recoil;
-      rig.Head.rotation.set(-rig.Hips.rotation.x*.62,.032*Math.sin(t*.71),-rig.Hips.rotation.z*.5);
+      rig.Head.rotation.set(-rig.Hips.rotation.x*.62-.40*curl,.032*Math.sin(t*.71),-rig.Hips.rotation.z*.5);
+      if(parkourRoll){
+        // Convert the fixed world-space tumble axis into the target-facing body frame.
+        const {x,z}=parkourRoll.direction;
+        rollAxis.set(z*cos+x*sin,0,z*sin-x*cos);
+        rig.Hips.quaternion.premultiply(rollRotation.setFromAxisAngle(rollAxis,TAU*rollPhase));
+      }
       const legs={stride,gait,flight,jump,pelvisDrop,shift,roll,beat,support,tuck,pace,
         forward:Math.cos(hipYaw)*forward-Math.sin(hipYaw)*lateral,
         lateral:Math.cos(hipYaw)*lateral+Math.sin(hipYaw)*forward,
@@ -140,6 +171,8 @@ export function createCharacter(renderer) {
       for(const [side,sign] of [['R',1],['L',-1]]) {
         const legPhase=(phase+(side==='L'?.5:0))%1;
         animateLeg(rig,side,legPhase,legs);
+        rig['Thigh'+side].rotation.x+=curl*(.90+sign*.15)-.15*streamlining;
+        rig['Shin'+side].rotation.x-=1.03*curl;
         const swing=Math.cos(TAU*legPhase)*gait*forward;
         const followingSwing=Math.cos(TAU*legPhase-.44)*gait;
         const bow=side==='L';
@@ -148,23 +181,19 @@ export function createCharacter(renderer) {
         const relax=idle*(.041*breath+sign*.028*weightShift);
         arm.rotation.set(-(.36+.33*pace)*swing+.04*Math.sin(TAU*legPhase)*gait+relax+flight*(-.14+.095*Math.sin(follow)),
           sign*(.042*followingSwing+.036*idle*weightShift+.060*flight*Math.sin(follow-.5)),
-          sign*(.22-.30*gait+.026*breath*idle+.03*followingSwing+jump*(.16+.20*tuck)+flight*(.15+.068*Math.sin(follow-.34))));
-        elbow.rotation.x=.12+(.34+.58*pace)*gait+Math.max(0,-followingSwing)*.24+jump*(.12+.22*tuck)
-          +idle*(.04-.032*breath)+flight*(.10+.087*Math.sin(follow-.78));
+          sign*(.43-.14*gait+.026*breath*idle+.03*followingSwing+jump*(.10+.10*tuck)+flight*(.11+.068*Math.sin(follow-.34))));
+        elbow.rotation.set(.62+(.24+.34*pace)*gait+Math.max(0,-followingSwing)*.16+jump*(.15+.16*tuck)
+          +idle*(.04-.032*breath)+flight*(.14+.087*Math.sin(follow-.78))+.30*curl,0,
+          -sign*((bow?1.55:1.18)-.22*gait+.10*curl));
         wrist.rotation.set(.06-.12*gait+.065*followingSwing
           +.024*idle*Math.sin(1.62*t-.5)+.054*flight*Math.sin(follow-1.15),
           sign*(.032*idle*weightShift+.047*flight*Math.sin(follow-.87)),
           sign*(.025*followingSwing+.029*flight*Math.sin(follow-1.2)));
-        if(side==='R')wrist.rotation.z+=Math.PI/5;
-        arm.rotation.x=lerp(arm.rotation.x,bow?1.32+.12*tension-.13*recoil:1.04,stance);
-        arm.rotation.z=lerp(arm.rotation.z,bow?-.12:-.42,stance);
-        if(bow&&stance>0)arm.quaternion.premultiply(rotations.setFromAxisAngle(vertical,-1.10*stance));
-        elbow.rotation.x=lerp(elbow.rotation.x,bow?.13:1.42,stance);
         wrist.rotation.x=lerp(wrist.rotation.x,bow?-1.50:-.35,stance);
         // The open shoulder leads each stroke. The wrist and trailing tips
         // reverse in sequence, so the membrane flexes through the turn.
         rig['WingArm'+side].rotation.set(-.14-flight*(.16+.30*glide),
-          -sign*(.16+.14*wingStroke*Math.cos(beat-.35)),
+          -sign*(.16+.14*wingStroke*Math.cos(beat-.35)+.27*streamlining+.92*curl),
           sign*(.11+wingStroke*downstroke+.025*gait*Math.sin(TAU*legPhase-.48)));
         rig['WingWrist'+side].rotation.set(.08*wingStroke*Math.cos(beat-.68),
           -sign*(.055+.20*wingStroke*wristBeat),sign*.32*wingStroke*wristBeat);
@@ -177,6 +206,10 @@ export function createCharacter(renderer) {
         joint.rotation.x=-.018-.085*flight+.033*Math.sin(beat-.55*i)*flight;
         joint.rotation.z=.023*Math.sin(t*2.1-i*.54)+gait*.045*Math.cos(TAU*phase-i*.47)-bank*.24;
       }
+      if(stance>0){
+        gripPosition.set(-.038,.087+.035*tension,-.322+.025*recoil);
+        reachWithOpenElbow(arms.L,gripPosition,stance);
+      }
       rig.HandL.updateWorldMatrix(true,false);
       chestInverse.copy(rig.Chest.matrixWorld).invert();
       gripTransform.multiplyMatrices(chestInverse,rig.HandL.matrixWorld);
@@ -186,25 +219,22 @@ export function createCharacter(renderer) {
       rig.BowNock.position.x=nockRest-.25*tension;
       if(stance>.001){
         // Bring the drawing hand to the string, with the right elbow pointing out.
-        rig.BowNock.getWorldPosition(reach);
-        rig.Chest.worldToLocal(reach).sub(rig.UpperArmR.position);
-        reach.z+=recoil*.09;
-        const distance=clamp(reach.length(),.02,upperLength+lowerLength-.001);
-        reach.normalize();
-        pole.set(1,.15,.52).addScaledVector(reach,-reach.dot(pole)).normalize();
-        const along=(distance**2+upperLength**2-lowerLength**2)/(2*distance);
-        elbowDir.copy(reach).multiplyScalar(along).addScaledVector(pole,Math.sqrt(Math.max(0,upperLength**2-along**2)));
-        handDir.copy(reach).multiplyScalar(distance).sub(elbowDir).normalize();
-        rotations.setFromUnitVectors(upperRest,elbowDir.normalize());
-        rig.UpperArmR.quaternion.slerp(rotations,stance);
-        inverseArm.copy(rig.UpperArmR.quaternion).invert();
-        rotations.setFromUnitVectors(lowerRest,handDir.applyQuaternion(inverseArm));
-        rig.ForearmR.quaternion.slerp(rotations,stance);
+        rig.BowNock.getWorldPosition(gripPosition);
+        rig.Chest.worldToLocal(gripPosition);
+        gripPosition.z+=recoil*.09;
+        reachWithOpenElbow(arms.R,gripPosition,stance);
       }
     },
     getLinkPosition(target) { return rig.HandL.localToWorld(target.set(0,0,-.018)); },
     getNockPosition(target) { return rig.BowNock.getWorldPosition(target); },
     getHeadPosition(target) { return rig.Head.getWorldPosition(target); },
+    sampleWingEdges(points) {
+      wingEdges.forEach(({joint,outer,inner},i)=>{
+        joint.updateWorldMatrix(true,false);
+        points[i*2].copy(outer).applyMatrix4(joint.matrixWorld);
+        points[i*2+1].copy(inner).applyMatrix4(joint.matrixWorld);
+      });
+    },
     dispose() { mesh.skeleton.dispose(); texture?.dispose(); },
   };
 }
