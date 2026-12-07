@@ -253,6 +253,7 @@ export function Garden(props) {
     }
     let savedProgress = {};
     try { savedProgress = JSON.parse(localStorage.getItem('flamming-lottus-energy-v1')) || {}; } catch {}
+    sailing.character.restoreLocation(savedProgress.location);
     if (Number.isFinite(savedProgress.delivered) && savedProgress.delivered >= 0) {
       resonance.delivered = Math.min(savedProgress.delivered, 1e9);
       resonance.level = BOAT_LEVELS.reduce((level, item, index) => resonance.delivered >= item.threshold ? index+1 : level, 1);
@@ -262,9 +263,14 @@ export function Garden(props) {
     function saveEnergy() {
       try { localStorage.setItem('flamming-lottus-energy-v1', JSON.stringify({ energy: resonance.energy,
         delivered: resonance.delivered, restored: resonance.restored,
+        location: sailing.character.saveLocation(),
         lotuses: Object.fromEntries(waterLotuses.map(item => [item.id, { energy: item.energy, signature: item.signature }])) })); } catch {}
     }
     window.addEventListener('pagehide', saveEnergy);
+    function saveWhenHidden() {
+      if (document.hidden) saveEnergy();
+    }
+    document.addEventListener('visibilitychange', saveWhenHidden);
     const linkSource = new THREE.Vector3(), linkTarget = new THREE.Vector3();
     const wake = createBoatWake(); scene.add(wake.mesh);
     const destinationMarker = new THREE.Group(); scene.add(destinationMarker);
@@ -712,6 +718,7 @@ export function Garden(props) {
       saveEnergy();
       persistTutorial();island.dispose();encounter.dispose();wolves.dispose();golems.dispose();pet.dispose();
       window.removeEventListener('pagehide', saveEnergy);
+      document.removeEventListener('visibilitychange', saveWhenHidden);
       field.dispose(); scene.remove(field.group);passageVisual.dispose();scene.remove(passageVisual.group);
       cancelAnimationFrame(frame); document.removeEventListener('visibilitychange', resetTiming);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);

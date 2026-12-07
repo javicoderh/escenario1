@@ -5,6 +5,24 @@ import {createBoatState} from '../src/boat-motion.js';
 import {createCharacterTravel,CHARACTER_MAX_HEIGHT} from '../src/character-motion.js';
 import {createSailingControls} from '../src/sailing-controls.js';
 
+test('resuming a session restores the character and the anchored vessel independently',()=>{
+  const state=createBoatState({x:11,z:18}),travel=createCharacterTravel(state);
+  travel.toggle();
+  state.position.set(58,17,-31);
+  state.heading=1.3;
+  const saved=JSON.parse(JSON.stringify(travel.saveLocation()));
+  const resumed=createBoatState({x:0,z:0}),restored=createCharacterTravel(resumed);
+  restored.restoreLocation(saved);
+  assert.deepEqual(restored.saveLocation(),saved);
+  assert.ok(restored.active && restored.flying);
+  assert.ok(restored.toggle().allowed && restored.returning);
+  const docked=createBoatState({x:22,z:75});
+  docked.position.y=-15;
+  restored.restoreLocation(createCharacterTravel(docked).saveLocation());
+  assert.equal(restored.active,false);
+  assert.ok(resumed.position.equals(docked.position));
+});
+
 test('returning flies to the anchored vessel and restores its sailed distance only on arrival',()=>{
   const state=createBoatState({x:0,z:0}),travel=createCharacterTravel(state),start=state.position.clone();state.distance=42;
   assert.equal(travel.toggle().allowed,true);const anchor=travel.vessel.position.clone();

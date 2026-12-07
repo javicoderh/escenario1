@@ -48,6 +48,35 @@ export function createCharacterTravel(state) {
     get roll(){return roll;},
     get returning(){return returning;},
     cancelReturn,
+    saveLocation() {
+      const snapshot = actor => ({
+        position: (actor.transit?.from ?? actor.position).toArray(),
+        heading: actor.heading,
+        distance: actor.distance,
+      });
+      return { player: snapshot(state), vessel: vessel ? snapshot(vessel) : null,
+        flying, grounded, seaFloor };
+    },
+    restoreLocation(saved) {
+      const valid = actor => Array.isArray(actor?.position) && actor.position.length === 3 &&
+        actor.position.every(Number.isFinite) && Number.isFinite(actor.heading);
+      if (!valid(saved?.player) || (saved.vessel && !valid(saved.vessel))) return;
+      this.reset();
+      const restore = (actor, snapshot) => {
+        relocateBoat(actor, new THREE.Vector3().fromArray(snapshot.position));
+        actor.heading = snapshot.heading;
+        actor.distance = Number.isFinite(snapshot.distance) ? Math.max(0, snapshot.distance) : 0;
+      };
+      restore(state, saved.player);
+      if (!saved.vessel) return;
+      vessel = {position: new THREE.Vector3(), velocity: new THREE.Vector3()};
+      restore(vessel, saved.vessel);
+      state.actor = 'character';
+      state.radius = .55;
+      flying = saved.flying === true;
+      grounded = !flying && saved.grounded === true;
+      seaFloor = Number.isFinite(saved.seaFloor) ? Math.min(0, saved.seaFloor) : Math.min(0, vessel.position.y);
+    },
     get vessel() { return vessel || state; },
     get distanceToBoat() { return vessel ? state.position.distanceTo(vessel.position) : 0; },
     arrive(y) { if(vessel){cancelReturn();seaFloor=Math.min(0,y);verticalSpeed=0;boostBase=null;roll=null;grounded=false;flying=true;} },

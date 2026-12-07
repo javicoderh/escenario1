@@ -7,9 +7,12 @@ test('equipment changes attack stats and the vessel has a distinct range', () =>
   const archer = combatStats(state);
   const vessel = combatStats(state, true);
   assert.equal(archer.agi, 15);
-  assert.equal(archer.damage, 21);
+  assert.equal(archer.damage, 45);
   assert.equal(archer.range, 18);
   assert.equal(vessel.range, 26);
+  const withoutRing=combatStats(createCombat());
+  assert.equal(archer.damageMin-withoutRing.damageMin,6);
+  assert.equal(archer.damageMax-withoutRing.damageMax,6);
 });
 
 test('defenses reduce damage, defeated actors stay down and XP grants skill points', () => {

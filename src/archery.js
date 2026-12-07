@@ -42,7 +42,8 @@ export function createArchery(hit,random=Math.random){
       if(draw){draw.elapsed=Math.min(draw.duration,draw.elapsed+dt);return false;}
       if(!target||!canStart)return false;
       recoil=0;
-      draw={target,centerY,damage:stats.damage,duration:Math.min(.46,stats.interval*.52),elapsed:0,
+      draw={target,centerY,damageMin:stats.damageMin??stats.damage,damageMax:stats.damageMax??stats.damage,
+        duration:Math.min(.46,stats.interval*.52),elapsed:0,
         doubleShotPercent:stats.doubleShotPercent??0};
       return true;
     },
@@ -57,7 +58,8 @@ export function createArchery(hit,random=Math.random){
       if(!arrow.mesh.parent){group.add(arrow.mesh);flights.push(arrow);}
       arrow.start.copy(nock).addScaledVector(forward,.775);arrow.end.copy(end);
       arrow.mesh.position.copy(nock);arrow.mesh.quaternion.copy(nocked.quaternion);arrow.mesh.visible=true;
-      const hitResult=rollPhysicalHit(draw.damage,random);
+      const damage=draw.damageMin===draw.damageMax ? draw.damageMin : THREE.MathUtils.lerp(draw.damageMin,draw.damageMax,random());
+      const hitResult=rollPhysicalHit(damage,random);
       arrow.critical=hitResult.critical;arrow.damage=hitResult.damage;
       arrow.target=draw.target;arrow.centerY=draw.centerY;arrow.elapsed=0;
       arrow.duration=Math.max(.08,arrow.start.distanceTo(end)/19);

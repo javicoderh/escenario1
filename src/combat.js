@@ -106,9 +106,10 @@ export function combatStats(state, vessel = false) {
   const str = 8 + growth * LEVEL_GAIN.str + (state.allocations?.str ?? 0) + (item.str ?? 0);
   const agi = 12 + growth * LEVEL_GAIN.agi + (state.allocations?.agi ?? 0) + (item.agi ?? 0);
   const int = 9 + growth * LEVEL_GAIN.int + (state.allocations?.int ?? 0) + (item.int ?? 0);
+  const damage = ((vessel ? 12 : 6) + Math.max(str, int)) * (item.damageMultiplier ?? 1) + 2 * agi;
   return { str, agi, int, maxHp: 60 + str * 5, maxMana: 25 + int * 4,
     hpRegen: .6 + str * .08, manaRegen: 1 + int * .1,
-    damage: ((vessel ? 12 : 6) + Math.max(str, agi, int)) * (item.damageMultiplier ?? 1),
+    damage, damageMin: damage - 2, damageMax: damage + 2,
     doubleShotPercent: SKILLS.doubleShot.power(state.ranks?.doubleShot ?? 0),
     range: (vessel ? 24 : 16) + (item.range ?? 0), interval: 1.5 / (1 + agi * .025) };
 }

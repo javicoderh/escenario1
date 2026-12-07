@@ -93,7 +93,7 @@ export function CombatBar({ combat, orb, onFoot, sceneRef, sheet, onSheetChange,
         <div className="hero-primary">{Object.entries(ATTRIBUTES).map(([id, name]) =>
           <span key={id} className={'stat-' + id} title={name} aria-label={name + ' ' + combat[id]}>{shortNames[id]} <b>{combat[id]}</b></span>)}</div>
         <div className="hero-secondary">
-          <span title="Daño de ataque"><Sword/>{+combat.damage.toFixed(1)}</span>
+          <span title="Daño de ataque · +2 al mínimo y al máximo por punto de AGI"><Sword/>{+combat.damageMin.toFixed(1)}–{+combat.damageMax.toFixed(1)}</span>
           <span title="Alcance de ataque"><Crosshair/>{combat.range} m</span>
           <span title="Intervalo entre ataques"><Timer/>{combat.interval.toFixed(2)} s</span>
         </div>
