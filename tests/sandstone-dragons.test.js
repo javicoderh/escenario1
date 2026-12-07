@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Vector3} from 'three';
+import {createCombat} from '../src/combat.js';
+import {HUNTING_ZONES,terrainHeight} from '../src/island.js';
+import {createSandstoneDragons} from '../src/sandstone-dragons.js';
+
+test('two isolated dragons in hunting zone four throw three rocks then strike each grounded victim once',()=>{
+  const combat=createCombat(),targets=new Set(),hits=[];
+  let now=100,elapsed=0;
+  const hitTimes=[];
+  const encounter=createSandstoneDragons(combat,(_,enemy)=>{
+    targets.add(enemy);return ()=>targets.delete(enemy);
+  },(...hit)=>{hits.push(hit);hitTimes.push(elapsed);},()=>{},null,()=>now);
+  const tick=(hero,pet,active=true)=>{
+    if(active)elapsed+=.025;
+    encounter.update(true,active,.025,hero,16,undefined,pet);
+  };
+  try{
+    tick(null,null);
+    assert.equal(targets.size,2);
+    const [dragon,other]=targets,zone=HUNTING_ZONES[3];
+    for(const member of targets){
+      assert.equal(member.hp,56700);
+      assert.equal(member.xp,1200);
+      assert.ok(Math.hypot(member.x-zone.x,member.z-zone.z)<zone.radius);
+    }
+    assert.ok(Math.abs(Math.hypot(dragon.x-other.x,dragon.z-other.z)-26)<1e-8);
+    const hero=new Vector3(dragon.x,0,dragon.z+8);
+    const pet=new Vector3(dragon.x+4,0,dragon.z+5);
+    for(const v of [hero,pet])v.y=terrainHeight(v.x,v.z);
+    const waves=encounter.group.children.filter(child=>child.name==='Onda de choque');
+    for(let frame=0;frame<650 && !waves[0].visible;frame++)tick(hero,pet);
+    assert.deepEqual(hits.map(h=>+h[0].toFixed(2)),[18.72,18.72,18.72]);
+    for(let i=1;i<3;i++)assert.ok(Math.abs(hitTimes[i]-hitTimes[i-1]-1.35)<.026);
+    assert.ok(waves[0].visible);
+    const before=waves[0].geometry.attributes.position.version;
+    for(let i=0;i<60;i++)tick(hero,pet,false);
+    assert.equal(waves[0].geometry.attributes.position.version,before);
+    for(let i=0;i<65;i++)tick(hero,pet);
+    assert.deepEqual(hits.slice(3).map(h=>+h[0].toFixed(2)),[28.08,28.08]);
+    assert.deepEqual(new Set(hits.slice(3).map(h=>h[3])),new Set([pet,hero]));
+    assert.ok(hits.every(([,type,source])=>type==='physical' && source===dragon));
+    dragon.hp=0;dragon.onHit();
+    assert.deepEqual([...targets],[other]);
+    assert.deepEqual(combat.dragonRespawns,[130,0]);
+    now=129.99;tick(null,null);assert.equal(targets.size,1);
+    now=130;tick(null,null);assert.equal(targets.size,2);assert.equal(dragon.hp,56700);
+  }finally{encounter.dispose();}
+});
+
+test('a sidestep evades a thrown rock and a flying target clears the shockwave',()=>{
+  const combat=createCombat(),targets=[],hits=[];
+  const encounter=createSandstoneDragons(combat,(_,enemy)=>{targets.push(enemy);return ()=>{};},
+    (...hit)=>hits.push(hit),()=>{});
+  const tick=hero=>encounter.update(true,true,.025,hero,16);
+  try{
+    tick(null);
+    const dragon=targets[0],hero=new Vector3(dragon.x,dragon.y,dragon.z+9);
+    for(let i=0;i<21;i++)tick(hero);
+    hero.x+=3;
+    for(let i=0;i<40;i++)tick(hero);
+    assert.equal(hits.length,0);
+    const wave=encounter.group.getObjectByName('Onda de choque');
+    for(let i=0;i<600 && !wave.visible;i++)tick(hero);
+    assert.ok(wave.visible);
+    hero.y+=3;
+    for(let i=0;i<65;i++)tick(hero);
+    assert.ok(hits.every(([amount])=>+amount.toFixed(2)===18.72));
+  }finally{encounter.dispose();}
+});

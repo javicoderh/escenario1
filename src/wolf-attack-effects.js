@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const lanes=3, sections=24, lifetime=.28;
+const lanes=3, sections=32, lifetime=.36;
 
 export function createWolfAttackEffects(){
   const group=new THREE.Group();
@@ -15,9 +15,9 @@ export function createWolfAttackEffects(){
     const a=(s*lanes+lane)*2,b=a+lanes*2; indices.push(a,b,a+1,b,b+1,a+1);
   }
   geometry.setIndex(indices);
-  const slash=new THREE.Color('#4ae9dc');
+  const slash=new THREE.Color('#7519e8');
   const material=new THREE.ShaderMaterial({
-    uniforms:{ink:{value:slash.clone()},width:{value:.027}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
+    uniforms:{ink:{value:slash.clone()},width:{value:.054}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
     vertexShader:`attribute vec3 tangentLine; attribute vec2 edge; uniform float width; varying vec2 vEdge;
       void main(){
         vec4 mv=modelViewMatrix*vec4(position,1.);
@@ -29,7 +29,7 @@ export function createWolfAttackEffects(){
     fragmentShader:`uniform vec3 ink; varying vec2 vEdge;
       void main(){
         float d=abs(vEdge.x);
-        gl_FragColor=vec4(mix(ink,vec3(1.,.98,.87),1.-smoothstep(.08,.55,d)),vEdge.y*(1.-smoothstep(.58,1.,d))*.92);
+        gl_FragColor=vec4(mix(ink,vec3(.94,.025,.34),1.-smoothstep(.08,.55,d)),vEdge.y*(1.-smoothstep(.58,1.,d))*.96);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -43,7 +43,7 @@ export function createWolfAttackEffects(){
     fragmentShader:`varying vec2 vUv; uniform float age,side; uniform vec3 ink;
       void main(){
         vec2 p=(vUv-.5)*2.; float mark=0.;
-        p.x*=side;
+        p.x*=side==0.?1.:side;
         float y=p.y;
         for(int i=-1;i<=1;i++){
           float s=float(i), u=y+s*.09;
@@ -51,10 +51,11 @@ export function createWolfAttackEffects(){
           float d=abs(p.x-.22*y-.17*y*y-s*.29);
           mark=max(mark,(1.-smoothstep(w,w+.024,d))*(1.-smoothstep(.68,.86,abs(u))));
         }
+        if(side==0.)mark=1.-smoothstep(.075,.15,length(vec2(abs(p.x)-.24,p.y*1.6)));
         float flash=(1.-smoothstep(0.,.40,length(p)))*(1.-smoothstep(0.,.30,age));
         float ring=(1.-smoothstep(.018,.06,abs(length(p)-(.12+age*.9))))*(1.-smoothstep(0.,.45,age));
         float alpha=max(mark,max(flash,ring*.6))*(1.-smoothstep(.30,1.,age));
-        gl_FragColor=vec4(mix(ink,vec3(1.,.96,.82),clamp(flash+mark*(1.-age)*.64,0.,1.)),alpha);
+        gl_FragColor=vec4(mix(ink,vec3(.94,.025,.34),clamp(flash+mark*(1.-age)*.64,0.,1.)),alpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -63,6 +64,7 @@ export function createWolfAttackEffects(){
   stamp.name='Contacto sobre el enemigo';stamp.visible=false;group.add(stamp);
   const localHit=new THREE.Vector3(),localNormal=new THREE.Vector3(),worldNormal=new THREE.Vector3();
   const tangent=new THREE.Vector3(),localSweep=new THREE.Vector3(),worldSweep=new THREE.Vector3(),right=new THREE.Vector3();
+  const ribbonPoint=new THREE.Vector3();
   const basis=new THREE.Matrix4(),normalMatrix=new THREE.Matrix3();
   let head=-1,size=0,target=null,impactTime=-Infinity;
   return {group,
@@ -90,7 +92,10 @@ export function createWolfAttackEffects(){
         if(age>=1)break;
         const other=history[(head-(n===0?Math.min(1,size-1):n-1)+sections)%sections];
         for(let i=0;i<lanes;i++){
-          const index=(n*lanes+i)*2, p=row.points[i];
+          const index=(n*lanes+i)*2;
+          // Las tres líneas nacen en las uñas y se abren al quedar atrás.
+          const p=ribbonPoint.subVectors(row.points[i],row.points[1])
+            .multiplyScalar(1+3*THREE.MathUtils.smoothstep(age,0,.48)).add(row.points[1]);
           tangent.subVectors(row.points[i],other.points[i]);
           if(n>0)tangent.negate();
           const strength=(1-age)*(n===0?.75:1);
@@ -107,7 +112,7 @@ export function createWolfAttackEffects(){
       if(stamp.visible){
         target.localToWorld(stamp.position.copy(localHit));
         worldNormal.copy(localNormal).applyMatrix3(normalMatrix.getNormalMatrix(target.matrixWorld)).normalize();
-        stamp.position.addScaledVector(worldNormal,.045);
+        stamp.position.addScaledVector(worldNormal,.012);
         worldSweep.copy(localSweep).transformDirection(target.matrixWorld);
         worldSweep.addScaledVector(worldNormal,-worldSweep.dot(worldNormal));
         if(worldSweep.lengthSq()<.0001){
@@ -117,7 +122,7 @@ export function createWolfAttackEffects(){
         right.crossVectors(worldSweep,worldNormal).normalize();
         worldSweep.crossVectors(worldNormal,right).normalize();
         stamp.quaternion.setFromRotationMatrix(basis.makeBasis(right,worldSweep,worldNormal));
-        stamp.scale.setScalar(.78+.18*Math.min(1,age*7));
+        stamp.scale.setScalar(stampMaterial.uniforms.side.value===0?.36:1.08+.34*Math.min(1,age*7));
         stampMaterial.uniforms.age.value=age;
       }else target=null;
     },

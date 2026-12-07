@@ -7,7 +7,7 @@
     "Melena negra en mechones puntiagudos con dos pinceladas turquesas en las mejillas.",
     "Ocre y rojo en los hombros, línea turquesa por los flancos y cola espesa con franjas roja y ocre."
   ],
-  "decisiones": "Se conserva la escala de 2,9 mm por píxel de Lobo espíritu negro_ seis vistas.png. Las patas ganan un 15 % de grosor lateral y un 8 % de profundidad sobre la versión anterior, con pies más anchos. El acecho baja el torso y la cabeza, prolonga el apoyo y reduce el rebote. El zarpazo alza la pata hasta medio metro, cruza hacia el centro y completa el barrido al otro lado. Ambas patas delanteras alternan en combate.",
+  "decisiones": "Se conserva la escala de 2,9 mm por píxel de Lobo espíritu negro_ seis vistas.png. Las patas ganan un 15 % de grosor lateral y un 8 % de profundidad sobre la versión anterior, con pies más anchos. En el galope, las patas traseras impulsan y las delanteras reciben el peso tras la suspensión. Para atacar, el lobo se yergue sobre las traseras, barre primero con la izquierda y después con la derecha. Cierra la secuencia saltando con la mandíbula abierta para morder.",
   "medidas": {
     "ancho": [0.54, 0.58],
     "alto": [1.22, 1.25],
@@ -53,10 +53,20 @@
         {"nodo":"Huella delantera I", "eje":"y", "fase":0.25, "rango":[-0.002, 0.002]}
       ]
     },
+    "galope": {
+      "fases": [0, 0.1, 0.4, 0.6, 0.9, 1],
+      "controles": [
+        {"nodo":"Huella trasera D", "eje":"y", "fase":0.1, "rango":[-0.005, 0.008]},
+        {"nodo":"Huella delantera I", "eje":"y", "fase":0.1, "rango":[0.24, 0.35]},
+        {"nodo":"Huella delantera D", "eje":"y", "fase":0.6, "rango":[-0.005, 0.008]},
+        {"nodo":"Huella trasera I", "eje":"y", "fase":0.6, "rango":[0.24, 0.35]}
+      ]
+    },
     "mordida": {
       "fases": [0, 0.25, 0.34, 0.55, 1],
       "controles": [
-        {"nodo":"Nariz", "eje":"z", "recorridoMin":0.14},
+        {"nodo":"Nariz", "eje":"z", "recorridoMin":0.40},
+        {"nodo":"Huella trasera D", "eje":"y", "fase":0.55, "rango":[0.30, 0.42]},
         {"nodo":"Mentón", "origen":"Cabeza", "eje":"y", "fase":0.34, "rango":[-0.14, -0.12]},
         {"nodo":"Mentón", "origen":"Cabeza", "eje":"y", "fase":1, "rango":[-0.068, -0.057]}
       ]
@@ -64,10 +74,11 @@
     "arañazo": {
       "fases": [0, 0.3, 0.54, 1],
       "controles": [
-        {"nodo":"Huella delantera D", "eje":"y", "fase":0.3, "rango":[0.48, 0.52]},
-        {"nodo":"Huella delantera D", "eje":"x", "fase":0.54, "rango":[-0.02, 0.03]},
-        {"nodo":"Huella delantera D", "eje":"z", "fase":0.54, "rango":[-0.84, -0.79]},
-        {"nodo":"Huella delantera I", "eje":"y", "fase":0.54, "rango":[-0.004, 0.004]}
+        {"nodo":"Huella delantera D", "eje":"y", "fase":0.3, "rango":[1.45, 1.60]},
+        {"nodo":"Huella delantera D", "eje":"x", "fase":0.54, "rango":[-0.09, -0.03]},
+        {"nodo":"Huella delantera D", "eje":"z", "fase":0.54, "rango":[-1.08, -0.98]},
+        {"nodo":"Huella delantera I", "eje":"y", "fase":0.54, "rango":[0.20, 0.30]},
+        {"nodo":"Huella trasera D", "eje":"y", "fase":0.3, "rango":[-0.004, 0.004]}
       ]
     },
     "dash": {

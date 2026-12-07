@@ -6,7 +6,11 @@ import {groundHeight} from './island.js';
 import {createHealthBar} from './combat-visuals.js';
 import {createWolfAttackEffects} from './wolf-attack-effects.js';
 
-const slashAttack={pose:'arañazo',duration:.56,contact:.54};
+const combo=[
+  {pose:'arañazo',side:-1,duration:.60,contact:.54},
+  {pose:'arañazo',side:1,duration:.60,contact:.54},
+  {pose:'mordida',side:0,duration:.72,contact:.55},
+];
 const {clamp,damp,lerp,smoothstep}=THREE.MathUtils;
 
 export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random){
@@ -19,7 +23,7 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
   const surfacePoint=new THREE.Vector3(),surfaceNormal=new THREE.Vector3(),localContact=new THREE.Vector3();
   const reach=new THREE.Vector3(),correction=new THREE.Vector3(),tip=new THREE.Vector3(),aim=new THREE.Vector3();
   const approach=new THREE.Vector3(),across=new THREE.Vector3(),rayStart=new THREE.Vector3();
-  let claws,missedTarget=null,missedDistance=0,nextPaw=1,stalk=0;
+  let claws,fang,missedTarget=null,missedDistance=0,comboTarget=null,comboStep=0,stalk=0;
   const state={position,velocity:new THREE.Vector3(),heading:0,destination:null,distance:0,radius:.65};
   const goal=new THREE.Vector3(), zero={x:0,z:0};
   let hp=0,maxHp=0,regen=0,revive=0,cooldown=0,time=0,jump=0,ready=false,manualTarget=null;
@@ -31,16 +35,17 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
     lastDistance=state.distance;
     gaitSpeed=damp(gaitSpeed,distance/dt,14,dt);
     const mezcla=smoothstep(gaitSpeed,2.1,4.8);
-    const longitud=lerp(.90,1.32,mezcla);
+    const longitud=lerp(1.25,2.35,mezcla);
     gaitPhase=(gaitPhase+distance/longitud)%1;
     if(gaitSpeed<.04)model.posar('reposo',(time*.65)%1,{acecho:stalk});
-    else model.posar(mezcla>.5?'trote':'acecho',gaitPhase,{
+    else model.posar('galope',gaitPhase,{
       mezcla,longitud,impulso:clamp(gaitSpeed/.45,0,1),acecho:stalk,
     });
   }
 
   function startAttack(order,enemy,heroStats){
-    const style=slashAttack;
+    if(comboTarget!==order){comboTarget=order;comboStep=0;}
+    const style=combo[comboStep];
     const interval=heroStats.interval/(1+stats.agi*.025);
     const dx=goal.x-position.x,dz=goal.z-position.z,range=Math.hypot(dx,dz);
     if(range>.001)state.heading=Math.atan2(-dx,-dz);
@@ -49,12 +54,11 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
     cooldown=interval;
     strike={order,style,damage:stats.damage*lerp(.8,1.2,random()),canCrit:stats.canCrit,
       duration:Math.min(interval,style.duration),phase:0,
-      poseOptions:{ladoAtaque:nextPaw,acecho:stalk},claws:claws[nextPaw]};
-    nextPaw=-nextPaw;
+      poseOptions:{ladoAtaque:style.side,acecho:stalk},claws:claws[style.side]};
     group.rotation.y=state.heading;
     model.grupo.position.set(0,0,0);
     model.posar(style.pose,style.contact,strike.poseOptions);
-    strike.tip=strike.claws[1];
+    strike.tip=strike.claws?.[1]??fang;
     group.worldToLocal(strike.tip.getWorldPosition(reach));
     findSurface(enemy);
     fx.begin();
@@ -101,22 +105,22 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
       surfaceNormal.copy(approach).negate();
       surfacePoint.copy(goal).addScaledVector(surfaceNormal,radius);surfacePoint.y=height;
     }
-    object.worldToLocal(localContact.copy(surfacePoint));
     strike.surface=best?.object??object;
+    strike.surface.worldToLocal(localContact.copy(surfacePoint));
     return Boolean(best) || !solids.length;
   }
 
   function poseAttack(phase,sampleTime){
-    const {style,order}=strike;
-    order.localToWorld(surfacePoint.copy(localContact));
+    const {style}=strike;
+    strike.surface.localToWorld(surfacePoint.copy(localContact));
     group.worldToLocal(correction.copy(surfacePoint)).sub(reach);
-    correction.z=clamp(correction.z,-.68,.72);
+    correction.z=clamp(correction.z,-.68,1.0);
     correction.y=clamp(correction.y,-.04,.55);
     correction.x=clamp(correction.x,-.28,.28);
-    const weight=smoothstep(phase,.12,style.contact)*(1-smoothstep(phase,style.contact,.94));
+    const weight=smoothstep(phase,.29,style.contact)*(1-smoothstep(phase,style.contact,.94));
     model.grupo.position.copy(correction).multiplyScalar(weight);
     model.posar(style.pose,phase,strike.poseOptions);
-    if(phase<.28 || phase>.76)return;
+    if(!strike.claws || phase<.28 || phase>.76)return;
     for(let i=0;i<3;i++)strike.claws[i].getWorldPosition(tips[i]);
     fx.trace(sampleTime,tips);
   }
@@ -137,6 +141,7 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
       poseAttack(style.contact,time-(phase-style.contact)*strike.duration);
       strike.tip.getWorldPosition(tip);
       const nearSkin=tip.distanceTo(surfacePoint)<.12;
+      comboStep=(comboStep+1)%combo.length;
       if(hasSurface && nearSkin){
         const hit=rollPhysicalHit(strike.damage,random,strike.canCrit);
         fx.impact(time,strike.surface,surfacePoint,surfaceNormal,strike.poseOptions.ladoAtaque);
@@ -158,7 +163,7 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
     get deployed(){return pet.alive && !aboard;},
     get snapshot(){return {...stats,hp:Math.ceil(hp),maxHp,regen,selected:pet.selected,auto:combat.petAuto};},
     order(target){if(!pet.deployed)return;manualTarget=target;state.destination=null;},
-    clear(){manualTarget=null;strike=null;missedTarget=null;state.destination=null;state.velocity.set(0,0,0);fx.clear();model?.grupo.position.set(0,0,0);},
+    clear(){manualTarget=null;strike=null;missedTarget=null;comboTarget=null;state.destination=null;state.velocity.set(0,0,0);fx.clear();model?.grupo.position.set(0,0,0);},
     jump(){if(pet.deployed && jump===0)jump=.8;},
     receive(amount){
       if(!pet.deployed)return 0;
@@ -186,6 +191,7 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
           textura.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
         }
         model=crearModelo({textura});group.add(model.grupo);
+        fang=model.grupo.getObjectByName('Colmillo superior');
         claws={
           1:[-1,0,1].map(i=>model.grupo.getObjectByName('Garra '+i)),
           [-1]:[-1,0,1].map(i=>model.grupo.getObjectByName('Garra I '+i)),

@@ -65,7 +65,7 @@ export function crearModelo({textura=null}={}) {
   const penacho = hueso('Penacho',cola,0,1008,262);
   hito('Nariz',cabeza,0,454,120);
   hito('Mentón',quijada,0,467,130);
-  hito('Colmillo superior',cabeza,0,481,132);
+  hito('Colmillo superior',cabeza,11,482,135);
   hito('Colmillo inferior',quijada,0,474,126);
   hito('Punta de la cola',penacho,0,1041,403);
 
@@ -258,9 +258,11 @@ export function crearModelo({textura=null}={}) {
     if (pie) pie.rotation.x = -giroApoyo;
   }
 
-  function posar(accion,fase,{mezcla=accion==='trote'?1:0,impulso=1,
-    longitud=lerp(.90,1.32,mezcla),acecho=accion==='acecho'?1:accion==='caminata'?.55:0,ladoAtaque=1}={}) {
-    const t = fase*VUELTA, mueve = accion==='trote'||accion==='caminata'||accion==='acecho';
+  const ejeX=new THREE.Vector3(1,0,0), contragiro=new THREE.Quaternion();
+  function posar(accion,fase,{mezcla=accion==='trote'||accion==='galope'?1:0,impulso=1,
+    longitud=accion==='galope'?2.3:lerp(.90,1.32,mezcla),acecho=accion==='acecho'?1:accion==='caminata'?.55:0,ladoAtaque=1}={}) {
+    const galope=accion==='galope';
+    const t = fase*VUELTA, mueve = galope||accion==='trote'||accion==='caminata'||accion==='acecho';
     const muerde = accion==='mordida', rasga = accion==='arañazo', carga = accion==='dash';
     const echado = accion==='echado';
     const pulso = (a,b,c) => smoothstep(fase,a,b)*(1-smoothstep(fase,b,c));
@@ -273,16 +275,26 @@ export function crearModelo({textura=null}={}) {
     const aterriza = carga ? pulso(.55,.75,1) : 0;
     const descanso = accion==='reposo'||echado ? Math.sin(t) : 0;
     const paso = mueve ? impulso : 0;
-    const baja = echado ? 145-1.5*descanso : 26*acecho+paso*(lerp(7,18,mezcla)+lerp(2,5,mezcla)*Math.cos(2*t))
+    const erguido=rasga?smoothstep(fase,.015,.29)*(1-smoothstep(fase,.36,.62)):0;
+    const vuelo=muerde?pulso(.22,.49,.83):0;
+    const inclinacion=.94*erguido+vuelo*.14+(galope?.19*paso*Math.sin(t):0);
+    const baja = galope ? paso*(8+24*Math.cos(2*t-2.1)) : echado ? 145-1.5*descanso : 26*acecho+paso*(lerp(7,18,mezcla)+lerp(2,5,mezcla)*Math.cos(2*t))
       +6*recoge+3*lanza+12*alzaGarra+8*barre+32*agacha-11*salta+17*aterriza;
     const avanza = 13*recoge-23*lanza+8*alzaGarra-16*barre+12*agacha-27*salta;
     tronco.position.copy(origenes[0]);
     tronco.position.x += METRO_POR_PIXEL*(paso*lerp(2,4,mezcla)*Math.sin(t)-ladoAtaque*(12*alzaGarra+6*barre));
     tronco.position.y -= baja*METRO_POR_PIXEL;
     tronco.position.z += avanza*METRO_POR_PIXEL;
+    tronco.rotation.x=inclinacion;
+    contragiro.setFromAxisAngle(ejeX,-inclinacion);
+    // Girar alrededor de las caderas conserva el apoyo trasero al erguirse.
+    const cadera=patas[2].cadena[0].position;
+    const seno=Math.sin(inclinacion), coseno=Math.cos(inclinacion);
+    tronco.position.y+=cadera.y*(1-coseno)+patas[2].zInicial*seno+.25*vuelo;
+    tronco.position.z+=patas[2].zInicial*(1-coseno)-cadera.y*seno-.29*lanza;
     cuello.rotation.set((echado?-.76:0)-.28*acecho+.025*descanso+paso*.025*Math.cos(2*t)+.12*recoge-.25*lanza-.27*salta,
       ladoAtaque*(.13*alzaGarra-.19*barre),0);
-    cabeza.rotation.set(echado?.27:-.4*cuello.rotation.x+.09*recoge,.035*descanso+ladoAtaque*(.10*alzaGarra-.14*barre),0);
+    cabeza.rotation.set(echado?.27:-.4*cuello.rotation.x+.09*recoge-.64*erguido-.45*vuelo,.035*descanso+ladoAtaque*(.10*alzaGarra-.14*barre),0);
     quijada.rotation.x = -.62*abre;
     orejas.forEach((b,i)=>{b.rotation.x=.022*Math.sin(t+i)+.29*recoge+.35*salta+(echado?.14:0);});
     cola.rotation.set((echado?-.68:0)+(echado?.006:.04)*Math.sin(t)+.10*lanza-.30*salta-.18*agacha,
@@ -292,8 +304,10 @@ export function crearModelo({textura=null}={}) {
       // En el paso avanza primero la trasera de cada lado. Al acelerar se
       // sincroniza con la delantera contraria. Durante el apoyo, la huella
       // retrocede la misma distancia que avanza el animal por el escenario.
-      const p = (fase+(pata.lado<0?.5:0)+(pata.trasera?0:lerp(.76,.5,mezcla)))%1;
-      const apoyo = lerp(.76,.5,mezcla);
+      const desfase=galope?(pata.trasera?0:.50)+(pata.lado<0?.045:0):
+        (pata.lado<0?.5:0)+(pata.trasera?0:lerp(.76,.5,mezcla));
+      const p = (fase+desfase)%1;
+      const apoyo = galope?.32:lerp(.76,.5,mezcla);
       const u = clamp((p-apoyo)/(1-apoyo),0,1);
       const trazo = p<apoyo ? p/apoyo-.5 :
         .5-smoothstep(u,0,1)+(1-apoyo)/apoyo*u*(1-u)*(1-2*u);
@@ -306,7 +320,13 @@ export function crearModelo({textura=null}={}) {
       let z = pata.ds-avanza+(avancePie-avanceRaiz)/METRO_POR_PIXEL;
       let y = pata.dv-baja-paso*lerp(18,43,mezcla)*eleva;
       let apertura = 0, giro = 0;
-      if (echado) {
+      if(galope){
+        const raiz=pata.cadena[0].position;
+        const alturaRaiz=tronco.position.y-origenes[0].y+raiz.y*(coseno-1)-raiz.z*seno;
+        const avanceReal=tronco.position.z+raiz.y*seno+raiz.z*coseno-pata.zInicial;
+        y=pata.dv+alturaRaiz/METRO_POR_PIXEL-paso*lerp(62,103,mezcla)*eleva;
+        z=pata.ds+(avancePie-avanceReal)/METRO_POR_PIXEL;
+      } else if (echado) {
         z += pata.trasera ? -8 : -104;
         apertura = pata.lado*(pata.trasera?.39:.09);
         if (pata.trasera) {
@@ -315,15 +335,22 @@ export function crearModelo({textura=null}={}) {
           y += 53*(1-Math.cos(giro))-9*Math.sin(giro);
         }
       } else if (rasga && !pata.trasera && pata.lado===ladoAtaque) {
-        z -= 22*alzaGarra+132*barre+60*sigueGarra;
-        y -= 135*alzaGarra+86*barre+36*sigueGarra;
-        apertura = ladoAtaque*(.95*alzaGarra-.30*barre-.67*sigueGarra);
+        z -= 112*alzaGarra+200*barre+97*sigueGarra;
+        y -= 120*alzaGarra+53*barre+32*sigueGarra;
+        apertura = ladoAtaque*(1.23*alzaGarra-.40*barre-.90*sigueGarra);
         giro = -.24*alzaGarra+.22*barre;
+      } else if(rasga && !pata.trasera){
+        z-=72*erguido;
+        y-=87*erguido;
+      } else if(muerde){
+        z+=(pata.trasera?71:-88)*vuelo;
+        y-=(pata.trasera?62:47)*vuelo;
       } else if (carga) {
         z += (pata.trasera?72:-85)*salta;
         y -= (pata.trasera?51:43)*salta;
       }
       flexionar(pata,z,y,apertura,giro);
+      if(galope || (rasga && pata.trasera))pata.cadena[0].quaternion.premultiply(contragiro);
     }
   }
   posar('reposo',0);

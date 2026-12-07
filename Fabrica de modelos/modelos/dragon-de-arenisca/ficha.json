@@ -1,0 +1,25 @@
+{
+  "nombre": "Dragón de tierra de arenisca",
+  "referencia": "referencia.png",
+  "frente": "-Z",
+  "rasgos": [
+    "Cuerno inclinado sobre el hocico, cuello erguido y garganta clara.",
+    "Coraza de lajas ocres superpuestas, con musgo entre las placas.",
+    "Cuatro patas anchas con garras cortas y cola larga rematada en una maza de roca."
+  ],
+  "medidas": {"ancho":[2.65,2.95],"alto":[3.75,4.05],"fondo":[8.8,9.0]},
+  "cortes": [{"nombre":"cuello por encima de los hombros","y":2.60,"ancho":[0.70,1.05]}],
+  "acabado": "Superficie mate con el perfil y la vista superior de la lámina proyectados sobre los volúmenes. La coraza, las garras, la mandíbula y el cuerno tienen relieve propio.",
+  "poses": {
+    "reposo": {"fases":[0,0.25,0.5,0.75,1],"controles":[
+      {"nodo":"Boca","eje":"y","recorridoMin":0.035},
+      {"nodo":"Huella del pisotón","eje":"y","fase":0,"rango":[0,0.03]}]},
+    "disparo": {"fases":[0,0.33,0.5,0.75,1],"controles":[
+      {"nodo":"Boca","eje":"z","recorridoMin":0.45},
+      {"nodo":"Boca","eje":"y","fase":0.5,"rango":[2.45,2.65]}]},
+    "pisoton": {"fases":[0,0.25,0.38,0.5,1],"controles":[
+      {"nodo":"Huella del pisotón","eje":"y","fase":0.38,"rango":[1.1,1.3]},
+      {"nodo":"Huella del pisotón","eje":"y","fase":0.5,"rango":[0,0.03]}]}
+  },
+  "presupuesto":{"pasadas":16,"geometrias":16,"materiales":2,"triangulos":15000}
+}

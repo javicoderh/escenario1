@@ -13,8 +13,11 @@ const wolf={zone:HUNTING_ZONES[1],createModel:crearModelo,saveKey:'wolfRespawns'
 const golem={...wolf,zone:HUNTING_ZONES[2],createModel:crearGolem,saveKey:'golemRespawns',maxHp:maxHp*15,damage:damage*1.3,xp:wolf.xp*5,
   radius:1.35,centerY:1.65,barY:3.65,shotSize:.25,shotColor:0xffc45b,haloColor:0xe88728};
 
-export function readRangedRespawns(saved,now){
-  return Array.from({length:count},(_,i)=>{
+export const WOOD_GOLEM_HP=golem.maxHp, WOOD_GOLEM_DAMAGE=golem.damage;
+export const WOOD_GOLEM_XP=golem.xp, WOOD_GOLEM_ATTACK_INTERVAL=interval;
+
+export function readRangedRespawns(saved,now,slots=count){
+  return Array.from({length:slots},(_,i)=>{
     const end=saved?.[i];
     return Number.isFinite(end)&&end>now?Math.min(end,now+respawnSeconds):0;
   });

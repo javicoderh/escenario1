@@ -7,7 +7,7 @@ export const SKILLS = {
     effect: 'Daño mágico', cost: 12, maxRank: MAX_SKILL_RANK, power: (rank, int) => 10 + int + 8 * rank },
   heal: { name: 'Recuperación', description: 'Restaura parte de tu vida.',
     effect: 'Vida recuperada', cost: 18, cooldown: 8, maxRank: MAX_SKILL_RANK, power: (rank, int) => 20 + int + 10 * rank },
-  companion: { name: 'Lobo de sombras', description: 'Invoca un lobo que gana experiencia contigo. Sus zarpazos infligen entre el 80 % y el 120 % de su daño. Desde el rango 2 puede asestar los mismos críticos que Náyade.',
+  companion: { name: 'Lobo de sombras', description: 'Invoca un lobo que gana experiencia contigo. Golpea con la garra izquierda, luego con la derecha y salta a morder. Cada golpe inflige entre el 80 % y el 120 % de su daño. Desde el rango 2 puede asestar los mismos críticos que Náyade.',
     passive: true, minLevel: 6, maxRank: MAX_SKILL_RANK, effect: 'Bonificación del lobo' },
   doubleShot: { name: 'Disparo doble', description: 'Tu ataque normal con el arco puede lanzar una segunda flecha al mismo objetivo.',
     effect: 'Probabilidad', unit: ' %', passive: true, bindable: false, maxRank: MAX_SKILL_RANK,
@@ -77,6 +77,7 @@ export function createCombat(save = {}) {
     inventory: readInventory(save.inventory), hunt: readHunt(save.hunt, Date.now()/1000),
     wolfRespawns: readRangedRespawns(save.wolfRespawns, Date.now()/1000),
     golemRespawns: readRangedRespawns(save.golemRespawns, Date.now()/1000),
+    dragonRespawns: readRangedRespawns(save.dragonRespawns, Date.now()/1000,2),
     petXp: Number.isSafeInteger(save.petXp) && save.petXp>=0 ? save.petXp : 0,
     petAuto: save.petAuto===true };
 }
@@ -86,8 +87,8 @@ export function readCombat() {
   catch { return createCombat(); }
 }
 
-export function saveCombat({ xp, equipment, ranks, allocations, inventory, hunt, wolfRespawns, golemRespawns, petXp, petAuto }) {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ xp, equipment, ranks, allocations, inventory, hunt, wolfRespawns, golemRespawns, petXp, petAuto })); }
+export function saveCombat({ xp, equipment, ranks, allocations, inventory, hunt, wolfRespawns, golemRespawns, dragonRespawns, petXp, petAuto }) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ xp, equipment, ranks, allocations, inventory, hunt, wolfRespawns, golemRespawns, dragonRespawns, petXp, petAuto })); }
   catch {}
 }
 

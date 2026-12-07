@@ -17,7 +17,7 @@ test('the spirit wolf stays smaller than the standing archer even at full extens
     hero.update(0,{grounded:true});
     hero.group.updateMatrixWorld(true);
     const height=box.setFromObject(hero.group,true).getSize(size).y;
-    for(const action of ['reposo','acecho','caminata','trote','arañazo','dash','mordida','echado']){
+    for(const action of ['reposo','acecho','caminata','trote','galope','arañazo','dash','mordida','echado']){
       for(let i=0;i<=20;i++){
         wolf.posar(action,i/20);
         wolf.grupo.updateMatrixWorld(true);
@@ -87,14 +87,19 @@ test('the wolf scales from the hero, attacks the assigned target, and takes dama
   }finally{pet.dispose();}
 });
 
-test('slashes alternate the front paws and roll damage within the range once per attack',()=>{
+test('manual and automatic orders rear up and repeat left claw, right claw, leaping bite',()=>{
   for(const auto of [false,true]){
     const hero=createCombat({xp:2500,ranks:{companion:1},petAuto:auto});
     // Five AGI from rank one brings this interval to one second.
-    const stats={...combatStats(hero),interval:1.125}, hits=[], rolls=[0,.5,1];
+    const stats={...combatStats(hero),interval:1.125}, hits=[], rolls=[0,.5,1,.5];
     const enemy=new Group(), origin=new Vector3(), startX=2, radius=.8;
     enemy.position.set(startX+1.6,0,1.3);
-    const pet=createWolfCompanion(hero,(_target,damage)=>hits.push(damage),null,()=>rolls.shift());
+    const tips=['Garra I 0','Garra 0','Colmillo superior','Garra I 0'];
+    const pet=createWolfCompanion(hero,(_target,damage,_type,_crit,contact)=>{
+      const tip=pet.group.getObjectByName(tips[hits.length]);
+      assert.ok(tip.getWorldPosition(new Vector3()).distanceTo(contact)<.12);
+      hits.push(damage);
+    },null,()=>rolls.shift());
     const tick=dt=>pet.update(dt,true,origin,stats,auto?enemy:null,t=>t===enemy?{radius}:null,[],false);
     try{
       pet.update(0,true,origin,stats,null,()=>null,[],false);
@@ -103,21 +108,17 @@ test('slashes alternate the front paws and roll damage within the range once per
         pet.group.updateMatrixWorld(true);
         return pet.group.worldToLocal(pet.group.getObjectByName(name).getWorldPosition(new Vector3()));
       };
-      for(let frame=1;frame<=135;frame++){
+      for(let frame=1;frame<=180;frame++){
         tick(.02);
-        if(frame===7){
-          assert.ok(localPosition('Huella delantera D').y>.35);
-          assert.equal(hits.length,0);
-        }
-        if(frame===60){
-          assert.ok(localPosition('Huella delantera I').y>.35);
-          assert.ok(localPosition('Huella delantera D').y<.20);
-          assert.equal(hits.length,1);
+        if(frame===8 || frame===59){
+          assert.ok(localPosition('Huella delantera I').y>.70);
+          assert.ok(localPosition('Huella delantera D').y>.70);
+          assert.ok(Math.abs(localPosition('Huella trasera I').y)<.02);
         }
         if(frame===110)assert.equal(hits.length,2);
       }
       const base=stats.damage*1.1;
-      assert.deepEqual(hits,[base*.8,base,base*1.2]);
+      assert.deepEqual(hits,[base*.8,base,base*1.2,base]);
       assert.equal(rolls.length,0);
       assert.ok(pet.state.position.x<enemy.position.x-radius);
     }finally{pet.dispose();}
@@ -131,15 +132,15 @@ test('wolf attacks reach the animated enemy mesh and leave their mark on the mov
   const origin=new Vector3(),stats=combatStats(hero);
   try{
     for(const [enemy,radius,centerY] of [[golem.grupo,1.35,1.65],[wolf.grupo,.91,.87],[slime.group,.93,.72]]){
-      for(const angle of [.8,Math.PI])for(const [kind,roll] of [[0,.1],[1,.5],[2,.9]]){
+      for(const angle of [.8,Math.PI]){
         let contact=null,sawTrail=false;
-        const pet=createWolfCompanion(hero,(_target,_damage,_type,_critical,point)=>{contact=point;},null,()=>roll);
+        const pet=createWolfCompanion(hero,(_target,_damage,_type,_critical,point)=>{contact=point;},null,()=>.5);
         try{
           enemy.position.set(2+4*Math.cos(angle),0,1.3+4*Math.sin(angle));enemy.rotation.y=angle*.4;
           const tick=()=>pet.update(.04,true,origin,stats,enemy,()=>({radius,centerY}),[],false);
           const trail=pet.effects.getObjectByName('Estela de zarpazo');
           for(let i=0;i<150 && !contact;i++){tick();sawTrail ||= trail.visible;}
-          assert.ok(contact,`${enemy.name} at angle ${angle}, attack ${kind}`);
+          assert.ok(contact,`${enemy.name} at angle ${angle}`);
           assert.equal(sawTrail,true);
           const stamp=pet.effects.getObjectByName('Contacto sobre el enemigo');
           assert.ok(stamp.visible);
@@ -150,15 +151,14 @@ test('wolf attacks reach the animated enemy mesh and leave their mark on the mov
           const before=stamp.position.clone();
           enemy.position.z+=.35;tick();
           assert.ok(stamp.position.distanceTo(before.add(new Vector3(0,0,.35)))<1e-6);
-          const firstSide=stamp.material.uniforms.side.value;
-          let oppositeHit=false;
-          for(let attempts=0;attempts<4 && !oppositeHit;attempts++){
+          assert.equal(stamp.material.uniforms.side.value,-1);
+          for(const nextSide of [1,0,-1]){
             const firstContact=contact;
             for(let frame=0;frame<120 && contact===firstContact;frame++)tick();
             assert.notEqual(contact,firstContact);
-            oppositeHit=stamp.material.uniforms.side.value===-firstSide;
+            assert.equal(stamp.material.uniforms.side.value,nextSide,`${enemy.name} at ${angle}`);
+            if(nextSide===0)assert.equal(trail.visible,false);
           }
-          assert.ok(oppositeHit,'both front paws can contact the enemy');
         }finally{pet.dispose();}
       }
     }

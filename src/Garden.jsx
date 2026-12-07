@@ -36,6 +36,7 @@ import {readTutorial,advanceTutorial,tutorialTarget,TUTORIAL_KEY} from './tutori
 import {SKILLS, ITEMS, readCombat, saveCombat, combatStats, grantCombatXp, upgradeCombatSkill, allocateAttribute, applyDamage, stepCombat, consumeApple} from './combat.js';
 import {createRubyEncounter} from './ruby-encounter.js';
 import {createShadowWolves,createWoodGolems} from './shadow-wolves.js';
+import {createSandstoneDragons} from './sandstone-dragons.js';
 import {createWolfCompanion} from './wolf-companion.js';
 import {SWORD_VALUE} from './ruby-hunt.js';
 import {createDamageNumbers,createHealthBar} from './combat-visuals.js';
@@ -191,7 +192,8 @@ export function Garden(props) {
     scene.add(encounter.group);
     const wolves=createShadowWolves(combat,registerCombatTarget,damagePlayer,saveCombat);
     const golems=createWoodGolems(combat,registerCombatTarget,damagePlayer,saveCombat);
-    scene.add(wolves.group,golems.group);
+    const dragons=createSandstoneDragons(combat,registerCombatTarget,damagePlayer,saveCombat,renderer);
+    scene.add(wolves.group,golems.group,dragons.group);
     const route=new THREE.Group();scene.add(route);
     const routeGeometry=new THREE.SphereGeometry(.38,8,6),routeMaterial=new THREE.MeshBasicMaterial({color:'#bef8d7'});
     for(let i=0;i<18;i++)route.add(new THREE.Mesh(routeGeometry,routeMaterial));
@@ -563,6 +565,7 @@ export function Garden(props) {
       encounter.update(islandRevealed&&navigating,combatActive(),dt,hero,chooseVictim);
       wolves.update(islandRevealed&&navigating,combatActive(),dt,hero,groundCombatStats.range,chooseVictim);
       golems.update(islandRevealed&&navigating,combatActive(),dt,hero,groundCombatStats.range,chooseVictim);
+      dragons.update(islandRevealed&&navigating,combatActive(),dt,hero,groundCombatStats.range,chooseVictim,pet.deployed?pet.state.position:null);
       if (combatActive()) {
         const stats=combatStatsNow();
         stepCombat(combat,dt,stats);
@@ -716,7 +719,7 @@ export function Garden(props) {
     frame = requestAnimationFrame(animate); options.current.onReady(true);
     return () => {
       saveEnergy();
-      persistTutorial();island.dispose();encounter.dispose();wolves.dispose();golems.dispose();pet.dispose();
+      persistTutorial();island.dispose();encounter.dispose();wolves.dispose();golems.dispose();dragons.dispose();pet.dispose();
       window.removeEventListener('pagehide', saveEnergy);
       document.removeEventListener('visibilitychange', saveWhenHidden);
       field.dispose(); scene.remove(field.group);passageVisual.dispose();scene.remove(passageVisual.group);
