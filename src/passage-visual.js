@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createSoftPointsMaterial} from './soft-points.js';
 import { oceanHeight } from './ocean-waves.js';
 
 export function createPassageVisual() {
@@ -54,7 +55,7 @@ export function createLayerAtmosphere(){
   }));cloud.rotation.x=-Math.PI/2;cloud.position.y=-1;group.add(cloud);
   const points=new Float32Array(240*3);for(let i=0;i<240;i++){points[i*3]=Math.sin(i*23.17)*85;points[i*3+1]=Math.sin(i*17.23)*12;points[i*3+2]=Math.cos(i*31.7)*85;}
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(points,3));
-  const motes=new THREE.Points(geometry,new THREE.PointsMaterial({color:'#87d8e7',size:.1,transparent:true,opacity:.45,depthWrite:false}));group.add(motes);
+  const motes=new THREE.Points(geometry,createSoftPointsMaterial({color:'#87d8e7',size:.1,opacity:.45}));group.add(motes);
   return {group,update(position,time,visible){group.visible=visible&&position.y!==0;group.position.copy(position);cloud.visible=position.y>0;
     cloud.material.uniforms.uTime.value=time;motes.rotation.y=time*.015;
   }};

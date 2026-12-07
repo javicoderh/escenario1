@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Box3,Group,Vector3} from 'three';
+import {Box3,Group,Raycaster,Vector3} from 'three';
 import {combatStats,createCombat,upgradeCombatSkill} from '../src/combat.js';
 import {createWolfCompanion} from '../src/wolf-companion.js';
 import {createCharacter} from '../src/character.js';
 import {disposeMeshes} from '../src/world-guides.js';
 import {crearModelo} from '../Fabrica de modelos/modelos/lobo-espiritu-negro/modelo.mjs';
+import {crearModelo as crearGolem} from '../Fabrica de modelos/modelos/golem-de-madera/modelo.mjs';
+import {crearModelo as crearLoboEnemigo} from '../Fabrica de modelos/modelos/lobo-de-sombras/modelo.mjs';
+import {createRubyModels} from '../src/ruby-slime-model.js';
 
 test('the spirit wolf stays smaller than the standing archer even at full extension',()=>{
   const hero=createCharacter(), wolf=crearModelo();
@@ -14,7 +17,7 @@ test('the spirit wolf stays smaller than the standing archer even at full extens
     hero.update(0,{grounded:true});
     hero.group.updateMatrixWorld(true);
     const height=box.setFromObject(hero.group,true).getSize(size).y;
-    for(const action of ['reposo','caminata','trote','arañazo','dash','mordida','echado']){
+    for(const action of ['reposo','acecho','caminata','trote','arañazo','dash','mordida','echado']){
       for(let i=0;i<=20;i++){
         wolf.posar(action,i/20);
         wolf.grupo.updateMatrixWorld(true);
@@ -39,6 +42,23 @@ test('the passive costs one point at level six and restores the wolf progression
   assert.equal(restored.petAuto,true);
 });
 
+test('stalking keeps three feet supported and planted feet stationary as the body advances',()=>{
+  const model=crearModelo(),point=new Vector3();
+  const paws=['delantera D','delantera I','trasera D','trasera I'].map(name=>model.grupo.getObjectByName('Huella '+name));
+  try{
+    for(let i=0;i<100;i++){
+      model.posar('acecho',i/100);
+      const heights=paws.map(paw=>paw.getWorldPosition(point).y);
+      assert.ok(heights.every(y=>y>-.003 && y<.065));
+      assert.ok(heights.filter(y=>y<.003).length>=3);
+    }
+    model.posar('acecho',.3);model.grupo.position.z=-.9*.3;
+    const planted=paws[0].getWorldPosition(new Vector3());
+    model.posar('acecho',.4);model.grupo.position.z=-.9*.4;
+    assert.ok(paws[0].getWorldPosition(point).distanceTo(planted)<.002);
+  }finally{model.liberar();}
+});
+
 test('the wolf scales from the hero, attacks the assigned target, and takes damage independently',()=>{
   const hero=createCombat({xp:2500,ranks:{companion:1},petXp:100,petAuto:true});
   const stats=combatStats(hero), enemy=new Group(), hits=[];
@@ -55,7 +75,9 @@ test('the wolf scales from the hero, attacks the assigned target, and takes dama
     assert.equal(pet.snapshot.str,2);
     assert.equal(hits.length,0);
     for(let i=0;i<7;i++)tick();
-    assert.deepEqual(hits,[[enemy,stats.damage*1.1,'physical',null]]);
+    assert.equal(hits.length,1);
+    assert.deepEqual(hits[0].slice(0,4),[enemy,stats.damage*1.1,'physical',null]);
+    assert.ok(hits[0][4].isVector3);
     assert.equal(pet.receive(10),10);
     assert.equal(hero.hp,stats.maxHp);
     pet.selected=true;
@@ -65,11 +87,11 @@ test('the wolf scales from the hero, attacks the assigned target, and takes dama
   }finally{pet.dispose();}
 });
 
-test('each normal attack rolls once, hits on contact and has its own motion and damage',()=>{
+test('slashes alternate the front paws and roll damage within the range once per attack',()=>{
   for(const auto of [false,true]){
     const hero=createCombat({xp:2500,ranks:{companion:1},petAuto:auto});
     // Five AGI from rank one brings this interval to one second.
-    const stats={...combatStats(hero),interval:1.125}, hits=[], rolls=[.1,.5,.9];
+    const stats={...combatStats(hero),interval:1.125}, hits=[], rolls=[0,.5,1];
     const enemy=new Group(), origin=new Vector3(), startX=2, radius=.8;
     enemy.position.set(startX+1.6,0,1.3);
     const pet=createWolfCompanion(hero,(_target,damage)=>hits.push(damage),null,()=>rolls.shift());
@@ -88,26 +110,67 @@ test('each normal attack rolls once, hits on contact and has its own motion and 
           assert.equal(hits.length,0);
         }
         if(frame===60){
-          const head=pet.group.getObjectByName('Cabeza');
-          assert.ok(head.worldToLocal(pet.group.getObjectByName('Mentón').getWorldPosition(new Vector3())).y<-.11);
+          assert.ok(localPosition('Huella delantera I').y>.35);
+          assert.ok(localPosition('Huella delantera D').y<.20);
           assert.equal(hits.length,1);
         }
-        if(frame===116)assert.equal(hits.length,2);
+        if(frame===110)assert.equal(hits.length,2);
       }
       const base=stats.damage*1.1;
       assert.deepEqual(hits,[base*.8,base,base*1.2]);
       assert.equal(rolls.length,0);
-      assert.ok(pet.state.position.x>startX+.4 && pet.state.position.x<enemy.position.x-radius);
+      assert.ok(pet.state.position.x<enemy.position.x-radius);
     }finally{pet.dispose();}
   }
 });
 
-test('passive ranks add to XP growth and unlock critical hits on all three wolf attacks at rank two',()=>{
+test('wolf attacks reach the animated enemy mesh and leave their mark on the moving target',()=>{
+  const ruby=createRubyModels(null),golem=crearGolem(),wolf=crearLoboEnemigo();
+  const slime=ruby.create({x:0,y:0,z:0,heading:0,phase:.3,flash:0,biteWindup:0,biteRecovery:0});
+  const hero=createCombat({xp:2500,ranks:{companion:1},petAuto:true});
+  const origin=new Vector3(),stats=combatStats(hero);
+  try{
+    for(const [enemy,radius,centerY] of [[golem.grupo,1.35,1.65],[wolf.grupo,.91,.87],[slime.group,.93,.72]]){
+      for(const angle of [.8,Math.PI])for(const [kind,roll] of [[0,.1],[1,.5],[2,.9]]){
+        let contact=null,sawTrail=false;
+        const pet=createWolfCompanion(hero,(_target,_damage,_type,_critical,point)=>{contact=point;},null,()=>roll);
+        try{
+          enemy.position.set(2+4*Math.cos(angle),0,1.3+4*Math.sin(angle));enemy.rotation.y=angle*.4;
+          const tick=()=>pet.update(.04,true,origin,stats,enemy,()=>({radius,centerY}),[],false);
+          const trail=pet.effects.getObjectByName('Estela de zarpazo');
+          for(let i=0;i<150 && !contact;i++){tick();sawTrail ||= trail.visible;}
+          assert.ok(contact,`${enemy.name} at angle ${angle}, attack ${kind}`);
+          assert.equal(sawTrail,true);
+          const stamp=pet.effects.getObjectByName('Contacto sobre el enemigo');
+          assert.ok(stamp.visible);
+          assert.equal(Math.abs(stamp.material.uniforms.side.value),1);
+          const normal=stamp.position.clone().sub(contact).normalize();
+          const ray=new Raycaster(contact.clone().addScaledVector(normal,.012),normal.negate(),0,.025);
+          assert.ok(ray.intersectObject(enemy).some(hit=>hit.point.distanceTo(contact)<.001),'mark lies on the surface');
+          const before=stamp.position.clone();
+          enemy.position.z+=.35;tick();
+          assert.ok(stamp.position.distanceTo(before.add(new Vector3(0,0,.35)))<1e-6);
+          const firstSide=stamp.material.uniforms.side.value;
+          let oppositeHit=false;
+          for(let attempts=0;attempts<4 && !oppositeHit;attempts++){
+            const firstContact=contact;
+            for(let frame=0;frame<120 && contact===firstContact;frame++)tick();
+            assert.notEqual(contact,firstContact);
+            oppositeHit=stamp.material.uniforms.side.value===-firstSide;
+          }
+          assert.ok(oppositeHit,'both front paws can contact the enemy');
+        }finally{pet.dispose();}
+      }
+    }
+  }finally{ruby.dispose();golem.liberar();wolf.liberar();}
+});
+
+test('passive ranks add to XP growth and critical hits multiply the variable slash damage at rank two',()=>{
   for(const auto of [false,true]){
     const hero=createCombat({xp:2500,ranks:{companion:1},petXp:400,petAuto:auto});
     const enemy=new Group(), origin=new Vector3(), stats=combatStats(hero);
     enemy.position.set(3,0,1.3);
-    const hits=[], rolls=[.1, .1,.05, .5,.0499, .9,.30, .9,.29];
+    const hits=[], rolls=[0, 0,.05, .5,.0499, 1,.30, 1,.29];
     const pet=createWolfCompanion(hero,(...hit)=>hits.push(hit),null,()=>{
       assert.ok(rolls.length,'unexpected extra roll');
       return rolls.shift();
@@ -117,7 +180,7 @@ test('passive ranks add to XP growth and unlock critical hits on all three wolf 
       const count=hits.length;
       for(let i=0;i<100 && hits.length===count;i++)tick(.02);
       assert.equal(hits.length,count+1);
-      return hits.at(-1);
+      return hits.at(-1).slice(0,4);
     };
     try{
       tick(0);

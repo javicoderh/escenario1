@@ -1,16 +1,16 @@
 import { readInventory, readHunt } from './ruby-hunt.js';
 import { readRangedRespawns } from './shadow-wolves.js';
 
-export const MAX_SKILL_RANK = 5;
+export const MAX_SKILL_RANK = 20;
 export const SKILLS = {
   orb: { name: 'Orbe ilusorio', description: 'Daña a los enemigos que atraviesa. Puedes transportarte hasta el orbe.',
     effect: 'Daño mágico', cost: 12, maxRank: MAX_SKILL_RANK, power: (rank, int) => 10 + int + 8 * rank },
   heal: { name: 'Recuperación', description: 'Restaura parte de tu vida.',
     effect: 'Vida recuperada', cost: 18, cooldown: 8, maxRank: MAX_SKILL_RANK, power: (rank, int) => 20 + int + 10 * rank },
-  companion: { name: 'Lobo de sombras', description: 'Invoca un lobo que gana experiencia contigo. Desde el rango 2, sus ataques pueden asestar los mismos críticos que los de Náyade.',
+  companion: { name: 'Lobo de sombras', description: 'Invoca un lobo que gana experiencia contigo. Sus zarpazos infligen entre el 80 % y el 120 % de su daño. Desde el rango 2 puede asestar los mismos críticos que Náyade.',
     passive: true, minLevel: 6, maxRank: MAX_SKILL_RANK, effect: 'Bonificación del lobo' },
   doubleShot: { name: 'Disparo doble', description: 'Tu ataque normal con el arco puede lanzar una segunda flecha al mismo objetivo.',
-    effect: 'Probabilidad', unit: ' %', passive: true, bindable: false, maxRank: 26,
+    effect: 'Probabilidad', unit: ' %', passive: true, bindable: false, maxRank: MAX_SKILL_RANK,
     power: rank => rank > 0 ? Math.min(100, 25 + 3 * (rank - 1)) : 0 },
 };
 export const SLOT_SKILLS = Object.fromEntries(Object.entries(SKILLS).filter(([,skill]) => skill.bindable !== false));
@@ -52,7 +52,10 @@ export function createCombat(save = {}) {
   for (const [id, skill] of Object.entries(SKILLS)) {
     const startingRank = skill.passive ? 0 : 1;
     ranks[id] = startingRank;
-    const rank = save.ranks?.[id];
+    const savedRank = save.ranks?.[id];
+    // Older saves could spend up to 26 points on Double Shot. Refund ranks above the new cap.
+    const rank = id === 'doubleShot' && Number.isInteger(savedRank) && savedRank <= 26
+      ? Math.min(savedRank, skill.maxRank) : savedRank;
     if (level >= (skill.minLevel ?? 1) && Number.isInteger(rank) && rank > startingRank &&
         rank <= skill.maxRank && rank - startingRank <= points) {
       ranks[id] = rank;

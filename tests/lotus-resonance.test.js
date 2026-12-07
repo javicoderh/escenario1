@@ -89,6 +89,16 @@ test('deck lotus is a separate receiver that inherits boat transforms and owns i
     boat.update(1, 4); assert.deepEqual(arcs.array, frozenArcs, 'paused electricity keeps its exact shape');
     lotus.update(0, 0); assert.equal(boat.group.userData.power, 1, 'receiver and vehicle retain distinct responsibilities');
     boat.setEnergy(0); assert.equal(electricity.visible, false, 'zero charge switches off circuits and arcs');
+    const cloth=boat.group.getObjectByName('Vela de seda').geometry.attributes;
+    boat.group.rotation.y=0;
+    const belly=Array.from({length:cloth.uv.count},(_,i)=>i).find(i=>cloth.uv.getX(i)===.5 && cloth.uv.getY(i)===.5);
+    for(const side of [1,-1]){
+      boat.update(4-side,0,1,0,{x:0,z:6*side});
+      assert.ok(cloth.position.getZ(belly)*side>.25);
+      for(let i=0;i<cloth.uv.count;i++){
+        if(cloth.uv.getX(i)===0 || cloth.uv.getY(i)===0)close(cloth.position.getZ(i),0);
+      }
+    }
   } finally {
     lotus.dispose(); boat.dispose(); disposeMeshes(boat.group);
     if (previous === undefined) delete globalThis.document; else globalThis.document = previous;

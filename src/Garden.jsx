@@ -40,6 +40,7 @@ import {createWolfCompanion} from './wolf-companion.js';
 import {SWORD_VALUE} from './ruby-hunt.js';
 import {createDamageNumbers,createHealthBar} from './combat-visuals.js';
 import {createArchery} from './archery.js';
+import {createSoftPointsMaterial} from './soft-points.js';
 
 export function Garden(props) {
   const host = useRef(), options = useRef(props); options.current = props;
@@ -279,7 +280,7 @@ export function Garden(props) {
       dustPositions[i * 3 + 2] = (Math.random() - .5) * 12;
     }
     const dustGeometry = new THREE.BufferGeometry(); dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
-    const dust = new THREE.Points(dustGeometry, new THREE.PointsMaterial({ color: 0xf8deb2, size: .035 * LOTUS_SCALE, transparent: true, opacity: .65 }));
+    const dust = new THREE.Points(dustGeometry, createSoftPointsMaterial({ color: 0xf8deb2, size: .035 * LOTUS_SCALE, opacity: .65 }));
     lotusAnchor.add(dust);
     function pose(position, target) {
       // Flush any pending orbital damping before handing the camera to flight.
@@ -438,11 +439,13 @@ export function Garden(props) {
         waterHeight: oceanHeight(boat.group.position.x, boat.group.position.z, t) }),
       capture: () => { pond.invalidate(); renderer.info.reset(); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); },
     };
+    let viewportWidth=0,viewportHeight=0,nextPixelRatio=maxPixelRatio,resizePending=false;
     const resize = () => {
       const { width, height } = el.getBoundingClientRect(); if (!width || !height) return;
+      if(width===viewportWidth && height===viewportHeight)return;
+      viewportWidth=width;viewportHeight=height;resizePending=true;
       pixelCeiling = Math.min(maxPixelRatio, Math.sqrt(1600000 / (width * height)));
-      renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), pixelCeiling));
-      renderer.setSize(width, height); camera.aspect = width / height; camera.updateProjectionMatrix();
+      nextPixelRatio=Math.min(nextPixelRatio,pixelCeiling);
     };
     const observer = new ResizeObserver(resize); observer.observe(el); resize();
     let editing = options.current.editing, navigating = options.current.navigating;
@@ -459,6 +462,12 @@ export function Garden(props) {
       frame = requestAnimationFrame(animate);
       const elapsed = (now - last) / 1000; last = now;
       if (document.hidden || contextLost) return;
+      // Resizing clears the canvas. Resize before drawing the same frame, never after presenting it.
+      if(resizePending && viewportWidth>0 && viewportHeight>0){
+        renderer.setDrawingBufferSize(viewportWidth,viewportHeight,nextPixelRatio);
+        camera.aspect=viewportWidth/viewportHeight;camera.updateProjectionMatrix();
+        pond.invalidate();resizePending=false;
+      }
       const dt = Math.min(elapsed, .05), o = options.current;
       if (o.editing !== editing || o.navigating !== navigating) {
         editing = o.editing; navigating = o.navigating;
@@ -540,10 +549,11 @@ export function Garden(props) {
           if(distance<=closest){closest=distance;petTarget=object;}
         }
       }
-      const petParent=onFoot?scene:boat.group;
+      const petOnDeck=!onFoot || sailing.character.flying;
+      const petParent=petOnDeck?boat.group:scene;
       if(pet.group.parent!==petParent)petParent.add(pet.group);
       pet.update(combatActive()?dt:0,navigating,boatState.position,groundCombatStats,petTarget,
-        object=>targets.get(object)?.hp>0?targets.get(object):null,waterLotuses,islandRevealed,!onFoot);
+        object=>targets.get(object)?.hp>0?targets.get(object):null,waterLotuses,islandRevealed,petOnDeck);
       encounter.update(islandRevealed&&navigating,combatActive(),dt,hero,chooseVictim);
       wolves.update(islandRevealed&&navigating,combatActive(),dt,hero,groundCombatStats.range,chooseVictim);
       golems.update(islandRevealed&&navigating,combatActive(),dt,hero,groundCombatStats.range,chooseVictim);
@@ -593,7 +603,7 @@ export function Garden(props) {
       checkpointVisual.update(exploration, worldContent, t, navigating);
       const layerY=boatState.transit?boatState.transit.from.y:sailing.character.onLand?0:boatState.position.y;
       passageVisual.update(worldContent,boatState.position,t,navigating||editing,editing?o.selection.y:layerY);
-      layerAtmosphere.update(boatState.position,t,navigating);
+      layerAtmosphere.update(boatState.position,t,navigating && !sailing.character.onLand);
       const stats = boatStats(resonance), charge = resonance.energy / stats.capacity;
       const originPower = waterLotuses[0].energy / waterLotuses[0].capacity;
       originLight.position.copy(lotusAnchor.position); originLight.position.y += .9 * LOTUS_SCALE;
@@ -602,6 +612,7 @@ export function Garden(props) {
       lotus.setSaturation(originPower);
       if (lotusAnchor.visible) lotus.update(t, opening, originPower);
       dust.material.opacity = originPower * .65;
+      dust.visible = originPower > 0;
       field.update(fieldLotuses, camera, t, now, detailBudget, lotusAnchor.visible ? 'water-lotus' : null);
       const targetScale = stats.scale;
       deckLotus.group.scale.setScalar(THREE.MathUtils.damp(deckLotus.group.scale.x, targetScale, 3, dt));
@@ -692,7 +703,7 @@ export function Garden(props) {
         if (fps < 55) { next = Math.max(Math.min(.65, pixelCeiling), current - .15); if (fps < 35) detailBudget = 1; stableWindows = 0; }
         else if (fps > 58) { if (++stableWindows >= 3) { next = Math.min(pixelCeiling, current + .1); detailBudget = 3; stableWindows = 0; } }
         else stableWindows = 0;
-        if (Math.abs(next - current) > .01) renderer.setPixelRatio(next);
+        if (Math.abs(next - current) > .01) { nextPixelRatio=next;resizePending=true; }
         sampleTime = 0; sampleFrames = 0;
       }
     }

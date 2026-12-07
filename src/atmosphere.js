@@ -63,10 +63,14 @@ export function createAtmosphere(scene, initialMode = 'cycle') {
         float chance = skyHash(cell + seed);
         vec2 center = vec2(skyHash(cell + 17.3 + seed), skyHash(cell + 49.1 + seed)) * 0.7 + 0.15;
         float distanceToStar = length(fract(grid) - center);
-        float aa = max(fwidth(distanceToStar), 0.035);
+        // Filter by continuous sky coordinates. Local star distances jump at cell boundaries.
+        vec2 dx=dFdx(skyUv), dy=dFdy(skyUv);
+        dx.x-=floor(dx.x+.5); dy.x-=floor(dy.x+.5);
+        float footprint=max(length(dx*density),length(dy*density));
+        float aa=clamp(footprint,.035,.16);
         float point = 1.0 - smoothstep(0.012, 0.022 + aa * 0.7, distanceToStar);
         float glow = exp(-distanceToStar * distanceToStar * 70.0) * 0.12;
-        float presence = step(0.963, chance);
+        float presence = step(0.963, chance) * (1.0-smoothstep(.25,.75,footprint));
         float twinkle = 0.88 + 0.12 * sin(uTime * (0.65 + chance) + chance * 90.0);
         vec3 tint = mix(vec3(0.60, 0.76, 1.0), vec3(1.0, 0.88, 0.73), skyHash(cell + 8.0));
         return tint * (point + glow) * presence * twinkle * (0.35 + skyHash(cell + 29.0) * 0.9);

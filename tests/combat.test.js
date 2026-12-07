@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { allocateAttribute, applyDamage, combatStats, createCombat, experienceProgress, grantCombatXp, stepCombat, upgradeCombatSkill } from '../src/combat.js';
+import { allocateAttribute, applyDamage, combatStats, companionRankBonus, createCombat, experienceProgress, grantCombatXp, SKILLS, stepCombat, upgradeCombatSkill } from '../src/combat.js';
 
 test('equipment changes attack stats and the vessel has a distinct range', () => {
   const state = createCombat({ equipment: 'ring' });
@@ -58,12 +58,13 @@ test('automatic growth, free attributes and skill points are independent across 
   assert.deepEqual([stats.str,stats.agi,stats.int], [13,20,14]);
 });
 
-test('old saves receive unspent attribute points and skill ranks cannot exceed five', () => {
+test('old saves receive unspent attribute points and can upgrade beyond rank five', () => {
   const hero = createCombat({xp:2500, ranks:{orb:5}, equipment:'ring'});
   assert.equal(hero.attributePoints, 10);
   assert.equal(hero.points, 2);
-  assert.equal(upgradeCombatSkill(hero, 'orb'), false);
-  assert.equal(hero.points, 2);
+  assert.equal(upgradeCombatSkill(hero, 'orb'), true);
+  assert.equal(hero.ranks.orb, 6);
+  assert.equal(hero.points, 1);
   const broken = createCombat({xp:100, allocations:{str:200, agi:-7, int:1}});
   assert.deepEqual(broken.allocations, {str:0, agi:0, int:1});
   assert.equal(broken.attributePoints, 1);
@@ -82,7 +83,23 @@ test('double shot starts unlearned, costs a point per rank and gains three perce
   const restored=createCombat({xp:previous.xp,ranks:previous.ranks});
   assert.equal(restored.points,available-3);
   assert.deepEqual(restored.ranks,previous.ranks);
-  const guaranteed=createCombat({xp:90000,ranks:{doubleShot:26}});
-  assert.equal(combatStats(guaranteed).doubleShotPercent,100);
-  assert.equal(upgradeCombatSkill(guaranteed,'doubleShot'),false);
+  const legacy=createCombat({xp:90000,ranks:{doubleShot:26}});
+  assert.equal(legacy.ranks.doubleShot,20);
+  assert.equal(legacy.points,11);
+  assert.equal(combatStats(legacy).doubleShotPercent,82);
+});
+
+test('every skill reaches rank 20, retains its per-rank bonus and reloads at the cap', () => {
+  const hero=createCombat({xp:640000,ranks:{orb:19,heal:19,companion:19,doubleShot:19}});
+  for(const id of Object.keys(SKILLS)){
+    assert.equal(upgradeCombatSkill(hero,id),true);
+    assert.equal(hero.ranks[id],20);
+    assert.equal(upgradeCombatSkill(hero,id),false);
+  }
+  assert.equal(SKILLS.orb.power(20,9)-SKILLS.orb.power(19,9),8);
+  assert.equal(SKILLS.heal.power(20,9)-SKILLS.heal.power(19,9),10);
+  assert.deepEqual(companionRankBonus(20),{agi:100,damagePercent:200,canCrit:true});
+  assert.equal(combatStats(hero).doubleShotPercent,82);
+  assert.deepEqual(createCombat(hero).ranks,hero.ranks);
+  assert.equal(createCombat(hero).points,hero.points);
 });

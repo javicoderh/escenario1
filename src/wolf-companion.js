@@ -1,16 +1,12 @@
 import * as THREE from 'three';
 import {crearModelo} from '../Fabrica de modelos/modelos/lobo-espiritu-negro/modelo.mjs';
 import {companionRankBonus,experienceProgress,rollPhysicalHit} from './combat.js';
-import {stepBoat,relocateBoat,moveBoatWithCollisions} from './boat-motion.js';
+import {stepBoat,relocateBoat} from './boat-motion.js';
 import {groundHeight} from './island.js';
 import {createHealthBar} from './combat-visuals.js';
 import {createWolfAttackEffects} from './wolf-attack-effects.js';
 
-const attacks=[
-  {pose:'arañazo', multiplier:.8, duration:.46, contact:.54},
-  {pose:'mordida', multiplier:1, duration:.52, contact:.55},
-  {pose:'dash', multiplier:1.2, duration:.63, contact:.58},
-];
+const slashAttack={pose:'arañazo',duration:.56,contact:.54};
 const {clamp,damp,lerp,smoothstep}=THREE.MathUtils;
 
 export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random){
@@ -18,13 +14,14 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
   group.name='Lobo espíritu negro';
   let model=null, textura=null;
   group.add(bar.sprite);bar.sprite.position.y=1.44;group.visible=false;
-  const fx=createWolfAttackEffects(), tips=Array.from({length:4},()=>new THREE.Vector3());
+  const fx=createWolfAttackEffects(), tips=Array.from({length:3},()=>new THREE.Vector3());
   const ray=new THREE.Raycaster(), solids=[], intersections=[], normalMatrix=new THREE.Matrix3();
   const surfacePoint=new THREE.Vector3(),surfaceNormal=new THREE.Vector3(),localContact=new THREE.Vector3();
   const reach=new THREE.Vector3(),correction=new THREE.Vector3(),tip=new THREE.Vector3(),aim=new THREE.Vector3();
-  let claws,upperFang,lowerFang,nose,missedTarget=null;
+  const approach=new THREE.Vector3(),across=new THREE.Vector3(),rayStart=new THREE.Vector3();
+  let claws,missedTarget=null,missedDistance=0,nextPaw=1,stalk=0;
   const state={position,velocity:new THREE.Vector3(),heading:0,destination:null,distance:0,radius:.65};
-  const goal=new THREE.Vector3(), dashStep=new THREE.Vector3(), zero={x:0,z:0};
+  const goal=new THREE.Vector3(), zero={x:0,z:0};
   let hp=0,maxHp=0,regen=0,revive=0,cooldown=0,time=0,jump=0,ready=false,manualTarget=null;
   let aboard=false,strike=null,gaitPhase=0,gaitSpeed=0,lastDistance=0;
   let stats={level:1,agi:0,str:0,damage:0,canCrit:false};
@@ -33,32 +30,34 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
     const distance=state.distance-lastDistance;
     lastDistance=state.distance;
     gaitSpeed=damp(gaitSpeed,distance/dt,14,dt);
-    const mezcla=smoothstep(gaitSpeed,1.45,3.8);
-    const longitud=lerp(.55,1.32,smoothstep(gaitSpeed,.4,5.2));
+    const mezcla=smoothstep(gaitSpeed,2.1,4.8);
+    const longitud=lerp(.90,1.32,mezcla);
     gaitPhase=(gaitPhase+distance/longitud)%1;
-    if(gaitSpeed<.04)model.posar('reposo',(time*.65)%1);
-    else model.posar(mezcla>.5?'trote':'caminata',gaitPhase,{
-      mezcla,longitud,impulso:clamp(gaitSpeed/.45,0,1),
+    if(gaitSpeed<.04)model.posar('reposo',(time*.65)%1,{acecho:stalk});
+    else model.posar(mezcla>.5?'trote':'acecho',gaitPhase,{
+      mezcla,longitud,impulso:clamp(gaitSpeed/.45,0,1),acecho:stalk,
     });
   }
 
   function startAttack(order,enemy,heroStats){
-    const style=attacks[Math.floor(random()*attacks.length)];
+    const style=slashAttack;
     const interval=heroStats.interval/(1+stats.agi*.025);
     const dx=goal.x-position.x,dz=goal.z-position.z,range=Math.hypot(dx,dz);
     if(range>.001)state.heading=Math.atan2(-dx,-dz);
     state.velocity.set(0,0,0);
     state.destination=null;
     cooldown=interval;
-    strike={order,style,damage:stats.damage*style.multiplier,canCrit:stats.canCrit,duration:Math.min(interval,style.duration),
-      phase:0,dashDistance:clamp(range-(enemy.radius??.7)-.32,0,.9)};
+    strike={order,style,damage:stats.damage*lerp(.8,1.2,random()),canCrit:stats.canCrit,
+      duration:Math.min(interval,style.duration),phase:0,
+      poseOptions:{ladoAtaque:nextPaw,acecho:stalk},claws:claws[nextPaw]};
+    nextPaw=-nextPaw;
     group.rotation.y=state.heading;
     model.grupo.position.set(0,0,0);
-    model.posar(style.pose,style.contact);
-    strike.tip=style.pose==='arañazo'?claws[1]:style.pose==='mordida'?upperFang:nose;
+    model.posar(style.pose,style.contact,strike.poseOptions);
+    strike.tip=strike.claws[1];
     group.worldToLocal(strike.tip.getWorldPosition(reach));
     findSurface(enemy);
-    fx.begin(style.pose);
+    fx.begin();
   }
 
   // Intersect the facing skin at the height of the animated claw or muzzle.
@@ -69,77 +68,86 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
     object.getWorldPosition(goal);
     strike.tip.getWorldPosition(tip);
     const height=clamp(tip.y,goal.y+.12,goal.y+centerY*1.6);
-    ray.ray.direction.set(goal.x-position.x,0,goal.z-position.z);
-    if(ray.ray.direction.lengthSq()<.0001)ray.ray.direction.set(-Math.sin(state.heading),0,-Math.cos(state.heading));
-    ray.ray.direction.normalize();
-    ray.ray.origin.copy(goal).addScaledVector(ray.ray.direction,-(radius*3+1));
-    ray.ray.origin.y=height;
+    approach.set(goal.x-position.x,0,goal.z-position.z);
+    if(approach.lengthSq()<.0001)approach.set(-Math.sin(state.heading),0,-Math.cos(state.heading));
+    approach.normalize();
+    across.set(-approach.z,0,approach.x);
+    rayStart.copy(tip).addScaledVector(approach,-(radius*3+1));rayStart.y=height;
     solids.length=intersections.length=0;
     object.traverseVisible(part=>{if(part.isMesh && part.material?.blending!==THREE.AdditiveBlending)solids.push(part);});
-    ray.intersectObjects(solids,false,intersections);
-    if(!intersections.length && solids.length){
+    let best=null,bestDistance=Infinity;
+    for(const offset of [0,-.23,.23]){
+      ray.ray.origin.copy(rayStart).addScaledVector(across,offset);
+      ray.ray.direction.copy(approach);
+      intersections.length=0;ray.intersectObjects(solids,false,intersections);
+      const first=intersections[0];
+      if(!first)continue;
+      const distance=tip.distanceToSquared(first.point);
+      if(distance<bestDistance){best=first;bestDistance=distance;}
+      if(bestDistance<.04)break;
+    }
+    if(!best && solids.length){
+      ray.ray.origin.copy(rayStart);
       aim.copy(goal);aim.y+=centerY;
       ray.ray.direction.subVectors(aim,ray.ray.origin).normalize();
       ray.intersectObjects(solids,false,intersections);
+      best=intersections[0];
     }
-    if(intersections.length){
-      const hit=intersections[0];
-      surfacePoint.copy(hit.point);
-      surfaceNormal.copy(hit.face.normal).applyMatrix3(normalMatrix.getNormalMatrix(hit.object.matrixWorld)).normalize();
+    if(best){
+      surfacePoint.copy(best.point);
+      surfaceNormal.copy(best.face.normal).applyMatrix3(normalMatrix.getNormalMatrix(best.object.matrixWorld)).normalize();
       if(surfaceNormal.dot(ray.ray.direction)>0)surfaceNormal.negate();
     }else{
-      surfaceNormal.set(ray.ray.origin.x-goal.x,0,ray.ray.origin.z-goal.z).normalize();
+      surfaceNormal.copy(approach).negate();
       surfacePoint.copy(goal).addScaledVector(surfaceNormal,radius);surfacePoint.y=height;
     }
     object.worldToLocal(localContact.copy(surfacePoint));
+    strike.surface=best?.object??object;
+    return Boolean(best) || !solids.length;
   }
 
   function poseAttack(phase,sampleTime){
     const {style,order}=strike;
     order.localToWorld(surfacePoint.copy(localContact));
     group.worldToLocal(correction.copy(surfacePoint)).sub(reach);
-    correction.z=clamp(correction.z,-.68,.19);
+    correction.z=clamp(correction.z,-.68,.72);
     correction.y=clamp(correction.y,-.04,.55);
     correction.x=clamp(correction.x,-.28,.28);
     const weight=smoothstep(phase,.12,style.contact)*(1-smoothstep(phase,style.contact,.94));
     model.grupo.position.copy(correction).multiplyScalar(weight);
-    model.posar(style.pose,phase);
-    if(phase<.14 || phase>.78 || style.pose==='dash')return;
-    if(style.pose==='arañazo'){
-      for(let i=0;i<3;i++)claws[i].localToWorld(tips[i].set((i-1)*.043,(i-1)*.036,0));
-    }else{
-      for(let i=0;i<4;i++){
-        const jaw=i<2?upperFang:lowerFang;
-        jaw.localToWorld(tips[i].set((i%2?1:-1)*.055,0,0));
-      }
-    }
+    model.posar(style.pose,phase,strike.poseOptions);
+    if(phase<.28 || phase>.76)return;
+    for(let i=0;i<3;i++)strike.claws[i].getWorldPosition(tips[i]);
     fx.trace(sampleTime,tips);
   }
 
-  function animateAttack(dt,enemy,obstacles){
+  function animateAttack(dt,enemy){
     const {style,phase:previous}=strike;
     const phase=Math.min(1,previous+dt/strike.duration);
-    if(style.pose==='dash'){
-      const advance=smoothstep(phase,.25,style.contact)-smoothstep(previous,.25,style.contact);
-      if(advance>0){
-        dashStep.set(-Math.sin(state.heading),0,-Math.cos(state.heading)).multiplyScalar(strike.dashDistance*advance);
-        moveBoatWithCollisions(state,dashStep,obstacles);
+    function traceBetween(from,to){
+      for(let i=Math.max(7,Math.floor(from*24)+1);i<=18 && i/24<to;i++){
+        poseAttack(i/24,time-(phase-i/24)*strike.duration);
       }
     }
     if(previous<style.contact && phase>=style.contact){
-      findSurface(enemy);
+      traceBetween(previous,style.contact);
+      model.grupo.position.set(0,0,0);
+      model.posar(style.pose,style.contact,strike.poseOptions);
+      const hasSurface=findSurface(enemy);
       poseAttack(style.contact,time-(phase-style.contact)*strike.duration);
       strike.tip.getWorldPosition(tip);
-      const nearSkin=tip.distanceTo(surfacePoint)<.30;
-      const inside=aim.subVectors(tip,surfacePoint).dot(surfaceNormal)<0 &&
-        tip.distanceTo(surfacePoint)<(enemy.radius??.7) && Math.abs(tip.y-surfacePoint.y)<.35;
-      if(nearSkin || inside){
+      const nearSkin=tip.distanceTo(surfacePoint)<.12;
+      if(hasSurface && nearSkin){
         const hit=rollPhysicalHit(strike.damage,random,strike.canCrit);
-        fx.impact(time,strike.order,surfacePoint,surfaceNormal,style.pose);
-        hitTarget(strike.order,hit.damage,'physical',hit.critical,surfacePoint);
+        fx.impact(time,strike.surface,surfacePoint,surfaceNormal,strike.poseOptions.ladoAtaque);
+        hitTarget(strike.order,hit.damage,'physical',hit.critical,surfacePoint.clone());
         missedTarget=null;
-      }else missedTarget=strike.order;
-    }
+      }else{
+        missedDistance=Math.max(.48,Math.hypot(position.x-goal.x,position.z-goal.z)-.35);
+        missedTarget=strike.order;
+      }
+      traceBetween(style.contact,phase);
+    }else traceBetween(previous,phase);
     poseAttack(phase,time);
     strike.phase=phase;
     if(phase===1)strike=null;
@@ -178,9 +186,10 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
           textura.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
         }
         model=crearModelo({textura});group.add(model.grupo);
-        claws=[-1,0,1].map(i=>model.grupo.getObjectByName('Garra '+i));
-        upperFang=model.grupo.getObjectByName('Colmillo superior');
-        lowerFang=model.grupo.getObjectByName('Colmillo inferior');nose=model.grupo.getObjectByName('Nariz');
+        claws={
+          1:[-1,0,1].map(i=>model.grupo.getObjectByName('Garra '+i)),
+          [-1]:[-1,0,1].map(i=>model.grupo.getObjectByName('Garra I '+i)),
+        };
       }
       const level=experienceProgress(combat.petXp).level;
       const bonus=companionRankBonus(combat.ranks.companion);
@@ -221,23 +230,28 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
       if(strike && strike.phase<strike.style.contact && (strike.order!==order || !enemy))strike=null;
       if(manualTarget && !combat.petAuto && !enemy){manualTarget=null;state.destination=null;}
       if(enemy)order.getWorldPosition(goal);
-      const attackReach=(enemy?.radius??.7)+(missedTarget===order ? .35 : .70);
+      const targetDistance=enemy?Math.hypot(goal.x-position.x,goal.z-position.z):Infinity;
+      stalk=damp(stalk,enemy?1-smoothstep(targetDistance,4,10):.55*(1-smoothstep(gaitSpeed,2,4.8)),5,dt);
+      const attackReach=enemy && missedTarget===order?missedDistance:(enemy?.radius??.7)+.70;
       if(!strike && (!pet.selected || enemy)){
         if(!enemy)alongside();
         const distance=Math.hypot(goal.x-position.x,goal.z-position.z);
         const stop=enemy?attackReach:1.4;
         state.destination=distance>stop?new THREE.Vector3(goal.x,position.y,goal.z):null;
-        stepBoat(state,zero,dt,enemy?6:5.2,obstacles,{
+        const travelSpeed=enemy?lerp(1.35,6,smoothstep(distance,stop+1,9)):5.2;
+        stepBoat(state,zero,dt,travelSpeed,obstacles,{
           facing:enemy?Math.atan2(position.x-goal.x,position.z-goal.z):null,
+          velocityResponse:8,turnResponse:8,
         });
       }
       const ground=island?groundHeight(position.x,position.z):null;
       jump=Math.max(0,jump-dt);
       position.y=(ground??Math.max(0,hero.y))+(jump>0?1.45*Math.sin(Math.PI*jump/.8):0);
+      group.rotation.y=state.heading;
       if(!strike && enemy && cooldown===0 && position.distanceTo(goal)<=attackReach+.16)
         startAttack(order,enemy,heroStats);
       if(strike){
-        animateAttack(dt,enemy,obstacles);
+        animateAttack(dt,enemy);
         lastDistance=state.distance;gaitSpeed=0;
       }else {model.grupo.position.set(0,0,0);animateTravel(dt);}
       fx.update(time);

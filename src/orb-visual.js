@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ORB_SPEED, ORB_HEIGHT } from './illusory-orb.js';
 import { oceanHeight } from './ocean-waves.js';
 import { createSenseAuras } from './lotus-sense-aura.js';
+import { createSoftPointsMaterial } from './soft-points.js';
 
 export function createOrbVisual() {
   const group = new THREE.Group(); group.name = 'Orbe ilusorio';
@@ -39,8 +40,8 @@ export function createOrbVisual() {
     ring.rotation.x = Math.PI / 2; burst.add(shell, ring);
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(48 * 3), 3));
-    const particles = new THREE.Points(geometry, new THREE.PointsMaterial({ color: '#d7c4ff', size: .10,
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const particles = new THREE.Points(geometry, createSoftPointsMaterial({ color: '#d7c4ff', size: .10,
+      blending: THREE.AdditiveBlending }));
     particles.frustumCulled = false;
     burst.add(particles);
     return { burst, shell, ring, particles };

@@ -148,12 +148,15 @@ export function createPond() {
 
           vec2 reflectionUV = vReflection.xy / max(vReflection.w, 0.0001);
           reflectionUV += normal.xz * (0.013 + fresnel * 0.008);
+          vec2 border=min(reflectionUV,1.0-reflectionUV);
+          float mirrorCoverage=smoothstep(.01,.05,min(border.x,border.y))
+            * smoothstep(.02,.18,vReflection.w) * smoothstep(0.0,.16,cameraPosition.y);
           reflectionUV = clamp(reflectionUV, uTexel * 5.0, vec2(1.0) - uTexel * 5.0);
           vec2 blur = uTexel * vec2(1.2, 1.8) * (1.3 + facing * 1.2);
           vec4 reflected = softReflection(reflectionUV, blur);
           float luminance = dot(reflected.rgb, vec3(0.2126, 0.7152, 0.0722));
           reflected.rgb = mix(reflected.rgb, vec3(luminance), 0.12);
-          float reflectionStrength = 0.36 + fresnel * 0.34;
+          float reflectionStrength = (.36 + fresnel * .34) * mirrorCoverage;
           // Composite over the pond so the transparent sky does not turn black.
           vec3 water = base * (1.0 - clamp(reflected.a, 0.0, 1.0) * reflectionStrength)
             + reflected.rgb * reflectionStrength;
@@ -216,6 +219,10 @@ export function createPond() {
   const lastSunDirection = new THREE.Vector3();
   let lastReflection = -Infinity, dirty = true, lastTime = -1, lastNight = -1;
   surface.onBeforeRender = function(renderer, scene, camera) {
+    if (camera.matrixWorld.elements[13] <= WATER_LEVEL) {
+      dirty = true; lastReflection = -Infinity;
+      return;
+    }
     const now = performance.now();
     const moved = !cameraWorld.equals(camera.matrixWorld) || !cameraProjection.equals(camera.projectionMatrix);
     const uniforms = surface.material.uniforms;
@@ -257,7 +264,7 @@ export function createPond() {
       if (Math.abs((surface.userData.bloom ?? -1) - bloom) > .002) dirty = true;
       surface.userData.bloom = bloom;
     },
-    invalidate() { dirty = true; },
+    invalidate() { dirty = true; lastReflection = -Infinity; },
     dispose() {
       ripples.dispose();
       surface.getRenderTarget().dispose();

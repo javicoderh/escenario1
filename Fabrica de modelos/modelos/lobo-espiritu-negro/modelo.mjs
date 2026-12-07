@@ -178,7 +178,7 @@ export function crearModelo({textura=null}={}) {
   const patas = [];
   for (const trasera of [false,true]) for (const lado of [-1,1]) {
     const nombre = (trasera?'trasera ':'delantera ')+(lado===1?'D':'I');
-    const x = lado*(trasera?43:48);
+    const x = lado*(trasera?46:51);
     const centros = trasera ? [[889,196],[865,272],[964,349],[973,402]]
                             : [[618,195],[642,279],[622,398]];
     let padre = tronco;
@@ -204,19 +204,19 @@ export function crearModelo({textura=null}={}) {
     };
     // Aumentar la masa del muslo, el hombro y la caña sin alargar los huesos.
     vertical(filas.map(([v,desde,hasta,r])=>{
-      const extra=(hasta-desde)*.065;
-      return [v,desde-extra,hasta+extra,r*1.32,x];
+      const extra=(hasta-desde)*.11;
+      return [v,desde-extra,hasta+extra,r*1.52,x];
     }),piel);
     const pie = cadena.at(-1), tobillo = centros.at(-1)[0];
     vertical([[400,tobillo-11,tobillo+12,11,x],[411,tobillo-18,tobillo+13,15,x],
       [423,tobillo-26,tobillo+11,17,x],[432,tobillo-28,tobillo+9,17,x],
-      [435,tobillo-26,tobillo+6,15,x]].map(([v,a,b,r,c])=>[v,a-2,b+1,r*1.22,c]),pie);
+      [435,tobillo-26,tobillo+6,15,x]].map(([v,a,b,r,c])=>[v,a-4,b+2,r*1.36,c]),pie);
     for (const dedo of [-1,0,1]) {
-      const cx=x+dedo*11, avance=2*Math.abs(dedo);
+      const cx=x+dedo*12.5, avance=2*Math.abs(dedo);
       vertical([[418,tobillo-20+avance,tobillo-10,5,cx],
         [426,tobillo-31+avance,tobillo-12,6,cx],[433,tobillo-34+avance,tobillo-13,6,cx],
-        [437,tobillo-31+avance,tobillo-15,4.6,cx]].map(([v,a,b,r,c])=>[v,a-2,b,r*1.18,c]),pie,perfil,12);
-      if(!trasera && lado===1)hito('Garra '+dedo,pie,cx,tobillo-34+avance,432);
+        [437,tobillo-31+avance,tobillo-15,4.6,cx]].map(([v,a,b,r,c])=>[v,a-4,b,r*1.30,c]),pie,perfil,12);
+      if(!trasera)hito((lado===1?'Garra ':'Garra I ')+dedo,pie,cx,tobillo-38+avance,432);
     }
     hito('Huella '+nombre,pie,x,tobillo-22,437);
     const [[s0,v0],[s1,v1],[s2,v2]] = centros;
@@ -258,40 +258,42 @@ export function crearModelo({textura=null}={}) {
     if (pie) pie.rotation.x = -giroApoyo;
   }
 
-  function posar(accion,fase,{mezcla=accion==='trote'?1:0,impulso=1,longitud=lerp(.55,1.32,mezcla)}={}) {
-    const t = fase*VUELTA, mueve = accion==='trote'||accion==='caminata';
+  function posar(accion,fase,{mezcla=accion==='trote'?1:0,impulso=1,
+    longitud=lerp(.90,1.32,mezcla),acecho=accion==='acecho'?1:accion==='caminata'?.55:0,ladoAtaque=1}={}) {
+    const t = fase*VUELTA, mueve = accion==='trote'||accion==='caminata'||accion==='acecho';
     const muerde = accion==='mordida', rasga = accion==='arañazo', carga = accion==='dash';
     const echado = accion==='echado';
     const pulso = (a,b,c) => smoothstep(fase,a,b)*(1-smoothstep(fase,b,c));
     const recoge = muerde ? pulso(0,.25,.54) : 0;
     const lanza = muerde ? pulso(.29,.55,1) : 0;
     const abre = muerde ? pulso(.07,.34,.62) : 0;
-    const alzaGarra = rasga ? pulso(0,.30,.58) : 0, barre = rasga ? pulso(.28,.54,.93) : 0;
+    const alzaGarra = rasga ? pulso(0,.30,.54) : 0, barre = rasga ? pulso(.30,.54,.92) : 0;
+    const sigueGarra = rasga ? pulso(.54,.70,1) : 0;
     const agacha = carga ? pulso(0,.25,.48) : 0, salta = carga ? pulso(.25,.51,.80) : 0;
     const aterriza = carga ? pulso(.55,.75,1) : 0;
     const descanso = accion==='reposo'||echado ? Math.sin(t) : 0;
     const paso = mueve ? impulso : 0;
-    const baja = echado ? 145-1.5*descanso : paso*(lerp(7,24,mezcla)+6*Math.cos(2*t))
+    const baja = echado ? 145-1.5*descanso : 26*acecho+paso*(lerp(7,18,mezcla)+lerp(2,5,mezcla)*Math.cos(2*t))
       +6*recoge+3*lanza+12*alzaGarra+8*barre+32*agacha-11*salta+17*aterriza;
     const avanza = 13*recoge-23*lanza+8*alzaGarra-16*barre+12*agacha-27*salta;
     tronco.position.copy(origenes[0]);
-    tronco.position.x += METRO_POR_PIXEL*(paso*4*Math.sin(t)-9*alzaGarra);
+    tronco.position.x += METRO_POR_PIXEL*(paso*lerp(2,4,mezcla)*Math.sin(t)-ladoAtaque*(12*alzaGarra+6*barre));
     tronco.position.y -= baja*METRO_POR_PIXEL;
     tronco.position.z += avanza*METRO_POR_PIXEL;
-    cuello.rotation.set((echado?-.76:0)+.025*descanso+paso*.055*Math.cos(2*t)+.12*recoge-.25*lanza-.27*salta,
-      .13*alzaGarra-.19*barre,0);
-    cabeza.rotation.set(echado?.27:-.4*cuello.rotation.x+.09*recoge,.035*descanso+.10*alzaGarra-.14*barre,0);
+    cuello.rotation.set((echado?-.76:0)-.28*acecho+.025*descanso+paso*.025*Math.cos(2*t)+.12*recoge-.25*lanza-.27*salta,
+      ladoAtaque*(.13*alzaGarra-.19*barre),0);
+    cabeza.rotation.set(echado?.27:-.4*cuello.rotation.x+.09*recoge,.035*descanso+ladoAtaque*(.10*alzaGarra-.14*barre),0);
     quijada.rotation.x = -.62*abre;
     orejas.forEach((b,i)=>{b.rotation.x=.022*Math.sin(t+i)+.29*recoge+.35*salta+(echado?.14:0);});
     cola.rotation.set((echado?-.68:0)+(echado?.006:.04)*Math.sin(t)+.10*lanza-.30*salta-.18*agacha,
-      (echado?-.95:0)+(echado?.018:.12)*Math.sin(t),0,'YXZ');
-    penacho.rotation.set(echado?-.13:0,(echado?-1.2:0)+(echado?.025:.12)*Math.sin(t-.48),0,'YXZ');
+      (echado?-.95:0)+(echado?.018:lerp(.12,.045,acecho))*Math.sin(t),0,'YXZ');
+    penacho.rotation.set(echado?-.13:0,(echado?-1.2:0)+(echado?.025:lerp(.12,.05,acecho))*Math.sin(t-.48),0,'YXZ');
     for (const pata of patas) {
       // En el paso avanza primero la trasera de cada lado. Al acelerar se
       // sincroniza con la delantera contraria. Durante el apoyo, la huella
       // retrocede la misma distancia que avanza el animal por el escenario.
       const p = (fase+(pata.lado<0?.5:0)+(pata.trasera?0:lerp(.76,.5,mezcla)))%1;
-      const apoyo = lerp(.67,.5,mezcla);
+      const apoyo = lerp(.76,.5,mezcla);
       const u = clamp((p-apoyo)/(1-apoyo),0,1);
       const trazo = p<apoyo ? p/apoyo-.5 :
         .5-smoothstep(u,0,1)+(1-apoyo)/apoyo*u*(1-u)*(1-2*u);
@@ -302,7 +304,7 @@ export function crearModelo({textura=null}={}) {
       pata.cadena[0].position.x = pata.xInicial-paso*(1-eleva)*tronco.position.x;
       pata.cadena[0].position.z = pata.zInicial+avanceRaiz;
       let z = pata.ds-avanza+(avancePie-avanceRaiz)/METRO_POR_PIXEL;
-      let y = pata.dv-baja-paso*lerp(25,43,mezcla)*eleva;
+      let y = pata.dv-baja-paso*lerp(18,43,mezcla)*eleva;
       let apertura = 0, giro = 0;
       if (echado) {
         z += pata.trasera ? -8 : -104;
@@ -312,10 +314,11 @@ export function crearModelo({textura=null}={}) {
           giro = 1.12;
           y += 53*(1-Math.cos(giro))-9*Math.sin(giro);
         }
-      } else if (rasga && !pata.trasera && pata.lado===1) {
-        z -= 26*alzaGarra+119*barre;
-        y -= 113*alzaGarra+68*barre;
-        apertura = .76*alzaGarra-.39*barre;
+      } else if (rasga && !pata.trasera && pata.lado===ladoAtaque) {
+        z -= 22*alzaGarra+132*barre+60*sigueGarra;
+        y -= 135*alzaGarra+86*barre+36*sigueGarra;
+        apertura = ladoAtaque*(.95*alzaGarra-.30*barre-.67*sigueGarra);
+        giro = -.24*alzaGarra+.22*barre;
       } else if (carga) {
         z += (pata.trasera?72:-85)*salta;
         y -= (pata.trasera?51:43)*salta;
