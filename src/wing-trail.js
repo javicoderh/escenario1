@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 const LIFETIME=.36, SAMPLE_RATE=45, COUNT=Math.ceil(LIFETIME*SAMPLE_RATE)+2;
 
-export function createWingTrail() {
+export function createWingTrail(classId = 'archer') {
   // Each cross-section records two points on each membrane in world space.
   const samples=Array.from({length:COUNT},()=>({time:0,points:Array.from({length:4},()=>new THREE.Vector3())}));
   const geometry=new THREE.BufferGeometry();
@@ -27,7 +27,7 @@ export function createWingTrail() {
         float brush=1.-smoothstep(.05,1.,abs(across-center)/width);
         float glint=1.-smoothstep(.02,.15,abs(across-center+.05));
         float grain=.86+.14*sin(across*80.+age*8.);
-        vec3 pigment=mix(vec3(.78,.12,.23),vec3(1.,.68,.34),glint*(1.-age));
+        vec3 pigment=mix(${classId==='necromancer'?'vec3(.30,.12,.46),vec3(.49,1.,.77)':'vec3(.78,.12,.23),vec3(1.,.68,.34)'},glint*(1.-age));
         gl_FragColor=vec4(pigment,brush*grain*pow(1.-age,1.6)*.50);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

@@ -159,6 +159,75 @@ test('resting keeps the boots planted; successive hover strokes move the limbs a
   } finally {elf.dispose();disposeMeshes(elf.group);}
 });
 
+for (const classId of ['archer','necromancer']) {
+  test(classId+' walks with knees and boots facing forward after mindfocus on deck',()=>{
+    const character=createCharacter(null,classId);
+    const legs=['L','R'].map(side=>['Thigh','Shin','Foot'].map(name=>character.group.getObjectByName(name+side)));
+    const walk={grounded:true,speed:2.7,velocity:new THREE.Vector3(0,0,-2.7)};
+    let frame=0;
+    const advance=pose=>character.update(++frame/60,pose);
+    try {
+      for(const airborneFrames of [0,18]) {
+        advance({seated:true});
+        for(let i=0;i<105;i++) advance({seated:true,mindfocus:true});
+        for(let i=0;i<85;i++) advance(i>=85-airborneFrames?{}:{seated:true});
+        assert.equal(character.inLotusPose,false);
+        for(let i=0;i<90;i++) {
+          advance(walk);
+          for(const [thigh,shin,foot] of legs) {
+            const hip=thigh.getWorldPosition(new THREE.Vector3());
+            const knee=shin.getWorldPosition(new THREE.Vector3());
+            const ankle=foot.getWorldPosition(new THREE.Vector3());
+            const between=hip.lerp(ankle,shin.position.length()/(shin.position.length()+foot.position.length()));
+            assert.ok(knee.z<between.z,'knee bends toward the front of the character');
+            const rotation=foot.getWorldQuaternion(new THREE.Quaternion());
+            assert.ok(new THREE.Vector3(0,1,0).applyQuaternion(rotation).y>0,'boot stays upright');
+            assert.ok(new THREE.Vector3(0,0,-1).applyQuaternion(rotation).z<0,'toes point forward');
+          }
+        }
+      }
+    } finally {character.dispose();disposeMeshes(character.group);}
+  });
+
+  test(classId+' lowers its hips, folds each leg in turn and can reverse the lotus motion',()=>{
+    for(const base of [{seated:true},{grounded:true}]) {
+      const character=createCharacter(null,classId);
+      const point=name=>character.group.getObjectByName(name).getWorldPosition(new THREE.Vector3());
+      let frame=0, previous;
+      function advance(count,mindfocus) {
+        for(let i=0;i<count;i++) {
+          character.update(++frame/60,{...base,mindfocus});
+          const joints=['Hips','ShinL','ShinR','FootL','FootR','HandL','HandR'].map(point);
+          if(previous) for(let j=0;j<joints.length;j++) {
+            assert.ok(joints[j].distanceTo(previous[j])<.075,'joints move continuously between frames');
+          }
+          previous=joints;
+        }
+      }
+      try {
+        advance(1,false);
+        const standing=point('Hips').y, planted=point('FootR');
+        advance(20,true);
+        const crouched=point('Hips').y;
+        assert.ok(crouched<standing-.065 && crouched>.55);
+        assert.ok(point('FootR').distanceTo(planted)<.025,'the supporting boot stays planted in the squat');
+        advance(35,true);
+        assert.ok(point('FootL').x>point('Hips').x && point('FootR').x>point('Hips').x,'left foot crosses first');
+        advance(12,false);
+        const rising=point('Hips').y;
+        advance(14,true);
+        assert.ok(point('Hips').y<rising,'Ctrl reverses the motion from the current pose');
+        advance(60,true);
+        assert.ok(point('Hips').y<.33 && point('FootR').x<point('Hips').x);
+        assert.ok(point('FootR').y>point('FootL').y+.055,'crossed boots rest at different heights');
+        advance(85,false);
+        assert.equal(character.inLotusPose,false);
+        assert.ok(Math.abs(point('Hips').y-standing)<.025);
+      } finally {character.dispose();disposeMeshes(character.group);}
+    }
+  });
+}
+
 test('walking alternates the supporting foot and pause freezes the whole pose',()=>{
   const elf=createCharacter();
   try {

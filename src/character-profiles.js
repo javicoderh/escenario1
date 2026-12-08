@@ -1,0 +1,42 @@
+import { readCombat, experienceProgress } from './combat.js';
+
+export const CHARACTER_CLASSES = {
+  archer: { name: 'Arquera del loto', weapon: 'arco', description: 'Elfa alada con arco y orbe ilusorio.' },
+  necromancer: { name: 'Nigromante', weapon: 'varita', description: 'Elfa oscura con varita y escudo de hueso. Invoca espíritus para atacar a distancia.' },
+};
+
+const ROSTER_KEY = 'flamming-lottus-characters-v1';
+const LEGACY_CHARACTER = { id: 'legacy', name: 'Náyade', classId: 'archer' };
+const PROGRESS_KEYS = new Set([
+  'flamming-lottus-combat-v1',
+  'flamming-lottus-energy-v1',
+  'flamming-lottus-exploration-v1',
+  'flamming-lottus-tutorial-v1',
+]);
+
+export function characterStorage(id, storage = globalThis.localStorage) {
+  const prefix = id === LEGACY_CHARACTER.id ? '' : `character:${id}:`;
+  // Start a new save generation while retaining the roster and input settings.
+  const keyFor = key => prefix + (PROGRESS_KEYS.has(key) ? 'progress-v2:' : '') + key;
+  return {
+    getItem: key => storage.getItem(keyFor(key)),
+    setItem: (key, value) => storage.setItem(keyFor(key), value),
+  };
+}
+
+export function readCharacters() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ROSTER_KEY));
+    if (Array.isArray(saved)) return saved;
+  } catch {}
+  return [LEGACY_CHARACTER];
+}
+
+export function saveCharacters(characters) {
+  localStorage.setItem(ROSTER_KEY, JSON.stringify(characters));
+}
+
+export function characterLevel(id) {
+  try { return experienceProgress(readCombat(characterStorage(id)).xp).level; }
+  catch { return 1; }
+}

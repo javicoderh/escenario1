@@ -1,0 +1,74 @@
+.character-menu { min-height: 100vh; padding-bottom: 32px; }
+.character-menu-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  overflow: hidden;
+  border: 1px solid #ffffff19;
+  border-radius: 13px;
+  background: #171f19;
+}
+.character-showcase {
+  min-width: 0;
+  text-align: center;
+  background:
+    linear-gradient(180deg, #11211b22, #11211b11 60%, #111c17e8),
+    #22352b url('./assets/character-lotus-lake.jpg') center / cover no-repeat;
+}
+.character-preview { position: relative; height: clamp(280px, 53vh, 530px); display: grid; place-items: center; }
+.character-preview:focus-visible { outline: 2px solid #c5d39f; outline-offset: -5px; }
+.character-preview canvas { display: block; position: absolute; inset: 0; }
+.preview-help {
+  position: absolute; top: 12px; right: 12px; padding: 5px 9px;
+  border-radius: 4px; background: #101c18cc; color: #d4dec6; font-size: 11px;
+  pointer-events: none;
+}
+.character-summary { padding: 0 16px 25px; overflow-wrap: anywhere; text-shadow: 0 2px 8px #0c1612; }
+.character-summary h2 { font: 400 32px 'Playfair Display', Georgia, serif; margin: 0 0 5px; }
+.character-summary p { color: #bac4a9; margin: 0; font-size: 13px; }
+.character-menu-panel { display: flex; flex-direction: column; gap: 14px; padding: 24px; }
+.character-roster { display: grid; align-content: start; gap: 8px; max-height: 340px; overflow: auto; padding: 5px; }
+.character-roster button, .character-class-option, .character-secondary {
+  border: 1px solid #b6c5a135;
+  border-radius: 6px;
+  background: #223026;
+  padding: 12px;
+}
+.character-roster button { text-align: left; overflow-wrap: anywhere; }
+.character-roster button[aria-pressed="true"], .character-class-option:has(input:checked) { border-color: #bdcba1; background: #303e2b; }
+.character-roster small, .character-class-option small { display: block; color: #bac4a9; margin-top: 5px; }
+.character-menu-panel fieldset { margin: 0; padding: 0; border: 0; }
+.character-menu-panel legend, .character-name-field { font-size: 13px; color: #c6d2b4; }
+.character-class-option { display: flex; align-items: center; gap: 9px; margin-top: 8px; cursor: pointer; }
+.character-name-field input {
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid #b6c5a155;
+  border-radius: 6px;
+  background: #111b14;
+}
+.character-secondary { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; }
+.character-secondary:hover, .character-roster button:hover { background: #354630; }
+.game-menu-launcher {
+  position: absolute;
+  z-index: 5;
+  right: 18px;
+  top: 42px;
+  background: #14261ce8;
+  border: 1px solid #c2d0b850;
+  border-radius: 7px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+.game-menu { width: min(340px, calc(100% - 32px)); color: #e4e5d9; }
+.game-menu::backdrop { background: #070d09c9; backdrop-filter: blur(5px); }
+.game-menu h2 { margin: 0; overflow-wrap: anywhere; }
+.game-menu .character-secondary { width: 100%; margin-top: 10px; }
+@media (max-width: 700px) {
+  .character-menu-layout { grid-template-columns: 1fr; }
+  .character-menu-panel { padding: 16px; }
+  .character-roster { max-height: 180px; }
+}

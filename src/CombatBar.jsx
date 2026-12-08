@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Backpack, Crosshair, GitBranch, Leaf, PawPrint, Plus, Sword, Timer } from 'lucide-react';
-import { ATTRIBUTES, SKILLS, SLOT_SKILLS, experienceProgress } from './combat.js';
+import { Backpack, Crosshair, GitBranch, Leaf, PawPrint, Plus, Skull, Sword, Timer } from 'lucide-react';
+import { ATTRIBUTES, slotsForClass, experienceProgress } from './combat.js';
 import { CharacterSheet } from './CharacterSheet.jsx';
 import { OrbIcon } from './OrbHUD.jsx';
 
 const STORAGE_KEY = 'flamming-lottus-skill-bar-v1';
+const NECROMANCER_BAR = 'flamming-lottus-necromancer-skill-bar-v2';
 const KEYS = '1234567890BGJKLNOPUVXYZ'.split('');
 const defaults = [
   { key: '1', skill: 'orb' }, { key: '2', skill: 'heal' },
@@ -12,14 +13,24 @@ const defaults = [
 ];
 const shortNames = { str: 'FUE', agi: 'AGI', int: 'INT' };
 
-function readSlots() {
+function readSlots(storage, classId) {
+  const available=slotsForClass(classId);
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    const current = classId === 'necromancer' ? storage.getItem(NECROMANCER_BAR) : null;
+    const saved = JSON.parse(current ?? storage.getItem(STORAGE_KEY));
     if (Array.isArray(saved) && saved.length === defaults.length &&
       new Set(saved.map(slot => slot.key)).size === defaults.length &&
-      saved.every(({ key, skill }) => KEYS.includes(key) && (skill === '' || Object.hasOwn(SLOT_SKILLS, skill)))) return saved;
+      saved.every(({key}) => KEYS.includes(key))) {
+      const incompatible=saved.filter(slot=>slot.skill && !Object.hasOwn(available,slot.skill));
+      for(const slot of incompatible) slot.skill='';
+      if(classId === 'necromancer' && (!current || incompatible.length) && !saved.some(slot=>slot.skill==='raise')) {
+        const free=saved.find(slot=>slot.key==='3' && !slot.skill) ?? saved.find(slot=>!slot.skill);
+        if(free) free.skill='raise';
+      }
+      return saved;
+    }
   } catch {}
-  return defaults;
+  return classId==='necromancer' ? defaults.map(slot=>({...slot,skill:slot.key==='3'?'raise':''})) : defaults;
 }
 
 function VitalBar({ name, value, max, regen, kind }) {
@@ -30,11 +41,12 @@ function VitalBar({ name, value, max, regen, kind }) {
   </div>;
 }
 
-export function CombatBar({ combat, orb, onFoot, sceneRef, sheet, onSheetChange, disabled, blocked }) {
-  const [slots, setSlots] = useState(readSlots);
+export function CombatBar({ classId, combat, orb, onFoot, sceneRef, sheet, onSheetChange, disabled, blocked, storage, characterName, className }) {
+  const available=slotsForClass(classId);
+  const [slots, setSlots] = useState(() => readSlots(storage,classId));
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(slots)); } catch {}
-  }, [slots]);
+    try { storage.setItem(classId==='necromancer'?NECROMANCER_BAR:STORAGE_KEY, JSON.stringify(slots)); } catch {}
+  }, [slots, storage, classId]);
   const alive = combat?.hp > 0;
   useEffect(() => {
     if (disabled || sheet || !alive) return;
@@ -53,7 +65,7 @@ export function CombatBar({ combat, orb, onFoot, sceneRef, sheet, onSheetChange,
   if (!combat) return null;
 
   function assign(index, skill) {
-    if (skill !== '' && !Object.hasOwn(SLOT_SKILLS, skill)) return;
+    if (skill !== '' && !Object.hasOwn(available, skill)) return;
     setSlots(previous => previous.map((slot, i) => i === index ? { ...slot, skill } :
       skill && slot.skill === skill ? { ...slot, skill: '' } : slot));
   }
@@ -63,18 +75,20 @@ export function CombatBar({ combat, orb, onFoot, sceneRef, sheet, onSheetChange,
   }
   const xp = experienceProgress(combat.xp);
   const xpText = 'Faltan ' + xp.remaining + ' XP para el nivel ' + (xp.level + 1);
-  const contextActions = !alive || combat.nearbyCorpse || combat.inventory.apples > 0 || combat.target;
-  return <section className="hero-hud" aria-label="Panel de Náyade">
+  const contextActions = combat.summons?.body || !alive || combat.nearbyCorpse || combat.inventory.apples > 0 || combat.target;
+  return <section className="hero-hud" aria-label={"Panel de " + characterName}>
     {contextActions && !sheet && !blocked && <div className="hero-context">
       {combat.target && <span>{combat.target.name} · {Math.ceil(combat.target.hp)} / {combat.target.maxHp} HP</span>}
       {!alive && <button disabled={disabled} onClick={() => sceneRef.current?.recoverPlayer()}>Regresar al loto</button>}
+      {alive && combat.summons?.body && <button disabled={disabled || combat.mana<available.raise.cost}
+        onClick={()=>sceneRef.current?.useCombatSkill('raise')}>Alzar · {combat.summons.body}</button>}
       {alive && combat.nearbyCorpse && <button disabled={disabled} onClick={() => sceneRef.current?.lootNearby()}>Saquear cuerpo</button>}
       {alive && combat.inventory.apples > 0 && <button disabled={disabled || combat.hp >= combat.maxHp}
         title="Recupera el 15 % de tu vida máxima" onClick={() => sceneRef.current?.eatApple()}>Comer manzana · {combat.inventory.apples}</button>}
     </div>}
     <div className="hero-console">
       <div className="hero-identity">
-        <button type="button" className="hero-portrait" aria-label={'Experiencia de Náyade, nivel ' + xp.level}
+        <button type="button" className="hero-portrait" data-class={classId} aria-label={'Experiencia de ' + characterName + ', nivel ' + xp.level}
           aria-describedby="hero-xp-tip" onClick={event => event.currentTarget.focus()}>
           <span className="hero-xp-ring" role="progressbar" aria-label="Experiencia del nivel"
             aria-valuemin={0} aria-valuemax={xp.required} aria-valuenow={xp.earned} aria-valuetext={xpText}
@@ -83,8 +97,8 @@ export function CombatBar({ combat, orb, onFoot, sceneRef, sheet, onSheetChange,
           <span className="hero-xp-tip" role="tooltip" id="hero-xp-tip"><strong>{xpText}</strong>{xp.earned} / {xp.required} XP del nivel actual</span>
         </button>
         <div className="hero-vitals">
-          <span className="hero-role">{onFoot ? 'Arquera del loto' : 'A bordo del velero'}</span>
-          <h2>Náyade</h2>
+          <span className="hero-role">{onFoot ? className : 'A bordo del velero'}{combat.summons && ` · Esqueletos ${combat.summons.count}/${combat.summons.cap}`}</span>
+          <h2>{characterName}</h2>
           <VitalBar name="Vida" value={Math.ceil(combat.hp)} max={combat.maxHp} regen={combat.hpRegen} kind="health"/>
           <VitalBar name="Maná" value={Math.floor(combat.mana)} max={combat.maxMana} regen={combat.manaRegen} kind="mana"/>
         </div>
@@ -93,7 +107,7 @@ export function CombatBar({ combat, orb, onFoot, sceneRef, sheet, onSheetChange,
         <div className="hero-primary">{Object.entries(ATTRIBUTES).map(([id, name]) =>
           <span key={id} className={'stat-' + id} title={name} aria-label={name + ' ' + combat[id]}>{shortNames[id]} <b>{combat[id]}</b></span>)}</div>
         <div className="hero-secondary">
-          <span title="Daño de ataque · +2 al mínimo y al máximo por punto de AGI"><Sword/>{+combat.damageMin.toFixed(1)}–{+combat.damageMax.toFixed(1)}</span>
+          <span title={`Daño de ataque · atributo principal: ${ATTRIBUTES[combat.primaryAttribute]}`}><Sword/>{+combat.damageMin.toFixed(1)}–{+combat.damageMax.toFixed(1)}</span>
           <span title="Alcance de ataque"><Crosshair/>{combat.range} m</span>
           <span title="Intervalo entre ataques"><Timer/>{combat.interval.toFixed(2)} s</span>
         </div>
@@ -103,17 +117,17 @@ export function CombatBar({ combat, orb, onFoot, sceneRef, sheet, onSheetChange,
       <div className="hero-slots" aria-label="Atajos de habilidades">
         {slots.map(({ key, skill }, index) => {
           const jump = skill === 'orb' && orb?.active;
-          const label = jump ? 'Salto etéreo' : SKILLS[skill]?.name;
+          const label = jump ? 'Salto etéreo' : available[skill]?.name;
           const cooldown = skill === 'heal' ? combat.cooldown : skill === 'orb' ? orb?.cooldown : 0;
           return <button key={index} className={'hero-slot ' + (skill || 'empty')} type="button"
             aria-label={label ? key + ' · ' + label : 'Configurar ranura ' + (index + 1)}
             title={label ? label + ' · ' + key + ' · Rango ' + combat.ranks[skill] : 'Asignar habilidad'}
-            disabled={skill ? disabled || !alive : blocked}
+            disabled={skill ? disabled || !alive || (skill==='raise' && combat.mana<available.raise.cost) : blocked}
             onClick={() => skill === 'companion' ? sceneRef.current?.toggleCompanionControl() :
               skill ? sceneRef.current?.useCombatSkill(skill) : onSheetChange('bindings')}
             onContextMenu={skill === 'companion' ? event=>{event.preventDefault();sceneRef.current?.toggleCompanionAuto();} : undefined}>
             <span className="slot-art"><kbd>{key}</kbd>
-              {skill === 'orb' ? <OrbIcon jaunt={jump}/> : skill === 'heal' ? <Leaf/> : skill === 'companion' ? <PawPrint/> : <Plus/>}
+              {skill === 'orb' ? <OrbIcon jaunt={jump}/> : skill === 'heal' ? <Leaf/> : skill === 'companion' ? <PawPrint/> : skill === 'raise' ? <Skull/> : <Plus/>}
               {cooldown > 0 && <span className="slot-cooldown">{cooldown.toFixed(1)} s</span>}
             </span>
             <span className="slot-label">{label || 'Libre'}</span>
@@ -135,6 +149,6 @@ export function CombatBar({ combat, orb, onFoot, sceneRef, sheet, onSheetChange,
         <button className="hero-bag" disabled={blocked} onClick={() => onSheetChange('inventory')}><Backpack size={14}/> Equipo y botín</button>
       </div>
     </div>
-    {sheet && <CharacterSheet {...{combat, slots, sceneRef, assign, changeKey}} keys={KEYS} page={sheet} onPage={onSheetChange} />}
+    {sheet && <CharacterSheet characterName={characterName} {...{combat, slots, sceneRef, assign, changeKey}} keys={KEYS} page={sheet} onPage={onSheetChange} />}
   </section>;
 }

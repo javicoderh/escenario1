@@ -6,6 +6,7 @@ export const RESPAWN_SECONDS = 40;
 export const CORPSE_SECONDS = 60;
 export const SLIME_HP = 36;
 export const SLIME_DAMAGE = 3;
+export const SLIME_ATTACK_INTERVAL = 2.2;
 export const SLIME_XP = 12;
 export const SWORD_VALUE = 2;
 export const BITE_WINDUP = .34;
@@ -39,7 +40,7 @@ export function createRubySlimes(hunt) {
     const r = Math.sqrt((index + .5) / SLIME_COUNT) * (meadow.radius - 2);
     const homeX = meadow.x + Math.sin(phase) * r, homeZ = meadow.z + Math.cos(phase) * r;
     return { index, phase, homeX, homeZ, x: homeX, z: homeZ, y: terrainHeight(homeX, homeZ),
-      hp: hunt.respawns[index] ? 0 : SLIME_HP, maxHp: SLIME_HP, armor: 2, resistance: 0, xp: SLIME_XP, radius: .93,
+      hp: hunt.respawns[index] ? 0 : SLIME_HP, maxHp: SLIME_HP, attackDamage: SLIME_DAMAGE, attackInterval: SLIME_ATTACK_INTERVAL, armor: 2, resistance: 0, xp: SLIME_XP, radius: .93,
       centerY: .72, heading: phase, alert: false, biteTimer: 1.1, biteWindup: 0, biteRecovery: 0, flash: 0 };
   });
 }
@@ -74,7 +75,7 @@ export function updateSlime(slime, hunt, now, time, dt, player, damagePlayer) {
     x = player.x + Math.sin(slime.phase)*.9;
     z = player.z + Math.cos(slime.phase)*.9;
     if (distance < 1.8 && slime.biteTimer === 0 && !windingUp && slime.biteRecovery===0) {
-      slime.biteTimer = 2.2;
+      slime.biteTimer = SLIME_ATTACK_INTERVAL;
       slime.biteWindup = BITE_WINDUP;
     }
   }

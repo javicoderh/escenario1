@@ -84,6 +84,11 @@
   background: url('../Hoja de referencia de elfa alada.png') 83.9% 54.6% / 1396.36% auto no-repeat;
   box-shadow: inset 0 0 8px #291c26aa;
 }
+.hero-portrait[data-class="necromancer"] .hero-xp-ring i {
+  background-image: url('./assets/necromancer-atlas.jpg');
+  background-size: 1320% auto;
+  background-position: 15.1% 1.1%;
+}
 .hero-portrait > b {
   position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); padding: 1px 7px;
   border: 1px solid #b9a16d; border-radius: 4px; color: #f6dda1; background: #212824;
@@ -172,6 +177,8 @@
 .sheet-body h3 { margin: 8px 0; font-size: 14px; font-weight: 600; }
 .skill-tree { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); grid-template-rows: auto minmax(7.4rem,auto); gap: 12px 6px; align-items: start; }
 .skill-icon { --ink: #cbb6ef; grid-row: 1; justify-self: center; display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 1px solid #68839b; border-radius: 50%; color: var(--ink); background: #162839; cursor: pointer; }
+.skill-tree:has(.skill-icon.raise) { grid-template-columns: repeat(5, minmax(0,1fr)); }
+.skill-icon.raise { --ink: #a4dfb7; width: min(50px,100%); }
 .skill-icon.heal { --ink: #a9d9b0; }
 .skill-icon.companion { --ink: #8dd6cf; }
 .skill-icon.doubleShot { --ink: #f1be83; }

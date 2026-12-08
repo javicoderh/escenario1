@@ -6,7 +6,7 @@ export const TUTORIAL_STEPS=[
   ['El orbe ilusorio','T o el icono selecciona el orbe. Haz clic o toca el agua para lanzarlo hacia una fuente; viaja hasta 300 m.'],
   ['Escucha a los lotos','El sensor del orbe aumenta por franjas de 10 m al acercarse a una fuente con energía. Las barras del velero muestran tu señal local. Busca una señal con el orbe.'],
   ['Devuelve la luz al Alba','Recarga en las fuentes y vuelve al gran loto hasta llenarlo. R o el icono te transporta al orbe; el velero sigue pudiendo navegar sin energía.'],
-  ['La isla ha despertado','El gran loto ilumina Cuna del Alba y revela la Isla del Alba. Sigue el rumbo al embarcadero y pulsa I para desembarcar con Náyade.'],
+  ['La isla ha despertado','El gran loto ilumina Cuna del Alba y revela la Isla del Alba. Sigue el rumbo al embarcadero y pulsa I para desembarcar con tu personaje.'],
   ['Tus primeros pasos en tierra','Aterriza en el embarcadero o en la costa. Corre con WASD o el timón, acelera con Shift o Esprint y salta con Espacio. Puedes cambiar de dirección en el aire.'],
   ['Bienvenido a la Isla del Alba','Haz clic derecho o toca un slime rubí de la Pradera del Despertar. Retrocede con S o rodéalo con A y D mientras disparas. Con el timón, arrastra hacia atrás o a los lados. Acércate al cuerpo para saquearlo antes de que pase un minuto.'],
 ];

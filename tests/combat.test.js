@@ -7,7 +7,7 @@ test('equipment changes attack stats and the vessel has a distinct range', () =>
   const archer = combatStats(state);
   const vessel = combatStats(state, true);
   assert.equal(archer.agi, 15);
-  assert.equal(archer.damage, 45);
+  assert.equal(archer.damage, 36);
   assert.equal(archer.range, 18);
   assert.equal(vessel.range, 26);
   const withoutRing=combatStats(createCombat());
@@ -99,7 +99,7 @@ test('every skill reaches rank 20, retains its per-rank bonus and reloads at the
     assert.equal(hero.ranks[id],20);
     assert.equal(upgradeCombatSkill(hero,id),false);
   }
-  assert.equal(SKILLS.orb.power(20,9)-SKILLS.orb.power(19,9),8);
+  assert.ok(Math.abs(SKILLS.orb.power(20,9)-SKILLS.orb.power(19,9)-8.72)<1e-9);
   assert.equal(SKILLS.heal.power(20,9)-SKILLS.heal.power(19,9),10);
   assert.deepEqual(companionRankBonus(20),{agi:100,damagePercent:200,canCrit:true});
   assert.equal(combatStats(hero).doubleShotPercent,82);

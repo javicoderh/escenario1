@@ -30,7 +30,7 @@ test('five wolves attack at bow range and return to their spawn after thirty sec
   }finally{wolves.dispose();}
 });
 
-test('five wooden golems in the third hunting area deal 4.68 base damage at bow range',()=>{
+test('five wooden golems in the third hunting area deal 23.4 base damage at bow range',()=>{
   const combat=createCombat(), targets=new Set(), hits=[];
   const encounter=createWoodGolems(combat,(_,target)=>{
     targets.add(target);return ()=>targets.delete(target);
@@ -45,6 +45,6 @@ test('five wooden golems in the third hunting area deal 4.68 base damage at bow 
     const [golem]=targets;
     const player={x:golem.x+range-.05,y:golem.y,z:golem.z};
     for(let i=0;i<50;i++)encounter.update(true,true,.05,player,range);
-    assert.ok(hits.some(([damage,type,source])=>Math.abs(damage-4.68)<1e-9 && type==='magic' && source===golem));
+    assert.ok(hits.some(([damage,type,source])=>Math.abs(damage-23.4)<1e-9 && type==='magic' && source===golem));
   }finally{encounter.dispose();}
 });

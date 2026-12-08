@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-export function CharacterControls({boatState,sceneRef,disabled}) {
+export function CharacterControls({boatState,sceneRef,disabled,weapon}) {
   const holding=useRef(null),character=boatState.character;
   function release(){holding.current=null;sceneRef.current?.setVertical(0);}
   useEffect(()=>{if(disabled)release();},[disabled]);
@@ -19,8 +19,9 @@ export function CharacterControls({boatState,sceneRef,disabled}) {
   return <div className="character-controls" aria-label="Controles del personaje">
     <div className="character-travel-actions"><button disabled={disabled} className="character-board" onClick={()=>{release();sceneRef.current?.toggleCharacter();}}><kbd>I</kbd>{character?.returning?'Cancelar regreso':character?.active?'Volver al velero':'Desembarcar'}</button>
     {character?.active&&<button disabled={disabled} aria-pressed={character.running} onPointerDown={e=>e.preventDefault()} onClick={()=>sceneRef.current?.setRunning(!character.running)}><kbd>Shift</kbd>{character.onLand?'Esprint':'Inclinarse'}</button>}</div>
+    {character && <button disabled={disabled || (character.active && !character.grounded)} aria-pressed={!!character.mindfocus} onClick={()=>sceneRef.current?.toggleMindfocus()}><kbd>Ctrl</kbd>{character.mindfocus?'Salir de Mindfocus':'Mindfocus'}</button>}
     {character?.active && <>
-      <button disabled={disabled} aria-pressed={character.attacking} onClick={()=>sceneRef.current?.toggleAttackStance()}><kbd>Q</kbd>{character.attacking?'Guardar arco':'Preparar arco'}</button>
+      <button disabled={disabled} aria-pressed={character.attacking} onClick={()=>sceneRef.current?.toggleAttackStance()}><kbd>Q</kbd>{character.attacking?'Guardar':'Preparar'} {weapon}</button>
       <div className="character-flight-buttons">
         <button disabled={disabled} title="Con un objetivo, mantén una dirección y salta para rodar" onPointerDown={e=>e.preventDefault()} onClick={()=>sceneRef.current?.jump()}><kbd>Espacio</kbd>{character.onLand?'Saltar':'Impulso'}</button>
         {verticalButton('Subir','F',1)}{verticalButton('Bajar','C',-1)}

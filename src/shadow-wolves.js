@@ -10,7 +10,7 @@ const windup=.65, recovery=.40, interval=2.7;
 const maxHp=SLIME_HP*7, damage=SLIME_DAMAGE*1.2;
 const wolf={zone:HUNTING_ZONES[1],createModel:crearModelo,saveKey:'wolfRespawns',maxHp,damage,xp:SLIME_XP*2,
   radius:.91,centerY:.87,barY:2.05,shotSize:.16,shotColor:0xbf83ff,haloColor:0x8351ee};
-const golem={...wolf,zone:HUNTING_ZONES[2],createModel:crearGolem,saveKey:'golemRespawns',maxHp:maxHp*15,damage:damage*1.3,xp:wolf.xp*5,
+const golem={...wolf,zone:HUNTING_ZONES[2],createModel:crearGolem,saveKey:'golemRespawns',maxHp:maxHp*15,damage:damage*1.3*5,xp:wolf.xp*5,
   radius:1.35,centerY:1.65,barY:3.65,shotSize:.25,shotColor:0xffc45b,haloColor:0xe88728};
 
 export const WOOD_GOLEM_HP=golem.maxHp, WOOD_GOLEM_DAMAGE=golem.damage;
@@ -42,7 +42,7 @@ function createRangedEncounter(species,combat,register,damagePlayer,save,now){
   const members=Array.from({length:count},(_,i)=>{
     const angle=i*2*Math.PI/count, x=zone.x+Math.cos(angle)*8, z=zone.z+Math.sin(angle)*8;
     const model=createModel(), bar=createHealthBar();
-    const enemy={x,y:terrainHeight(x,z),z,hp:respawns[i]?0:maxHp,maxHp,
+    const enemy={x,y:terrainHeight(x,z),z,hp:respawns[i]?0:maxHp,maxHp, attackDamage:damage, attackInterval:interval,
       armor:2,resistance:0,xp:species.xp,radius,centerY};
     model.grupo.position.set(x,enemy.y,z);
     bar.sprite.position.y=barY;

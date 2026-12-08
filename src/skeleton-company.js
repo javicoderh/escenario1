@@ -1,0 +1,154 @@
+import * as THREE from 'three';
+import { groundHeight } from './island.js';
+import { createWarriorModels } from './skeleton-warrior.js';
+import { createHealthBar } from './combat-visuals.js';
+import { skeletonStats } from './necromancy.js';
+
+export function createSkeletonCompany(state, renderer, strike) {
+  const group=new THREE.Group(), units=new Map(), byPosition=new WeakMap(), markers=new Map();
+  const circle=new THREE.RingGeometry(.40,.48,24);
+  circle.rotateX(-Math.PI/2);
+  const light=new THREE.MeshBasicMaterial({color:0x94e3bc,transparent:true,opacity:.68,depthWrite:false});
+  const destination=new THREE.Vector3(), enemyPosition=new THREE.Vector3();
+  let models, clock=0;
+
+  const spacing=1.15;
+  function clear(x,z,except) {
+    return groundHeight(x,z)!==null && [...units.values()].every(unit=>unit===except ||
+      Math.hypot(x-unit.position.x,z-unit.position.z)>=spacing);
+  }
+  function place(unit,location) {
+    for(let i=0;;i++) {
+      const angle=i*2.399963, radius=spacing*Math.sqrt(i);
+      const x=location.x+Math.cos(angle)*radius,z=location.z+Math.sin(angle)*radius;
+      if(clear(x,z,unit)){unit.position.set(x,groundHeight(x,z),z);return;}
+    }
+  }
+  function deploy(record, location) {
+    models ??= createWarriorModels(renderer);
+    const view=models.spawn(), bar=createHealthBar(true);
+    bar.sprite.position.y=1.87;
+    view.mesh.add(bar.sprite);
+    group.add(view.mesh);
+    const unit={record,view,bar,position:view.mesh.position,cycle:0,swung:false,
+      target:null,rise:1,movePhase:units.size*.71};
+    place(unit,location);
+    units.set(record,unit); byPosition.set(unit.position,unit);
+    return unit;
+  }
+  function remove(unit) {
+    unit.bar.dispose();unit.view.dispose();units.delete(unit.record);
+    // Keep the weak identity of a dead unit until any incoming projectiles expire.
+  }
+
+  function chooseEnemy(unit,targets,selected,leader) {
+    let closest=null, best=14**2;
+    for(const [object,enemy] of targets) {
+      if(enemy.hp<=0 || !object.visible) continue;
+      object.getWorldPosition(enemyPosition);
+      if(Math.hypot(enemyPosition.x-leader.x,enemyPosition.z-leader.z)>24) continue;
+      const distance=enemyPosition.distanceToSquared(unit.position);
+      if(object===selected && distance<=24**2) return object;
+      if(distance<best){closest=object;best=distance;}
+    }
+    return closest;
+  }
+  function follow(unit,goal,dt,stopAt) {
+    const dx=goal.x-unit.position.x,dz=goal.z-unit.position.z, distance=Math.hypot(dx,dz);
+    if(distance>.03) unit.view.mesh.rotation.y=Math.atan2(dx,dz);
+    if(distance<=stopAt) return false;
+    const fraction=Math.min((distance-stopAt)/distance,5.6*dt/distance);
+    for(const angle of [0,.65,-.65,1.25,-1.25]) {
+      const cos=Math.cos(angle),sin=Math.sin(angle);
+      const x=unit.position.x+(dx*cos-dz*sin)*fraction;
+      const z=unit.position.z+(dz*cos+dx*sin)*fraction;
+      if(!clear(x,z,unit)) continue;
+      unit.position.set(x,groundHeight(x,z),z);
+      return true;
+    }
+    return false;
+  }
+  function updateUnit(unit,index,leader,rank,targets,selected,dt,attributes) {
+    const {record,view,bar}=unit;
+    const stats=skeletonStats(record,rank,attributes);
+    const target=chooseEnemy(unit,targets,selected,leader);
+    const range=(targets.get(target)?.radius ?? 0)+.83;
+    if(target) target.getWorldPosition(destination);
+    else {
+      const angle=index*2.4+.7, radius=1.6+.46*Math.sqrt(index);
+      destination.set(leader.x+Math.cos(angle)*radius,0,leader.z+Math.sin(angle)*radius);
+      if(groundHeight(destination.x,destination.z)===null) destination.copy(leader);
+    }
+    const walking=follow(unit,destination,dt,target?range:.25);
+    const inRange=target && !walking && unit.position.distanceTo(destination)<=range+.3;
+    if(target!==unit.target || !inRange) {unit.cycle=0;unit.swung=false;}
+    unit.target=target;
+    unit.rise=Math.max(0,unit.rise-dt*2.5);
+    if(inRange && unit.rise===0) {
+      unit.cycle+=dt/stats.interval;
+      if(!unit.swung && unit.cycle>=.56) {
+        unit.swung=true;
+        strike(target,stats.damage,'physical');
+      }
+      if(unit.cycle>=1){unit.cycle%=1;unit.swung=false;}
+    }
+    view.pose(clock+unit.movePhase,walking?1:0,unit.cycle,unit.rise);
+    bar.update(record.hp,stats.maxHp);
+  }
+  return {
+    group,
+    // Only deployed, living units can intercept attacks or be chosen as victims.
+    get positions(){return group.visible ? Array.from(units.values(),u=>u.position) : [];},
+    chooseVictim(enemy,other) {
+      if(!group.visible) return other;
+      const distance=p=>(p.x-enemy.x)**2+(p.y-enemy.y)**2+(p.z-enemy.z)**2;
+      let best=other?distance(other):Infinity, victim=other;
+      for(const unit of units.values()) {
+        const d=distance(unit.position);
+        if(d<=best){best=d;victim=unit.position;}
+      }
+      return victim;
+    },
+    knows(position){return byPosition.has(position);},
+    receive(position,amount,notify) {
+      const unit=byPosition.get(position);
+      if(!group.visible || !unit || !units.has(unit.record) || !(amount>0)) return 0;
+      const dealt=Math.min(amount,unit.record.hp);
+      unit.record.hp-=dealt;
+      notify(unit.view.mesh,dealt);
+      if(unit.record.hp===0) {
+        state.warriors.splice(state.warriors.indexOf(unit.record),1);
+        remove(unit);
+      }
+      return dealt;
+    },
+    raised(body) {
+      for(const unit of units.values()) if(!state.warriors.includes(unit.record)) remove(unit);
+      deploy(state.warriors.at(-1),body);
+    },
+    update(leader,rank,targets,selected,dt,now,attributes) {
+      const wasVisible=group.visible;
+      group.visible=!!leader && groundHeight(leader.x,leader.z)!==null;
+      if(!group.visible) return;
+      clock+=dt;
+      for(let i=state.remains.length-1;i>=0;i--) {
+        if(state.remains[i].expires<=now) state.remains.splice(i,1);
+      }
+      for(const [body,mesh] of markers) if(!state.remains.includes(body)){mesh.removeFromParent();markers.delete(body);}
+      for(const body of state.remains) if(!markers.has(body)){
+        const mark=new THREE.Mesh(circle,light);
+        mark.position.set(body.x,groundHeight(body.x,body.z)+.06,body.z);
+        group.add(mark);markers.set(body,mark);
+      }
+      state.warriors.forEach((record,index)=>{
+        const unit=units.get(record) ?? deploy(record,leader);
+        if(!wasVisible) {
+          place(unit,leader);
+          unit.cycle=0;unit.rise=1;unit.swung=false;
+        }
+        if(dt>0) updateUnit(unit,index,leader,rank,targets,selected,dt,attributes);
+      });
+    },
+    dispose(){for(const unit of units.values())remove(unit);group.removeFromParent();circle.dispose();light.dispose();models?.dispose();},
+  };
+}

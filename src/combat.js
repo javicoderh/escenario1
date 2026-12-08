@@ -1,21 +1,34 @@
+import { readNecromancy, skeletonBonuses } from './necromancy.js';
 import { readInventory, readHunt } from './ruby-hunt.js';
 import { readRangedRespawns } from './shadow-wolves.js';
 
 export const MAX_SKILL_RANK = 20;
 export const SKILLS = {
   orb: { name: 'Orbe ilusorio', description: 'Daña a los enemigos que atraviesa. Puedes transportarte hasta el orbe.',
-    effect: 'Daño mágico', cost: 12, maxRank: MAX_SKILL_RANK, power: (rank, int) => 10 + int + 8 * rank },
+    effect: 'Daño mágico', cost: 12, maxRank: MAX_SKILL_RANK, power: (rank, int) => (10 + 8 * rank) * (1 + int / 100) },
   heal: { name: 'Recuperación', description: 'Restaura parte de tu vida.',
     effect: 'Vida recuperada', cost: 18, cooldown: 8, maxRank: MAX_SKILL_RANK, power: (rank, int) => 20 + int + 10 * rank },
-  companion: { name: 'Lobo de sombras', description: 'Invoca un lobo que gana experiencia contigo. Golpea con la garra izquierda, luego con la derecha y salta a morder. Cada golpe inflige entre el 80 % y el 120 % de su daño. Desde el rango 2 puede asestar los mismos críticos que Náyade.',
+  companion: { name: 'Lobo de sombras', description: 'Invoca un lobo que gana experiencia contigo. Golpea con la garra izquierda, luego con la derecha y salta a morder. Cada golpe inflige entre el 80 % y el 120 % de su daño. Desde el rango 2 puede asestar los mismos críticos que tu personaje.',
     passive: true, minLevel: 6, maxRank: MAX_SKILL_RANK, effect: 'Bonificación del lobo' },
-  doubleShot: { name: 'Disparo doble', description: 'Tu ataque normal con el arco puede lanzar una segunda flecha al mismo objetivo.',
+  doubleShot: { name: 'Disparo doble', description: 'Tu ataque a distancia puede lanzar un segundo proyectil al mismo objetivo.',
     effect: 'Probabilidad', unit: ' %', passive: true, bindable: false, maxRank: MAX_SKILL_RANK,
     power: rank => rank > 0 ? Math.min(100, 25 + 3 * (rank - 1)) : 0 },
 };
 export const SLOT_SKILLS = Object.fromEntries(Object.entries(SKILLS).filter(([,skill]) => skill.bindable !== false));
+const raise = {
+  name:'Alzar esqueleto', cost:25, maxRank:MAX_SKILL_RANK, effect:'Invocación',
+  description:'Alza al enemigo caído más cercano en un radio de 8 m. El guerrero conserva el 150 % de su vida máxima original y combate en tierra.',
+  power(rank) {
+    const {capacity, damagePercent, speedPercent}=skeletonBonuses(rank);
+    return `${capacity} máx. · ${damagePercent} % daño · ${speedPercent} % velocidad`;
+  },
+};
+const necromancerSkills={raise};
+const necromancerSlots={raise};
+export const skillsForClass=id=>id==='necromancer'?necromancerSkills:SKILLS;
+export const slotsForClass=id=>id==='necromancer'?necromancerSlots:SLOT_SKILLS;
 const BONUS_SKILL_POINTS = 1;
-export const LEVEL_GAIN = { str: 2, agi: 3, int: 2, points: 1, attributePoints: 2 };
+export const LEVEL_GAIN = { str: 2, agi: 3, int: 2, points: 1, attributePoints: 2, hp: 30, mana: 20 };
 export const ATTRIBUTES = { str: 'Fuerza', agi: 'Agilidad', int: 'Inteligencia' };
 
 export function companionRankBonus(rank) {
@@ -43,13 +56,13 @@ export const ITEMS = {
 
 const SAVE_KEY = 'flamming-lottus-combat-v1';
 
-export function createCombat(save = {}) {
+export function createCombat(save = {}, classId = 'archer') {
   const xp = Number.isSafeInteger(save.xp) && save.xp >= 0 ? save.xp : 0;
   const { level } = experienceProgress(xp);
   const equipment = Object.hasOwn(ITEMS, save.equipment) ? save.equipment : '';
   const ranks = {};
   let points = BONUS_SKILL_POINTS + (level - 1) * LEVEL_GAIN.points;
-  for (const [id, skill] of Object.entries(SKILLS)) {
+  for (const [id, skill] of Object.entries(skillsForClass(classId))) {
     const startingRank = skill.passive ? 0 : 1;
     ranks[id] = startingRank;
     const savedRank = save.ranks?.[id];
@@ -71,9 +84,9 @@ export function createCombat(save = {}) {
       attributePoints -= spent;
     }
   }
-  const state = { xp, level, equipment, ranks, points, allocations, attributePoints, cooldown: 0, attackTimer: 0, engaged: 0 };
+  const state = { classId, xp, level, equipment, ranks, points, allocations, attributePoints, cooldown: 0, attackTimer: 0, engaged: 0 };
   const stats = combatStats(state);
-  return { ...state, hp: stats.maxHp, mana: stats.maxMana,
+  return { ...state, necromancy: ranks.raise ? readNecromancy(save.necromancy,ranks.raise) : undefined, hp: stats.maxHp, mana: stats.maxMana,
     inventory: readInventory(save.inventory), hunt: readHunt(save.hunt, Date.now()/1000),
     wolfRespawns: readRangedRespawns(save.wolfRespawns, Date.now()/1000),
     golemRespawns: readRangedRespawns(save.golemRespawns, Date.now()/1000),
@@ -82,22 +95,22 @@ export function createCombat(save = {}) {
     petAuto: save.petAuto===true };
 }
 
-export function readCombat() {
-  try { return createCombat(JSON.parse(localStorage.getItem(SAVE_KEY)) ?? {}); }
-  catch { return createCombat(); }
+export function readCombat(storage = globalThis.localStorage, classId = 'archer') {
+  try { return createCombat(JSON.parse(storage.getItem(SAVE_KEY)) ?? {},classId); }
+  catch { return createCombat({},classId); }
 }
 
-export function saveCombat({ xp, equipment, ranks, allocations, inventory, hunt, wolfRespawns, golemRespawns, dragonRespawns, petXp, petAuto }) {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ xp, equipment, ranks, allocations, inventory, hunt, wolfRespawns, golemRespawns, dragonRespawns, petXp, petAuto })); }
+export function saveCombat({ xp, equipment, ranks, allocations, inventory, hunt, wolfRespawns, golemRespawns, dragonRespawns, petXp, petAuto, necromancy }, storage = globalThis.localStorage) {
+  try { storage.setItem(SAVE_KEY, JSON.stringify({ xp, equipment, ranks, allocations, inventory, hunt, wolfRespawns, golemRespawns, dragonRespawns, petXp, petAuto, necromancy })); }
   catch {}
 }
 
-export function consumeApple(state) {
+export function consumeApple(state, storage) {
   const { maxHp } = combatStats(state);
   if (!state.inventory.apples || state.hp <= 0 || state.hp >= maxHp) return false;
   state.inventory.apples--;
   state.hp = Math.min(maxHp, state.hp + maxHp * .15);
-  saveCombat(state);
+  saveCombat(state, storage);
   return true;
 }
 
@@ -107,38 +120,41 @@ export function combatStats(state, vessel = false) {
   const str = 8 + growth * LEVEL_GAIN.str + (state.allocations?.str ?? 0) + (item.str ?? 0);
   const agi = 12 + growth * LEVEL_GAIN.agi + (state.allocations?.agi ?? 0) + (item.agi ?? 0);
   const int = 9 + growth * LEVEL_GAIN.int + (state.allocations?.int ?? 0) + (item.int ?? 0);
-  const damage = ((vessel ? 12 : 6) + Math.max(str, int)) * (item.damageMultiplier ?? 1) + 2 * agi;
-  return { str, agi, int, maxHp: 60 + str * 5, maxMana: 25 + int * 4,
+  const primaryAttribute = state.classId === 'necromancer' ? 'int' : 'agi';
+  const damage = ((vessel ? 12 : 6) + 2 * (primaryAttribute === 'int' ? int : agi)) * (item.damageMultiplier ?? 1);
+  return { str, agi, int, primaryAttribute, maxHp: 60 + str * 5 + growth * LEVEL_GAIN.hp,
+    maxMana: 25 + int * 4 + growth * LEVEL_GAIN.mana,
     hpRegen: .6 + str * .08, manaRegen: 1 + int * .1,
     damage, damageMin: damage - 2, damageMax: damage + 2,
     doubleShotPercent: SKILLS.doubleShot.power(state.ranks?.doubleShot ?? 0),
     range: (vessel ? 24 : 16) + (item.range ?? 0), interval: 1.5 / (1 + agi * .025) };
 }
 
-export function grantCombatXp(state, xp) {
+export function grantCombatXp(state, xp, storage) {
   if (!Number.isSafeInteger(xp) || xp <= 0 || !Number.isSafeInteger(state.xp + xp)) return;
   state.xp += xp;
   const { level } = experienceProgress(state.xp);
   state.points += (level - state.level) * LEVEL_GAIN.points;
   state.attributePoints += (level - state.level) * LEVEL_GAIN.attributePoints;
   state.level = level;
-  saveCombat(state);
+  saveCombat(state, storage);
 }
 
-export function allocateAttribute(state, id) {
+export function allocateAttribute(state, id, storage) {
   if (!Object.hasOwn(ATTRIBUTES, id) || state.attributePoints < 1) return false;
   state.allocations[id]++;
   state.attributePoints--;
-  saveCombat(state);
+  saveCombat(state, storage);
   return true;
 }
 
-export function upgradeCombatSkill(state, id) {
-  const skill=Object.hasOwn(SKILLS,id)?SKILLS[id]:null;
+export function upgradeCombatSkill(state, id, storage) {
+  const skills=skillsForClass(state.classId);
+  const skill=Object.hasOwn(skills,id)?skills[id]:null;
   if (!skill || state.points < 1 || state.level<(skill.minLevel??1) || state.ranks[id] >= skill.maxRank) return false;
   state.ranks[id]++;
   state.points--;
-  saveCombat(state);
+  saveCombat(state, storage);
   return true;
 }
 

@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { necromancerUV } from './necromancer-atlas.js';
+import { createVeilWings } from './necromancer-wings.js';
 import { tessellateRelief } from './elf-relief.js';
 import contours from './assets/elf-contours.json' with { type: 'json' };
 
@@ -9,7 +11,8 @@ const point = (x, y, z) => new THREE.Vector3((256-x)*SCALE, (440-y)*SCALE, z*SCA
 const mix = THREE.MathUtils.lerp;
 const smooth = THREE.MathUtils.smoothstep;
 
-export function createElfMesh(texture) {
+export function createElfMesh(texture, necromancer = false) {
+  let chart = 'torso';
   const positions = [], uv = [], profileUV = [], indices = [], joints = [], weights = [];
   const bones = [], origins = [], rig = {};
 
@@ -53,7 +56,10 @@ export function createElfMesh(texture) {
           const x = cx+rx*s, z = cz+(back?1:-1)*rz*c + (shapeDepth?.(s,c,y,back) || 0);
           const [u,v] = paint(x,y,back,s,c,z);
           vertex(cx+(x-cx)*girth,y,cz+(z-cz)*girth,u,v,...skin(y,x,z));
-          if(profile) {
+          if (necromancer) {
+            const mapped=necromancerUV(chart,y,s,back);
+            uv.splice(uv.length-2,2,...mapped);
+          } else if(profile) {
             const [left,right]=profile(rowIndex,y);
             const k=profileUV.length-3;
             profileUV[k]=(mix(left,right,(1+(back?c:-c))*.5)+.5)/1536;
@@ -91,6 +97,7 @@ export function createElfMesh(texture) {
 
   // Cranial vault, cheekbones, jaw and chin. A compact bridge protrudes
   // from the face; its painted eyes and lips come from the front elevation.
+  chart='head';
   loft([[24,256,2,4,1],[28,256,12,13,1],[34,256,18,17,1],[42,256,20,19,1],
     [49,256,19.5,19,0],[53,256,18,18,0],[57,256,17.5,18.5,0],[61,256,17,18.5,0],
     [65,256,15.5,17,0],[69,256,13,16,-1],[73,256,9,12,-3],[76,256,4,7,-4],[77,256,.5,2,-4]],
@@ -111,6 +118,7 @@ export function createElfMesh(texture) {
           const [px,z,thickness]=depth(x,y,f);
           const [u,v]=sample(x,y,back);
           vertex(px,y,z+(back?1:-1)*Math.sin(Math.PI*f)*thickness,u,v,...skin(x,y));
+          if(necromancer) uv.splice(uv.length-2,2,...necromancerUV('ear',y,f*2-1,back));
           if(row && i) {
             const k=start+row*(lanes+1)+i,p=k-lanes-1;
             if(back) quad(p-1,k-1,k,p); else quad(p,k,k-1,p-1);
@@ -123,6 +131,7 @@ export function createElfMesh(texture) {
     blade([[218,41.5,42],[224,44,47],[230,46,52],[237,48,58],[240,49,58]],
       (x,y)=>[x+.5,y],rigid(head),(x,y,f)=>[256+sign*(256-x),1+(238-x)*.28,2.5]);
     // Two face-framing locks stay in front of the ears.
+    chart='lock';
     const strand=[[27,252,2,3,-9],[31,248,4,5,-12],[39,242,4,4,-14],
       [52,238,3,4,-13],[68,236,2.7,3,-12],[80,235,2.6,2.5,-13],[91,238,.5,.7,-16]];
     loft(strand.map(([y,x,w,d,z])=>[y,256+sign*(256-x),w,d,z]),rigid(head),
@@ -135,6 +144,7 @@ export function createElfMesh(texture) {
     [53,16,23],[64,14,25],[72,13,26],[81,13,27],[92,11,28],[101,12,29],
     [111,9,30],[121,10,30],[133,8,31],[145,7,31],[155,6,31],[165,4,30],
     [173,5,30],[181,8,30],[189,5,29],[197,.7,28]];
+  chart='hair';
   loft(braidRows.map(([y,r,z])=>[y,256,r,r*.83,z]),y=>y<104 ?
     [plait,plaitMid,smooth(y,66,97)] : [plaitMid,plaitEnd,smooth(y,124,150)],
     (x,y)=>[1265+(x-256)*.9,y]);
@@ -153,6 +163,7 @@ export function createElfMesh(texture) {
       [385,275,6.2,8.2,3],[393,275,8.4,9.4,3],[400,275,6.6,8.2,4],
       [411,275,7.4,9.8,2],[419,275,8,13,-1],[427,276,10.5,19,-6],
       [435,276,12,21,-8],[439.5,276,11.7,20,-8],[440,276,.1,.5,-8]];
+    chart='leg'+side;
     loft(legRows.map(([y,x,w,d,z,girth])=>[y,mirror(x),w,d,z,girth]),y=>{
       if (y<218) return [hips,thigh,smooth(y,190,210)];
       if (y<330) return [thigh,shin,smooth(y,282,307)];
@@ -170,6 +181,7 @@ export function createElfMesh(texture) {
         [137,214,7.5,8,0,1.17],[150,208,7,7.5,1,1.04],[157,204,7,7,0,1.07],[166,198,8.3,8,-1,1.13],
         [177,193,7.8,7,-2,1.10],[190,186,6,5.7,-3,1.04],[201,180,5.7,5,-4],
         [208,178,5,4,-4],[219,174,6,4,-5],[228,171,5,3,-5],[237,168,3,2,-5],[244,165,.8,1,-5]];
+    chart='arm'+side;
     loft(armRows,y=>{
       if(y<113)return [chest,arm,smooth(y,93,109)];
       if(y<170)return [arm,elbow,smooth(y,147,163)];
@@ -181,35 +193,43 @@ export function createElfMesh(texture) {
     const fabric=[[185,279,8,19],[197,285,9,22],[213,289,9,23],[238,294,8,23],
       [263,298,8,22],[285,300,8,21],[300,302,8,18],[313,302,5,16],
       [330,301,4,12],[349,302,3.1,8],[365,304,.5,1]];
+    chart='cloth';
     loft(fabric.map(([y,x,w,d])=>[y,mirror(x),w,d,3+(y-185)*.08]),
       y=>[hips,cloth,smooth(y,186,221)],rear,undefined,
       i=>[[682,708],[682,711],[684,715],[692,718],[700,721],[708,724],
         [713,727],[717,732],[720,738],[726,733],[727,729]][i]);
   }
 
-  // Use the isolated profile of the bow. Its depth, bevels and string turn
-  // on their own joint so the bow can move between the back and the hand.
-  const grip=bone('Bow',chest,331,179,-13);
-  const bowX=(x,y)=>x-275-Math.max(0,y-191)*.105;
-  tessellateRelief(contours.bow,4,5,(x,y,back,edgeDistance)=>{
-    const id=positions.length/3;
-    const bevel=Math.min(3.8,edgeDistance*.82);
-    vertex(bowX(x,y),y,-14+(back?1:-1)*bevel,x,y,grip);
-    return id;
-  },quad);
-  const stringTop=bowX(663,23),stringBottom=bowX(636,401);
-  const stringMiddle=mix(stringTop,stringBottom,(179-23)/(401-23));
-  const nock=bone('BowNock',grip,stringMiddle,179,-14);
-  loft([[23,stringTop,.7,.65,-14],[179,stringMiddle,.75,.65,-14],[401,stringBottom,.8,.7,-14]],
-    y=>[y===179?nock:grip],()=>[383,45]);
+  if (necromancer) {
+    const hem=bone('Tabard',hips,256,193,-15);
+    loft([[186,256,11,2.2,-17],[201,256,15,2,-21],[223,256,14,1.8,-22],
+      [255,256,13,1.7,-25],[291,254,11,1.5,-28],[324,252,6,1,-31],[348,249,.4,.7,-32]],
+      y=>[hips,hem,smooth(y,190,215)],front);
+  } else {
+    // Use the isolated profile of the bow. Its depth, bevels and string turn
+    // on their own joint so the bow can move between the back and the hand.
+    const grip=bone('Bow',chest,331,179,-13);
+    const bowX=(x,y)=>x-275-Math.max(0,y-191)*.105;
+    tessellateRelief(contours.bow,4,5,(x,y,back,edgeDistance)=>{
+      const id=positions.length/3;
+      const bevel=Math.min(3.8,edgeDistance*.82);
+      vertex(bowX(x,y),y,-14+(back?1:-1)*bevel,x,y,grip);
+      return id;
+    },quad);
+    const stringTop=bowX(663,23),stringBottom=bowX(636,401);
+    const stringMiddle=mix(stringTop,stringBottom,(179-23)/(401-23));
+    const nock=bone('BowNock',grip,stringMiddle,179,-14);
+    loft([[23,stringTop,.7,.65,-14],[179,stringMiddle,.75,.65,-14],[401,stringBottom,.8,.7,-14]],
+      y=>[y===179?nock:grip],()=>[383,45]);
 
-  const quiver=bone('Quiver',hips,216,197,9);
-  loft([[188,213,8,6,8],[198,215,12,9,10],[211,213,12,10,12],
-    [244,211,9,8,14],[264,211,6,7,16],[269,210,3,4,16]],rigid(quiver),front);
-  for(let i=0;i<5;i++) {
-    const x=204+i*4.2,y=177-i*1.7;
-    loft([[y,x,1,1,12+i],[y+4,x,2,1.6,12+i],[y+12,x+1,1.5,1,12+i],
-      [201,x+3,1,1,12+i]],rigid(quiver),front);
+    const quiver=bone('Quiver',hips,216,197,9);
+    loft([[188,213,8,6,8],[198,215,12,9,10],[211,213,12,10,12],
+      [244,211,9,8,14],[264,211,6,7,16],[269,210,3,4,16]],rigid(quiver),front);
+    for(let i=0;i<5;i++) {
+      const x=204+i*4.2,y=177-i*1.7;
+      loft([[y,x,1,1,12+i],[y+4,x,2,1.6,12+i],[y+12,x+1,1.5,1,12+i],
+        [201,x+3,1,1,12+i]],rigid(quiver),front);
+    }
   }
 
   // Keep the painted atlas coordinates while enlarging the wings about their
@@ -223,8 +243,9 @@ export function createElfMesh(texture) {
     const wrist=bone('WingWrist'+side,root,wx(169),wy(34),wz(17));
     const digits=bone('WingFingers'+side,wrist,wx(105),wy(109),wz(24));
     const edgePoint=(x,y,z)=>point(wx(x),wy(y),wz(z)).sub(origins[digits.userData.index]);
-    wingEdges.push({joint:digits,outer:edgePoint(14,222,54),inner:edgePoint(37,190,51)});
     root.rotation.order='YZX';
+    if (necromancer) continue;
+    wingEdges.push({joint:digits,outer:edgePoint(14,222,54),inner:edgePoint(37,190,51)});
     const wingSkin=(x,y)=>{
       if(x>176)return [root,wrist,1-smooth(x,177,225)];
       return [wrist,digits,smooth(Math.max((156-x)/87,(y-111)/156),.12,.98)];
@@ -258,7 +279,7 @@ export function createElfMesh(texture) {
   geometry.computeVertexNormals();
   const material=new THREE.MeshStandardMaterial({map:texture,roughness:.8,
     side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:texture,emissiveIntensity:.22});
-  if(texture)material.onBeforeCompile=shader=>{
+  if(texture && !necromancer)material.onBeforeCompile=shader=>{
     shader.vertexShader='attribute vec3 profileUV; varying vec3 vProfile;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvProfile=profileUV;');
     shader.fragmentShader='varying vec3 vProfile;\n'+shader.fragmentShader;
@@ -270,10 +291,11 @@ export function createElfMesh(texture) {
   const wingMaterial=new THREE.MeshStandardMaterial({map:texture,bumpMap:texture,bumpScale:.009,
     roughness:.66,side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:texture,emissiveIntensity:.22});
   const mesh=new THREE.SkinnedMesh(geometry,[material,wingMaterial]);
-  mesh.name='Náyade · arquera alada';
+  mesh.name=necromancer?'Nigromante · elfa oscura':'Náyade · arquera alada';
   mesh.add(hips);
   mesh.bind(new THREE.Skeleton(bones));
   // Include the raised wingtips during the upstroke and bank.
   mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.08,0),1.8);
+  if(necromancer) createVeilWings(mesh,rig,wingEdges);
   return {mesh,rig,wingEdges};
 }

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createDarkSpirit} from './necromancer-regalia.js';
 import {rollPhysicalHit} from './combat.js';
 import {disposeMeshes} from './world-guides.js';
 
@@ -22,8 +23,10 @@ function makeArrow(){
   return arrow;
 }
 
-export function createArchery(hit,random=Math.random){
-  const group=new THREE.Group(), nocked=makeArrow(), flights=[];
+export function createArchery(hit,random=Math.random,classId='archer'){
+  const spectral=classId==='necromancer';
+  const tipOffset=spectral?0:.775;
+  const group=new THREE.Group(), nocked=spectral?createDarkSpirit():makeArrow(), flights=[];
   const end=new THREE.Vector3(), forward=new THREE.Vector3(), nose=new THREE.Vector3();
   const axis=new THREE.Vector3(0,0,1);
   group.add(nocked);nocked.visible=false;
@@ -53,11 +56,13 @@ export function createArchery(hit,random=Math.random){
       forward.subVectors(end,nock).normalize();
       nocked.position.copy(nock);nocked.quaternion.setFromUnitVectors(axis,forward);
       nocked.visible=true;
+      if(spectral) nocked.scale.setScalar(.18+.82*draw.elapsed/draw.duration);
       if(draw.elapsed<draw.duration)return;
       const arrow=flights.find(f=>!f.mesh.visible)??{mesh:nocked.clone(),start:new THREE.Vector3(),end:new THREE.Vector3()};
       if(!arrow.mesh.parent){group.add(arrow.mesh);flights.push(arrow);}
-      arrow.start.copy(nock).addScaledVector(forward,.775);arrow.end.copy(end);
+      arrow.start.copy(nock).addScaledVector(forward,tipOffset);arrow.end.copy(end);
       arrow.mesh.position.copy(nock);arrow.mesh.quaternion.copy(nocked.quaternion);arrow.mesh.visible=true;
+      if(spectral) arrow.mesh.scale.setScalar(1);
       const damage=draw.damageMin===draw.damageMax ? draw.damageMin : THREE.MathUtils.lerp(draw.damageMin,draw.damageMax,random());
       const hitResult=rollPhysicalHit(damage,random);
       arrow.critical=hitResult.critical;arrow.damage=hitResult.damage;
@@ -78,11 +83,16 @@ export function createArchery(hit,random=Math.random){
         const arc=arrow.duration*.55;
         nose.lerpVectors(arrow.start,arrow.end,u);nose.y+=4*arc*u*(1-u);
         forward.subVectors(arrow.end,arrow.start);forward.y+=4*arc*(1-2*u);forward.normalize();
-        arrow.mesh.position.copy(nose).addScaledVector(forward,-.775);
+        arrow.mesh.position.copy(nose).addScaledVector(forward,-tipOffset);
         arrow.mesh.quaternion.setFromUnitVectors(axis,forward);
+        if(spectral) {
+          const breath=Math.sin(u*Math.PI*4);
+          arrow.mesh.rotateZ(.14*breath);
+          arrow.mesh.scale.set(1+.08*breath,1-.06*breath,1+.15*Math.sin(Math.PI*u));
+        }
         if(u===1){
           arrow.mesh.visible=false;
-          if(arrow.target)hit(arrow.target,arrow.damage,'physical',arrow.critical);
+          if(arrow.target)hit(arrow.target,arrow.damage,spectral?'magic':'physical',arrow.critical);
           arrow.target=null;
         }
       }

@@ -1,10 +1,14 @@
 import * as THREE from 'three';
+import { createNecromancerRegalia } from './necromancer-regalia.js';
 import { createElfMesh } from './elf-mesh.js';
+import { createLotusPose } from './character-lotus-pose.js';
 import { JUMP_SPEED, SPRINT_SPEED } from './character-motion.js';
 
 export const CHARACTER_HOVER_CLEARANCE = 1.1;
 const { clamp, damp, lerp, smoothstep } = THREE.MathUtils;
 const TAU = Math.PI*2;
+const elbowInterior = THREE.MathUtils.degToRad(50);
+const elbowCos = Math.cos(elbowInterior), elbowSin = Math.sin(elbowInterior);
 
 function animateLeg(rig, side, phase, {stride, gait, flight, jump, pelvisDrop, shift, roll, beat,
   support, forward, lateral, width, stagger, tuck, pace}) {
@@ -32,25 +36,31 @@ function animateLeg(rig, side, phase, {stride, gait, flight, jump, pelvisDrop, s
   // In the air, the boot follows the hip and knee slightly later in the stroke.
   const trailingPhase=beat-.50+sign*.53;
   const trail=.06*Math.sin(beat*.43+sign);
-  hip.rotation.x=lerp(hipAngle,.04+sign*.10+.097*Math.sin(trailingPhase)+trail,flight)+jump*(.10+tuck*(.47+sign*.15));
-  hip.rotation.z=lerp(Math.atan2(x,height)-roll,sign*(.046+.027*Math.sin(trailingPhase-.3)),flight);
-  shin.rotation.x=lerp(-kneeAngle,-.45-sign*.12-.13*Math.sin(trailingPhase-.60)-trail,flight)-jump*(.12+.72*tuck);
+  // Lotus rotates all three axes. Each locomotion pose must own the full joint rotation.
+  hip.rotation.set(
+    lerp(hipAngle,.04+sign*.10+.097*Math.sin(trailingPhase)+trail,flight)+jump*(.10+tuck*(.47+sign*.15)),0,
+    lerp(Math.atan2(x,height)-roll,sign*(.046+.027*Math.sin(trailingPhase-.3)),flight));
+  shin.rotation.set(lerp(-kneeAngle,-.45-sign*.12-.13*Math.sin(trailingPhase-.60)-trail,flight)-jump*(.12+.72*tuck),0,0);
   const toeRoll=contact ? .12*Math.max(0,1-u*4)-.22*smoothstep(u,.65,1) :
     lerp(-.22,.12,smoothstep(u,.1,.92));
-  foot.rotation.x=lerp(-hipAngle+kneeAngle+toeRoll*gait*forward,-.24-.085*Math.sin(trailingPhase-1.05),flight)-jump*(.13+.15*tuck);
-  foot.rotation.z=lerp(-roll-hip.rotation.z,.035*Math.sin(trailingPhase-.8),flight);
+  foot.rotation.set(
+    lerp(-hipAngle+kneeAngle+toeRoll*gait*forward,-.24-.085*Math.sin(trailingPhase-1.05),flight)-jump*(.13+.15*tuck),0,
+    lerp(-roll-hip.rotation.z,.035*Math.sin(trailingPhase-.8),flight));
 }
 
-export function createCharacter(renderer) {
-  const texture=renderer ? new THREE.TextureLoader().load(new URL('./assets/elf-atlas.jpg',import.meta.url).href) : null;
+export function createCharacter(renderer, classId = 'archer') {
+  const necromancer=classId==='necromancer';
+  const atlas=necromancer ? new URL('./assets/necromancer-atlas.jpg',import.meta.url) : new URL('./assets/elf-atlas.jpg',import.meta.url);
+  const texture=renderer ? new THREE.TextureLoader().load(atlas.href) : null;
   if(texture) {
     texture.colorSpace=THREE.SRGBColorSpace;
     texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   }
-  const {mesh,rig,wingEdges}=createElfMesh(texture);
+  const {mesh,rig,wingEdges}=createElfMesh(texture,necromancer);
+  const regalia=necromancer ? createNecromancerRegalia(rig,texture) : null;
   rig.ThighL.rotation.order=rig.ThighR.rotation.order='ZXY';
   const group=new THREE.Group();
-  group.name='Náyade — elfa alada';
+  group.name=necromancer?'Nigromante — elfa oscura':'Náyade — elfa alada';
   group.userData={entityId:'player',entityType:'character'};
   group.add(mesh);
   const restY=rig.Hips.position.y;
@@ -59,7 +69,16 @@ export function createCharacter(renderer) {
   const gripTransform=new THREE.Matrix4(), chestInverse=new THREE.Matrix4();
   const gripPosition=new THREE.Vector3();
   const readyRotation=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2);
-  const nockRest=rig.BowNock.position.x;
+  const nockRest=rig.BowNock?.position.x;
+  const aimDirection=new THREE.Vector3(), worldRotation=new THREE.Quaternion(), mountRotation=new THREE.Quaternion();
+  const upright=new THREE.Vector3(0,1,0);
+  const wandRest=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.42,0,.35));
+  const shieldRest=new THREE.Quaternion().setFromEuler(new THREE.Euler(.12,-.22,.25));
+  function orientInChestSpace(item, orientation) {
+    item.parent.getWorldQuaternion(mountRotation).invert();
+    rig.Chest.getWorldQuaternion(worldRotation);
+    item.quaternion.copy(mountRotation).multiply(worldRotation).multiply(orientation);
+  }
   const reach=new THREE.Vector3(), pole=new THREE.Vector3(), elbowDir=new THREE.Vector3(), handDir=new THREE.Vector3();
   const rotations=new THREE.Quaternion(), inverseArm=new THREE.Quaternion();
   const rollAxis=new THREE.Vector3(), rollRotation=new THREE.Quaternion();
@@ -86,17 +105,43 @@ export function createCharacter(renderer) {
     rotations.setFromUnitVectors(lowerRest,handDir.applyQuaternion(inverseArm));
     forearm.quaternion.slerp(rotations,weight);
   }
-  rig.Bow.position.copy(stowedBow);
-  rig.Bow.quaternion.copy(stowedRotation);
-  let draw=0;
+  function poseCastingArm(arm, forwardPitch, outwardSweep) {
+    const {upper,forearm,sign,upperRest,lowerRest}=arm;
+    // Chest space: -Y points down, -Z points forward. Tip the upper arm
+    // toward the cast while keeping the elbow close to the ribs.
+    elbowDir.set(sign*.17,-Math.cos(forwardPitch),-Math.sin(forwardPitch)).normalize();
+    upper.quaternion.setFromUnitVectors(upperRest,elbowDir);
+    // Measure the interior angle from elbow-to-shoulder to elbow-to-wrist.
+    pole.set(sign*outwardSweep,0,-1);
+    pole.addScaledVector(elbowDir,-pole.dot(elbowDir)).normalize();
+    handDir.copy(elbowDir).multiplyScalar(-elbowCos).addScaledVector(pole,elbowSin);
+    handDir.applyQuaternion(inverseArm.copy(upper.quaternion).invert());
+    forearm.quaternion.setFromUnitVectors(lowerRest,handDir);
+  }
+  if(rig.Bow) {
+    rig.Bow.position.copy(stowedBow);
+    rig.Bow.quaternion.copy(stowedRotation);
+  }
+  const poseLotus=createLotusPose(rig);
+  let draw=0, lotusProgress=0;
+  function restHandsOnKnees() {
+    const weight=smoothstep(lotusProgress,.12,.93);
+    const settle=smoothstep(lotusProgress,.48,.94);
+    for(const arm of [arms.L,arms.R]) {
+      gripPosition.set(arm.sign*lerp(.19,.23,settle),lerp(-.24,-.34,settle),lerp(-.25,-.16,settle));
+      reachWithOpenElbow(arm,gripPosition,weight);
+    }
+  }
   let time=null, lastHeading=null, flight=0, jump=0, gait=0, phase=0, beat=0, bank=0;
   let athletic=0, wasJumping=false, landingTime=1, streamlining=0;
   return {group,
-    update(t,{seated=false,speed=0,velocity=null,heading=0,grounded=false,jumping=false,verticalSpeed=0,attacking=false,
-      shooting=false,tension=0,recoil=0,fastFlight=false,parkourRoll=null}={}) {
+    get inLotusPose() { return lotusProgress>0; },
+    update(t,{mindfocus=false,seated=false,speed=0,velocity=null,heading=0,grounded=false,jumping=false,verticalSpeed=0,attacking=false,
+      shooting=false,tension=0,recoil=0,aimPoint=null,fastFlight=false,parkourRoll=null}={}) {
       const first=time===null, dt=first?0:clamp(t-time,0,.1);
       if(!first && dt===0)return;
       time=t;
+      lotusProgress=clamp(lotusProgress+dt*(mindfocus?1/1.55:-1/1.25),0,1);
       const drawTarget=Number((attacking&&!seated)||shooting);
       draw=first?drawTarget:clamp(draw+Math.sign(drawTarget-draw)*Math.min(Math.abs(drawTarget-draw),dt*3),0,1);
       const stance=smoothstep(draw,0,1);
@@ -140,11 +185,12 @@ export function createCharacter(renderer) {
       const breath=Math.sin(1.62*t+.21*Math.sin(.50*t));
       const weightShift=Math.sin(.84*t+.38*Math.sin(.31*t));
       const stepSway=Math.sin(TAU*phase)*gait;
-      const shift=.015*weightShift*idle+.029*stepSway;
+      const shift=.015*weightShift*idle+.029*stepSway-(necromancer ? .053*athletic*(1-gait*.7) : 0);
       const roll=.019*weightShift*idle+.037*stepSway;
       // Lower the hips slightly at full extension so the longer step reaches the ground.
       const stepExtension=.018*smoothstep(stride,.28,.36)*Math.cos(TAU*phase)**2;
-      const pelvisDrop=(.016+.026*gait)*(1-flight)+athletic*(.060+.023*stance)*(1-.88*jump)
+      const guard=necromancer ? athletic*(1-jump)*(.72+.28*stance) : 0;
+      const pelvisDrop=.13*guard+(.016+.026*gait)*(1-flight)+athletic*(.060+.023*stance)*(1-.88*jump)
         +compression+.018*Math.cos(TAU*phase*2)*gait+.0055*breath*idle+stepExtension;
       // A downstroke lifts the body with a short delay. A slower drift changes
       // the altitude between strokes, independently of the controller and camera.
@@ -157,7 +203,12 @@ export function createCharacter(renderer) {
       rig.Spine.rotation.set(-.018*breath-athletic*.06-gait*(.045+.085*pace)*forward-compression*.65-.32*curl,
         0,-.68*roll-.065*lateral*gait);
       rig.Chest.rotation.y=-hipYaw-pelvisTurn*.12+idle*.024*weightShift-.17*tension+.07*recoil;
+      if(necromancer) {
+        rig.Chest.rotation.y+=.24+.11*tension;
+        rig.Spine.rotation.x-=.08*guard;
+      }
       rig.Head.rotation.set(-rig.Hips.rotation.x*.62-.40*curl,.032*Math.sin(t*.71),-rig.Hips.rotation.z*.5);
+      if(necromancer) rig.Head.rotation.y-=.23;
       if(parkourRoll){
         // Convert the fixed world-space tumble axis into the target-facing body frame.
         const {x,z}=parkourRoll.direction;
@@ -170,6 +221,10 @@ export function createCharacter(renderer) {
         width:athletic*(.043+.040*stance),stagger:athletic*(.018+.055*stance)};
       for(const [side,sign] of [['R',1],['L',-1]]) {
         const legPhase=(phase+(side==='L'?.5:0))%1;
+        if(necromancer) {
+          legs.width=athletic*.05+guard*(side==='R' ? .53 : .23)*(1-.67*gait);
+          legs.stagger=athletic*.025+guard*(side==='R' ? .12 : .31)*(1-.55*gait);
+        }
         animateLeg(rig,side,legPhase,legs);
         rig['Thigh'+side].rotation.x+=curl*(.90+sign*.15)-.15*streamlining;
         rig['Shin'+side].rotation.x-=1.03*curl;
@@ -203,8 +258,37 @@ export function createCharacter(renderer) {
         rig['Skirt'+side].rotation.z=.42*rig['Thigh'+side].rotation.z*athletic;
       }
       for (const [i,joint] of [rig.BraidBase,rig.BraidMiddle,rig.BraidEnd].entries()) {
+        if(necromancer) {
+          joint.rotation.set(-.025-.018*flight+.012*gait*Math.sin(TAU*phase-i*.5),0,
+            .009*Math.sin(t*1.6-i*.55));
+          // Keep the braid hanging along the spine as the head turns to aim.
+          if(i===0) joint.quaternion.premultiply(rotations.copy(rig.Head.quaternion).invert());
+          continue;
+        }
         joint.rotation.x=-.018-.085*flight+.033*Math.sin(beat-.55*i)*flight;
         joint.rotation.z=.023*Math.sin(t*2.1-i*.54)+gait*.045*Math.cos(TAU*phase-i*.47)-bank*.24;
+      }
+      if(regalia) rig.Tabard.rotation.x=-.14+.41*rig.ThighL.rotation.x-.25*flight;
+      if(lotusProgress>0) poseLotus(lotusProgress,breath);
+      if(regalia) {
+        const swing=.075*stepSway+.018*breath;
+        poseCastingArm(arms.L,.14+.31*tension-.08*recoil+swing,.70);
+        poseCastingArm(arms.R,.035+.12*stance-swing,.84);
+        rig.HandL.rotation.set(-.14-.12*tension,0,.07);
+        rig.HandR.rotation.set(.05,0,-.04);
+        if(lotusProgress>0) restHandsOnKnees();
+        orientInChestSpace(regalia.shield,shieldRest);
+        if(aimPoint) {
+          rig.HandL.getWorldPosition(gripPosition);
+          aimDirection.subVectors(aimPoint,gripPosition).normalize();
+          aimDirection.applyQuaternion(rig.Chest.getWorldQuaternion(worldRotation).invert());
+        } else aimDirection.set(-.18,.14,-1).normalize();
+        rotations.setFromUnitVectors(upright,aimDirection);
+        rotations.slerp(wandRest,1-tension);
+        orientInChestSpace(regalia.wand,rotations);
+        regalia.tip.rotation.y=t*1.5;
+        regalia.gem.material.emissiveIntensity=1.2+.2*breath+1.8*tension;
+        return;
       }
       if(stance>0){
         gripPosition.set(-.038,.087+.035*tension,-.322+.025*recoil);
@@ -224,9 +308,11 @@ export function createCharacter(renderer) {
         gripPosition.z+=recoil*.09;
         reachWithOpenElbow(arms.R,gripPosition,stance);
       }
+      if(lotusProgress>0) restHandsOnKnees();
     },
     getLinkPosition(target) { return rig.HandL.localToWorld(target.set(0,0,-.018)); },
-    getNockPosition(target) { return rig.BowNock.getWorldPosition(target); },
+    getProjectileOrigin(target) { return (regalia?.tip ?? rig.BowNock).getWorldPosition(target); },
+    getNockPosition(target) { return rig.BowNock?.getWorldPosition(target); },
     getHeadPosition(target) { return rig.Head.getWorldPosition(target); },
     sampleWingEdges(points) {
       wingEdges.forEach(({joint,outer,inner},i)=>{

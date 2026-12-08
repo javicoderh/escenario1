@@ -31,14 +31,14 @@ test('two isolated dragons in hunting zone four throw three rocks then strike ea
     for(const v of [hero,pet])v.y=terrainHeight(v.x,v.z);
     const waves=encounter.group.children.filter(child=>child.name==='Onda de choque');
     for(let frame=0;frame<650 && !waves[0].visible;frame++)tick(hero,pet);
-    assert.deepEqual(hits.map(h=>+h[0].toFixed(2)),[18.72,18.72,18.72]);
+    assert.deepEqual(hits.map(h=>+h[0].toFixed(2)),[93.6,93.6,93.6]);
     for(let i=1;i<3;i++)assert.ok(Math.abs(hitTimes[i]-hitTimes[i-1]-1.35)<.026);
     assert.ok(waves[0].visible);
     const before=waves[0].geometry.attributes.position.version;
     for(let i=0;i<60;i++)tick(hero,pet,false);
     assert.equal(waves[0].geometry.attributes.position.version,before);
     for(let i=0;i<65;i++)tick(hero,pet);
-    assert.deepEqual(hits.slice(3).map(h=>+h[0].toFixed(2)),[28.08,28.08]);
+    assert.deepEqual(hits.slice(3).map(h=>+h[0].toFixed(2)),[140.4,140.4]);
     assert.deepEqual(new Set(hits.slice(3).map(h=>h[3])),new Set([pet,hero]));
     assert.ok(hits.every(([,type,source])=>type==='physical' && source===dragon));
     dragon.hp=0;dragon.onHit();
@@ -66,6 +66,6 @@ test('a sidestep evades a thrown rock and a flying target clears the shockwave',
     assert.ok(wave.visible);
     hero.y+=3;
     for(let i=0;i<65;i++)tick(hero);
-    assert.ok(hits.every(([amount])=>+amount.toFixed(2)===18.72));
+    assert.ok(hits.every(([amount])=>+amount.toFixed(2)===93.6));
   }finally{encounter.dispose();}
 });

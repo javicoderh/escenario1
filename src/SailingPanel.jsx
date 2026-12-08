@@ -3,13 +3,13 @@ import React from 'react';
 import { ZoneMap } from './ZoneMap.jsx';
 import { AtmosphereControls } from './AtmosphereControls.jsx';
 
-export function SailingPanel({ boatState, boatSpeed, setBoatSpeed, sceneRef, skyMode, setSkyMode, onSave, status, exploration, onOpenMap, worldContent }) {
+export function SailingPanel({ character, boatState, boatSpeed, setBoatSpeed, sceneRef, skyMode, setSkyMode, onSave, status, exploration, onOpenMap, worldContent }) {
   const compass = ['N','NE','E','SE','S','SO','O','NO'];
   const heading = ((boatState.heading * 180 / Math.PI) % 360 + 360) % 360;
   const energy = boatState.energy || { charge: 0, connected: false, secondsRemaining: 0, distance: null };
   return <aside className="sailing-panel">
-    <div className="eyebrow">{boatState.character?.active?'TU PERSONAJE':'TU VELERO'}</div><h2>{boatState.character?.active?'Náyade del loto':'Espíritu de seda'}</h2>
-    <p className="sailing-description">{boatState.character?.active?'Náyade, la arquera de alas carmesí, puede volar sobre el mar y explorar la isla a pie.':'Náyade descansa junto al loto con las alas desplegadas. Pulsa I para anclar y emprender el vuelo.'}</p>
+    <div className="eyebrow">{boatState.character?.active?'TU PERSONAJE':'TU VELERO'}</div><h2>{boatState.character?.active?character.name:'Espíritu de seda'}</h2>
+    <p className="sailing-description">{boatState.character?.active?`${character.name} puede volar sobre el mar y explorar la isla a pie.`:`${character.name} descansa junto al loto con las alas desplegadas. Pulsa I para anclar y emprender el vuelo.`}</p>
     <p className="editor-hint">I · desembarcar o volar de regreso al velero<br/>Espacio · saltar o dar impulso · F / C · subir o bajar<br/>Con objetivo · mantén una dirección y salta para rodar</p>
     <div className="sailing-compass"><span>N</span><div style={{ transform: `rotate(${-heading}deg)` }}>✧</div><b>{compass[Math.round(heading / 45) % 8]}</b><small>{Math.round(heading)}°</small></div>
     <div className="boat-coordinates"><div><span>POSICIÓN X</span><b>{boatState.x.toFixed(1)} <small>m</small></b></div><div><span>POSICIÓN Z</span><b>{boatState.z.toFixed(1)} <small>m</small></b></div><div><span>VELOCIDAD</span><b>{boatState.speed.toFixed(1)} <small>m/s</small></b></div><div><span>RECORRIDO</span><b>{boatState.distance.toFixed(0)} <small>m</small></b></div></div>

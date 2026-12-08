@@ -1,4 +1,4 @@
-﻿import * as THREE from 'three';
+import * as THREE from 'three';
 import {crearModelo} from '../Fabrica de modelos/modelos/dragon-de-arenisca/modelo.mjs';
 import {createHealthBar} from './combat-visuals.js';
 import {HUNTING_ZONES,terrainHeight} from './island.js';
@@ -30,7 +30,7 @@ function createShockwave(){
   let radius=0;
   return {mesh,
     begin(point){center.copy(point);radius=0;struck.clear();mesh.visible=true;},
-    update(dt,hero,pet,onHit){
+    update(dt,victims,onHit){
       if(!mesh.visible)return;
       const before=radius;
       radius=Math.min(waveRadius,radius+dt*waveSpeed);
@@ -42,7 +42,7 @@ function createShockwave(){
         }
       });
       positions.needsUpdate=true;material.opacity=.9*(1-THREE.MathUtils.smoothstep(radius,12.5,waveRadius));
-      for(const victim of [hero,pet]){
+      for(const victim of victims){
         if(!victim || struck.has(victim))continue;
         const distance=Math.hypot(victim.x-center.x,victim.z-center.z);
         const ground=terrainHeight(victim.x,victim.z)??center.y;
@@ -74,7 +74,7 @@ export function createSandstoneDragons(combat,register,damagePlayer,save,rendere
     model.grupo.rotation.y=(i?1:-1)*Math.PI/4;
     model.grupo.add(bar.sprite);bar.sprite.position.y=4.15;
     const enemy={x,y:model.grupo.position.y,z,maxHp,hp:combat.dragonRespawns[i]?0:maxHp,
-      armor:2,resistance:0,xp:10*WOOD_GOLEM_XP,radius:1.65,centerY:1.55};
+      attackDamage:damage,attackInterval,armor:2,resistance:0,xp:10*WOOD_GOLEM_XP,radius:1.65,centerY:1.55};
     const member={model,bar,wave,rock,heldRock,enemy,unregister:null,engaged:false,shots:0,action:null,
       elapsed:0,wait:0,flight:0,flightDuration:0,launch:new THREE.Vector3(),landing:new THREE.Vector3()};
     enemy.onHit=()=>{
@@ -87,7 +87,7 @@ export function createSandstoneDragons(combat,register,damagePlayer,save,rendere
     };
     return member;
   });
-  function advanceRock(m,dt,hero,pet){
+  function advanceRock(m,dt,victims){
     if(!m.flightDuration)return;
     m.flight=Math.min(m.flightDuration,m.flight+dt);
     const t=m.flight/m.flightDuration;
@@ -96,7 +96,7 @@ export function createSandstoneDragons(combat,register,damagePlayer,save,rendere
     segment.end.y+=4*t*(1-t)*Math.min(2.8,m.flightDuration*1.6);
     m.rock.position.copy(segment.end);m.rock.rotation.x+=5*dt;m.rock.rotation.z+=3*dt;
     let first=null,earliest=Infinity;
-    for(const victim of [hero,pet]){
+    for(const victim of victims){
       if(!victim)continue;
       aim.copy(victim).y+=.8;
       const along=segment.closestPointToPointParameter(aim,true);
@@ -129,7 +129,8 @@ export function createSandstoneDragons(combat,register,damagePlayer,save,rendere
   }
   let time=0;
   return {group,
-    update(visible,active,dt,hero,range,chooseTarget,pet=null){
+    update(visible,active,dt,hero,range,chooseTarget,pet=null,allies=[]){
+      const victims=[hero,pet,...allies];
       group.visible=visible;if(!visible)return;
       if(active)time+=dt;
       for(const [i,m] of members.entries()){
@@ -141,8 +142,8 @@ export function createSandstoneDragons(combat,register,damagePlayer,save,rendere
         if(!model.grupo.visible)continue;
         m.unregister??=register(model.grupo,enemy);m.bar.update(enemy.hp,maxHp);
         if(!active || dt<=0)continue;
-        advanceRock(m,dt,hero,pet);
-        m.wave.update(dt,hero,pet,v=>damagePlayer(damage*1.5,'physical',enemy,v));
+        advanceRock(m,dt,victims);
+        m.wave.update(dt,victims,v=>damagePlayer(damage*1.5,'physical',enemy,v));
         const target=chooseTarget?chooseTarget(enemy,hero):hero;
         const reach=m.engaged?Math.max(detectionRadius,range):detectionRadius;
         const inRange=target && model.grupo.position.distanceTo(target)<=reach;
