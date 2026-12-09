@@ -1,7 +1,24 @@
 import React from 'react';
+import { NECROMANCER_EFFECTS } from './necromancer-effects.js';
+import { necromancerEffectIcons } from './NecromancerEffectIcon.jsx';
 
 export function LotusTooltip({ hover }) {
   if (!hover) return null;
+  if (hover.hp !== undefined) return <div className="lotus-tooltip" role="tooltip" style={{left:hover.x,top:hover.y}}>
+    <strong>{hover.name}</strong>
+    <p>Vida <b>{hover.hp} / {hover.maxHp} HP</b></p>
+    <div className="energy-track"><span style={{width:`${100*hover.hp/hover.maxHp}%`}}/></div>
+    {!!hover.effects?.length && <div className="creature-effects" aria-label="Efectos activos">
+      {hover.effects.map(({id,rank,seconds})=>{
+        const Icon=necromancerEffectIcons[id],skill=NECROMANCER_EFFECTS[id];
+        const time=seconds>=60 ? Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0') : seconds+' s';
+        const label=id==='soulEdge' && !hover.friendly ? 'Marca espectral' : skill.name;
+        return <span key={id} className={id} aria-label={label+' · '+skill.power(rank)}>
+          <Icon size={14} aria-hidden="true"/> {label} <small>{time}</small>
+        </span>;
+      })}
+    </div>}
+  </div>;
   const { lotus, x, y, connected } = hover;
   const giver = lotus.energyRole === 'giver', percent = Math.round(lotus.energy / lotus.capacity * 100);
   const complete = lotus.energy >= lotus.capacity - 1e-8;

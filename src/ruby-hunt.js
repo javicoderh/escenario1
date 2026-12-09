@@ -2,6 +2,7 @@ import { HUNTING_ZONES, terrainHeight } from './island.js';
 
 const meadow = HUNTING_ZONES[0];
 export const SLIME_COUNT = 18;
+export const JADE_SLIME_COUNT = SLIME_COUNT*2;
 export const RESPAWN_SECONDS = 40;
 export const CORPSE_SECONDS = 60;
 export const SLIME_HP = 36;
@@ -17,15 +18,15 @@ export function readInventory(value) {
   return { gp: count(value?.gp), swords: count(value?.swords), apples: count(value?.apples) };
 }
 
-export function readHunt(value, now) {
-  const respawns = Array.from({ length: SLIME_COUNT }, (_, i) => {
+export function readHunt(value, now, {zone=meadow,size=SLIME_COUNT}={}) {
+  const respawns = Array.from({ length: size }, (_, i) => {
     const end = value?.respawns?.[i];
     return Number.isFinite(end) && end > now ? Math.min(end, now + RESPAWN_SECONDS) : 0;
   });
   const drops = [];
   for (const drop of Array.isArray(value?.drops) ? value.drops : []) {
     if (!Number.isFinite(drop?.expires) || drop.expires <= now ||
-      !(Math.hypot(drop.x-meadow.x, drop.z-meadow.z) <= meadow.radius + 1)) continue;
+      !(Math.hypot(drop.x-zone.x, drop.z-zone.z) <= zone.radius + 1)) continue;
     const diedAt = Number.isFinite(drop.diedAt) ? drop.diedAt : drop.expires - 180;
     const expires = diedAt + CORPSE_SECONDS;
     if(expires > now) drops.push({ ...readInventory(drop), x: drop.x, z: drop.z,
@@ -34,13 +35,13 @@ export function readHunt(value, now) {
   return { respawns, drops };
 }
 
-export function createRubySlimes(hunt) {
-  return Array.from({ length: SLIME_COUNT }, (_, index) => {
+export function createRubySlimes(hunt, {zone=meadow,size=SLIME_COUNT,maxHp=SLIME_HP,attackDamage=SLIME_DAMAGE,xp=SLIME_XP}={}) {
+  return Array.from({ length: size }, (_, index) => {
     const phase = index * Math.PI * (3 - Math.sqrt(5));
-    const r = Math.sqrt((index + .5) / SLIME_COUNT) * (meadow.radius - 2);
-    const homeX = meadow.x + Math.sin(phase) * r, homeZ = meadow.z + Math.cos(phase) * r;
+    const r = Math.sqrt((index + .5) / size) * (zone.radius - 2);
+    const homeX = zone.x + Math.sin(phase) * r, homeZ = zone.z + Math.cos(phase) * r;
     return { index, phase, homeX, homeZ, x: homeX, z: homeZ, y: terrainHeight(homeX, homeZ),
-      hp: hunt.respawns[index] ? 0 : SLIME_HP, maxHp: SLIME_HP, attackDamage: SLIME_DAMAGE, attackInterval: SLIME_ATTACK_INTERVAL, armor: 2, resistance: 0, xp: SLIME_XP, radius: .93,
+      zone, hp: hunt.respawns[index] ? 0 : maxHp, maxHp, attackDamage, attackInterval: SLIME_ATTACK_INTERVAL, armor: 2, resistance: 0, xp, radius: .93,
       centerY: .72, heading: phase, alert: false, biteTimer: 1.1, biteWindup: 0, biteRecovery: 0, flash: 0 };
   });
 }
@@ -58,17 +59,19 @@ export function updateSlime(slime, hunt, now, time, dt, player, damagePlayer) {
   if (slime.hp <= 0) {
     if (now < hunt.respawns[slime.index]) return;
     hunt.respawns[slime.index] = 0;
-    Object.assign(slime, { hp: SLIME_HP, x: slime.homeX, z: slime.homeZ, heading: slime.phase,
+    Object.assign(slime, { hp: slime.maxHp, x: slime.homeX, z: slime.homeZ, heading: slime.phase,
       y: terrainHeight(slime.homeX, slime.homeZ), alert: false, flash: 0, biteTimer: 1.1, biteWindup: 0, biteRecovery: 0 });
   }
   slime.flash = Math.max(0, slime.flash - dt);
-  const inMeadow = player && Math.hypot(player.x-meadow.x, player.z-meadow.z) <= meadow.radius;
+  const zone=slime.zone ?? meadow;
+  const inMeadow = player && Math.hypot(player.x-zone.x, player.z-zone.z) <= zone.radius;
   const distance = player ? Math.hypot(player.x-slime.x, player.z-slime.z, player.y-slime.y) : Infinity;
   slime.alert = inMeadow && distance < (slime.alert ? 16 : 4.2);
   let x = slime.homeX + Math.sin(time*.55+slime.phase)*.8;
   let z = slime.homeZ + Math.cos(time*.44+slime.phase)*.8;
-  slime.biteTimer = Math.max(0, slime.biteTimer - dt);
-  slime.biteRecovery = Math.max(0, slime.biteRecovery - dt);
+  const attackDt=dt*(1-(slime.graveCurse?.slow??0));
+  slime.biteTimer = Math.max(0, slime.biteTimer - attackDt);
+  slime.biteRecovery = Math.max(0, slime.biteRecovery - attackDt);
   const windingUp = slime.biteWindup > 0;
   if (slime.alert) {
     // Approach from individual angles so the flock does not collapse into one point.
@@ -79,7 +82,7 @@ export function updateSlime(slime, hunt, now, time, dt, player, damagePlayer) {
       slime.biteWindup = BITE_WINDUP;
     }
   }
-  if (windingUp) slime.biteWindup=Math.max(0,slime.biteWindup-dt);
+  if (windingUp) slime.biteWindup=Math.max(0,slime.biteWindup-attackDt);
   const striking=windingUp && slime.biteWindup===0;
   if (striking) slime.biteRecovery=BITE_RECOVERY;
   const dx = x-slime.x, dz = z-slime.z, remaining = Math.hypot(dx,dz);
@@ -94,7 +97,7 @@ export function updateSlime(slime, hunt, now, time, dt, player, damagePlayer) {
     const aimX=player.x-slime.x, aimZ=player.z-slime.z;
     if (Math.hypot(aimX,aimZ)>.01) slime.heading=Math.atan2(aimX,aimZ);
     if (striking && slime.alert && Math.hypot(aimX,aimZ,player.y-slime.y)<2)
-      damagePlayer(SLIME_DAMAGE,'physical',slime);
+      damagePlayer(slime.attackDamage,'physical',slime);
   }
 }
 

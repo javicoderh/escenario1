@@ -179,26 +179,42 @@ export function createWarriorModels(renderer) {
       const mesh=new THREE.SkinnedMesh(geometry,materials);
       mesh.name='Guerrero esquelético'; mesh.add(bones[0]); mesh.bind(new THREE.Skeleton(bones));
       mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.85,0),1.35);
-      function pose(time,stride,swing,rising) {
-        const step=Math.sin(time*8.3)*stride, cut=Math.sin(Math.PI*swing);
+      // Shoulder pitch, chest turn and wrist roll at preparation, contact and follow-through.
+      const cuts=[
+        [[.68,-.65,-.28],[-.13,-.04,.03],[-1.56,.66,.46]],
+        [[-1.87,-.48,.36],[-.14,0,.03],[.72,.46,-.28]],
+        [[-.22,-1.16,-.74],[-.14,0,-.24],[-.27,1.12,.58]]
+      ];
+      const bladePoint=new THREE.Vector3();
+      function impactPoint() {
+        return rig.Espada.localToWorld(bladePoint.set(0,-.48,0));
+      }
+      function pose(time,stride,swing,rising,guard=0,style=0) {
+        const step=Math.sin(time*8.3)*stride;
+        const keys=cuts[style];
+        const times=[0,.34,.56,.72,1];
+        const segment=swing<.34?0:swing<.56?1:swing<.72?2:3;
+        const blend=THREE.MathUtils.smoothstep(swing,times[segment],times[segment+1]);
+        const component=i=>THREE.MathUtils.lerp(keys[segment-1]?.[i]??0,keys[segment]?.[i]??0,blend);
         rig.Pelvis.position.y=.82+.024*Math.abs(step)-.70*rising;
-        rig.Pelvis.rotation.y=.07*step;
-        rig.Costillas.rotation.set(.09+.20*rising,.17+.83*cut*Math.cos(Math.PI*swing),.025*step);
+        rig.Pelvis.position.y-=.075*guard;
+        rig.Pelvis.rotation.y=.07*step-.22*guard;
+        rig.Costillas.rotation.set(.09+.20*rising+.12*guard,.17+component(1),.025*step);
         rig['Cráneo'].rotation.y=-rig.Costillas.rotation.y*.56;
-        rig.BrazoR.rotation.set(-.23+.6*step-2.52*cut,-.12-.47*cut,-.13-.30*cut);
-        rig.CodoR.rotation.x=-.24-.88*cut;
-        rig.ManoR.rotation.z=-.38+.62*cut;
-        rig.BrazoL.rotation.set(-.43-.40*step-.23*cut,.18,.12);
-        rig.CodoL.rotation.x=-.6+.14*step;
-        rig.Escudo.rotation.x=.98;
+        rig.BrazoR.rotation.set(-.23+.6*step-.49*guard+component(0),-.12,-.13-.12*guard);
+        rig.CodoR.rotation.x=-.24-.44*guard;
+        rig.ManoR.rotation.z=-.38+.32*guard+component(2);
+        rig.BrazoL.rotation.set(-.43-.40*step-.46*guard,.18-.38*guard,.12);
+        rig.CodoL.rotation.x=-.6+.14*step-.25*guard;
+        rig.Escudo.rotation.x=.98+.64*guard;
         for(const [side,sign] of [['L',1],['R',-1]]) {
-          rig['Muslo'+side].rotation.x=sign*.52*step-.13;
-          rig['Rodilla'+side].rotation.x=.16+.45*Math.max(0,-sign*step);
-          rig['Pie'+side].rotation.x=-.1-.22*sign*step;
+          rig['Muslo'+side].rotation.x=sign*.52*step-.13-(.38+sign*.3)*guard;
+          rig['Rodilla'+side].rotation.x=.16+.45*Math.max(0,-sign*step)+.66*guard;
+          rig['Pie'+side].rotation.x=-.1-.22*sign*step-(.28-sign*.3)*guard;
         }
         mesh.scale.setScalar(1-.23*rising);
       }
-      return {mesh,pose,dispose(){mesh.removeFromParent();mesh.skeleton.dispose();}};
+      return {mesh,pose,impactPoint,dispose(){mesh.removeFromParent();mesh.skeleton.dispose();}};
     },
     dispose(){geometry.dispose();materials.forEach(m=>m.dispose());atlas?.dispose();},
   };

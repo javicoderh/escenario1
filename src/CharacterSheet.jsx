@@ -1,16 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronsRight, GitBranch, Leaf, Orbit, PawPrint, Plus, Skull, X } from 'lucide-react';
-import { ATTRIBUTES, ITEMS, LEVEL_GAIN, SKILLS, skillsForClass, slotsForClass, companionRankBonus } from './combat.js';
-import { SWORD_VALUE } from './ruby-hunt.js';
+import { ChevronsRight, Crosshair, GitBranch, Leaf, Orbit, PawPrint, Plus, Shield, Skull, Swords, X } from 'lucide-react';
+import { ATTRIBUTES, LEVEL_GAIN, SKILLS, skillsForClass, slotsForClass, companionRankBonus } from './combat.js';
+import { EquipmentPanel } from './EquipmentPanel.jsx';
+import { necromancerEffectIcons } from './NecromancerEffectIcon.jsx';
 
-const pages = { skills: 'Habilidades', attributes: 'Atributos', bindings: 'Atajos', inventory: 'Equipo y botín' };
+import {PROFICIENCIES, proficiencyStats} from './proficiencies.js';
+
+const pages = { skills: 'Habilidades', attributes: 'Atributos', training:'Destrezas', bindings: 'Atajos', inventory: 'Equipo y botín' };
+const trainingLabels={damage:'daño', speed:'% velocidad de ataque',range:'m de alcance',
+  magicDamage:'potencia de hechizo',armor:'armadura',auraDamage:'% daño de aura',auraDefense:'defensa de aura',fishing:'pesca'};
+const trainingNumber=new Intl.NumberFormat('es-CL',{maximumFractionDigits:2});
 const attributeEffects = {
   str: 'Aumenta la vida máxima y su regeneración.',
   agi: 'Reduce el tiempo entre ataques.',
   int: 'Aumenta el maná y su regeneración. Cada punto suma 1 % al daño mágico base de las habilidades.',
 };
 
-const skillIcons = { raise: Skull, orb: Orbit, heal: Leaf, companion: PawPrint, doubleShot: ChevronsRight };
+const skillIcons = { raise: Skull, orb: Orbit, heal: Leaf, companion: PawPrint, doubleShot: ChevronsRight, dualWield: Swords,
+  evasion:Shield, focus:Crosshair, tripleShot:ChevronsRight, ...necromancerEffectIcons };
 
 function skillEffectAt(skill, rank, intelligence) {
   if (skill === SKILLS.companion) {
@@ -58,7 +65,7 @@ function SkillTree({combat, sceneRef, characterName}) {
               {effectAt(rank || 1)}{rank > 0 && canGrow && <> → {effectAt(rank + 1)}</>}
             </strong></p>
             <div className="skill-purchase">
-              <small>{skill.passive ? 'Pasiva' : skill.cost + ' de maná'}
+              <small>{skill.passive ? 'Pasiva' : skill.cost ? skill.cost + ' de maná' : 'Sin coste de maná'}
                 {skill.cooldown && ' · ' + skill.cooldown + ' s de recarga'}
                 {locked && ' · Requiere nivel ' + skill.minLevel}</small>
               {canGrow ? <button type="button" className="sheet-action" disabled={locked || combat.points < 1}
@@ -85,7 +92,6 @@ export function CharacterSheet({ combat, slots, sceneRef, keys, assign, changeKe
     onPage(null);
     requestAnimationFrame(() => canvas?.focus({preventScroll:true}));
   }
-  const inventory = combat.inventory;
   return <dialog ref={dialog} className="hero-sheet" aria-labelledby="hero-sheet-title"
     onCancel={event => { event.preventDefault(); close(); }}
     onClick={event => { if (event.target === dialog.current) close(); }}>
@@ -130,18 +136,17 @@ export function CharacterSheet({ combat, slots, sceneRef, keys, assign, changeKe
             {Object.entries(slotsForClass(combat.classId)).map(([id, value]) => <option value={id} key={id}>{value.name}</option>)}</select>
         </div>)}
       </div>}
-      {page === 'inventory' && <div className="sheet-body">
-        <div className="loot-grid">{[['Oro',inventory.gp],['Manzanas',inventory.apples],['Espadas gastadas',inventory.swords]].map(([label, count]) =>
-          <div key={label}><small>{label}</small><b>{count}</b></div>)}</div>
-        {inventory.swords > 0 && <button className="sheet-action" disabled={combat.hp <= 0}
-          onClick={() => sceneRef.current?.sellSword()}>Vender espada gastada · {SWORD_VALUE} GP</button>}
-        <label className="equipment-picker">Accesorio equipado
-          <select value={combat.equipment} disabled={combat.engaged > 0 || combat.hp <= 0}
-            onChange={event => sceneRef.current?.equipCombatItem(event.target.value)}>
-            <option value="">Sin accesorio</option>
-            {Object.entries(ITEMS).map(([id, item]) => <option key={id} value={id}>{item.name} · {item.rarity}</option>)}
-          </select></label>
+      {page === 'training' && <div className="sheet-body">
+        <div className="loot-grid">{Object.entries(PROFICIENCIES).map(([id,{name}])=>{
+          const {level,points,required,bonuses}=proficiencyStats(combat.proficiencies,id);
+          return <div key={id}><strong>{name}</strong><p>Nivel {level}</p>
+            <progress aria-label={name} value={points} max={required}/><small> {points} / {required}</small>
+            {level>0 && <small>{Object.entries(bonuses).map(([stat,value])=>
+              `+${trainingNumber.format(value)} ${trainingLabels[stat]}`).join(' · ')}</small>}
+          </div>;
+        })}</div>
       </div>}
+      {page === 'inventory' && <EquipmentPanel combat={combat} sceneRef={sceneRef}/>}
     </div>
   </dialog>;
 }

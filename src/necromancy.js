@@ -2,12 +2,13 @@ import { terrainHeight } from './island.js';
 import { CORPSE_SECONDS } from './ruby-hunt.js';
 
 export const RAISE_RANGE = 8;
+export const MAX_RAISE_RANK = 10;
 
 export function skeletonBonuses(rank) {
-  const level = Math.max(0, Math.min(20, Math.trunc(rank) || 0));
+  const level = Math.max(0, Math.min(MAX_RAISE_RANK, Math.trunc(rank) || 0));
   const upgrades = Math.max(0, level - 1);
   return {
-    capacity: level ? 1 + Math.floor(level / 2) : 0,
+    capacity: level ? 1 + level + Number(level===MAX_RAISE_RANK) : 0,
     damagePercent: 120 + 5 * upgrades,
     speedPercent: 150 + 10 * upgrades,
   };

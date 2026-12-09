@@ -28,6 +28,7 @@ export function createArchery(hit,random=Math.random,classId='archer'){
   const tipOffset=spectral?0:.775;
   const group=new THREE.Group(), nocked=spectral?createDarkSpirit():makeArrow(), flights=[];
   const end=new THREE.Vector3(), forward=new THREE.Vector3(), nose=new THREE.Vector3();
+  const burstOrigin=new THREE.Vector3(), side=new THREE.Vector3();
   const axis=new THREE.Vector3(0,0,1);
   group.add(nocked);nocked.visible=false;
   let draw=null,recoil=0;
@@ -35,6 +36,20 @@ export function createArchery(hit,random=Math.random,classId='archer'){
     target.getWorldPosition(result);result.y+=centerY;return result;
   }
   function cancel(){draw=null;recoil=0;nocked.visible=false;}
+  function launch(nock,shot,extraFlight=0) {
+    aim(shot.target,shot.centerY,end);
+    forward.subVectors(end,nock).normalize();
+    const arrow=flights.find(f=>!f.mesh.visible)??{mesh:nocked.clone(),start:new THREE.Vector3(),end:new THREE.Vector3()};
+    if(!arrow.mesh.parent){group.add(arrow.mesh);flights.push(arrow);}
+    arrow.start.copy(nock).addScaledVector(forward,tipOffset);arrow.end.copy(end);
+    arrow.mesh.position.copy(nock);arrow.mesh.quaternion.setFromUnitVectors(axis,forward);arrow.mesh.visible=true;
+    arrow.mesh.scale.setScalar(1);
+    const damage=shot.damageMin===shot.damageMax ? shot.damageMin : THREE.MathUtils.lerp(shot.damageMin,shot.damageMax,random());
+    const hitResult=rollPhysicalHit(damage,random,true,shot.criticalChances);
+    arrow.critical=hitResult.critical;arrow.damage=hitResult.damage;
+    arrow.target=shot.target;arrow.centerY=shot.centerY;arrow.elapsed=0;
+    arrow.duration=Math.max(.08,arrow.start.distanceTo(end)/19)+extraFlight;
+  }
   return {group,cancel,
     get tension(){return draw?THREE.MathUtils.smoothstep(draw.elapsed/draw.duration,0,.92):0;},
     get recoil(){return recoil/.18;},
@@ -47,7 +62,7 @@ export function createArchery(hit,random=Math.random,classId='archer'){
       recoil=0;
       draw={target,centerY,damageMin:stats.damageMin??stats.damage,damageMax:stats.damageMax??stats.damage,
         duration:Math.min(.46,stats.interval*.52),elapsed:0,
-        doubleShotPercent:stats.doubleShotPercent??0};
+        doubleShotPercent:stats.doubleShotPercent??0,criticalChances:stats.criticalChances};
       return true;
     },
     pose(nock){
@@ -58,21 +73,22 @@ export function createArchery(hit,random=Math.random,classId='archer'){
       nocked.visible=true;
       if(spectral) nocked.scale.setScalar(.18+.82*draw.elapsed/draw.duration);
       if(draw.elapsed<draw.duration)return;
-      const arrow=flights.find(f=>!f.mesh.visible)??{mesh:nocked.clone(),start:new THREE.Vector3(),end:new THREE.Vector3()};
-      if(!arrow.mesh.parent){group.add(arrow.mesh);flights.push(arrow);}
-      arrow.start.copy(nock).addScaledVector(forward,tipOffset);arrow.end.copy(end);
-      arrow.mesh.position.copy(nock);arrow.mesh.quaternion.copy(nocked.quaternion);arrow.mesh.visible=true;
-      if(spectral) arrow.mesh.scale.setScalar(1);
-      const damage=draw.damageMin===draw.damageMax ? draw.damageMin : THREE.MathUtils.lerp(draw.damageMin,draw.damageMax,random());
-      const hitResult=rollPhysicalHit(damage,random);
-      arrow.critical=hitResult.critical;arrow.damage=hitResult.damage;
-      arrow.target=draw.target;arrow.centerY=draw.centerY;arrow.elapsed=0;
-      arrow.duration=Math.max(.08,arrow.start.distanceTo(end)/19);
+      launch(nock,draw);
       // The second arrow draws on the same attack timer and cannot start another pair.
       if(draw.doubleShotPercent>0 && random()*100<draw.doubleShotPercent){
         draw={...draw,duration:Math.min(.19,draw.duration*.55),elapsed:0,doubleShotPercent:0};
       }else draw=null;
       nocked.visible=false;recoil=.18;
+    },
+    tripleShot(nock,target,stats,centerY=0){
+      aim(target,centerY,end);
+      side.set(end.z-nock.z,0,nock.x-end.x).normalize();
+      const shot={target,centerY,damageMin:stats.damageMin??stats.damage,damageMax:stats.damageMax??stats.damage,
+        criticalChances:stats.criticalChances};
+      for(let i=0;i<3;i++){
+        burstOrigin.copy(nock).addScaledVector(side,(i-1)*.22);
+        launch(burstOrigin,shot,i*.045);
+      }
     },
     advance(dt){
       for(const arrow of flights){
@@ -92,7 +108,7 @@ export function createArchery(hit,random=Math.random,classId='archer'){
         }
         if(u===1){
           arrow.mesh.visible=false;
-          if(arrow.target)hit(arrow.target,arrow.damage,spectral?'magic':'physical',arrow.critical);
+          if(arrow.target)hit(arrow.target,arrow.damage,'physical',arrow.critical);
           arrow.target=null;
         }
       }

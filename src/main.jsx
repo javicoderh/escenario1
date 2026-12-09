@@ -44,6 +44,10 @@ function App({character,storage,onExit}){
   const [storageStatus,setStorageStatus]=useState('');
   const [mapOpen,setMapOpen]=useState(false),[mapInitialId,setMapInitialId]=useState(null);
   const [characterSheet,setCharacterSheet]=useState(null);
+  function changeCharacterSheet(sheet) {
+    setCharacterSheet(sheet);
+    if(!sheet) viewerRef.current?.querySelector('canvas')?.focus();
+  }
   const [exploration,setExploration]=useState(()=>readWorldProgress(storage)),[worldContent,setWorldContent]=useState(()=>buildWorldContent(layout));
   const [worldStorageError,setWorldStorageError]=useState(false),[rewards,setRewards]=useState([]);
   const onWorldProgress=useCallback((progress,saved)=>{setExploration(progress);setWorldStorageError(!saved);},[]);
@@ -142,7 +146,7 @@ function App({character,storage,onExit}){
       {!editing&&!navigating&&<div className="interaction"><span className="mouse-icon"/> ARRASTRA PARA EXPLORAR <i/> SCROLL PARA ACERCAR</div>}
       </div>
       {navigating && <CombatBar classId={character.classId} storage={storage} characterName={character.name} className={className} combat={boatState.combat} orb={boatState.orb} onFoot={boatState.character?.active}
-        sheet={characterSheet} onSheetChange={setCharacterSheet} sceneRef={sceneRef}
+        sheet={characterSheet} onSheetChange={changeCharacterSheet} sceneRef={sceneRef}
         disabled={!playing||info||mapOpen||!!boatState.transition} blocked={gameMenuOpen||info||mapOpen||!!boatState.transition}/>}
     </div>
     {editing?<WorldEditor {...{layout,setLayout,selection,setSelection,flightSpeed,setFlightSpeed,sceneRef,cameraPosition,storageStatus}}/>:navigating?<SailingPanel character={character} {...{boatState,boatSpeed,setBoatSpeed,sceneRef,skyMode,setSkyMode,exploration,worldContent}} onOpenMap={openMap} onSave={save} status={sailingStatus}/>:

@@ -13,15 +13,12 @@ export function createSkeletonCompany(state, renderer, strike) {
   let models, clock=0;
 
   const spacing=1.15;
-  function clear(x,z,except) {
-    return groundHeight(x,z)!==null && [...units.values()].every(unit=>unit===except ||
-      Math.hypot(x-unit.position.x,z-unit.position.z)>=spacing);
-  }
   function place(unit,location) {
     for(let i=0;;i++) {
       const angle=i*2.399963, radius=spacing*Math.sqrt(i);
       const x=location.x+Math.cos(angle)*radius,z=location.z+Math.sin(angle)*radius;
-      if(clear(x,z,unit)){unit.position.set(x,groundHeight(x,z),z);return;}
+      const height=groundHeight(x,z);
+      if(height!==null){unit.position.set(x,height,z);return;}
     }
   }
   function deploy(record, location) {
@@ -31,7 +28,7 @@ export function createSkeletonCompany(state, renderer, strike) {
     view.mesh.add(bar.sprite);
     group.add(view.mesh);
     const unit={record,view,bar,position:view.mesh.position,cycle:0,swung:false,
-      target:null,rise:1,movePhase:units.size*.71};
+      target:null,rise:1,movePhase:units.size*.71,guard:0,style:0,nextStyle:0};
     place(unit,location);
     units.set(record,unit); byPosition.set(unit.position,unit);
     return unit;
@@ -62,8 +59,9 @@ export function createSkeletonCompany(state, renderer, strike) {
       const cos=Math.cos(angle),sin=Math.sin(angle);
       const x=unit.position.x+(dx*cos-dz*sin)*fraction;
       const z=unit.position.z+(dz*cos+dx*sin)*fraction;
-      if(!clear(x,z,unit)) continue;
-      unit.position.set(x,groundHeight(x,z),z);
+      const height=groundHeight(x,z);
+      if(height===null) continue;
+      unit.position.set(x,height,z);
       return true;
     }
     return false;
@@ -72,7 +70,7 @@ export function createSkeletonCompany(state, renderer, strike) {
     const {record,view,bar}=unit;
     const stats=skeletonStats(record,rank,attributes);
     const target=chooseEnemy(unit,targets,selected,leader);
-    const range=(targets.get(target)?.radius ?? 0)+.83;
+    const range=(targets.get(target)?.radius ?? 0)+.72;
     if(target) target.getWorldPosition(destination);
     else {
       const angle=index*2.4+.7, radius=1.6+.46*Math.sqrt(index);
@@ -83,20 +81,29 @@ export function createSkeletonCompany(state, renderer, strike) {
     const inRange=target && !walking && unit.position.distanceTo(destination)<=range+.3;
     if(target!==unit.target || !inRange) {unit.cycle=0;unit.swung=false;}
     unit.target=target;
+    unit.guard=THREE.MathUtils.damp(unit.guard,target?1:0,12,dt);
     unit.rise=Math.max(0,unit.rise-dt*2.5);
     if(inRange && unit.rise===0) {
+      if(!unit.swung) unit.style=unit.nextStyle;
       unit.cycle+=dt/stats.interval;
       if(!unit.swung && unit.cycle>=.56) {
         unit.swung=true;
-        strike(target,stats.damage,'physical');
+        view.pose(clock+unit.movePhase,0,.56,0,unit.guard,unit.style);
+        strike(target,stats.damage,'physical',null,view.impactPoint());
+        unit.nextStyle=(unit.style+1)%3;
       }
       if(unit.cycle>=1){unit.cycle%=1;unit.swung=false;}
     }
-    view.pose(clock+unit.movePhase,walking?1:0,unit.cycle,unit.rise);
+    view.pose(clock+unit.movePhase,walking?1:0,unit.cycle,unit.rise,unit.guard,unit.style);
     bar.update(record.hp,stats.maxHp);
   }
   return {
     group,
+    get hoverTargets() {
+      return group.visible ? Array.from(units.values(), ({view,record}) => [
+        view.mesh, {hp:record.hp, maxHp:skeletonStats(record,1).maxHp}
+      ]) : [];
+    },
     // Only deployed, living units can intercept attacks or be chosen as victims.
     get positions(){return group.visible ? Array.from(units.values(),u=>u.position) : [];},
     chooseVictim(enemy,other) {

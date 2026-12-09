@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createCombat,combatStats} from '../src/combat.js';
-import {createShadowWolves,createWoodGolems} from '../src/shadow-wolves.js';
+import {createShadowWolves,createWoodGolems,createObsidianGolems,EARTH_DRAGON_HP,EARTH_DRAGON_DAMAGE,WOOD_GOLEM_ATTACK_INTERVAL} from '../src/shadow-wolves.js';
 import {HUNTING_ZONES} from '../src/island.js';
 
 test('five wolves attack at bow range and return to their spawn after thirty seconds',()=>{
@@ -22,7 +22,7 @@ test('five wolves attack at bow range and return to their spawn after thirty sec
     step({x:wolf.x+range+.1,y:wolf.y,z:wolf.z},80);
     assert.equal(hits.length,0);
     step({x:wolf.x+range-.1,y:wolf.y,z:wolf.z},50);
-    assert.ok(hits.some(([damage,type,source])=>Math.abs(damage-3.6)<1e-9 && type==='magic' && source===wolf));
+    assert.ok(hits.some(([damage,type,source])=>Math.abs(damage-3.6)<1e-9 && type==='physical' && source===wolf));
     wolf.hp=0;wolf.onHit();
     assert.equal(targets.size,4);
     now=129.99;step(null,1);assert.equal(targets.size,4);
@@ -47,4 +47,32 @@ test('five wooden golems in the third hunting area deal 23.4 base damage at bow 
     for(let i=0;i<50;i++)encounter.update(true,true,.05,player,range);
     assert.ok(hits.some(([damage,type,source])=>Math.abs(damage-23.4)<1e-9 && type==='magic' && source===golem));
   }finally{encounter.dispose();}
+});
+
+test('the sixth hunting area has ten obsidian golems with scaled dragon stats',()=>{
+  const combat=createCombat(),targets=new Map(),hits=[];
+  const encounter=createObsidianGolems(combat,(model,target)=>{
+    targets.set(target,model);return ()=>targets.delete(target);
+  },(...hit)=>hits.push(hit),()=>{});
+  const range=combatStats(combat).range;
+  try {
+    encounter.update(true,true,.05,null,range);
+    assert.equal(targets.size,10);
+    const zone=HUNTING_ZONES[5];
+    for(const [golem,model] of targets) {
+      assert.equal(model.name,'Gólem de obsidiana');
+      assert.equal(golem.hp,10*EARTH_DRAGON_HP);
+      assert.equal(golem.attackDamage,3*EARTH_DRAGON_DAMAGE);
+      assert.equal(golem.attackInterval,WOOD_GOLEM_ATTACK_INTERVAL/2);
+      assert.equal(golem.xp,2400);
+      assert.ok(Math.hypot(golem.x-zone.x,golem.z-zone.z)<zone.radius);
+    }
+    const [golem]=targets.keys();
+    const player={x:golem.x+range-.05,y:golem.y,z:golem.z};
+    for(let i=0;i<50;i++)encounter.update(true,true,.05,player,range);
+    assert.ok(hits.some(([damage,type,source])=>damage===3*EARTH_DRAGON_DAMAGE && type==='magic' && source===golem));
+    golem.hp=0;golem.onHit();
+    assert.ok(combat.obsidianRespawns[0]>0);
+    assert.equal(combat.golemRespawns[0],0);
+  } finally {encounter.dispose();}
 });

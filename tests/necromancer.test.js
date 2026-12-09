@@ -33,7 +33,7 @@ test('the necromancer keeps both elbows low at 50 degrees and her braid down her
   } finally {caster.dispose();disposeMeshes(caster.group);}
 });
 
-test('the necromancer casts from her moving wand and deals magic damage only on impact', () => {
+test('the necromancer casts from her moving wand and deals physical damage only on impact', () => {
   const caster=createCharacter(null,'necromancer');
   const hits=[];
   const attack=createArchery((...hit)=>hits.push(hit),()=>.9,'necromancer');
@@ -64,7 +64,7 @@ test('the necromancer casts from her moving wand and deals magic damage only on 
     assert.deepEqual(hits,[]);
     attack.advance(2);
     attack.advance(2);
-    assert.deepEqual(hits,[[target,21,'magic',null]]);
+    assert.deepEqual(hits,[[target,21,'physical',null]]);
   } finally {
     attack.dispose();
     caster.dispose();

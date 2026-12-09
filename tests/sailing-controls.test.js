@@ -4,6 +4,34 @@ import * as THREE from 'three';
 import { createSailingControls } from '../src/sailing-controls.js';
 import { RUN_SPEED, SPRINT_SPEED } from '../src/character-motion.js';
 
+test('the HUD shares movement keys and seated meditation allows sailing and camera drag',()=>{
+  const previousDocument=globalThis.document,previousWindow=globalThis.window;
+  globalThis.document=new EventTarget();globalThis.window=new EventTarget();
+  const canvas=new EventTarget(), scope=new EventTarget(), button={};
+  scope.contains=node=>node===canvas || node===button;
+  canvas.focus=()=>{document.activeElement=canvas;};
+  canvas.setPointerCapture=()=>{};
+  const camera=new THREE.PerspectiveCamera();
+  const controls=createSailingControls(camera,canvas,{x:0,z:0},()=>{},undefined,undefined,undefined,scope);
+  const dispatch=(element,type,data)=>element.dispatchEvent(Object.assign(new Event(type),data));
+  const advance=()=>controls.update(1/60,5,true,[],1/60,null,true);
+  try{
+    controls.setEnabled(true);
+    advance();
+    document.activeElement=button;
+    const start=controls.state.position.clone();
+    dispatch(document,'keydown',{code:'KeyW'});
+    for(let i=0;i<60;i++)advance();
+    assert.ok(controls.state.position.distanceTo(start)>1);
+    controls.stop();
+    const before=camera.position.clone().sub(controls.state.position);
+    dispatch(canvas,'pointerdown',{button:0,pointerId:1,clientX:0,clientY:0});
+    dispatch(canvas,'pointermove',{pointerId:1,clientX:100,clientY:0});
+    for(let i=0;i<30;i++)advance();
+    assert.ok(camera.position.clone().sub(controls.state.position).distanceTo(before)>1);
+  }finally{controls.dispose();globalThis.document=previousDocument;globalThis.window=previousWindow;}
+});
+
 test('manual flight lean and target-relative roll use current keyboard or helm input',()=>{
   const previousDocument=globalThis.document,previousWindow=globalThis.window;
   globalThis.document=new EventTarget();globalThis.window=new EventTarget();
@@ -14,6 +42,13 @@ test('manual flight lean and target-relative roll use current keyboard or helm i
   const advance=n=>{for(let i=0;i<n;i++)controls.update(1/60,5,true);};
   try{
     controls.setEnabled(true);controls.toggleCharacter();
+    key('KeyW',true);advance(120);
+    const normalSpeed=controls.state.velocity.length();
+    key('ShiftLeft',true);advance(120);
+    assert.ok(Math.abs(controls.state.velocity.length()/normalSpeed-3)<.001);
+    key('ShiftLeft',false);advance(120);
+    assert.ok(Math.abs(controls.state.velocity.length()/normalSpeed-1)<.001);
+    key('KeyW',false);
     key('ShiftRight',true);assert.equal(controls.fastFlight,false);
     key('KeyD',true);assert.equal(controls.fastFlight,true);
     key('Space',true);assert.equal(controls.character.roll,null);

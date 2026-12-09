@@ -1,9 +1,12 @@
 import * as THREE from 'three';
-import { terrainHeight } from './island.js';
+import { HUNTING_ZONES, terrainHeight } from './island.js';
 import { createRubyModels } from './ruby-slime-model.js';
-import { createRubySlimes, defeatSlime, corpseDistance, lootCorpse, updateSlime } from './ruby-hunt.js';
+import { createRubySlimes, defeatSlime, corpseDistance, lootCorpse, updateSlime, JADE_SLIME_COUNT } from './ruby-hunt.js';
+import { EARTH_DRAGON_HP, EARTH_DRAGON_DAMAGE, EARTH_DRAGON_XP } from './shadow-wolves.js';
 
 import { createHealthBar } from './combat-visuals.js';
+
+export const JADE_SLIMES={zone:HUNTING_ZONES[4],size:JADE_SLIME_COUNT,maxHp:EARTH_DRAGON_HP,attackDamage:EARTH_DRAGON_DAMAGE,xp:EARTH_DRAGON_XP};
 
 export function createRubyEncounter(combat, register, damagePlayer, onCollect) {
   const texture=new THREE.TextureLoader().load(new URL('../Slime rubí alado_ hoja técnica.png',import.meta.url).href);
@@ -12,35 +15,37 @@ export function createRubyEncounter(combat, register, damagePlayer, onCollect) {
   const group=new THREE.Group();
   group.visible=false;
   let time=0;
-  const flock=createRubySlimes(combat.hunt).map(slime=>{
+  const hunts=[{hunt:combat.hunt},{hunt:combat.jadeHunt,options:JADE_SLIMES,variant:'jade'}];
+  const flock=hunts.flatMap(({hunt,options,variant})=>createRubySlimes(hunt,options).map(slime=>{
+    slime.variant=variant;
     const view=models.create(slime);
     const bar=createHealthBar();
     bar.sprite.position.y=1.93;
     view.group.add(bar.sprite);
-    const member={slime,view,bar,unregister:null};
+    const member={slime,view,bar,hunt,unregister:null};
     group.add(view.group);
     slime.onHit=()=>{
       slime.alert=true;
       slime.flash=.22;
       if(slime.hp>0)return;
-      defeatSlime(slime,combat.hunt,Date.now()/1000);
+      defeatSlime(slime,hunt,Date.now()/1000);
       member.unregister?.();
       member.unregister=null;
       view.group.visible=false;
     };
     return member;
-  });
+  }));
   const remains=new Map(), pickables=new Map();
   let nearest=null;
   function updateRemains(player,now){
     nearest=null;
     let distance=2.6;
-    for(let i=combat.hunt.drops.length-1;i>=0;i--){
-      const drop=combat.hunt.drops[i];
-      if(now>=drop.expires){combat.hunt.drops.splice(i,1);continue;}
+    for(const {hunt,variant} of hunts) for(let i=hunt.drops.length-1;i>=0;i--){
+      const drop=hunt.drops[i];
+      if(now>=drop.expires){hunt.drops.splice(i,1);continue;}
       if(!remains.has(drop)){
-        const view=models.createCorpse(drop,terrainHeight(drop.x,drop.z));
-        remains.set(drop,{view,goneAt:null});pickables.set(view.group,drop);group.add(view.group);
+        const view=models.createCorpse(drop,terrainHeight(drop.x,drop.z),variant);
+        remains.set(drop,{view,hunt,goneAt:null});pickables.set(view.group,drop);group.add(view.group);
       }
       const d=corpseDistance(drop,player);
       if(d<=distance){nearest=drop;distance=d;}
@@ -55,12 +60,12 @@ export function createRubyEncounter(combat, register, damagePlayer, onCollect) {
     }
   }
   function loot(drop,player){
-    if(!drop)return false;
-    const now=Date.now()/1000;
-    const contents=lootCorpse(combat.hunt,combat.inventory,drop,player,now);
-    if(!contents)return false;
     const body=remains.get(drop);
-    if(body){body.goneAt=now;pickables.delete(body.view.group);}
+    if(!body)return false;
+    const now=Date.now()/1000;
+    const contents=lootCorpse(body.hunt,combat.inventory,drop,player,now);
+    if(!contents)return false;
+    body.goneAt=now;pickables.delete(body.view.group);
     if(nearest===drop)nearest=null;
     onCollect(contents);
     return true;
@@ -70,10 +75,10 @@ export function createRubyEncounter(combat, register, damagePlayer, onCollect) {
     if(active)time+=dt;
     const now=Date.now()/1000;
     for(const member of flock){
-      const {slime,view}=member;
+      const {slime,view,hunt}=member;
       if(visible&&active){
         const victim=chooseTarget?chooseTarget(slime,player):player;
-        updateSlime(slime,combat.hunt,now,time,dt,victim,(amount,type,source)=>damagePlayer(amount,type,source,victim));
+        updateSlime(slime,hunt,now,time,dt,victim,(amount,type,source)=>damagePlayer(amount,type,source,victim));
       }
       const alive=visible&&slime.hp>0;
       if(alive&&!member.unregister)member.unregister=register(view.group,slime);

@@ -178,6 +178,9 @@
 .skill-tree { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); grid-template-rows: auto minmax(7.4rem,auto); gap: 12px 6px; align-items: start; }
 .skill-icon { --ink: #cbb6ef; grid-row: 1; justify-self: center; display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 1px solid #68839b; border-radius: 50%; color: var(--ink); background: #162839; cursor: pointer; }
 .skill-tree:has(.skill-icon.raise) { grid-template-columns: repeat(5, minmax(0,1fr)); }
+.skill-tree:has(.skill-icon.tripleShot) { grid-template-rows:auto auto minmax(7.4rem,auto); }
+.skill-tree:has(.skill-icon.tripleShot) > .skill-icon:nth-of-type(n+5) { grid-row:2; }
+.skill-tree:has(.skill-icon.tripleShot) > .skill-detail { grid-row:3; }
 .skill-icon.raise { --ink: #a4dfb7; width: min(50px,100%); }
 .skill-icon.heal { --ink: #a9d9b0; }
 .skill-icon.companion { --ink: #8dd6cf; }
@@ -202,6 +205,14 @@
 .loot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
 .loot-grid div { display: grid; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 4px; }
 .loot-grid b { font-size: 19px; }
+.loot-grid progress { width: 100%; height: 7px; accent-color: var(--gold); }
+.equipment-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.equipment-columns h3 { margin:0 0 8px; color:var(--gold); font-size:13px; }
+.equipment-columns p,.equipment-columns + p { font-size:11px; color:var(--muted); }
+.equipment-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(58px,1fr)); gap:5px; margin-bottom:9px; }
+.equipment-grid > * { min-width:0; min-height:54px; display:grid; place-content:center; justify-items:center; gap:3px; padding:4px; text-align:center; border:1px solid var(--line); border-radius:4px; background:#141d18; }
+.equipment-grid small { font-size:9px; overflow-wrap:anywhere; }
+.equipment-grid button[aria-pressed=true],.equipment-grid button[data-equipped=true] { border-color:var(--gold); color:var(--gold); }
 .equipment-picker { display: grid; gap: 6px; margin-top: 12px; font-size: 12px; }
 
 @container (max-width: 740px) {
@@ -229,3 +240,26 @@
   .slot-label { font-size: 9px; }
   .hero-allocate { padding: 3px; }
 }
+.spirit-focus {
+  position:absolute; z-index:7; transform:translate(-50%,-100%);
+  width:min(182px,48%); padding:9px 12px 6px; border:1px solid #d3d6ad70;
+  border-radius:7px; background:#17221cf5; color:#e5ebd7; text-align:center;
+  box-shadow:0 4px 18px #070d09a0; font-size:10px; line-height:1.4;
+}
+.spirit-focus[data-miss=true] { border-color:#ed857d; color:#ffaaa0; box-shadow:0 0 14px #e34a4a55; animation:spirit-miss .26s ease-out; }
+@keyframes spirit-miss {
+  25% { transform:translate(calc(-50% - 5px),-100%); }
+  60% { transform:translate(calc(-50% + 4px),-100%); }
+}
+@media (prefers-reduced-motion:reduce) { .spirit-focus[data-miss=true] { animation:none; } }
+.spirit-track { position:relative; display:block; height:6px; margin:4px 0 7px; border-radius:9px; background:#506352; }
+.spirit-track i,.spirit-track b { position:absolute; top:50%; transform:translate(-50%,-50%); border-radius:50%; }
+.spirit-track i { left:50%; width:17%; aspect-ratio:1; border:1px solid #c5d49c; background:#b8db7f28; }
+.spirit-track i::after { content:''; position:absolute; inset:30%; border-radius:50%; border:1px solid #e7dd9d; }
+.spirit-track b { width:8px; height:8px; background:#f6ffe4; box-shadow:0 0 7px #daffa6; pointer-events:none; }
+.spirit-focus[data-miss=true] .spirit-track b { background:#ffc0b5; box-shadow:0 0 7px #ff7e77; }
+.creature-effects { display:grid; gap:4px; margin-top:8px; }
+.creature-effects > span { display:flex; align-items:center; gap:5px; font-size:10px; color:#aaf1c9; }
+.lotus-tooltip .creature-effects small { margin:0 0 0 auto; font-variant-numeric:tabular-nums; }
+.creature-effects > .graveCurse { color:#fca2cf; }
+.creature-effects > .soulEdge { color:#c5bdff; }

@@ -3,17 +3,19 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {articulacion, placa, volumen} from '../../lib/construccion.mjs';
 import {disposeMeshes} from '../../../src/world-guides.js';
 
-export function crearModelo(){
+export function crearModelo({obsidiana=false}={}){
   const grupo=new THREE.Group();
-  grupo.name='Gólem de madera';
+  grupo.name=obsidiana?'Gólem de obsidiana':'Gólem de madera';
   const torso=articulacion(grupo,'torso',0,2.10,0);
   const cabeza=articulacion(torso,'cabeza',0,.86,-.13);
   const hocico=articulacion(torso,'núcleo',0,.32,-.60);
-  const bark=[0x492d20,0x68432d,0x805536].map(color=>new THREE.MeshStandardMaterial({color,roughness:.95}));
-  const sap=new THREE.MeshStandardMaterial({color:0xb97d4a,roughness:.89});
-  const moss=new THREE.MeshStandardMaterial({color:0x606622,roughness:1});
-  const amber=new THREE.MeshStandardMaterial({color:0xffca60,emissive:0xff8b24,emissiveIntensity:1.7});
-  const grain=new THREE.MeshStandardMaterial({color:0x875432,roughness:.9});
+  const bark=(obsidiana?[0x14141a,0x22222b,0x303039]:[0x492d20,0x68432d,0x805536])
+    .map(color=>new THREE.MeshStandardMaterial({color,roughness:.95}));
+  const sap=new THREE.MeshStandardMaterial({color:obsidiana?0x42424b:0xb97d4a,roughness:.89});
+  const moss=new THREE.MeshStandardMaterial({color:obsidiana?0x292732:0x606622,roughness:1});
+  const amber=new THREE.MeshStandardMaterial({color:obsidiana?0xd7a8ff:0xffca60,
+    emissive:obsidiana?0x9e52ed:0xff8b24,emissiveIntensity:1.7});
+  const grain=new THREE.MeshStandardMaterial({color:obsidiana?0x393542:0x875432,roughness:.9});
   function mesh(parent,geometry,material,x=0,y=0,z=0){
     const part=new THREE.Mesh(geometry,material);
     part.position.set(x,y,z);parent.add(part);return part;

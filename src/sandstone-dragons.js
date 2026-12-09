@@ -2,10 +2,14 @@ import * as THREE from 'three';
 import {crearModelo} from '../Fabrica de modelos/modelos/dragon-de-arenisca/modelo.mjs';
 import {createHealthBar} from './combat-visuals.js';
 import {HUNTING_ZONES,terrainHeight} from './island.js';
-import {WOOD_GOLEM_HP,WOOD_GOLEM_DAMAGE,WOOD_GOLEM_XP,WOOD_GOLEM_ATTACK_INTERVAL} from './shadow-wolves.js';
+import {EARTH_DRAGON_HP,EARTH_DRAGON_DAMAGE,EARTH_DRAGON_XP,OBSIDIAN_GOLEM_HP,OBSIDIAN_GOLEM_DAMAGE,WOOD_GOLEM_ATTACK_INTERVAL} from './shadow-wolves.js';
 
-const zone=HUNTING_ZONES[3], maxHp=15*WOOD_GOLEM_HP, damage=4*WOOD_GOLEM_DAMAGE;
+export {EARTH_DRAGON_HP,EARTH_DRAGON_DAMAGE};
 const attackInterval=WOOD_GOLEM_ATTACK_INTERVAL/2;
+const sandstone={zone:HUNTING_ZONES[3],maxHp:EARTH_DRAGON_HP,damage:EARTH_DRAGON_DAMAGE,key:'dragonRespawns',attackRate:1};
+export const LUNAR_DRAGON_COUNT=7;
+const lunar={zone:HUNTING_ZONES[6],maxHp:5*OBSIDIAN_GOLEM_HP,damage:1.5*OBSIDIAN_GOLEM_DAMAGE,
+  key:'lunarDragonRespawns',attackRate:2};
 const detectionRadius=12.5, waveRadius=15, waveSpeed=10;
 const rockWindup=.45, stompWindup=.575, recovery=.275;
 
@@ -57,15 +61,26 @@ function createShockwave(){
 }
 
 export function createSandstoneDragons(combat,register,damagePlayer,save,renderer=null,now=()=>Date.now()/1000){
+  return createDragonEncounter(sandstone,combat,register,damagePlayer,save,renderer,now);
+}
+
+export function createLunarDragons(combat,register,damagePlayer,save,renderer=null,now=()=>Date.now()/1000){
+  return createDragonEncounter(lunar,combat,register,damagePlayer,save,renderer,now);
+}
+
+function createDragonEncounter(species,combat,register,damagePlayer,save,renderer,now){
+  const {zone,maxHp,damage,key,attackRate}=species;
+  const respawns=combat[key], isLunar=species===lunar;
   const group=new THREE.Group();group.visible=false;
   const texture=renderer?new THREE.TextureLoader().load(new URL('../Fabrica de modelos/modelos/dragon-de-arenisca/referencia.png',import.meta.url).href):null;
   if(texture){texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());}
   const stoneGeometry=new THREE.DodecahedronGeometry(.32);
-  const stoneMaterial=new THREE.MeshStandardMaterial({color:0xc58b59,roughness:1,flatShading:true});
+  const stoneMaterial=new THREE.MeshStandardMaterial({color:isLunar?0x6386a3:0xc58b59,roughness:1,flatShading:true});
   const aim=new THREE.Vector3(),nearest=new THREE.Vector3(),segment=new THREE.Line3();
-  const members=[-13,13].map((offset,i)=>{
-    const x=zone.x+offset*Math.SQRT1_2,z=zone.z-offset*Math.SQRT1_2;
-    const model=crearModelo({textura:texture}),bar=createHealthBar(),wave=createShockwave();
+  const members=Array.from({length:isLunar?LUNAR_DRAGON_COUNT:2},(_,i)=>{
+    const angle=isLunar ? i*2*Math.PI/LUNAR_DRAGON_COUNT : (i?1:5)*Math.PI/4;
+    const x=zone.x+13*Math.sin(angle),z=zone.z-13*Math.cos(angle);
+    const model=crearModelo({textura:texture,lunar:isLunar}),bar=createHealthBar(),wave=createShockwave();
     const rock=new THREE.Mesh(stoneGeometry,stoneMaterial);rock.name='Roca de arenisca';rock.visible=false;
     rock.scale.set(1.27,.88,1);
     const heldRock=rock.clone();heldRock.name='Roca en preparación';model.hocico.add(heldRock);
@@ -73,13 +88,13 @@ export function createSandstoneDragons(combat,register,damagePlayer,save,rendere
     model.grupo.position.set(x,terrainHeight(x,z),z);
     model.grupo.rotation.y=(i?1:-1)*Math.PI/4;
     model.grupo.add(bar.sprite);bar.sprite.position.y=4.15;
-    const enemy={x,y:model.grupo.position.y,z,maxHp,hp:combat.dragonRespawns[i]?0:maxHp,
-      attackDamage:damage,attackInterval,armor:2,resistance:0,xp:10*WOOD_GOLEM_XP,radius:1.65,centerY:1.55};
+    const enemy={x,y:model.grupo.position.y,z,maxHp,hp:respawns[i]?0:maxHp,
+      attackDamage:damage,attackInterval:attackInterval/attackRate,armor:2,resistance:0,xp:(isLunar?5:1)*EARTH_DRAGON_XP,radius:1.65,centerY:1.55};
     const member={model,bar,wave,rock,heldRock,enemy,unregister:null,engaged:false,shots:0,action:null,
       elapsed:0,wait:0,flight:0,flightDuration:0,launch:new THREE.Vector3(),landing:new THREE.Vector3()};
     enemy.onHit=()=>{
       if(enemy.hp>0){member.engaged=true;return;}
-      combat.dragonRespawns[i]=now()+30;
+      respawns[i]=now()+30;
       member.unregister?.();member.unregister=null;member.engaged=false;
       model.grupo.visible=wave.mesh.visible=rock.visible=heldRock.visible=false;
       member.flightDuration=0;member.shots=0;member.action=null;member.wait=.6;
@@ -135,21 +150,22 @@ export function createSandstoneDragons(combat,register,damagePlayer,save,rendere
       if(active)time+=dt;
       for(const [i,m] of members.entries()){
         const {enemy,model}=m;
-        if(active && enemy.hp<=0 && now()>=combat.dragonRespawns[i]){
-          enemy.hp=maxHp;combat.dragonRespawns[i]=0;
+        if(active && enemy.hp<=0 && now()>=respawns[i]){
+          enemy.hp=maxHp;respawns[i]=0;
         }
         model.grupo.visible=enemy.hp>0;
         if(!model.grupo.visible)continue;
         m.unregister??=register(model.grupo,enemy);m.bar.update(enemy.hp,maxHp);
         if(!active || dt<=0)continue;
-        advanceRock(m,dt,victims);
-        m.wave.update(dt,victims,v=>damagePlayer(damage*1.5,'physical',enemy,v));
+        advanceRock(m,dt*attackRate,victims);
+        m.wave.update(dt,victims,v=>damagePlayer(damage*1.5,'magic',enemy,v));
         const target=chooseTarget?chooseTarget(enemy,hero):hero;
         const reach=m.engaged?Math.max(detectionRadius,range):detectionRadius;
         const inRange=target && model.grupo.position.distanceTo(target)<=reach;
         if(!inRange)m.engaged=false;
-        m.wait=Math.max(0,m.wait-dt);
-        if(m.action){animateAttack(m,dt,inRange?target:null);continue;}
+        const attackDt=dt*attackRate*(1-(enemy.graveCurse?.slow??0));
+        m.wait=Math.max(0,m.wait-attackDt);
+        if(m.action){animateAttack(m,attackDt,inRange?target:null);continue;}
         model.posar('reposo',(time*.34+i*.37)%1);
         const readyToCast=m.shots>=3 || m.flightDuration-m.flight<=rockWindup;
         if(inRange && m.wait<1e-8 && readyToCast){

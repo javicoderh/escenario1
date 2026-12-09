@@ -4,6 +4,8 @@ import {consumeApple, createCombat, combatStats} from '../src/combat.js';
 import {HUNTING_ZONES} from '../src/island.js';
 import {SLIME_HP,BITE_WINDUP,createRubySlimes,defeatSlime,updateSlime,lootCorpse,readHunt,readInventory} from '../src/ruby-hunt.js';
 import {createRubyModels} from '../src/ruby-slime-model.js';
+import {EARTH_DRAGON_HP, EARTH_DRAGON_DAMAGE} from '../src/sandstone-dragons.js';
+import {JADE_SLIMES} from '../src/ruby-encounter.js';
 
 test('a bite faces its victim, reaches full lunge on contact and only damages targets still in reach',()=>{
   const models=createRubyModels(null);
@@ -78,4 +80,24 @@ test('an apple restores 15% of current maximum HP, caps healing and cannot be wa
   assert.ok(consumeApple(state));assert.equal(state.hp,max);
   assert.equal(consumeApple(state),false);state.hp=0;
   assert.equal(consumeApple(state),false);assert.equal(state.inventory.apples,1);
+});
+test('the fifth hunting ground has 36 slimes with earth dragon HP and bite damage',()=>{
+  const combat=createCombat(), jade=createRubySlimes(combat.jadeHunt,JADE_SLIMES);
+  assert.equal(jade.length,createRubySlimes(combat.hunt).length*2);
+  const zone=HUNTING_ZONES[4], hits=[];
+  for(const slime of jade) {
+    assert.ok(Math.hypot(slime.x-zone.x,slime.z-zone.z)<zone.radius);
+    assert.equal(slime.hp,EARTH_DRAGON_HP);
+    assert.equal(slime.attackDamage,EARTH_DRAGON_DAMAGE);
+    assert.equal(slime.xp,1200);
+  }
+  const slime=jade[0], player={x:slime.x,y:slime.y,z:slime.z};
+  slime.biteWindup=.01;
+  updateSlime(slime,combat.jadeHunt,1,0,.02,player,damage=>hits.push(damage));
+  assert.deepEqual(hits,[EARTH_DRAGON_DAMAGE]);
+  slime.hp=0;
+  defeatSlime(slime,combat.jadeHunt,1,()=>.99);
+  assert.equal(combat.hunt.respawns[0],0);
+  updateSlime(slime,combat.jadeHunt,41,0,0,null,()=>{});
+  assert.equal(slime.hp,EARTH_DRAGON_HP);
 });

@@ -9,15 +9,18 @@ import { createRubySlimes, readHunt, SLIME_ATTACK_INTERVAL, SLIME_DAMAGE, SLIME_
 import { createWoodGolems, createShadowWolves, WOOD_GOLEM_DAMAGE, WOOD_GOLEM_ATTACK_INTERVAL } from '../src/shadow-wolves.js';
 import { createSandstoneDragons } from '../src/sandstone-dragons.js';
 
-test('every even skill rank opens another slot and rank twenty is the cap',()=>{
+test('raise starts with two slots, adds one per rank and adds two at the cap',()=>{
   const hero=createCombat({xp:90000},'necromancer');
-  for(let rank=1;rank<=20;rank++) {
+  for(let rank=1;rank<=10;rank++) {
     assert.equal(hero.ranks.raise,rank);
-    assert.equal(skeletonBonuses(rank).capacity,1+Math.floor(rank/2));
+    assert.equal(skeletonBonuses(rank).capacity,rank===10?12:rank+1);
     assert.equal(skeletonBonuses(rank).damagePercent,120+5*(rank-1));
     assert.equal(skeletonBonuses(rank).speedPercent,150+10*(rank-1));
-    assert.equal(upgradeCombatSkill(hero,'raise'),rank<20);
+    assert.equal(upgradeCombatSkill(hero,'raise'),rank<10);
   }
+  const legacy=createCombat({xp:90000,ranks:{raise:20}},'necromancer');
+  assert.equal(legacy.ranks.raise,10);
+  assert.equal(legacy.points,hero.points);
 });
 
 test('wolves, golems and dragons pass their own basic attack and full HP to an invocation',()=>{
@@ -43,7 +46,7 @@ test('wolves, golems and dragons pass their own basic attack and full HP to an i
 
 test('each corpse contributes its original HP, damage and interval and can be raised once',()=>{
   const hero=createCombat({},'necromancer'), state=hero.necromancy;
-  assert.deepEqual(hero.ranks,{raise:1});
+  assert.deepEqual(hero.ranks,{raise:1,boneWard:0,graveCurse:0,soulEdge:0,dualWield:0});
   assert.equal(upgradeCombatSkill(hero,'heal'),false);
   const slime=createRubySlimes(readHunt(null,0))[0], point={x:slime.x,z:slime.z};
   recordRemains(state,slime,'Slime',100);
@@ -58,12 +61,13 @@ test('each corpse contributes its original HP, damage and interval and can be ra
   const stats=skeletonStats(warrior,1);
   assert.ok(Math.abs(stats.damage-SLIME_DAMAGE*1.2)<1e-10);
   assert.ok(Math.abs(stats.interval-SLIME_ATTACK_INTERVAL/1.5)<1e-10);
-  assert.equal(skeletonBonuses(20).damagePercent,215);
-  assert.equal(skeletonBonuses(20).speedPercent,340);
+  assert.equal(skeletonBonuses(10).damagePercent,165);
+  assert.equal(skeletonBonuses(10).speedPercent,240);
   recordRemains(state,slime,'Slime',102);
   assert.ok(raiseSkeleton(state,1,point,103));
   assert.equal(state.remains.length,0);
-  assert.notEqual(state.warriors[0],warrior);
+  assert.equal(state.warriors[0],warrior);
+  assert.equal(state.warriors.length,2);
   assert.equal(skeletonStats(warrior,1,{agi:4,int:10}).damage,11.6);
   assert.ok(Math.abs(skeletonStats(warrior,1,{int:10}).interval-SLIME_ATTACK_INTERVAL/1.65)<1e-10);
   recordRemains(state,slime,'Slime',102);
@@ -79,6 +83,25 @@ test('each corpse contributes its original HP, damage and interval and can be ra
   assert.equal(readCombat(storage,'archer').necromancy,undefined);
 });
 
+test('warriors can spawn and move at the same position while chasing a target',()=>{
+  const state={warriors:Array.from({length:2},()=>({hp:150,damage:10,interval:1.5})),remains:[]};
+  const company=createSkeletonCompany(state,null,()=>{});
+  const land=new Vector3(170,terrainHeight(170,-410),-410);
+  const target=new Object3D();
+  target.position.copy(land);
+  target.position.x+=5;
+  const targets=new Map([[target,{hp:100,radius:1}]]);
+  try {
+    company.update(land,2,targets,target,0,0);
+    const [first,second]=company.positions;
+    assert.ok(first.equals(land));
+    assert.ok(second.equals(first));
+    company.update(land,2,targets,target,.1,100);
+    assert.ok(first.x>land.x);
+    assert.ok(second.equals(first));
+  } finally {company.dispose();}
+});
+
 test('warriors attack on the ground during flight, hide on deck or over water and keep remaining HP',()=>{
   const state={warriors:[],remains:[]}, hits=[];
   const company=createSkeletonCompany(state,null,(...hit)=>hits.push(hit));
@@ -91,7 +114,11 @@ test('warriors attack on the ground during flight, hide on deck or over water an
     company.raised(raiseSkeleton(state,1,land,1));
     const tick=(leader,dt=.025)=>company.update(leader,1,targets,target,dt,5);
     for(let i=0;i<150;i++)tick(flight);
-    assert.equal(hits.length,3);assert.deepEqual(hits[0],[target,12,'physical']);
+    assert.equal(hits.length,3);
+    for(const hit of hits) {
+      assert.deepEqual(hit.slice(0,3),[target,12,'physical']);
+      assert.ok(hit[4].isVector3 && hit[4].y>land.y);
+    }
     const [position]=company.positions;
     assert.equal(position.y,land.y);
     assert.equal(company.chooseVictim(body,flight),position);

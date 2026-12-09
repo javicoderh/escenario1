@@ -20,7 +20,7 @@ export function createLotusPose(rig) {
 
   return function poseLotus(progress,breath) {
     const crouch=smoothstep(progress,0,.61), settle=smoothstep(progress,.58,.96);
-    const leftFold=smoothstep(progress,.25,.72), rightFold=smoothstep(progress,.48,.92);
+    const leftFold=smoothstep(progress,.25,rig.Tabard ? .70 : .72), rightFold=smoothstep(progress,.48,.92);
     const weight=smoothstep(progress,0,.22);
     const standingY=rig.Hips.position.y, standingX=rig.Hips.position.x;
     rig.Hips.position.y=lerp(lerp(standingY,.55,crouch),.31+.003*breath,settle);

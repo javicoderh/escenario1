@@ -3,6 +3,26 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {createArchery} from '../src/archery.js';
 
+test('Triple Shot adds three independent hits during a normal double shot',()=>{
+  const hits=[], bow=createArchery((...hit)=>hits.push(hit),()=>.9);
+  const nock=new THREE.Vector3(), target=new THREE.Object3D();
+  target.position.z=10;
+  const stats={damage:20,interval:1,doubleShotPercent:100};
+  try {
+    bow.prepare(0,target,stats,true,0);
+    bow.prepare(.2,target,stats,true,0);
+    const tension=bow.tension;
+    bow.tripleShot(nock,target,stats);
+    assert.equal(bow.tension,tension);
+    for(let i=0;i<60;i++) {
+      bow.prepare(.025,target,stats,false,0);
+      bow.pose(nock);
+      bow.advance(.025);
+    }
+    assert.deepEqual(hits,Array.from({length:5},()=>[target,20,'physical',null]));
+  }finally{bow.dispose();}
+});
+
 test('a nocked arrow is drawn before release and deals damage once on arrival',()=>{
   const hits=[],bow=createArchery((...args)=>hits.push(args),()=>.9);
   const nock=new THREE.Vector3(0,1,0),target=new THREE.Object3D();

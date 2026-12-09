@@ -68,16 +68,16 @@ export function createDamageNumbers(){
       impact:null,contact:new THREE.Vector3(),offset:new THREE.Vector3()};
     pool.push(entry);return entry;
   }
-  return {group,show(object,damage,type,camera,{incoming=false,source=null,critical=null,point=null}={}){
+  return {group,show(object,damage,type,camera,{incoming=false,source=null,critical=null,point=null,aura=false,evaded=false}={}){
     const entry=pool.find(e=>!e.sprite.visible)??allocate();
     const {ctx,sprite,map}=entry;
     ctx.clearRect(0,0,192,80);ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.lineJoin='round';ctx.font='bold 48px system-ui';ctx.lineWidth=7;ctx.strokeStyle='#291c30';
     const label=damage<.05?'<0,1':String(Math.round(damage*10)/10).replace('.',',');
-    const text=incoming?'−'+label:label;
+    const text=evaded?'Esquiva':incoming?'−'+label:label;
     const style=criticalStyles[critical];
     ctx.save();
-    ctx.fillStyle=style?.color??(incoming?'#ff8b86':type==='magic'?'#acebff':'#ffe6a8');
+    ctx.fillStyle=style?.color??(incoming && !evaded?'#ff8b86':aura || evaded?'#baffcb':type==='magic'?'#acebff':'#ffe6a8');
     if(style){
       ctx.font='bold 19px system-ui';ctx.lineWidth=4;
       ctx.strokeText(style.label,96,13);ctx.fillText(style.label,96,13);
@@ -90,18 +90,21 @@ export function createDamageNumbers(){
     map.needsUpdate=true;
     if(point)sprite.position.copy(point);else object.getWorldPosition(sprite.position);
     entry.follow=incoming?object:null;
+    entry.evaded=evaded;
     let offset=0, height=point?.isVector3 ? .42 : 2.03;
     if(incoming){
       let lane=0;
       while(pool.some(e=>e!==entry && e.sprite.visible && e.follow===object && e.lane===lane))lane++;
       entry.lane=lane;
       offset=[0,-.65,.65][lane%3];height=2.58+Math.floor(lane/3)*.39;
-      entry.impact??=createImpact();
-      entry.contact.set(source?source.x-sprite.position.x:0,0,source?source.z-sprite.position.z:0).normalize().multiplyScalar(.32);
-      entry.contact.y=.98;
-      entry.impact.position.copy(sprite.position).add(entry.contact);
-      entry.impact.material.rotation=lane*.7;entry.impact.material.opacity=1;
-      entry.impact.scale.setScalar(.62);entry.impact.visible=true;
+      if(!evaded) {
+        entry.impact??=createImpact();
+        entry.contact.set(source?source.x-sprite.position.x:0,0,source?source.z-sprite.position.z:0).normalize().multiplyScalar(.32);
+        entry.contact.y=.98;
+        entry.impact.position.copy(sprite.position).add(entry.contact);
+        entry.impact.material.rotation=lane*.7;entry.impact.material.opacity=1;
+        entry.impact.scale.setScalar(.62);entry.impact.visible=true;
+      } else if(entry.impact) entry.impact.visible=false;
     } else offset=((sequence++%3)-1)*.36;
     entry.offset.set(camera.matrixWorld.elements[0]*offset,height,camera.matrixWorld.elements[2]*offset);
     sprite.position.add(entry.offset);entry.baseY=sprite.position.y;
@@ -116,9 +119,11 @@ export function createDamageNumbers(){
       const u=Math.min(1,entry.age/1.05);
       if(entry.follow){
         entry.follow.getWorldPosition(sprite.position);
-        const impact=entry.impact, flash=Math.min(1,entry.age/.24);
-        impact.position.copy(sprite.position).add(entry.contact);
-        impact.scale.setScalar(.62+.58*flash);impact.material.opacity=1-flash*flash;impact.visible=flash<1;
+        if(!entry.evaded) {
+          const impact=entry.impact, flash=Math.min(1,entry.age/.24);
+          impact.position.copy(sprite.position).add(entry.contact);
+          impact.scale.setScalar(.62+.58*flash);impact.material.opacity=1-flash*flash;impact.visible=flash<1;
+        }
         sprite.position.add(entry.offset);entry.baseY=sprite.position.y;
       }
       sprite.position.y=entry.baseY+.92*(1-(1-u)**2);

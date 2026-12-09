@@ -6,7 +6,7 @@ import { groundHeight, islandObstacles } from './island.js';
 
 export const TELEPORT_CAMERA_SPEED = 130;
 
-export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChange, onAttackOrder, getAimPoint) {
+export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChange, onAttackOrder, getAimPoint, focusScope=canvas) {
   const state = createBoatState(lotus), keys = new Set();
   const characterState=state;
   const character = createCharacterTravel(state);
@@ -56,7 +56,10 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   }, onOrbChange);
   const clear = () => { keys.clear(); verticalInput=0;running=false; helm.set(0, 0); dragging = false; lookGesture = null; orb.cancelAim(); };
   const keydown = event => {
-    if (!enabled || document.activeElement !== canvas) return;
+    const focused=document.activeElement;
+    if (!enabled || (focused!==canvas && !focusScope.contains?.(focused)) ||
+      focused?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])') ||
+      event.ctrlKey || event.metaKey || event.altKey) return;
     if(state.transit){if(event.code==='Escape')stop();event.preventDefault();return;}
     if((character.active||companion)&&['ShiftLeft','ShiftRight'].includes(event.code)){event.preventDefault();keys.add(event.code);return;}
     if ((character.active||companion) && ['Space','KeyF','KeyC'].includes(event.code)) {
@@ -65,7 +68,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       return;
     }
     if (orb.keydown(event)) { dragging = false; lookGesture = null; return; }
-    if (['KeyW','KeyA','KeyS','KeyD'].includes(event.code)) {
+    if (sailingActive && ['KeyW','KeyA','KeyS','KeyD'].includes(event.code)) {
       if (!keys.size || state.destination) onStatus(character.active
         ? 'En movimiento · clic derecho en un enemigo para apuntar'
         : 'Al timón · clic derecho para marcar otro destino');
@@ -151,7 +154,10 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   canvas.addEventListener('lostpointercapture', cancelPointer);
   canvas.addEventListener('contextmenu', context);
   canvas.addEventListener('wheel', wheel, { passive: false });
-  canvas.addEventListener('blur', clear);
+  const leaveFocus = event => {
+    if (!focusScope.contains?.(event.relatedTarget)) clear();
+  };
+  focusScope.addEventListener('focusout', leaveFocus);
   document.addEventListener('keydown', keydown); document.addEventListener('keyup', keyup);
   document.addEventListener('visibilitychange', visibility); window.addEventListener('blur', stop);
   function updateCamera(dt, snap = false, aimHeading = null) {
@@ -258,8 +264,9 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       preservedMovement = !value && preserveMovement;
       orb.setEnabled(value);
     },
-    update(dt, speed = BOAT_SPEED, playing = true, lotuses = [], activeSeconds = dt, target = getAimPoint?.()) {
-      sailingActive = playing;
+    update(dt, speed = BOAT_SPEED, playing = true, lotuses = [], activeSeconds = dt, target = getAimPoint?.(), meditating=false) {
+      sailingActive = playing && !(meditating && character.active);
+      orb.setEnabled(enabled && !meditating);
       aimPoint = target;
       currentLotuses = lotuses;
       if (!playing) { keys.clear();running=false; verticalInput=0; helm.set(0, 0); dragging = false; lookGesture = null; }
@@ -271,20 +278,21 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       const hadDestination = !!state.destination, wasReturning=character.returning;
       const inputScale = helm.lengthSq() ? Math.min(1,Math.hypot(input.x,input.z)) : 1;
       const manualSpeed = speed * inputScale;
-      if (playing && state.transit) {
+      if (sailingActive && state.transit) {
         const transit=state.transit;transit.elapsed=Math.min(transit.duration,transit.elapsed+dt);
         const u=transit.elapsed/transit.duration,s=u*u*(3-2*u);
         state.position.copy(transit.from).lerp(transit.to,s);
         if(u>=1){state.position.copy(transit.to);state.transit=null;character.arrive(state.position.y);}
-      } else if (playing && companion) {
+      } else if (sailingActive && companion) {
         companion.move(movementDirection(yaw),dt,this.running,lotuses);
-      } else if (playing && character.active) {
+      } else if (sailingActive && character.active) {
         const groundSpeed=(this.running ? SPRINT_SPEED : RUN_SPEED)*inputScale;
-        character.step(input,dt,character.onLand ? groundSpeed : manualSpeed,lotuses,
-          climbInput(),
+        const flightMultiplier=character.flying && this.running ? 3 : 1;
+        character.step(input,dt,character.onLand ? groundSpeed : manualSpeed*flightMultiplier,lotuses,
+          climbInput()*flightMultiplier,
           (x,z)=>islandEnabled?groundHeight(x,z):null,aimHeading);
       }
-      else if (playing) stepBoat(state, input, dt, manualSpeed, navigationObstacles);
+      else if (sailingActive) stepBoat(state, input, dt, manualSpeed, navigationObstacles);
       if(wasReturning && !character.active) onStatus('A bordo · I para anclar y desembarcar');
       else if (!wasReturning && hadDestination && !state.destination && !input.x && !input.z) onStatus(state.blocked
         ? 'Un loto bloquea el rumbo · marca otro destino o usa el timón para rodearlo'
@@ -296,7 +304,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', cancelPointer);
       canvas.removeEventListener('lostpointercapture', cancelPointer); canvas.removeEventListener('contextmenu', context);
-      canvas.removeEventListener('wheel', wheel); canvas.removeEventListener('blur', clear);
+      canvas.removeEventListener('wheel', wheel); focusScope.removeEventListener('focusout', leaveFocus);
       document.removeEventListener('keydown', keydown); document.removeEventListener('keyup', keyup);
       document.removeEventListener('visibilitychange', visibility); window.removeEventListener('blur', stop);
     },

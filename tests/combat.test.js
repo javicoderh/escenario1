@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { allocateAttribute, applyDamage, combatStats, companionRankBonus, createCombat, experienceProgress, grantCombatXp, SKILLS, stepCombat, upgradeCombatSkill } from '../src/combat.js';
+import { allocateAttribute, applyDamage, combatStats, companionRankBonus, createCombat, experienceProgress, focusBonuses, grantCombatXp, rollPhysicalHit, SKILLS, stepCombat, upgradeCombatSkill } from '../src/combat.js';
 
 test('equipment changes attack stats and the vessel has a distinct range', () => {
   const state = createCombat({ equipment: 'ring' });
@@ -47,14 +47,14 @@ test('automatic growth, free attributes and skill points are independent across 
   grantCombatXp(hero, 301);
   const { str, agi, int } = combatStats(hero);
   assert.deepEqual({str, agi, int}, {str:12, agi:18, int:13});
-  assert.equal(hero.attributePoints, 4);
+  assert.equal(hero.attributePoints, 10);
   assert.equal(upgradeCombatSkill(hero, 'heal'), true);
   assert.equal(allocateAttribute(hero, 'invalid'), false);
   for (const attribute of ['str','agi','agi','int']) assert.equal(allocateAttribute(hero, attribute), true);
-  assert.equal(allocateAttribute(hero, 'agi'), false);
+  assert.equal(hero.attributePoints, 6);
   assert.equal(hero.points, 2);
   const loaded = createCombat(JSON.parse(JSON.stringify(hero)));
-  assert.equal(loaded.attributePoints, 0);
+  assert.equal(loaded.attributePoints, 6);
   assert.equal(loaded.points, 2);
   assert.deepEqual(loaded.allocations, {str:1, agi:2, int:1});
   const stats = combatStats(loaded);
@@ -63,14 +63,14 @@ test('automatic growth, free attributes and skill points are independent across 
 
 test('old saves receive unspent attribute points and can upgrade beyond rank five', () => {
   const hero = createCombat({xp:2500, ranks:{orb:5}, equipment:'ring'});
-  assert.equal(hero.attributePoints, 10);
-  assert.equal(hero.points, 2);
+  assert.equal(hero.attributePoints, 25);
+  assert.equal(hero.points, 4);
   assert.equal(upgradeCombatSkill(hero, 'orb'), true);
   assert.equal(hero.ranks.orb, 6);
-  assert.equal(hero.points, 1);
+  assert.equal(hero.points, 3);
   const broken = createCombat({xp:100, allocations:{str:200, agi:-7, int:1}});
   assert.deepEqual(broken.allocations, {str:0, agi:0, int:1});
-  assert.equal(broken.attributePoints, 1);
+  assert.equal(broken.attributePoints, 4);
 });
 
 test('double shot starts unlearned, costs a point per rank and gains three percentage points per upgrade',()=>{
@@ -88,21 +88,53 @@ test('double shot starts unlearned, costs a point per rank and gains three perce
   assert.deepEqual(restored.ranks,previous.ranks);
   const legacy=createCombat({xp:90000,ranks:{doubleShot:26}});
   assert.equal(legacy.ranks.doubleShot,20);
-  assert.equal(legacy.points,11);
+  assert.equal(legacy.points,23);
   assert.equal(combatStats(legacy).doubleShotPercent,82);
 });
 
-test('every skill reaches rank 20, retains its per-rank bonus and reloads at the cap', () => {
-  const hero=createCombat({xp:640000,ranks:{orb:19,heal:19,companion:19,doubleShot:19}});
+test('every skill reaches its cap, retains its per-rank bonus and reloads at the cap', () => {
+  const hero=createCombat({xp:1000000,ranks:{orb:19,heal:19,companion:34,doubleShot:19,evasion:4,focus:9}});
   for(const id of Object.keys(SKILLS)){
     assert.equal(upgradeCombatSkill(hero,id),true);
-    assert.equal(hero.ranks[id],20);
+    assert.equal(hero.ranks[id],SKILLS[id].maxRank);
     assert.equal(upgradeCombatSkill(hero,id),false);
   }
   assert.ok(Math.abs(SKILLS.orb.power(20,9)-SKILLS.orb.power(19,9)-8.72)<1e-9);
   assert.equal(SKILLS.heal.power(20,9)-SKILLS.heal.power(19,9),10);
-  assert.deepEqual(companionRankBonus(20),{agi:100,damagePercent:200,canCrit:true});
+  assert.deepEqual(companionRankBonus(35),{agi:175,damagePercent:350,canCrit:true});
   assert.equal(combatStats(hero).doubleShotPercent,82);
   assert.deepEqual(createCombat(hero).ranks,hero.ranks);
   assert.equal(createCombat(hero).points,hero.points);
+});
+
+test('crossing levels five and ten grants three skill points at each milestone',()=>{
+  const hero=createCombat({xp:900});
+  const before=hero.points;
+  grantCombatXp(hero,7200);
+  assert.equal(hero.level,10);
+  assert.equal(hero.points-before,10);
+  assert.equal(hero.attributePoints,45);
+  assert.equal(createCombat({xp:hero.xp}).points,hero.points);
+});
+
+test('Hunter skills unlock at levels 10 and 15 and Focus scales both critical tiers independently',()=>{
+  const hero=createCombat();
+  for(const skill of ['evasion','focus','tripleShot']) {
+    assert.equal(hero.ranks[skill],0);
+    assert.equal(upgradeCombatSkill(hero,skill),false);
+  }
+  hero.level=10;
+  hero.points=10;
+  assert.ok(upgradeCombatSkill(hero,'evasion'));
+  assert.ok(upgradeCombatSkill(hero,'tripleShot'));
+  assert.equal(upgradeCombatSkill(hero,'focus'),false);
+  assert.equal(combatStats(hero).evasion,20);
+  hero.level=15;
+  assert.ok(upgradeCombatSkill(hero,'focus'));
+  assert.deepEqual(focusBonuses(1),{damage:30,normal:50,exceptional:10});
+  assert.deepEqual(focusBonuses(10),{damage:75,normal:72.5,exceptional:14.5});
+  const odds=combatStats(hero).criticalChances;
+  assert.equal(rollPhysicalHit(20,()=>.08,true,odds).critical,'exceptional');
+  assert.equal(rollPhysicalHit(20,()=>.56,true,odds).critical,'critical');
+  assert.equal(rollPhysicalHit(20,()=>.65,true,odds).critical,null);
 });

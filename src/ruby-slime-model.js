@@ -82,10 +82,18 @@ export function createRubyModels(texture) {
       outgoingLight = mix(vec3(.065,.010,.027), outgoingLight, smoothstep(.025,.28,facing));
       #include <opaque_fragment>`);
   };
+  const jade=ruby.clone();
+  jade.onBeforeCompile=shader=>{
+    ruby.onBeforeCompile(shader);
+    shader.fragmentShader=shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      'outgoingLight = outgoingLight.brg * vec3(0.83, 1.15, 1.0);\n#include <opaque_fragment>',
+    );
+  };
   return {
-    create(slime, material=ruby) {
+    create(slime, material=slime.variant==='jade'?jade:ruby) {
       const group=new THREE.Group();
-      group.name='Slime rubí alado';
+      group.name=slime.variant==='jade'?'Slime jade alado':'Slime rubí alado';
       const jelly=new THREE.Group();
       group.add(jelly);
       jelly.add(new THREE.Mesh(body,material));
@@ -112,13 +120,14 @@ export function createRubyModels(texture) {
       pose(0);
       return {group,pose,jelly,fins};
     },
-    createCorpse(drop,y) {
-      const material=ruby.clone();
-      material.onBeforeCompile=ruby.onBeforeCompile;
+    createCorpse(drop,y,variant) {
+      const base=variant==='jade'?jade:ruby;
+      const material=base.clone();
+      material.onBeforeCompile=base.onBeforeCompile;
       material.alphaHash=true;
       const {group,jelly,fins}=this.create({x:drop.x,y,z:drop.z,heading:drop.heading,
         phase:0,flash:0,biteWindup:0,biteRecovery:0,biteTimer:0},material);
-      group.name='Restos de slime rubí';
+      group.name=variant==='jade'?'Restos de slime jade':'Restos de slime rubí';
       return {group, dispose:()=>material.dispose(), pose(age,vanish){
         const fall=THREE.MathUtils.smoothstep(age,0,.65);
         const decay=THREE.MathUtils.smoothstep(age,.6,60);
@@ -132,6 +141,6 @@ export function createRubyModels(texture) {
         material.opacity=1-vanish;
       }};
     },
-    dispose(){body.dispose();wings.forEach(g=>g.dispose());ruby.dispose();texture?.dispose();}
+    dispose(){body.dispose();wings.forEach(g=>g.dispose());ruby.dispose();jade.dispose();texture?.dispose();}
   };
 }

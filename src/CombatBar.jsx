@@ -1,23 +1,27 @@
 import React, { useEffect, useState } from 'react';
-import { Backpack, Crosshair, GitBranch, Leaf, PawPrint, Plus, Skull, Sword, Timer } from 'lucide-react';
+import { Backpack, ChartNoAxesColumnIncreasing, ChevronsRight, Crosshair, GitBranch, Leaf, PawPrint, Plus, Skull, Sword, Timer } from 'lucide-react';
 import { ATTRIBUTES, slotsForClass, experienceProgress } from './combat.js';
 import { CharacterSheet } from './CharacterSheet.jsx';
 import { OrbIcon } from './OrbHUD.jsx';
+import { necromancerEffectIcons } from './NecromancerEffectIcon.jsx';
 
-const STORAGE_KEY = 'flamming-lottus-skill-bar-v1';
-const NECROMANCER_BAR = 'flamming-lottus-necromancer-skill-bar-v2';
+const LEGACY_BAR = 'flamming-lottus-skill-bar-v1';
+const STORAGE_KEY = 'flamming-lottus-skill-bar-v2';
+const LEGACY_NECROMANCER_BAR = 'flamming-lottus-necromancer-skill-bar-v2';
+const NECROMANCER_BAR = 'flamming-lottus-necromancer-skill-bar-v3';
 const KEYS = '1234567890BGJKLNOPUVXYZ'.split('');
 const defaults = [
   { key: '1', skill: 'orb' }, { key: '2', skill: 'heal' },
-  { key: '3', skill: '' }, { key: '4', skill: '' },
+  { key: '3', skill: 'tripleShot' }, { key: '4', skill: '' },
 ];
+const necromancerDefaults=defaults.map((slot,index)=>({...slot,skill:['boneWard','graveCurse','raise','soulEdge'][index]}));
 const shortNames = { str: 'FUE', agi: 'AGI', int: 'INT' };
 
 function readSlots(storage, classId) {
   const available=slotsForClass(classId);
   try {
-    const current = classId === 'necromancer' ? storage.getItem(NECROMANCER_BAR) : null;
-    const saved = JSON.parse(current ?? storage.getItem(STORAGE_KEY));
+    const current = storage.getItem(classId === 'necromancer' ? NECROMANCER_BAR : STORAGE_KEY);
+    const saved = JSON.parse(current ?? (classId==='necromancer' ? storage.getItem(LEGACY_NECROMANCER_BAR) : null) ?? storage.getItem(LEGACY_BAR));
     if (Array.isArray(saved) && saved.length === defaults.length &&
       new Set(saved.map(slot => slot.key)).size === defaults.length &&
       saved.every(({key}) => KEYS.includes(key))) {
@@ -27,10 +31,19 @@ function readSlots(storage, classId) {
         const free=saved.find(slot=>slot.key==='3' && !slot.skill) ?? saved.find(slot=>!slot.skill);
         if(free) free.skill='raise';
       }
+      if(classId==='necromancer' && !current) for(const {key,skill} of necromancerDefaults) {
+        if(saved.some(slot=>slot.skill===skill)) continue;
+        const free=saved.find(slot=>slot.key===key && !slot.skill) ?? saved.find(slot=>!slot.skill);
+        if(free) free.skill=skill;
+      }
+      if(classId==='archer' && !current && !saved.some(slot=>slot.skill==='tripleShot')) {
+        const free=saved.find(slot=>slot.key==='3' && !slot.skill) ?? saved.find(slot=>!slot.skill);
+        if(free) free.skill='tripleShot';
+      }
       return saved;
     }
   } catch {}
-  return classId==='necromancer' ? defaults.map(slot=>({...slot,skill:slot.key==='3'?'raise':''})) : defaults;
+  return classId==='necromancer' ? necromancerDefaults : defaults;
 }
 
 function VitalBar({ name, value, max, regen, kind }) {
@@ -118,16 +131,19 @@ export function CombatBar({ classId, combat, orb, onFoot, sceneRef, sheet, onShe
         {slots.map(({ key, skill }, index) => {
           const jump = skill === 'orb' && orb?.active;
           const label = jump ? 'Salto etéreo' : available[skill]?.name;
-          const cooldown = skill === 'heal' ? combat.cooldown : skill === 'orb' ? orb?.cooldown : 0;
+          const cooldown = skill === 'heal' ? combat.cooldown : skill === 'orb' ? orb?.cooldown : skill==='tripleShot' ? combat.tripleShotCooldown : 0;
+          const EffectIcon=necromancerEffectIcons[skill];
+          const locked=(skill==='tripleShot'||EffectIcon) && !combat.ranks[skill];
           return <button key={index} className={'hero-slot ' + (skill || 'empty')} type="button"
             aria-label={label ? key + ' · ' + label : 'Configurar ranura ' + (index + 1)}
-            title={label ? label + ' · ' + key + ' · Rango ' + combat.ranks[skill] : 'Asignar habilidad'}
-            disabled={skill ? disabled || !alive || (skill==='raise' && combat.mana<available.raise.cost) : blocked}
+            title={locked ? label+' · Aprende la habilidad al nivel '+available[skill].minLevel : label ? label + ' · ' + key + ' · Rango ' + combat.ranks[skill] : 'Asignar habilidad'}
+            disabled={skill ? disabled || !alive || locked || (skill==='tripleShot'&&cooldown>0) ||
+              ((skill==='raise'||EffectIcon) && combat.mana<available[skill].cost) : blocked}
             onClick={() => skill === 'companion' ? sceneRef.current?.toggleCompanionControl() :
               skill ? sceneRef.current?.useCombatSkill(skill) : onSheetChange('bindings')}
             onContextMenu={skill === 'companion' ? event=>{event.preventDefault();sceneRef.current?.toggleCompanionAuto();} : undefined}>
             <span className="slot-art"><kbd>{key}</kbd>
-              {skill === 'orb' ? <OrbIcon jaunt={jump}/> : skill === 'heal' ? <Leaf/> : skill === 'companion' ? <PawPrint/> : skill === 'raise' ? <Skull/> : <Plus/>}
+              {EffectIcon ? <EffectIcon/> : skill === 'orb' ? <OrbIcon jaunt={jump}/> : skill === 'heal' ? <Leaf/> : skill === 'companion' ? <PawPrint/> : skill === 'raise' ? <Skull/> : skill==='tripleShot' ? <ChevronsRight/> : <Plus/>}
               {cooldown > 0 && <span className="slot-cooldown">{cooldown.toFixed(1)} s</span>}
             </span>
             <span className="slot-label">{label || 'Libre'}</span>
@@ -145,6 +161,10 @@ export function CombatBar({ classId, combat, orb, onFoot, sceneRef, sheet, onShe
         </button>}
         <button className="hero-tree-button" disabled={blocked} onClick={() => onSheetChange('skills')}>
           <GitBranch size={16}/><span>Árbol de habilidades</span><b aria-label={combat.points + ' puntos de habilidad disponibles'}>{combat.points}</b>
+        </button>
+        <button type="button" disabled={blocked} title="Progreso de destrezas" aria-label="Progreso de destrezas"
+          aria-haspopup="dialog" onClick={() => onSheetChange('training')}>
+          <ChartNoAxesColumnIncreasing size={17} aria-hidden="true"/>
         </button>
         <button className="hero-bag" disabled={blocked} onClick={() => onSheetChange('inventory')}><Backpack size={14}/> Equipo y botín</button>
       </div>

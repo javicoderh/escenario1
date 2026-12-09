@@ -32,12 +32,12 @@ test('the passive costs one point at level six and restores the wolf progression
   assert.equal(upgradeCombatSkill(createCombat({xp:2499}),'companion'),false);
   const hero=createCombat({xp:2500});
   assert.equal(upgradeCombatSkill(hero,'companion'),true);
-  assert.equal(hero.points,5);
+  assert.equal(hero.points,7);
   assert.equal(upgradeCombatSkill(hero,'companion'),true);
-  assert.equal(hero.points,4);
+  assert.equal(hero.points,6);
   const restored=createCombat({xp:hero.xp,ranks:hero.ranks,petXp:100,petAuto:true});
   assert.equal(restored.ranks.companion,2);
-  assert.equal(restored.points,4);
+  assert.equal(restored.points,6);
   assert.equal(restored.petXp,100);
   assert.equal(restored.petAuto,true);
 });

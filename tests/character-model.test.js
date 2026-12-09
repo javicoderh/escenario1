@@ -159,6 +159,22 @@ test('resting keeps the boots planted; successive hover strokes move the limbs a
   } finally {elf.dispose();disposeMeshes(elf.group);}
 });
 
+test('necromancer plants both boots symmetrically and bends both knees forward in guard',()=>{
+  const character=createCharacter(null,'necromancer');
+  const point=name=>character.group.getObjectByName(name).getWorldPosition(new THREE.Vector3());
+  try {
+    for(const [frame,attacking] of [false,true].entries()){
+      for(let i=0;i<60;i++)character.update(frame+i/60,{grounded:true,attacking});
+      for(const joint of ['Shin','Foot']){
+        const left=point(joint+'L'),right=point(joint+'R');
+        assert.ok(Math.abs(left.x+right.x)<.025);
+        assert.ok(Math.abs(left.y-right.y)<.025);
+        assert.ok(Math.abs(left.z-right.z)<.025);
+      }
+    }
+  }finally{character.dispose();disposeMeshes(character.group);}
+});
+
 for (const classId of ['archer','necromancer']) {
   test(classId+' walks with knees and boots facing forward after mindfocus on deck',()=>{
     const character=createCharacter(null,classId);

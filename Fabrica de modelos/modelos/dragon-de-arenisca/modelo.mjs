@@ -7,9 +7,9 @@ const unidad=.01, suelo=410;
 const punto=(x,s,v)=>new THREE.Vector3(x*unidad,(suelo-v)*unidad,(s-600)*unidad);
 const {smoothstep}=THREE.MathUtils;
 
-export function crearModelo({textura=null}={}){
+export function crearModelo({textura=null,lunar=false}={}){
   const grupo=new THREE.Group();
-  grupo.name='Dragón de tierra de arenisca';
+  grupo.name=lunar?'Dragón de tierra lunar':'Dragón de tierra de arenisca';
   const origen=new Map([[grupo,new THREE.Vector3()]]);
   const lotes=new Map();
   function pivote(padre,nombre,x,s,v){
@@ -25,6 +25,7 @@ export function crearModelo({textura=null}={}){
   const cola=pivote(torso,'Cola',0,769,290);
   const maza=pivote(cola,'Maza',0,1003,344);
   const material=new THREE.MeshStandardMaterial({map:textura,vertexColors:true,roughness:.96});
+  if(textura)material.customProgramCacheKey=()=>lunar?'dragon-lunar':'dragon-arenisca';
   if(textura)material.onBeforeCompile=shader=>{
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 otraVista; varying vec3 vista;')
       .replace('#include <uv_vertex>','#include <uv_vertex>\nvista=otraVista;');
@@ -35,10 +36,12 @@ export function crearModelo({textura=null}={}){
         vec3 piedra=texture2D(map,vec2(.339,.773)+.007*sin(vMapUv*56.)).rgb;
         perfil=mix(perfil,piedra,smoothstep(.42,.63,perfil.b));
         lomo=mix(lomo,perfil,smoothstep(.42,.63,lomo.b));
-        diffuseColor.rgb*=mix(perfil,lomo,vista.z);`);
+        vec3 mineral=mix(perfil,lomo,vista.z);
+        diffuseColor.rgb*=${lunar?'mineral.bgr * vec3(.76, 1.20, 1.24)':'mineral'};`);
   };
   function agregar(nodo,g,color){
     const c=new THREE.Color(textura?0xffffff:color), tonos=[], atlas=[];
+    if(lunar && !textura) c.setRGB(c.b*.76,c.g*1.2,c.r*1.24);
     const {position,normal}=g.attributes;
     for(let i=0;i<position.count;i++){
       tonos.push(c.r,c.g,c.b);

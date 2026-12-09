@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {Vector3} from 'three';
 import {createCombat} from '../src/combat.js';
 import {HUNTING_ZONES,terrainHeight} from '../src/island.js';
-import {createSandstoneDragons} from '../src/sandstone-dragons.js';
+import {createSandstoneDragons,createLunarDragons} from '../src/sandstone-dragons.js';
+import {OBSIDIAN_GOLEM_HP,OBSIDIAN_GOLEM_DAMAGE} from '../src/shadow-wolves.js';
 
 test('two isolated dragons in hunting zone four throw three rocks then strike each grounded victim once',()=>{
   const combat=createCombat(),targets=new Set(),hits=[];
@@ -40,13 +41,43 @@ test('two isolated dragons in hunting zone four throw three rocks then strike ea
     for(let i=0;i<65;i++)tick(hero,pet);
     assert.deepEqual(hits.slice(3).map(h=>+h[0].toFixed(2)),[140.4,140.4]);
     assert.deepEqual(new Set(hits.slice(3).map(h=>h[3])),new Set([pet,hero]));
-    assert.ok(hits.every(([,type,source])=>type==='physical' && source===dragon));
+    assert.deepEqual(hits.map(([,type])=>type),['physical','physical','physical','magic','magic']);
+    assert.ok(hits.every(([, ,source])=>source===dragon));
     dragon.hp=0;dragon.onHit();
     assert.deepEqual([...targets],[other]);
     assert.deepEqual(combat.dragonRespawns,[130,0]);
     now=129.99;tick(null,null);assert.equal(targets.size,1);
     now=130;tick(null,null);assert.equal(targets.size,2);assert.equal(dragon.hp,56700);
   }finally{encounter.dispose();}
+});
+
+test('lunar dragons use zone seven, golem-scaled stats and double the original attack cadence',()=>{
+  function measure(factory,zone,count) {
+    const combat=createCombat(), targets=[], impacts=[];
+    let time=0;
+    const encounter=factory(combat,(model,enemy)=>{targets.push({model,enemy});return ()=>{};},
+      (damage,type)=>{if(type==='physical') impacts.push({damage,time});},()=>{});
+    try {
+      encounter.update(true,true,0,null,16);
+      assert.equal(targets.length,count);
+      const {model,enemy}=targets[0];
+      assert.ok(Math.hypot(enemy.x-zone.x,enemy.z-zone.z)<zone.radius);
+      const hero=new Vector3(enemy.x,terrainHeight(enemy.x,enemy.z+8),enemy.z+8);
+      for(let i=0;i<600 && impacts.length<3;i++){
+        time+=.01;
+        encounter.update(true,true,.01,hero,16,target=>target===enemy?hero:null);
+      }
+      assert.equal(impacts.length,3);
+      return {name:model.name,enemy,damage:impacts[0].damage,period:impacts[2].time-impacts[0].time};
+    } finally {encounter.dispose();}
+  }
+  const original=measure(createSandstoneDragons,HUNTING_ZONES[3],2);
+  const lunar=measure(createLunarDragons,HUNTING_ZONES[6],7);
+  assert.equal(lunar.name,'Dragón de tierra lunar');
+  assert.equal(lunar.enemy.hp,5*OBSIDIAN_GOLEM_HP);
+  assert.equal(lunar.enemy.xp,5*original.enemy.xp);
+  assert.equal(lunar.damage,1.5*OBSIDIAN_GOLEM_DAMAGE);
+  assert.ok(Math.abs(lunar.period-original.period/2)<.055);
 });
 
 test('a sidestep evades a thrown rock and a flying target clears the shockwave',()=>{
