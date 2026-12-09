@@ -28,7 +28,7 @@ function fits(slot,item,dualWield) {
   return Object.hasOwn(EQUIPMENT_SLOTS,slot) && item.kind===slot;
 }
 
-export function readGear(saved,legacy,dualWield,classId) {
+export function readGear(saved,legacy,dualWield,classId,inventory) {
   const bag={}, equipped={};
   if(!saved) {
     for(const id of ['helmet','armor','pants','boots','gloves','shield','greatsword','ring','tideRing','charm','wings',classId==='necromancer'?'wand':'bow']) bag[id]=1;
@@ -46,7 +46,8 @@ export function readGear(saved,legacy,dualWield,classId) {
       if(!Object.hasOwn(ITEMS,id)) continue;
       if(fits(slot,ITEMS[id],dualWield) && !(slot==='off' && ITEMS[equipped.main]?.twoHanded)) {
         equipped[slot]=id;
-      } else if(id!=='sword') bag[id]=(bag[id]??0)+1;
+      } else if(id==='sword') inventory.swords=Math.min(Number.MAX_SAFE_INTEGER,inventory.swords+1);
+      else bag[id]=(bag[id]??0)+1;
     }
   }
   return {bag,equipped};

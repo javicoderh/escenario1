@@ -145,7 +145,7 @@ function App({character,storage,onExit}){
       <div className="viewer-tools"><button title="Restablecer vista" onClick={reset}><RotateCcw size={17}/></button><button title="Pantalla completa" onClick={toggleFullscreen}><Maximize2 size={17}/></button></div>
       {!editing&&!navigating&&<div className="interaction"><span className="mouse-icon"/> ARRASTRA PARA EXPLORAR <i/> SCROLL PARA ACERCAR</div>}
       </div>
-      {navigating && <CombatBar classId={character.classId} storage={storage} characterName={character.name} className={className} combat={boatState.combat} orb={boatState.orb} onFoot={boatState.character?.active}
+      {navigating && <CombatBar classId={character.classId} storage={storage} characterName={character.name} className={className} combat={boatState.combat} onFoot={boatState.character?.active}
         sheet={characterSheet} onSheetChange={changeCharacterSheet} sceneRef={sceneRef}
         disabled={!playing||info||mapOpen||!!boatState.transition} blocked={gameMenuOpen||info||mapOpen||!!boatState.transition}/>}
     </div>

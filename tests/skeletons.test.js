@@ -46,7 +46,7 @@ test('wolves, golems and dragons pass their own basic attack and full HP to an i
 
 test('each corpse contributes its original HP, damage and interval and can be raised once',()=>{
   const hero=createCombat({},'necromancer'), state=hero.necromancy;
-  assert.deepEqual(hero.ranks,{raise:1,boneWard:0,graveCurse:0,soulEdge:0,dualWield:0});
+  assert.deepEqual(hero.ranks,{raise:1,boneWard:0,graveCurse:0,soulEdge:0});
   assert.equal(upgradeCombatSkill(hero,'heal'),false);
   const slime=createRubySlimes(readHunt(null,0))[0], point={x:slime.x,z:slime.z};
   recordRemains(state,slime,'Slime',100);

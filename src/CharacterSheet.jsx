@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronsRight, Crosshair, GitBranch, Leaf, Orbit, PawPrint, Plus, Shield, Skull, Swords, X } from 'lucide-react';
+import { ChevronsRight, Crosshair, GitBranch, Leaf, PawPrint, Plus, Shield, Skull, X } from 'lucide-react';
 import { ATTRIBUTES, LEVEL_GAIN, SKILLS, skillsForClass, slotsForClass, companionRankBonus } from './combat.js';
 import { EquipmentPanel } from './EquipmentPanel.jsx';
 import { necromancerEffectIcons } from './NecromancerEffectIcon.jsx';
@@ -16,7 +16,7 @@ const attributeEffects = {
   int: 'Aumenta el maná y su regeneración. Cada punto suma 1 % al daño mágico base de las habilidades.',
 };
 
-const skillIcons = { raise: Skull, orb: Orbit, heal: Leaf, companion: PawPrint, doubleShot: ChevronsRight, dualWield: Swords,
+const skillIcons = { raise: Skull, heal: Leaf, companion: PawPrint, doubleShot: ChevronsRight,
   evasion:Shield, focus:Crosshair, tripleShot:ChevronsRight, ...necromancerEffectIcons };
 
 function skillEffectAt(skill, rank, intelligence) {

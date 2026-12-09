@@ -34,7 +34,7 @@ import { createWingTrail } from './wing-trail.js';
 import {createIsland} from './island-visual.js';
 import {ISLAND,DOCK,groundHeight} from './island.js';
 import {readTutorial,advanceTutorial,tutorialTarget,TUTORIAL_KEY} from './tutorial.js';
-import {SKILLS, skillsForClass, readCombat, saveCombat as writeCombat, combatStats, grantCombatXp, upgradeCombatSkill, allocateAttribute, applyDamage, stepCombat, consumeApple, rollPhysicalHit} from './combat.js';
+import {SKILLS, STANDARD_ORB, skillsForClass, readCombat, saveCombat as writeCombat, combatStats, grantCombatXp, upgradeCombatSkill, allocateAttribute, applyDamage, stepCombat, consumeApple, rollPhysicalHit} from './combat.js';
 import { changeGear } from './equipment.js';
 import {createRubyEncounter} from './ruby-encounter.js';
 import {createShadowWolves,createWoodGolems,createObsidianGolems} from './shadow-wolves.js';
@@ -186,13 +186,13 @@ export function Garden(props) {
       }
       return dealt;
     }
-    if(combat.ranks.orb) sailing.orb.configureCombat({
+    if(combat.classId==='archer') sailing.orb.configureCombat({
       canLaunch() {
-        if (combatActive()&&combat.hp>0&&combat.mana>=SKILLS.orb.cost) return true;
+        if (combatActive()&&combat.hp>0&&combat.mana>=STANDARD_ORB.cost) return true;
         options.current.onSailingStatus('Orbe no disponible · requiere 12 de maná');
         return false;
       },
-      launched() { spendMana(SKILLS.orb.cost); orbHits.clear(); },
+      launched() { spendMana(STANDARD_ORB.cost); orbHits.clear(); },
       segment(start,end) {
         if (!combatActive()||combat.hp<=0||start.equals(end)) return;
         orbSegment.set(start,end);
@@ -204,7 +204,7 @@ export function Garden(props) {
           if (targetPosition.distanceTo(closestPoint)>(target.radius??1)) continue;
           orbHits.add(object);
           const stats=combatStatsNow();
-          hitTarget(object,(SKILLS.orb.power(combat.ranks.orb,stats.int)+stats.magicDamage)*stats.focusDamageMultiplier,'physical');
+          hitTarget(object,(STANDARD_ORB.power(stats.int)+stats.magicDamage)*stats.focusDamageMultiplier,'physical');
         }
       },
     });
@@ -469,7 +469,7 @@ export function Garden(props) {
         sailing.returnToLotus(options.current.layout.lotus);
       },
       useCombatSkill(id) {
-        if (inMindfocusPose()||!combatActive()||combat.hp<=0||!Object.hasOwn(combat.ranks,id)) return false;
+        if (inMindfocusPose()||!combatActive()||combat.hp<=0||!(combat.ranks[id]>0)) return false;
         if(Object.hasOwn(NECROMANCER_EFFECTS,id)) {
           const skill=NECROMANCER_EFFECTS[id], rank=combat.ranks[id];
           if(!rank || combat.mana<skill.cost) return false;
@@ -510,7 +510,6 @@ export function Garden(props) {
           options.current.onSailingStatus('Guerrero esquelético alzado · '+body.name);
           return true;
         }
-        if (id==='orb') { sailing.activateOrb(); return true; }
         if (SKILLS[id].passive) return false;
         const stats=combatStatsNow(), skill=SKILLS.heal;
         if (combat.cooldown>0||combat.mana<skill.cost||combat.hp>=stats.maxHp) return false;
@@ -729,7 +728,8 @@ export function Garden(props) {
           if(distance<=closest){closest=distance;petTarget=object;}
         }
       }
-      const petOnDeck=!onFoot || sailing.character.flying;
+      const petOnDeck=!onFoot || !islandRevealed || !!boatState.transit ||
+        groundHeight(boatState.position.x,boatState.position.z)===null;
       const petParent=petOnDeck?boat.group:scene;
       if(pet.group.parent!==petParent)petParent.add(pet.group);
       pet.update(combatActive()?dt:0,navigating,boatState.position,groundCombatStats,petTarget,

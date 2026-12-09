@@ -9,6 +9,7 @@ import {crearModelo} from '../Fabrica de modelos/modelos/lobo-espiritu-negro/mod
 import {crearModelo as crearGolem} from '../Fabrica de modelos/modelos/golem-de-madera/modelo.mjs';
 import {crearModelo as crearLoboEnemigo} from '../Fabrica de modelos/modelos/lobo-de-sombras/modelo.mjs';
 import {createRubyModels} from '../src/ruby-slime-model.js';
+import {groundHeight} from '../src/island.js';
 
 test('the spirit wolf stays smaller than the standing archer even at full extension',()=>{
   const hero=createCharacter(), wolf=crearModelo();
@@ -203,6 +204,21 @@ test('passive ranks add to XP growth and critical hits multiply the variable sla
       assert.deepEqual(rolls,[]);
     }finally{pet.dispose();}
   }
+});
+
+test('the wolf remains on the island and attacks while the Hunter flies overhead',()=>{
+  const hero=createCombat({xp:2500,ranks:{companion:1},petAuto:true}), hits=[];
+  const pet=createWolfCompanion(hero,(...hit)=>hits.push(hit),null,()=>.9);
+  const overhead=new Vector3(170,55,-410), enemy=new Group();
+  enemy.position.set(177,groundHeight(177,-410),-410);
+  const tick=()=>pet.update(.025,true,overhead,combatStats(hero),enemy,()=>({radius:.9}),[],true,false);
+  try{
+    for(let frame=0;frame<240;frame++) tick();
+    const position=pet.state.position;
+    assert.ok(pet.deployed && hits.length>0);
+    assert.ok(position.y<groundHeight(position.x,position.z)+1.5);
+    assert.ok(position.distanceTo(enemy.position)<3);
+  }finally{pet.dispose();}
 });
 
 test('boarding cancels a windup, carries the resting wolf and preserves its health on disembarking',()=>{

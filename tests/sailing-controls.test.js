@@ -32,6 +32,38 @@ test('the HUD shares movement keys and seated meditation allows sailing and came
   }finally{controls.dispose();globalThis.document=previousDocument;globalThis.window=previousWindow;}
 });
 
+test('clicking HUD text keeps gameplay keys routed when the browser focuses the body',()=>{
+  const previousDocument=globalThis.document,previousWindow=globalThis.window;
+  globalThis.document=new EventTarget();globalThis.window=new EventTarget();
+  document.body={};
+  const canvas=new EventTarget(), scope=new EventTarget(), hudText={};
+  scope.contains=node=>node===canvas || node===hudText;
+  const controls=createSailingControls(new THREE.PerspectiveCamera(),canvas,{x:0,z:0},()=>{},undefined,undefined,undefined,scope);
+  function click(target) {
+    const event=new Event('pointerdown');
+    Object.defineProperty(event,'target',{value:target});
+    document.dispatchEvent(event);
+    document.activeElement=document.body;
+  }
+  function key(code) {
+    document.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{code}));
+  }
+  try{
+    controls.setEnabled(true);
+    click(hudText);
+    key('KeyT');
+    assert.ok(controls.orb.state.aiming);
+    key('KeyH');
+    key('KeyW');
+    const start=controls.state.position.clone();
+    for(let i=0;i<30;i++)controls.update(1/60);
+    assert.ok(controls.state.position.distanceTo(start)>1);
+    click(document.body);
+    key('KeyT');
+    assert.equal(controls.orb.state.aiming,false);
+  }finally{controls.dispose();globalThis.document=previousDocument;globalThis.window=previousWindow;}
+});
+
 test('manual flight lean and target-relative roll use current keyboard or helm input',()=>{
   const previousDocument=globalThis.document,previousWindow=globalThis.window;
   globalThis.document=new EventTarget();globalThis.window=new EventTarget();

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { allocateAttribute, applyDamage, combatStats, companionRankBonus, createCombat, experienceProgress, focusBonuses, grantCombatXp, rollPhysicalHit, SKILLS, stepCombat, upgradeCombatSkill } from '../src/combat.js';
+import { allocateAttribute, applyDamage, combatStats, companionRankBonus, createCombat, experienceProgress, focusBonuses, grantCombatXp, rollPhysicalHit, SKILLS, slotsForClass, STANDARD_ORB, stepCombat, upgradeCombatSkill } from '../src/combat.js';
 
 test('equipment changes attack stats and the vessel has a distinct range', () => {
   const state = createCombat({ equipment: 'ring' });
@@ -28,7 +28,7 @@ test('defenses reduce damage, defeated actors stay down and XP grants skill poin
   grantCombatXp(state, 400);
   assert.equal(state.level, 3);
   assert.equal(state.points, 3);
-  assert.equal(createCombat({ xp: state.xp, ranks: { orb: 3 } }).points, 1);
+  assert.equal(createCombat({ xp: state.xp, ranks: { orb: 3 } }).points, 3);
 });
 
 test('the XP ring measures the current level and resets exactly at each threshold', () => {
@@ -61,13 +61,17 @@ test('automatic growth, free attributes and skill points are independent across 
   assert.deepEqual([stats.str,stats.agi,stats.int], [13,20,14]);
 });
 
-test('old saves receive unspent attribute points and can upgrade beyond rank five', () => {
+test('old saves recover obsolete skill points and keep paid healing ranks', () => {
   const hero = createCombat({xp:2500, ranks:{orb:5}, equipment:'ring'});
   assert.equal(hero.attributePoints, 25);
-  assert.equal(hero.points, 4);
-  assert.equal(upgradeCombatSkill(hero, 'orb'), true);
-  assert.equal(hero.ranks.orb, 6);
-  assert.equal(hero.points, 3);
+  assert.equal(hero.points, 8);
+  assert.equal(hero.ranks.heal,0);
+  assert.equal(upgradeCombatSkill(hero, 'orb'), false);
+  const healer=createCombat({xp:2500,ranks:{heal:5}});
+  assert.equal(healer.ranks.heal,4);
+  assert.equal(healer.points,4);
+  assert.equal(upgradeCombatSkill(healer,'heal'),true);
+  assert.equal(createCombat(JSON.parse(JSON.stringify(healer))).ranks.heal,5);
   const broken = createCombat({xp:100, allocations:{str:200, agi:-7, int:1}});
   assert.deepEqual(broken.allocations, {str:0, agi:0, int:1});
   assert.equal(broken.attributePoints, 4);
@@ -93,13 +97,14 @@ test('double shot starts unlearned, costs a point per rank and gains three perce
 });
 
 test('every skill reaches its cap, retains its per-rank bonus and reloads at the cap', () => {
-  const hero=createCombat({xp:1000000,ranks:{orb:19,heal:19,companion:34,doubleShot:19,evasion:4,focus:9}});
+  const hero=createCombat({xp:1000000,skillRules:2,ranks:{heal:19,companion:34,doubleShot:19,evasion:4,focus:9}});
   for(const id of Object.keys(SKILLS)){
     assert.equal(upgradeCombatSkill(hero,id),true);
     assert.equal(hero.ranks[id],SKILLS[id].maxRank);
     assert.equal(upgradeCombatSkill(hero,id),false);
   }
-  assert.ok(Math.abs(SKILLS.orb.power(20,9)-SKILLS.orb.power(19,9)-8.72)<1e-9);
+  assert.equal(STANDARD_ORB.power(0),18);
+  assert.ok(!Object.hasOwn(slotsForClass('archer'),'orb') && !Object.hasOwn(slotsForClass('necromancer'),'orb'));
   assert.equal(SKILLS.heal.power(20,9)-SKILLS.heal.power(19,9),10);
   assert.deepEqual(companionRankBonus(35),{agi:175,damagePercent:350,canCrit:true});
   assert.equal(combatStats(hero).doubleShotPercent,82);

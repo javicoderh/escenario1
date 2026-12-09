@@ -14,13 +14,16 @@ test('equipment moves between the bag and its slots without duplicating loot',()
   assert.equal(hero.inventory.swords,2);
   assert.equal(hero.gear.bag.shield,1);
   assert.ok(changeGear(hero,'main','sword'));
-  assert.ok(upgradeCombatSkill(hero,'dualWield'));
-  assert.ok(changeGear(hero,'off','sword'));
-  assert.equal(hero.inventory.swords,0);
-  const restored=createCombat(JSON.parse(JSON.stringify(hero)));
+  assert.equal(upgradeCombatSkill(hero,'dualWield'),false);
+  assert.equal(changeGear(hero,'off','sword'),false);
+  const legacy=JSON.parse(JSON.stringify(hero));
+  legacy.ranks.dualWield=1;
+  legacy.gear.equipped.off='sword';
+  legacy.inventory.swords--;
+  const restored=createCombat(legacy);
   assert.deepEqual(restored.gear,hero.gear);
-  assert.ok(changeGear(restored,'off'));
   assert.equal(restored.inventory.swords,1);
+  assert.equal(restored.points,hero.points);
 });
 
 test('physical armor combines agility and gear while magic uses explicit resistance',()=>{

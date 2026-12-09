@@ -8,19 +8,15 @@ import { ITEMS, readGear } from './equipment.js';
 import { NECROMANCER_EFFECTS } from './necromancer-effects.js';
 
 export const MAX_SKILL_RANK = 20;
-const dualWieldSkill={name:'Dos armas', description:'Permite equipar un arma de una mano en cada mano.',
-  passive:true, bindable:false, minLevel:6, maxRank:1, effect:'Segunda arma', power:rank=>rank?'Disponible':'Bloqueada'};
+export const STANDARD_ORB={cost:12,power:int=>18*(1+int/100)};
 export const SKILLS = {
-  orb: { name: 'Orbe ilusorio', description: 'Daña a los enemigos que atraviesa. Puedes transportarte hasta el orbe.',
-    effect: 'Daño físico', cost: 12, maxRank: MAX_SKILL_RANK, power: (rank, int) => (10 + 8 * rank) * (1 + int / 100) },
   heal: { name: 'Recuperación', description: 'Restaura parte de tu vida.',
-    effect: 'Vida recuperada', cost: 18, cooldown: 8, maxRank: MAX_SKILL_RANK, power: (rank, int) => 20 + int + 10 * rank },
+    effect: 'Vida recuperada', cost: 18, cooldown: 8, startingRank:0, maxRank: MAX_SKILL_RANK, power: (rank, int) => 20 + int + 10 * rank },
   companion: { name: 'Lobo de sombras', description: 'Invoca un lobo que gana experiencia contigo. Golpea con la garra izquierda, luego con la derecha y salta a morder. Cada golpe inflige entre el 80 % y el 120 % de su daño. Desde el rango 2 puede asestar los mismos críticos que tu personaje.',
     passive: true, minLevel: 6, maxRank: 35, effect: 'Bonificación del lobo' },
   doubleShot: { name: 'Disparo doble', description: 'Tu ataque a distancia puede lanzar un segundo proyectil al mismo objetivo.',
     effect: 'Probabilidad', unit: ' %', passive: true, bindable: false, maxRank: MAX_SKILL_RANK,
     power: rank => rank > 0 ? Math.min(100, 25 + 3 * (rank - 1)) : 0 },
-  dualWield:dualWieldSkill,
   evasion:{name:'Evasión',description:'La Hunter y su lobo pueden esquivar ataques físicos o mágicos.',
     passive:true,bindable:false,minLevel:10,maxRank:5,effect:'Evasión',unit:' %',power:rank=>rank?20+10*(rank-1):0},
   focus:{name:'Focus',description:'Aumenta el daño de ataque de la Hunter y sus probabilidades de crítico normal y excepcional.',
@@ -41,8 +37,7 @@ const raise = {
   },
 };
 const necromancerSlots={raise,...NECROMANCER_EFFECTS};
-const necromancerSkills={...necromancerSlots,dualWield:dualWieldSkill};
-export const skillsForClass=id=>id==='necromancer'?necromancerSkills:SKILLS;
+export const skillsForClass=id=>id==='necromancer'?necromancerSlots:SKILLS;
 export const slotsForClass=id=>id==='necromancer'?necromancerSlots:SLOT_SKILLS;
 const BONUS_SKILL_POINTS = 1;
 export const LEVEL_GAIN = { str: 2, agi: 3, int: 2, points: 1, attributePoints: 5, hp: 30, mana: 20 };
@@ -87,7 +82,9 @@ export function createCombat(save = {}, classId = 'archer') {
   for (const [id, skill] of Object.entries(skillsForClass(classId))) {
     const startingRank = skill.startingRank ?? (skill.passive ? 0 : 1);
     ranks[id] = startingRank;
-    const savedRank = save.ranks?.[id];
+    let savedRank = save.ranks?.[id];
+    // Recuperación used to grant its first rank for free.
+    if(id==='heal' && save.skillRules!==2 && Number.isInteger(savedRank) && savedRank<=skill.maxRank) savedRank--;
     // Refund points above the current cap for skills with a higher historical cap.
     const previousCap=id==='doubleShot'?26:id==='raise'?20:0;
     const rank = previousCap && Number.isInteger(savedRank) && savedRank <= previousCap
@@ -108,13 +105,14 @@ export function createCombat(save = {}, classId = 'archer') {
     }
   }
   const dualWield=ranks.dualWield>0;
-  const gear=readGear(save.gear,equipment,dualWield,classId);
-  const state = { classId, xp, level, gear, dualWield, ranks, points, allocations, attributePoints, cooldown: 0, tripleShotCooldown:0, attackTimer: 0, engaged: 0 };
+  const inventory=readInventory(save.inventory);
+  const gear=readGear(save.gear,equipment,dualWield,classId,inventory);
+  const state = { classId, xp, level, gear, inventory, dualWield, ranks, points, allocations, attributePoints, skillRules:2, cooldown: 0, tripleShotCooldown:0, attackTimer: 0, engaged: 0 };
   state.proficiencies={};
   for(const id of Object.keys(PROFICIENCIES)) trainProficiency(state.proficiencies,id,save.proficiencies?.[id] ?? 0);
   const stats = combatStats(state);
   return { ...state, necromancy: ranks.raise ? readNecromancy(save.necromancy,ranks.raise) : undefined, hp: stats.maxHp, mana: stats.maxMana,
-    inventory: readInventory(save.inventory), hunt: readHunt(save.hunt, Date.now()/1000),
+    hunt: readHunt(save.hunt, Date.now()/1000),
     jadeHunt:readHunt(save.jadeHunt,Date.now()/1000,{zone:HUNTING_ZONES[4],size:JADE_SLIME_COUNT}),
     wolfRespawns: readRangedRespawns(save.wolfRespawns, Date.now()/1000),
     golemRespawns: readRangedRespawns(save.golemRespawns, Date.now()/1000),
@@ -130,8 +128,8 @@ export function readCombat(storage = globalThis.localStorage, classId = 'archer'
   catch { return createCombat({},classId); }
 }
 
-export function saveCombat({ xp, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, petXp, petAuto, necromancy, proficiencies }, storage = globalThis.localStorage) {
-  try { storage.setItem(SAVE_KEY, JSON.stringify({ xp, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, petXp, petAuto, necromancy, proficiencies })); }
+export function saveCombat({ xp, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, petXp, petAuto, necromancy, proficiencies, skillRules }, storage = globalThis.localStorage) {
+  try { storage.setItem(SAVE_KEY, JSON.stringify({ xp, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, petXp, petAuto, necromancy, proficiencies, skillRules })); }
   catch {}
 }
 

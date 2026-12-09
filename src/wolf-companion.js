@@ -204,7 +204,13 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
       const nextMax=heroStats.maxHp*1.25;
       if(nextMax!==maxHp && ready && hp>0)hp=Math.min(nextMax,hp+Math.max(0,nextMax-maxHp));
       maxHp=nextMax;regen=heroStats.hpRegen*1.5+stats.str*.08;
-      const alongside=()=>goal.set(hero.x+2,hero.y,hero.z+1.3);
+      const heroGround=island?groundHeight(hero.x,hero.z):null;
+      function alongside() {
+        const x=hero.x+2,z=hero.z+1.3;
+        const ground=island?groundHeight(x,z):null;
+        if(heroGround!==null && ground===null) return goal.set(hero.x,heroGround,hero.z);
+        return goal.set(x,ground??hero.y,z);
+      }
       const changedMode=onDeck!==aboard;
       if(changedMode){
         aboard=onDeck;pet.selected=false;pet.clear();jump=0;
@@ -230,7 +236,7 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
         return;
       }
       if(!dt)return;
-      if(!pet.selected && position.distanceTo(hero)>36)relocateBoat(state,alongside());
+      if(!pet.selected && Math.hypot(position.x-hero.x,position.z-hero.z)>36)relocateBoat(state,alongside());
       const order=combat.petAuto?target:manualTarget;
       const enemy=findTarget(order);
       if(strike && strike.phase<strike.style.contact && (strike.order!==order || !enemy))strike=null;
@@ -252,7 +258,7 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
       }
       const ground=island?groundHeight(position.x,position.z):null;
       jump=Math.max(0,jump-dt);
-      position.y=(ground??Math.max(0,hero.y))+(jump>0?1.45*Math.sin(Math.PI*jump/.8):0);
+      position.y=(ground??heroGround??Math.max(0,hero.y))+(jump>0?1.45*Math.sin(Math.PI*jump/.8):0);
       group.rotation.y=state.heading;
       if(!strike && enemy && cooldown===0 && position.distanceTo(goal)<=attackReach+.16)
         startAttack(order,enemy,heroStats);

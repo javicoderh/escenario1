@@ -55,9 +55,16 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     startCameraTransfer(displacement);
   }, onOrbChange);
   const clear = () => { keys.clear(); verticalInput=0;running=false; helm.set(0, 0); dragging = false; lookGesture = null; orb.cancelAim(); };
+  let gameHasKeyboard=false;
+  const insideGame=element=>element===canvas || !!focusScope.contains?.(element);
+  const trackGameClick=event=>{
+    gameHasKeyboard=insideGame(event.target);
+    if(!gameHasKeyboard) clear();
+  };
   const keydown = event => {
     const focused=document.activeElement;
-    if (!enabled || (focused!==canvas && !focusScope.contains?.(focused)) ||
+    // Clicking a label, an empty HUD area or a disabled control can focus the body.
+    if (!enabled || (!insideGame(focused) && !(gameHasKeyboard && focused===document.body)) ||
       focused?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])') ||
       event.ctrlKey || event.metaKey || event.altKey) return;
     if(state.transit){if(event.code==='Escape')stop();event.preventDefault();return;}
@@ -74,7 +81,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
         : 'Al timón · clic derecho para marcar otro destino');
       event.preventDefault(); keys.add(event.code);
     }
-    if (event.code === 'Escape') { stop(); canvas.blur(); }
+    if (event.code === 'Escape') { gameHasKeyboard=false; stop(); canvas.blur(); }
   };
   const keyup = event => keys.delete(event.code);
   function stop() {
@@ -155,9 +162,10 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   canvas.addEventListener('contextmenu', context);
   canvas.addEventListener('wheel', wheel, { passive: false });
   const leaveFocus = event => {
-    if (!focusScope.contains?.(event.relatedTarget)) clear();
+    if (!insideGame(event.relatedTarget)) clear();
   };
-  focusScope.addEventListener('focusout', leaveFocus);
+  focusScope.addEventListener('blur', leaveFocus, true);
+  document.addEventListener('pointerdown',trackGameClick,true);
   document.addEventListener('keydown', keydown); document.addEventListener('keyup', keyup);
   document.addEventListener('visibilitychange', visibility); window.addEventListener('blur', stop);
   function updateCamera(dt, snap = false, aimHeading = null) {
@@ -304,7 +312,8 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', cancelPointer);
       canvas.removeEventListener('lostpointercapture', cancelPointer); canvas.removeEventListener('contextmenu', context);
-      canvas.removeEventListener('wheel', wheel); focusScope.removeEventListener('focusout', leaveFocus);
+      canvas.removeEventListener('wheel', wheel); focusScope.removeEventListener('blur', leaveFocus, true);
+      document.removeEventListener('pointerdown',trackGameClick,true);
       document.removeEventListener('keydown', keydown); document.removeEventListener('keyup', keyup);
       document.removeEventListener('visibilitychange', visibility); window.removeEventListener('blur', stop);
     },
