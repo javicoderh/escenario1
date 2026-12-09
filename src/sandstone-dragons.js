@@ -10,7 +10,7 @@ const sandstone={zone:HUNTING_ZONES[3],maxHp:EARTH_DRAGON_HP,damage:EARTH_DRAGON
 export const LUNAR_DRAGON_COUNT=7;
 const lunar={zone:HUNTING_ZONES[6],maxHp:5*OBSIDIAN_GOLEM_HP,damage:1.5*OBSIDIAN_GOLEM_DAMAGE,
   key:'lunarDragonRespawns',attackRate:2};
-const detectionRadius=12.5, waveRadius=15, waveSpeed=10;
+const detectionRadius=12.5, rockRange=16, waveRadius=15, waveSpeed=10;
 const rockWindup=.45, stompWindup=.575, recovery=.275;
 
 function createShockwave(){
@@ -50,7 +50,7 @@ function createShockwave(){
         if(!victim || struck.has(victim))continue;
         const distance=Math.hypot(victim.x-center.x,victim.z-center.z);
         const ground=terrainHeight(victim.x,victim.z)??center.y;
-        if(distance+.45>=before && distance-.45<=radius && Math.abs(victim.y-ground)<.95){
+        if(distance<=waveRadius && distance+.45>=before && distance-.45<=radius && Math.abs(victim.y-ground)<.95){
           struck.add(victim);onHit(victim);
         }
       }
@@ -112,7 +112,7 @@ function createDragonEncounter(species,combat,register,damagePlayer,save,rendere
     m.rock.position.copy(segment.end);m.rock.rotation.x+=5*dt;m.rock.rotation.z+=3*dt;
     let first=null,earliest=Infinity;
     for(const victim of victims){
-      if(!victim)continue;
+      if(!victim || m.model.grupo.position.distanceTo(victim)>rockRange)continue;
       aim.copy(victim).y+=.8;
       const along=segment.closestPointToPointParameter(aim,true);
       if(along<earliest && segment.at(along,nearest).distanceToSquared(aim)<.8**2){first=victim;earliest=along;}
@@ -144,7 +144,7 @@ function createDragonEncounter(species,combat,register,damagePlayer,save,rendere
   }
   let time=0;
   return {group,
-    update(visible,active,dt,hero,range,chooseTarget,pet=null,allies=[]){
+    update(visible,active,dt,hero,chooseTarget,pet=null,allies=[]){
       const victims=[hero,pet,...allies];
       group.visible=visible;if(!visible)return;
       if(active)time+=dt;
@@ -160,7 +160,7 @@ function createDragonEncounter(species,combat,register,damagePlayer,save,rendere
         advanceRock(m,dt*attackRate,victims);
         m.wave.update(dt,victims,v=>damagePlayer(damage*1.5,'magic',enemy,v));
         const target=chooseTarget?chooseTarget(enemy,hero):hero;
-        const reach=m.engaged?Math.max(detectionRadius,range):detectionRadius;
+        const reach=m.engaged?rockRange:detectionRadius;
         const inRange=target && model.grupo.position.distanceTo(target)<=reach;
         if(!inRange)m.engaged=false;
         const attackDt=dt*attackRate*(1-(enemy.graveCurse?.slow??0));

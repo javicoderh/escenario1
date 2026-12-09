@@ -76,3 +76,23 @@ test('the sixth hunting area has ten obsidian golems with scaled dragon stats',(
     assert.equal(combat.golemRespawns[0],0);
   } finally {encounter.dispose();}
 });
+
+test('both golem species enforce their own range regardless of the player weapon or skill',()=>{
+  for(const create of [createWoodGolems,createObsidianGolems]){
+    const combat=createCombat(),targets=[],hits=[];
+    const encounter=create(combat,(_,enemy)=>{targets.push(enemy);return ()=>{};},(...hit)=>hits.push(hit),()=>{});
+    try{
+      encounter.update(true,true,0,null,1000);
+      const [golem]=targets;
+      const victim={x:golem.x+16.1,y:golem.y,z:golem.z};
+      const step=(range,frames)=>{
+        for(let i=0;i<frames;i++) encounter.update(true,true,.025,victim,range,enemy=>enemy===golem?victim:null);
+      };
+      step(1000,120);
+      assert.equal(hits.length,0);
+      victim.x=golem.x+15.9;
+      step(2,120);
+      assert.ok(hits.length>0);
+    }finally{encounter.dispose();}
+  }
+});

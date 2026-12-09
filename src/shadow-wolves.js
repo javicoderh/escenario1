@@ -11,7 +11,7 @@ const maxHp=SLIME_HP*7, damage=SLIME_DAMAGE*1.2;
 const wolf={zone:HUNTING_ZONES[1],createModel:crearModelo,saveKey:'wolfRespawns',maxHp,damage,xp:SLIME_XP*2,
   radius:.91,centerY:.87,barY:2.05,shotSize:.16,shotColor:0xbf83ff,haloColor:0x8351ee};
 const golem={...wolf,zone:HUNTING_ZONES[2],createModel:crearGolem,saveKey:'golemRespawns',maxHp:maxHp*15,damage:damage*1.3*5,xp:wolf.xp*5,
-  radius:1.35,centerY:1.65,barY:3.65,shotSize:.25,shotColor:0xffc45b,haloColor:0xe88728,damageType:'magic'};
+  radius:1.35,centerY:1.65,barY:3.65,shotSize:.25,shotColor:0xffc45b,haloColor:0xe88728,damageType:'magic',attackRange:16};
 
 export const WOOD_GOLEM_HP=golem.maxHp, WOOD_GOLEM_DAMAGE=golem.damage;
 export const WOOD_GOLEM_XP=golem.xp, WOOD_GOLEM_ATTACK_INTERVAL=interval;
@@ -44,7 +44,7 @@ export function createObsidianGolems(combat, register, damagePlayer, save, now=(
 
 function createRangedEncounter(species,combat,register,damagePlayer,save,now){
   const {zone,createModel,saveKey,maxHp,damage,radius,centerY,barY,shotSize,shotColor,haloColor,
-    count:slots=count,formationRadius=8,damageType='physical',attackRate=1}=species;
+    count:slots=count,formationRadius=8,damageType='physical',attackRate=1,attackRange}=species;
   const respawns=combat[saveKey];
   const group=new THREE.Group();
   group.visible=false;
@@ -81,6 +81,7 @@ function createRangedEncounter(species,combat,register,damagePlayer,save,now){
     update(visible,active,dt,hero,range,chooseTarget){
       group.visible=visible;
       if(!visible)return;
+      const reach=attackRange ?? range;
       if(active)time+=dt;
       members.forEach((m,i)=>{
         const {enemy,model,bar,bolt,glow}=m;
@@ -94,7 +95,8 @@ function createRangedEncounter(species,combat,register,damagePlayer,save,now){
         bar.update(enemy.hp,maxHp);
         if(!active)return;
         if(player)aim.copy(player).y+=.85;
-        const inRange=player && Math.hypot(player.x-enemy.x,player.y-enemy.y,player.z-enemy.z)<=range;
+        const withinReach=position=>position && Math.hypot(position.x-enemy.x,position.y-enemy.y,position.z-enemy.z)<=reach;
+        const inRange=withinReach(player);
         if(inRange)model.grupo.rotation.y=Math.atan2(enemy.x-player.x,enemy.z-player.z);
         const attackDt=dt*attackRate*(1-(enemy.graveCurse?.slow??0));
         m.timer=Math.max(0,m.timer-attackDt);
@@ -104,7 +106,8 @@ function createRangedEncounter(species,combat,register,damagePlayer,save,now){
           end.copy(bolt.position).addScaledVector(m.direction,distance);
           segment.set(bolt.position,end);
           const victim=m.victim;
-          const hit=victim && segment.closestPointToPoint(aim.copy(victim).addScaledVector(THREE.Object3D.DEFAULT_UP,.85),true,nearest).distanceToSquared(aim)<.72**2;
+          const hit=victim && (attackRange===undefined || withinReach(victim)) &&
+            segment.closestPointToPoint(aim.copy(victim).addScaledVector(THREE.Object3D.DEFAULT_UP,.85),true,nearest).distanceToSquared(aim)<.72**2;
           bolt.position.copy(end);m.remaining-=distance;
           if(hit){bolt.visible=false;damagePlayer(damage,damageType,enemy,victim);}
           else if(m.remaining<=0)bolt.visible=false;
@@ -117,7 +120,9 @@ function createRangedEncounter(species,combat,register,damagePlayer,save,now){
             m.victim=player;
             aim.copy(player).y+=.85;
             m.direction.subVectors(aim,bolt.position).normalize();
-            m.remaining=Math.max(range,bolt.position.distanceTo(aim));bolt.visible=true;m.recover=recovery;
+            const distanceToTarget=bolt.position.distanceTo(aim);
+            m.remaining=attackRange===undefined ? Math.max(reach,distanceToTarget) : Math.min(reach,distanceToTarget);
+            bolt.visible=true;m.recover=recovery;
           }
         }else if(inRange && m.timer===0 && !bolt.visible){
           m.charge=windup;m.timer=interval;

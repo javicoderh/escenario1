@@ -742,10 +742,10 @@ export function Garden(props) {
       }
       encounter.update(islandRevealed&&navigating,combatActive(),dt,hero,chooseVictim);
       wolves.update(islandRevealed&&navigating,combatActive(),dt,hero,groundCombatStats.range,chooseVictim);
-      golems.update(islandRevealed&&navigating,combatActive(),dt,hero,groundCombatStats.range,chooseVictim);
-      obsidianGolems.update(islandRevealed&&navigating,combatActive(),dt,hero,groundCombatStats.range,chooseVictim);
-      dragons.update(islandRevealed&&navigating,combatActive(),dt,hero,groundCombatStats.range,chooseVictim,pet.deployed?pet.state.position:null,skeletons?.positions);
-      lunarDragons.update(islandRevealed&&navigating,combatActive(),dt,hero,groundCombatStats.range,chooseVictim,pet.deployed?pet.state.position:null,skeletons?.positions);
+      golems.update(islandRevealed&&navigating,combatActive(),dt,hero,undefined,chooseVictim);
+      obsidianGolems.update(islandRevealed&&navigating,combatActive(),dt,hero,undefined,chooseVictim);
+      dragons.update(islandRevealed&&navigating,combatActive(),dt,hero,chooseVictim,pet.deployed?pet.state.position:null,skeletons?.positions);
+      lunarDragons.update(islandRevealed&&navigating,combatActive(),dt,hero,chooseVictim,pet.deployed?pet.state.position:null,skeletons?.positions);
       if (combatActive()) {
         const stats=combatStatsNow();
         stepCombat(combat,dt,stats);

@@ -30,7 +30,7 @@ test('wolves, golems and dragons pass their own basic attack and full HP to an i
     const hero=createCombat({},'necromancer'), enemies=[];
     const encounter=factory(hero,(object,enemy)=>{enemies.push([object,enemy]);return ()=>{};},()=>{},()=>{});
     try {
-      encounter.update(true,true,0,null,16);
+      encounter.update(true,true,0,null);
       const [[object,enemy]]=enemies;
       enemy.hp=0;
       recordRemains(hero.necromancy,enemy,object.name,1);

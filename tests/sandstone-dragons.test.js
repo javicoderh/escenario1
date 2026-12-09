@@ -15,7 +15,7 @@ test('two isolated dragons in hunting zone four throw three rocks then strike ea
   },(...hit)=>{hits.push(hit);hitTimes.push(elapsed);},()=>{},null,()=>now);
   const tick=(hero,pet,active=true)=>{
     if(active)elapsed+=.025;
-    encounter.update(true,active,.025,hero,16,undefined,pet);
+    encounter.update(true,active,.025,hero,undefined,pet);
   };
   try{
     tick(null,null);
@@ -58,14 +58,14 @@ test('lunar dragons use zone seven, golem-scaled stats and double the original a
     const encounter=factory(combat,(model,enemy)=>{targets.push({model,enemy});return ()=>{};},
       (damage,type)=>{if(type==='physical') impacts.push({damage,time});},()=>{});
     try {
-      encounter.update(true,true,0,null,16);
+      encounter.update(true,true,0,null);
       assert.equal(targets.length,count);
       const {model,enemy}=targets[0];
       assert.ok(Math.hypot(enemy.x-zone.x,enemy.z-zone.z)<zone.radius);
       const hero=new Vector3(enemy.x,terrainHeight(enemy.x,enemy.z+8),enemy.z+8);
       for(let i=0;i<600 && impacts.length<3;i++){
         time+=.01;
-        encounter.update(true,true,.01,hero,16,target=>target===enemy?hero:null);
+        encounter.update(true,true,.01,hero,target=>target===enemy?hero:null);
       }
       assert.equal(impacts.length,3);
       return {name:model.name,enemy,damage:impacts[0].damage,period:impacts[2].time-impacts[0].time};
@@ -84,7 +84,7 @@ test('a sidestep evades a thrown rock and a flying target clears the shockwave',
   const combat=createCombat(),targets=[],hits=[];
   const encounter=createSandstoneDragons(combat,(_,enemy)=>{targets.push(enemy);return ()=>{};},
     (...hit)=>hits.push(hit),()=>{});
-  const tick=hero=>encounter.update(true,true,.025,hero,16);
+  const tick=hero=>encounter.update(true,true,.025,hero);
   try{
     tick(null);
     const dragon=targets[0],hero=new Vector3(dragon.x,dragon.y,dragon.z+9);
@@ -99,4 +99,28 @@ test('a sidestep evades a thrown rock and a flying target clears the shockwave',
     for(let i=0;i<65;i++)tick(hero);
     assert.ok(hits.every(([amount])=>+amount.toFixed(2)===93.6));
   }finally{encounter.dispose();}
+});
+
+test('both dragons detect at 12.5 m and retaliate with rocks only within 16 m',()=>{
+  for(const create of [createSandstoneDragons,createLunarDragons]) {
+    const combat=createCombat(), targets=[], hits=[];
+    const encounter=create(combat,(_,enemy)=>{targets.push(enemy);return ()=>{};},(...hit)=>hits.push(hit),()=>{});
+    try{
+      encounter.update(true,true,0,null);
+      const [dragon]=targets, hero=new Vector3(dragon.x,dragon.y,dragon.z+13);
+      const step=frames=>{
+        for(let i=0;i<frames;i++) encounter.update(true,true,.025,hero,enemy=>enemy===dragon?hero:null);
+      };
+      step(85);
+      assert.equal(hits.length,0);
+      dragon.onHit();
+      hero.z=dragon.z+16.1;
+      step(85);
+      assert.equal(hits.length,0);
+      dragon.onHit();
+      hero.z=dragon.z+15.9;
+      step(90);
+      assert.ok(hits.some(([,type])=>type==='physical'));
+    }finally{encounter.dispose();}
+  }
 });
