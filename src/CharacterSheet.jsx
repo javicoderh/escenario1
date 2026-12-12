@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronsRight, Crosshair, GitBranch, Leaf, PawPrint, Plus, Shield, Skull, X } from 'lucide-react';
+import { ChevronsRight, Crosshair, Flame, GitBranch, Leaf, Orbit, PawPrint, Plus, Shield, Skull, X, Zap } from 'lucide-react';
 import { ATTRIBUTES, LEVEL_GAIN, SKILLS, skillsForClass, slotsForClass, companionRankBonus } from './combat.js';
 import { EquipmentPanel } from './EquipmentPanel.jsx';
 import { necromancerEffectIcons } from './NecromancerEffectIcon.jsx';
@@ -16,7 +16,7 @@ const attributeEffects = {
   int: 'Aumenta el maná y su regeneración. Cada punto suma 1 % al daño mágico base de las habilidades.',
 };
 
-const skillIcons = { raise: Skull, heal: Leaf, companion: PawPrint, doubleShot: ChevronsRight,
+const skillIcons = { ancestralStrike: Zap, fusion: Orbit, possession: Flame, raise: Skull, heal: Leaf, companion: PawPrint, doubleShot: ChevronsRight,
   evasion:Shield, focus:Crosshair, tripleShot:ChevronsRight, ...necromancerEffectIcons };
 
 function skillEffectAt(skill, rank, intelligence) {
@@ -59,7 +59,7 @@ function SkillTree({combat, sceneRef, characterName}) {
             <Icon size={25} strokeWidth={1.65} aria-hidden="true"/>
           </button>
           {open && <section className="skill-detail" id={'skill-detail-' + id} aria-label={skill.name}>
-            <h3>{skill.name}</h3>
+            <h3>{skill.name} · {rank}/{skill.maxRank}</h3>
             <p>{skill.description}</p>
             <p className="skill-effect">{skill.effect}{rank === 0 && ' al aprender'} <strong>
               {effectAt(rank || 1)}{rank > 0 && canGrow && <> → {effectAt(rank + 1)}</>}

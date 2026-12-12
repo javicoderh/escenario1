@@ -4,6 +4,7 @@ import {crearModelo as crearGolem} from '../Fabrica de modelos/modelos/golem-de-
 import {HUNTING_ZONES, terrainHeight} from './island.js';
 import {SLIME_HP, SLIME_DAMAGE, SLIME_XP} from './ruby-hunt.js';
 import {createHealthBar} from './combat-visuals.js';
+import {stepImpact} from './impact-motion.js';
 
 const count=5, respawnSeconds=30;
 const windup=.65, recovery=.40, interval=2.7;
@@ -55,7 +56,7 @@ function createRangedEncounter(species,combat,register,damagePlayer,save,now){
     const angle=i*2*Math.PI/slots, x=zone.x+Math.cos(angle)*formationRadius, z=zone.z+Math.sin(angle)*formationRadius;
     const model=createModel(), bar=createHealthBar();
     const enemy={x,y:terrainHeight(x,z),z,hp:respawns[i]?0:maxHp,maxHp, attackDamage:damage, attackInterval:interval/attackRate,
-      armor:2,resistance:0,xp:species.xp,radius,centerY};
+      armor:2,resistance:0,xp:species.xp,radius,centerY,mass:species===wolf?36:species===obsidian?250:135};
     model.grupo.position.set(x,enemy.y,z);
     bar.sprite.position.y=barY;
     model.grupo.add(bar.sprite);group.add(model.grupo);
@@ -67,6 +68,8 @@ function createRangedEncounter(species,combat,register,damagePlayer,save,now){
     const member={enemy,model,bar,glow,bolt,direction:new THREE.Vector3(),victim:null,remaining:0,timer:i*.28,charge:0,recover:0,unregister:null};
     enemy.onHit=()=>{
       if(enemy.hp>0)return;
+      Object.assign(enemy,{x,y:terrainHeight(x,z),z,motion:null});
+      model.grupo.position.copy(enemy);
       respawns[i]=now()+respawnSeconds;
       member.unregister?.();member.unregister=null;
       model.grupo.visible=bolt.visible=false;
@@ -85,6 +88,7 @@ function createRangedEncounter(species,combat,register,damagePlayer,save,now){
       if(active)time+=dt;
       members.forEach((m,i)=>{
         const {enemy,model,bar,bolt,glow}=m;
+        if(active && enemy.motion){stepImpact(enemy,dt);model.grupo.position.copy(enemy);}
         const player=chooseTarget?chooseTarget(enemy,hero):hero;
         if(active && enemy.hp<=0 && now()>=respawns[i]){
           enemy.hp=maxHp;respawns[i]=0;m.timer=.5+i*.25;

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 const criticalStyles={
+  ancestral:{label:'ANCESTRAL ×3,5',color:'#7cffe1',glow:'#03baaa',blur:6,scale:1.29},
   critical:{label:'CRÍTICO',color:'#ffba3b',glow:'#ec8b28',blur:3,scale:1.17},
   exceptional:{label:'EXCEPCIONAL',color:'#ff66d5',glow:'#ff279d',blur:8,scale:1.40},
 };

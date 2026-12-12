@@ -29,8 +29,8 @@ export async function iniciar(carpeta,id,origen) {
   const destino=expediente(carpeta,id);
   if(!origen)throw Error('Falta la ruta de la lámina');
   const imagen=await readFile(origen), referencia='referencia.'+formato(imagen);
-  const ficha={nombre:id,referencia,frente:'-Z',rasgos:[],medidas:{ancho:[],alto:[],fondo:[]},cortes:[],acabado:'',
-    poses:{reposo:{fases:[0,.25,.5,.75,1],controles:[]}},presupuesto:{}};
+  const ficha={nombre:id,referencia,laminas:{},frente:'-Z',rasgos:[],decisiones:[],medidas:{ancho:[],alto:[],fondo:[]},cortes:[],acabado:'',
+    persistentes:[],poses:{reposo:{duracion:1,fases:[0,.25,.5,.75,1],controles:[],estados:[]}},presupuesto:{}};
   await mkdir(carpeta,{recursive:true});
   try{await mkdir(destino);}catch(error){if(error.code==='EEXIST')throw Error('El expediente ya existe: '+destino);throw error;}
   const creados=[];
@@ -56,17 +56,21 @@ export async function revisar(carpeta,id,etapa='todo') {
   if(typeof ficha.referencia!=='string' || !/^referencia\.(png|jpg|webp)$/.test(ficha.referencia))
     errores.push('ficha.referencia · usa la lámina del expediente');
   else try{await access(path.join(dir,ficha.referencia),constants.R_OK);}catch{errores.push('ficha.referencia · falta '+ficha.referencia);}
+  if(!errores.length)for(const [nombre,archivo] of Object.entries(ficha.laminas??{})){
+    try{await access(path.join(carpeta,'..','referencias',archivo),constants.R_OK);}
+    catch{errores.push('ficha.laminas · '+nombre+' · falta '+archivo);}
+  }
   if(errores.length || etapa==='ficha')return {errores};
   const {crearModelo}=await import(pathToFileURL(path.join(dir,'modelo.mjs')).href);
   if(typeof crearModelo!=='function')throw Error('modelo.mjs debe exportar crearModelo');
   // Exercise the textured material path without loading DOM, WebGL or image pixels.
   const textura=new THREE.Texture();textura.colorSpace=THREE.SRGBColorSpace;
   let modelo;
-  try{modelo=crearModelo({textura});return revisarModelo(modelo,ficha,etapa);}
+  try{modelo=crearModelo({textura});await modelo.listo;return revisarModelo(modelo,ficha,etapa);}
   finally{try{modelo?.liberar?.();}finally{textura.dispose();}}
 }
 
-async function patrones() {
+export async function patrones() {
   const {createCharacter}=await import('../src/character.js');
   const {createRubyModels}=await import('../src/ruby-slime-model.js');
   const {disposeMeshes}=await import('../src/world-guides.js');
@@ -74,7 +78,19 @@ async function patrones() {
   try{
     elfa.update(0,{grounded:true});
     const slime=rubi.create({x:0,y:0,z:0,heading:0,phase:0,biteWindup:0,biteRecovery:0,flash:0});
-    return {'Náyade · en tierra':medir(elfa.group),'Slime rubí · reposo':medir(slime.group)};
+    const tabla={'Náyade · en tierra':medir(elfa.group),'Slime rubí · reposo':medir(slime.group)};
+    for(const [id,poses] of [['guardian-espectral',['reposo']],['orco-chaman',['reposo','fusión','posesión']]]){
+      const {crearModelo}=await import('./modelos/'+id+'/modelo.mjs');
+      const modelo=crearModelo();
+      try{
+        await modelo.listo;
+        for(const accion of poses){
+          modelo.posar(accion,accion==='reposo'?0:1);
+          tabla[modelo.grupo.name+' · '+accion]=medir(modelo.grupo);
+        }
+      }finally{modelo.liberar();}
+    }
+    return tabla;
   }finally{elfa.dispose();disposeMeshes(elfa.group);rubi.dispose();}
 }
 

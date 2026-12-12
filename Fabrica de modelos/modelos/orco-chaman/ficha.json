@@ -1,0 +1,180 @@
+{
+  "nombre": "Chamán orco",
+  "referencia": "referencia.png",
+  "laminas": {
+    "Guardián espectral": "Seis vistas del guardián espectral.png",
+    "Bastón rúnico": "Seis bastones rúnicos en fila.png"
+  },
+  "persistentes": ["Guardián espectral", "Rostro", "Bastón de jade · ornamentos", "Corazón de jade"],
+  "frente": "-Z",
+  "rasgos": [
+    "Cicatriz diagonal en el torso, colmillos y barba blanca recogida en oro.",
+    "Coleta alta, faja carmesí y dos faldones con espirales doradas sobre el pantalón ancho."
+  ],
+  "decisiones": [
+    "Se añadieron tatuajes de tinta tribal y alas con plumas de jade.",
+    "Seis bastones rúnicos en fila.png define el bastón en todos los estados. Su aro plano con tres cristales sustituye los adornos salientes y reduce el fondo en reposo.",
+    "El guardián orbita al 65 % del modelo independiente. Se aloja en el aro en lugar del disco de jade o desaparece dentro del pecho del chamán. El aura sigue al portador."
+  ],
+  "medidas": {
+    "ancho": [2.38, 2.58],
+    "alto": [2.25, 2.4],
+    "fondo": [0.90, 0.96]
+  },
+  "cortes": [
+    {
+      "nombre": "Pecho",
+      "pieza": "Torso",
+      "y": 1.51,
+      "ancho": [0.41, 0.46]
+    },
+    {
+      "nombre": "Cintura",
+      "pieza": "Torso",
+      "y": 1.3,
+      "ancho": [0.275, 0.32]
+    }
+  ],
+  "acabado": "Frente y espalda del atlas en la piel y la seda, tatuajes y adornos en relieve, jade con emisión y alma animada.",
+  "poses": {
+    "reposo": {
+      "duracion": 4.028,
+      "fases": [0, 0.25, 0.5, 0.75, 1],
+      "estados": [
+        {"fase": 0, "visibles": ["Guardián espectral", "Bastón de jade · ornamentos", "Corazón de jade"], "ocultos": ["Aura de jade", "Aura del bastón"]}
+      ],
+      "controles": [
+        {
+          "nodo": "Guardián",
+          "eje": "x",
+          "recorridoMin": 1.75
+        }
+      ]
+    },
+    "vuelo": {
+      "duracion": 4.028,
+      "fases": [0, 0.25, 0.5, 0.75, 1],
+      "controles": [
+        {
+          "nodo": "WingFingersL",
+          "eje": "y",
+          "recorridoMin": 0.54
+        }
+      ]
+    },
+    "fusión": {
+      "duracion": 1.2,
+      "mantener": true,
+      "fases": [0, 0.35, 0.6, 0.7, 0.85, 1],
+      "estados": [
+        {"fase": 0.6, "visibles": ["Guardián espectral", "Corazón de jade"], "ocultos": ["Aura de jade", "Aura del bastón"]},
+        {"fase": 0.7, "ocultos": ["Guardián espectral", "Ascua 0", "Aura de jade", "Aura del bastón"]},
+        {"fase": 1, "visibles": ["Aura de jade", "Bastón de jade · ornamentos", "Corazón de jade"], "ocultos": ["Guardián espectral", "Aura del bastón", "Sello de posesión"]}
+      ],
+      "controles": [
+        {"nodo": "Guardián", "origen": "Chest", "eje": "x", "fase": 0.7, "rango": [-0.001, 0.001]},
+        {"nodo": "Guardián", "origen": "Chest", "eje": "y", "fase": 0.7, "rango": [-0.001, 0.001]},
+        {"nodo": "Guardián", "origen": "Chest", "eje": "z", "fase": 0.7, "rango": [-0.001, 0.001]}
+      ]
+    },
+    "posesión": {
+      "duracion": 1.15,
+      "mantener": true,
+      "fases": [0, 0.3, 0.5, 0.78, 0.9, 1],
+      "estados": [
+        {"fase": 0, "visibles": ["Guardián espectral", "Corazón de jade"], "ocultos": ["Aura de jade", "Aura del bastón"]},
+        {"fase": 0.78, "visibles": ["Rostro"], "ocultos": ["Corazón de jade", "Aura del bastón"]},
+        {"fase": 1, "visibles": ["Rostro", "Bastón de jade · ornamentos", "Aura del bastón"], "ocultos": ["Corazón de jade", "Aura de jade", "Sello de posesión"]}
+      ],
+      "controles": [
+        {"nodo": "Espíritu celeste", "origen": "Punto de impacto", "eje": "y", "fase": 1, "rango": [-0.029, -0.026]},
+        {"nodo": "Espíritu celeste", "origen": "Punto de impacto", "eje": "z", "fase": 1, "rango": [-0.001, 0.001]},
+        {
+          "nodo": "Guardián",
+          "origen": "Punto de impacto",
+          "eje": "x",
+          "fase": 1,
+          "rango": [-0.001, 0.001]
+        },
+        {
+          "nodo": "Guardián",
+          "eje": "y",
+          "recorridoMin": 0.47
+        }
+      ]
+    },
+    "barrido": {
+      "fases": [0, 0.3, 0.5, 0.7, 1],
+      "controles": [
+        {
+          "nodo": "Punto de impacto",
+          "eje": "x",
+          "fase": 0.3,
+          "rango": [-1.3, -0.95]
+        },
+        {
+          "nodo": "Punto de impacto",
+          "eje": "z",
+          "fase": 0.5,
+          "rango": [-1.425, -1.415]
+        }
+      ]
+    },
+    "martillo": {
+      "fases": [0, 0.3, 0.5, 0.7, 1],
+      "controles": [
+        {
+          "nodo": "Punto de impacto",
+          "eje": "y",
+          "fase": 0.3,
+          "rango": [2.36, 2.85]
+        },
+        {
+          "nodo": "Punto de impacto",
+          "eje": "z",
+          "fase": 0.5,
+          "rango": [-1.425, -1.415]
+        }
+      ]
+    },
+    "ascendente": {
+      "fases": [0, 0.3, 0.5, 0.7, 1],
+      "controles": [
+        {
+          "nodo": "Punto de impacto",
+          "eje": "y",
+          "fase": 0.3,
+          "rango": [0.21, 0.7]
+        },
+        {
+          "nodo": "Punto de impacto",
+          "eje": "z",
+          "fase": 0.5,
+          "rango": [-1.425, -1.415]
+        }
+      ]
+    },
+    "estocada": {
+      "fases": [0, 0.3, 0.5, 0.7, 1],
+      "controles": [
+        {
+          "nodo": "Punto de impacto",
+          "eje": "z",
+          "fase": 0.3,
+          "rango": [-1.05, -0.7]
+        },
+        {
+          "nodo": "Punto de impacto",
+          "eje": "z",
+          "fase": 0.5,
+          "rango": [-1.425, -1.415]
+        }
+      ]
+    }
+  },
+  "presupuesto": {
+    "triangulos": 32000,
+    "pasadas": 68,
+    "materiales": 8
+  }
+}

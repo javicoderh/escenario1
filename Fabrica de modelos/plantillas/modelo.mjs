@@ -7,8 +7,10 @@ export function crearModelo({textura=null}={}) {
   grupo.name='Raíz';
   // Construye aquí las masas y pivotes propios del diseño. Las operaciones
   // de taller están en ../../lib/construccion.mjs desde este expediente.
-  function posar(accion,fase) {
-    // Asigna cada transformación desde su reposo para poder repetir una fase.
+  function posar(accion,fase,{tiempo=fase}={}) {
+    // Restablece transformaciones y visibilidad. El visor entrega tiempo en segundos
+    // para que los materiales sigan animados al mantener la fase 1.
   }
+  // Si cargas un GLB, devuelve también la promesa listo y cancela su aplicación al liberar.
   return {grupo,posar,liberar(){disposeMeshes(grupo);}};
 }

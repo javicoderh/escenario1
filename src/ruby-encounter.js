@@ -5,6 +5,7 @@ import { createRubySlimes, defeatSlime, corpseDistance, lootCorpse, updateSlime,
 import { EARTH_DRAGON_HP, EARTH_DRAGON_DAMAGE, EARTH_DRAGON_XP } from './shadow-wolves.js';
 
 import { createHealthBar } from './combat-visuals.js';
+import {stepImpact} from './impact-motion.js';
 
 export const JADE_SLIMES={zone:HUNTING_ZONES[4],size:JADE_SLIME_COUNT,maxHp:EARTH_DRAGON_HP,attackDamage:EARTH_DRAGON_DAMAGE,xp:EARTH_DRAGON_XP};
 
@@ -37,12 +38,13 @@ export function createRubyEncounter(combat, register, damagePlayer, onCollect) {
   }));
   const remains=new Map(), pickables=new Map();
   let nearest=null;
-  function updateRemains(player,now){
+  function updateRemains(player,now,dt){
     nearest=null;
     let distance=2.6;
     for(const {hunt,variant} of hunts) for(let i=hunt.drops.length-1;i>=0;i--){
       const drop=hunt.drops[i];
       if(now>=drop.expires){hunt.drops.splice(i,1);continue;}
+      stepImpact(drop,dt);
       if(!remains.has(drop)){
         const view=models.createCorpse(drop,terrainHeight(drop.x,drop.z),variant);
         remains.set(drop,{view,hunt,goneAt:null});pickables.set(view.group,drop);group.add(view.group);
@@ -87,7 +89,7 @@ export function createRubyEncounter(combat, register, damagePlayer, onCollect) {
       if(alive&&active){view.pose(time);member.bar.update(slime.hp,slime.maxHp);}
     }
     if(!visible||!active)return;
-    updateRemains(player,now);
+    updateRemains(player,now,dt);
   }
   return {group,update,pickables,loot,get nearest(){return nearest;},dispose(){
     flock.forEach(member=>{member.unregister?.();member.bar.dispose();});

@@ -1,1 +1,19 @@
-{"name":"flamming-lottus","private":true,"version":"1.0.0","type":"module","scripts":{"dev":"vite --host 0.0.0.0","build":"vite build","preview":"vite preview --host 0.0.0.0"},"dependencies":{"react":"^19.1.0","react-dom":"^19.1.0","three":"^0.180.0","lucide-react":"^0.468.0"},"devDependencies":{"vite":"^7.1.0"}}
+{
+  "name": "flamming-lottus",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "fabrica:revisar": "node --test \"Fabrica de modelos/tests/*.test.mjs\" tests/shaman.test.js",
+    "blender:comprobar": "node \"Fabrica de modelos/blender/conexion.mjs\" comprobar",
+    "blender:crear": "node \"Fabrica de modelos/blender/conexion.mjs\" crear",
+    "blender:poses": "node \"Fabrica de modelos/blender/conexion.mjs\" poses",
+    "blender": "node \"Fabrica de modelos/blender/conexion.mjs\" exportar",
+    "blender:vigilar": "node \"Fabrica de modelos/blender/conexion.mjs\" vigilar"
+  },
+  "dependencies": {"react":"^19.1.0","react-dom":"^19.1.0","three":"^0.180.0","lucide-react":"^0.468.0"},
+  "devDependencies": {"vite":"^7.1.0"}
+}

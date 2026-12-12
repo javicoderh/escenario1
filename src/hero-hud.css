@@ -89,6 +89,9 @@
   background-size: 1320% auto;
   background-position: 15.1% 1.1%;
 }
+.hero-portrait[data-class="shaman"] .hero-xp-ring i {
+  background: url('../Fabrica de modelos/modelos/orco-chaman/referencia.png') 17.7% 2.1% / 1850% auto no-repeat;
+}
 .hero-portrait > b {
   position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); padding: 1px 7px;
   border: 1px solid #b9a16d; border-radius: 4px; color: #f6dda1; background: #212824;
@@ -183,6 +186,20 @@
 .skill-tree:has(.skill-icon.tripleShot) > .skill-detail { grid-row:3; }
 .skill-icon.raise { --ink: #a4dfb7; width: min(50px,100%); }
 .skill-icon.heal { --ink: #a9d9b0; }
+.skill-tree:has(.skill-icon.possession) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.skill-icon.ancestralStrike { --ink: #fbc167; }
+.skill-icon.fusion, .hero-slot.fusion .slot-art {
+  --ink: #8affcb; color: var(--ink); background: radial-gradient(ellipse, #057852, #0c2830 75%);
+}
+.hero-slot.fusion[aria-pressed=true] .slot-art {
+  border-color: #a2ffe0; box-shadow: inset 0 0 12px #28ff9873, 0 0 9px #28ff98a1;
+}
+.skill-icon.possession, .hero-slot.possession .slot-art {
+  --ink: #96ffe4; color: var(--ink); background: radial-gradient(ellipse, #157171, #112539 75%);
+}
+.hero-slot.possession[aria-pressed=true] .slot-art, .equipment-grid button[data-possessed=true] {
+  border-color:#83ffe4; box-shadow: inset 0 0 12px #2de1c658, 0 0 8px #2de1c668;
+}
 .skill-icon.companion { --ink: #8dd6cf; }
 .skill-icon.doubleShot { --ink: #f1be83; }
 .skill-icon[data-learned=true] { border-color: var(--ink); }

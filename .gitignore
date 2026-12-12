@@ -3,3 +3,5 @@ dist
 .vite
 .pnpm-store
 .preview
+*.blend[0-9]*
+.pendiente.glb

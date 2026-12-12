@@ -27,7 +27,7 @@ export function createWingTrail(classId = 'archer') {
         float brush=1.-smoothstep(.05,1.,abs(across-center)/width);
         float glint=1.-smoothstep(.02,.15,abs(across-center+.05));
         float grain=.86+.14*sin(across*80.+age*8.);
-        vec3 pigment=mix(${classId==='necromancer'?'vec3(.30,.12,.46),vec3(.49,1.,.77)':'vec3(.78,.12,.23),vec3(1.,.68,.34)'},glint*(1.-age));
+        vec3 pigment=mix(${classId==='shaman'?'vec3(.01,.46,.41),vec3(.56,1.,.83)':classId==='necromancer'?'vec3(.30,.12,.46),vec3(.49,1.,.77)':'vec3(.78,.12,.23),vec3(1.,.68,.34)'},glint*(1.-age));
         gl_FragColor=vec4(pigment,brush*grain*pow(1.-age,1.6)*.50);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

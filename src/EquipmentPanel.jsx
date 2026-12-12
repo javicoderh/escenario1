@@ -22,7 +22,7 @@ const labels={damage:'daño',armor:'armadura',resistance:'resistencia mágica',a
 const dragType='application/x-lottus-item';
 function iconFor(item,slot,id) {
   if(id==='bow') return Bow;
-  if(id==='wand') return WandSparkles;
+  if(id==='wand'||id==='staff') return WandSparkles;
   if(item?.twoHanded) return Swords;
   return icons[item?.kind ?? slot];
 }
@@ -72,7 +72,7 @@ export function EquipmentPanel({combat,sceneRef}) {
             const title=item?describe(item):twoHands?'Ocupada por el arma de dos manos':label;
             return <button type="button" key={slot} disabled={locked} title={title}
               aria-label={label+' · '+(item?.name ?? (twoHands?'Ocupada':'Vacía'))}
-              data-equipped={!!item}
+              data-equipped={!!item} data-possessed={slot==='main' && !!combat.imbuement}
               onDragOver={event=>{if(event.dataTransfer.types.includes(dragType))event.preventDefault();}}
               onDrop={event=>{event.preventDefault();const id=event.dataTransfer.getData(dragType);if(id)equip(slot,id);}}
               onClick={()=>{if(selected || item)equip(slot,selected);}}>
@@ -81,6 +81,8 @@ export function EquipmentPanel({combat,sceneRef}) {
           })}
         </div>
         <p>Armadura {combat.armor} · Resistencia mágica {combat.resistance}</p>
+        {combat.classId==='shaman' && <p>{ITEMS[equipped.main]?.name ?? 'Mano principal vacía'}
+          {combat.imbuement && <strong> · +{combat.imbuement.physical} físico · +{combat.imbuement.magicPercent} % mágico</strong>}</p>}
       </section>
     </div>
     <p role="status">{locked?'El equipo se puede cambiar fuera de combate.':message || 'Arrastra un objeto a su ranura o selecciónalo y pulsa la ranura. Pulsa un objeto equipado para guardarlo.'}</p>

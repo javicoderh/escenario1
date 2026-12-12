@@ -6,6 +6,7 @@
   body{max-width:1500px;margin:auto;padding:1.4rem}h1{font:500 1.8rem Georgia,serif;margin:0 0 1rem}
   nav{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:1rem 0}label{display:flex;gap:.4rem;align-items:center}
   select,button{font:inherit;padding:.35rem .6rem;background:#263533;color:inherit;border:1px solid #66736c;border-radius:.25rem}
+  output{min-width:3.8em;text-align:right;font-variant-numeric:tabular-nums}
   main{display:grid;grid-template-columns:1fr 1fr;gap:1rem}figure{margin:0;min-width:0}figcaption{margin:.5rem 0;color:#c5cec5}
   #hoja,#escena{width:100%;height:clamp(320px,65vh,800px);background:#203031;display:block;object-fit:contain}
   #escena canvas{width:100%;height:100%;display:block;touch-action:none}#estado{color:#e3d1a8}
@@ -14,11 +15,14 @@
 <body><h1>Fábrica de modelos</h1><p id="estado" role="status"></p>
 <nav hidden id="controles" aria-label="Controles de revisión">
   <label>Modelo <select id="modelo"></select></label><label>Pose <select id="pose"></select></label>
-  <label>Fase <input id="fase" type="range" min="0" max="1" step=".005" value="0"></label>
+  <label id="laminas" hidden>Lámina <select id="lamina"></select></label>
+  <label>Fase <input id="fase" type="range" min="0" max="1" step=".005" value="0"><output id="porcentaje" for="fase">0 %</output></label>
   <button id="reproducir" type="button">Reproducir</button>
-  <label>Vista <select id="vista"><option>Frente</option><option>Perfil</option><option>Dorso</option><option>Tres cuartos</option></select></label>
+  <button id="reiniciar" type="button">Reiniciar</button>
+  <label>Velocidad <select id="velocidad"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option></select></label>
+  <label>Vista <select id="vista"><option>Frente</option><option>Perfil</option><option>Perfil opuesto</option><option>Dorso</option><option>Tres cuartos</option><option>Tres cuartos opuesto</option></select></label>
 </nav>
-<main id="mesa" hidden><figure><figcaption>Referencia</figcaption><img id="hoja" alt="Lámina de referencia del modelo"></figure>
+<main id="mesa" hidden><figure><figcaption id="titulo-hoja">Referencia</figcaption><img id="hoja" alt="Lámina de referencia del modelo"></figure>
 <figure><figcaption>Modelo 3D</figcaption><div id="escena"></div></figure></main>
 <style>[hidden]{display:none!important}</style>
 <script type="module" src="./visor.mjs"></script></body></html>

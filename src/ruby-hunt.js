@@ -1,4 +1,5 @@
 import { HUNTING_ZONES, terrainHeight } from './island.js';
+import {stepImpact} from './impact-motion.js';
 
 const meadow = HUNTING_ZONES[0];
 export const SLIME_COUNT = 18;
@@ -42,7 +43,7 @@ export function createRubySlimes(hunt, {zone=meadow,size=SLIME_COUNT,maxHp=SLIME
     const homeX = zone.x + Math.sin(phase) * r, homeZ = zone.z + Math.cos(phase) * r;
     return { index, phase, homeX, homeZ, x: homeX, z: homeZ, y: terrainHeight(homeX, homeZ),
       zone, hp: hunt.respawns[index] ? 0 : maxHp, maxHp, attackDamage, attackInterval: SLIME_ATTACK_INTERVAL, armor: 2, resistance: 0, xp, radius: .93,
-      centerY: .72, heading: phase, alert: false, biteTimer: 1.1, biteWindup: 0, biteRecovery: 0, flash: 0 };
+      centerY: .72, mass:10, heading: phase, alert: false, biteTimer: 1.1, biteWindup: 0, biteRecovery: 0, flash: 0 };
   });
 }
 
@@ -53,6 +54,11 @@ export function defeatSlime(slime, hunt, now, random = Math.random) {
   const swords = Number(random() < .1), apples = Number(random() < .3);
   hunt.drops.push({ x: slime.x, z: slime.z, heading: slime.heading, diedAt: now,
     expires: now + CORPSE_SECONDS, gp, swords, apples });
+  if(slime.motion){
+    // Keep transient momentum off the save file.
+    Object.defineProperty(hunt.drops.at(-1),'motion',{value:slime.motion,writable:true});
+    slime.motion=null;
+  }
 }
 
 export function updateSlime(slime, hunt, now, time, dt, player, damagePlayer) {
@@ -93,6 +99,7 @@ export function updateSlime(slime, hunt, now, time, dt, player, damagePlayer) {
     slime.heading = Math.atan2(dx,dz);
   }
   slime.y = terrainHeight(slime.x,slime.z);
+  stepImpact(slime,dt);
   if (player && (slime.biteWindup>0 || slime.biteRecovery>0)) {
     const aimX=player.x-slime.x, aimZ=player.z-slime.z;
     if (Math.hypot(aimX,aimZ)>.01) slime.heading=Math.atan2(aimX,aimZ);

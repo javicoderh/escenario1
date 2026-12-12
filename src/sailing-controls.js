@@ -137,10 +137,11 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   const up = event => {
     if (orb.pointerup(event)) return;
     if (event.pointerId !== lookGesture?.id) return;
-    const tap = lookGesture.touch && !lookGesture.moved && Math.hypot(event.clientX - lookGesture.x, event.clientY - lookGesture.y) <= 8;
+    const tap = !lookGesture.moved && Math.hypot(event.clientX - lookGesture.x, event.clientY - lookGesture.y) <= 8;
+    const touch = lookGesture.touch;
     dragging = false; lookGesture = null;
     if (canvas.hasPointerCapture?.(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
-    if (tap && !onAttackOrder?.(event)) navigateAtPointer(event);
+    if (tap && !onAttackOrder?.(event) && touch) navigateAtPointer(event);
   };
   const cancelPointer = event => {
     if (event.pointerId === lookGesture?.id) { dragging = false; lookGesture = null; }
@@ -213,6 +214,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   }
   return {
     state, stop, orb, navigateTo, character,
+    get manualMovement(){return !!(forwardInput() || sidewaysInput() || climbInput() || state.destination || character.returning || character.roll);},
     controlCompanion(value){
       if(companion===value)return;
       clear();character.cancelReturn();state.destination=null;state.velocity.set(0,0,0);
@@ -272,7 +274,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       preservedMovement = !value && preserveMovement;
       orb.setEnabled(value);
     },
-    update(dt, speed = BOAT_SPEED, playing = true, lotuses = [], activeSeconds = dt, target = getAimPoint?.(), meditating=false) {
+    update(dt, speed = BOAT_SPEED, playing = true, lotuses = [], activeSeconds = dt, target = getAimPoint?.(), meditating=false, approach=null) {
       sailingActive = playing && !(meditating && character.active);
       orb.setEnabled(enabled && !meditating);
       aimPoint = target;
@@ -296,8 +298,12 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       } else if (sailingActive && character.active) {
         const groundSpeed=(this.running ? SPRINT_SPEED : RUN_SPEED)*inputScale;
         const flightMultiplier=character.flying && this.running ? 3 : 1;
-        character.step(input,dt,character.onLand ? groundSpeed : manualSpeed*flightMultiplier,lotuses,
-          climbInput()*flightMultiplier,
+        const chase=approach && !this.manualMovement && !orb.state.aiming;
+        const pace=character.onLand ? groundSpeed : manualSpeed*flightMultiplier;
+        const descend=chase && character.flying && islandEnabled &&
+          (groundHeight(state.position.x,state.position.z)!==null || state.position.y>approach.groundY+.1);
+        character.step(chase ? approach : input,dt,chase ? Math.min(pace,approach.speed) : pace,lotuses,
+          descend ? -1 : climbInput()*flightMultiplier,
           (x,z)=>islandEnabled?groundHeight(x,z):null,aimHeading);
       }
       else if (sailingActive) stepBoat(state, input, dt, manualSpeed, navigationObstacles);

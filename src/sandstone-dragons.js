@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {crearModelo} from '../Fabrica de modelos/modelos/dragon-de-arenisca/modelo.mjs';
 import {createHealthBar} from './combat-visuals.js';
 import {HUNTING_ZONES,terrainHeight} from './island.js';
+import {stepImpact} from './impact-motion.js';
 import {EARTH_DRAGON_HP,EARTH_DRAGON_DAMAGE,EARTH_DRAGON_XP,OBSIDIAN_GOLEM_HP,OBSIDIAN_GOLEM_DAMAGE,WOOD_GOLEM_ATTACK_INTERVAL} from './shadow-wolves.js';
 
 export {EARTH_DRAGON_HP,EARTH_DRAGON_DAMAGE};
@@ -84,16 +85,19 @@ function createDragonEncounter(species,combat,register,damagePlayer,save,rendere
     const rock=new THREE.Mesh(stoneGeometry,stoneMaterial);rock.name='Roca de arenisca';rock.visible=false;
     rock.scale.set(1.27,.88,1);
     const heldRock=rock.clone();heldRock.name='Roca en preparación';model.hocico.add(heldRock);
+    heldRock.userData.noContact=true;
     group.add(model.grupo,rock,wave.mesh);
     model.grupo.position.set(x,terrainHeight(x,z),z);
     model.grupo.rotation.y=(i?1:-1)*Math.PI/4;
     model.grupo.add(bar.sprite);bar.sprite.position.y=4.15;
-    const enemy={x,y:model.grupo.position.y,z,maxHp,hp:respawns[i]?0:maxHp,
+    const enemy={x,y:model.grupo.position.y,z,maxHp,hp:respawns[i]?0:maxHp,mass:isLunar?460:360,
       attackDamage:damage,attackInterval:attackInterval/attackRate,armor:2,resistance:0,xp:(isLunar?5:1)*EARTH_DRAGON_XP,radius:1.65,centerY:1.55};
     const member={model,bar,wave,rock,heldRock,enemy,unregister:null,engaged:false,shots:0,action:null,
       elapsed:0,wait:0,flight:0,flightDuration:0,launch:new THREE.Vector3(),landing:new THREE.Vector3()};
     enemy.onHit=()=>{
       if(enemy.hp>0){member.engaged=true;return;}
+      Object.assign(enemy,{x,y:terrainHeight(x,z),z,motion:null});
+      model.grupo.position.copy(enemy);
       respawns[i]=now()+30;
       member.unregister?.();member.unregister=null;member.engaged=false;
       model.grupo.visible=wave.mesh.visible=rock.visible=heldRock.visible=false;
@@ -150,6 +154,7 @@ function createDragonEncounter(species,combat,register,damagePlayer,save,rendere
       if(active)time+=dt;
       for(const [i,m] of members.entries()){
         const {enemy,model}=m;
+        if(active && enemy.motion){stepImpact(enemy,dt);model.grupo.position.copy(enemy);}
         if(active && enemy.hp<=0 && now()>=respawns[i]){
           enemy.hp=maxHp;respawns[i]=0;
         }

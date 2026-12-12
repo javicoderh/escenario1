@@ -208,4 +208,8 @@
 @media(max-width:760px){.tutorial-banner{top:56px;left:12px;width:calc(100% - 150px);padding:9px}.tutorial-banner strong{font-size:12px}.tutorial-banner p{font-size:9px;line-height:1.5}.tutorial-banner>span{font-size:7px;letter-spacing:.5px}.tutorial-banner button{font-size:10px;min-height:38px}.viewer:has(.tutorial-banner) .character-controls{top:270px}}
 @media(max-height:520px){.viewer:fullscreen .tutorial-banner{top:10px;left:150px;width:320px;padding:8px}.viewer:fullscreen .tutorial-banner p{font-size:9px;margin:4px 0}.viewer:fullscreen:has(.tutorial-banner) .character-controls{top:148px;left:150px}}
 .character-travel-actions{display:flex;gap:4px}.character-travel-actions button{font-size:10px}
+.character-combat-actions{display:flex;gap:4px;max-width:100%}
+.character-combat-actions button{font-size:10px;padding:6px 8px}
+.character-controls .area-attack[aria-pressed=true]{background:#155446f5;border-color:#83ffe4;color:#d9fff4;box-shadow:inset 0 0 9px #4ee5c631}
+.area-attack[aria-pressed=true] kbd{color:#a1ffe6}
 @media(max-width:760px){.character-controls:has([aria-pressed]) small{display:none}}

@@ -1,7 +1,10 @@
 import React, { useEffect, useRef } from 'react';
+import { AUTO_ATTACK_RADIUS } from './auto-attack.js';
 
 export function CharacterControls({boatState,sceneRef,disabled,weapon}) {
   const holding=useRef(null),character=boatState.character;
+  const armed=boatState.combat?.gear.equipped.main;
+  const weaponLabel=weapon==='bastón' && armed!=='staff' ? (armed?'espada':'puños') : weapon;
   function release(){holding.current=null;sceneRef.current?.setVertical(0);}
   useEffect(()=>{if(disabled)release();},[disabled]);
   useEffect(()=>{
@@ -21,7 +24,14 @@ export function CharacterControls({boatState,sceneRef,disabled,weapon}) {
     {character?.active&&<button disabled={disabled} aria-pressed={character.running} onPointerDown={e=>e.preventDefault()} onClick={()=>sceneRef.current?.setRunning(!character.running)}><kbd>Shift</kbd>{character.onLand?'Esprint':'Inclinarse'}</button>}</div>
     {character && <button disabled={disabled || (character.active && !character.grounded)} aria-pressed={!!character.mindfocus} onClick={()=>sceneRef.current?.toggleMindfocus()}><kbd>Ctrl</kbd>{character.mindfocus?'Salir de Mindfocus':'Mindfocus'}</button>}
     {character?.active && <>
-      <button disabled={disabled} aria-pressed={character.attacking} onClick={()=>sceneRef.current?.toggleAttackStance()}><kbd>Q</kbd>{character.attacking?'Guardar':'Preparar'} {weapon}</button>
+      <div className="character-combat-actions">
+        <button className="area-attack" disabled={disabled || !boatState.combat?.hp || character.mindfocus}
+          aria-pressed={!!character.autoAttack} onClick={()=>sceneRef.current?.toggleAutoAttack()}
+          title={'Ataca enemigos en un radio de '+AUTO_ATTACK_RADIUS+' m desde el punto de activación'}>
+          <kbd>Z</kbd>{character.autoAttack?'Autoataque · '+AUTO_ATTACK_RADIUS+' m':'Autoataque'}
+        </button>
+        <button disabled={disabled} aria-pressed={character.attacking} onClick={()=>sceneRef.current?.toggleAttackStance()}><kbd>Q</kbd>{character.attacking?'Guardar':'Preparar'} {weaponLabel}</button>
+      </div>
       <div className="character-flight-buttons">
         <button disabled={disabled} title="Con un objetivo, mantén una dirección y salta para rodar" onPointerDown={e=>e.preventDefault()} onClick={()=>sceneRef.current?.jump()}><kbd>Espacio</kbd>{character.onLand?'Saltar':'Impulso'}</button>
         {verticalButton('Subir','F',1)}{verticalButton('Bajar','C',-1)}

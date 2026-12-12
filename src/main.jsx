@@ -61,6 +61,7 @@ function App({character,storage,onExit}){
         event.preventDefault();event.stopImmediatePropagation();return;
       }
       if(event.code==='KeyI'){event.preventDefault();event.stopImmediatePropagation();sceneRef.current?.toggleCharacter();return;}
+      if(event.code==='KeyZ'){event.preventDefault();event.stopImmediatePropagation();sceneRef.current?.toggleAutoAttack();return;}
       if(event.key==='Control'){sceneRef.current?.toggleMindfocus();return;}
       if(event.code==='KeyQ'){event.preventDefault();event.stopImmediatePropagation();sceneRef.current?.toggleAttackStance();return;}
       if(event.code==='KeyE'){event.preventDefault();event.stopImmediatePropagation();sceneRef.current?.usePassage();return;}

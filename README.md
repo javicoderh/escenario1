@@ -1,5 +1,46 @@
 # Flamming Lottus
 
+## Autoataque y acercamiento
+
+Con el personaje fuera del velero, pulsa **Z** o toca **Autoataque** para fijar un área de **16 m de radio** centrada en tu posición. El personaje elige al enemigo más cercano, mantiene su objetivo mientras siga en el área y busca otro cuando cae o se aleja. Si no hay enemigos, espera a que aparezcan. **Pulsa Z de nuevo para detenerlo**. Salir del área también lo desactiva.
+
+Haz clic en un enemigo o tócalo para elegirlo directamente. Con un arma cuerpo a cuerpo, el personaje se acerca y lo sigue hasta quedar a distancia de golpe. Con un arma a distancia, dispara desde su posición cuando el enemigo está a tiro. WASD y el timón tienen prioridad sobre el acercamiento. **Esc** cancela la orden de combate.
+
+## Chamán orco
+
+En **Crear nuevo personaje**, elige **Chamán orco**. Empieza con un **Bastón de jade** de dos manos y Agilidad como atributo principal. El chamán solo lucha cuerpo a cuerpo. Pulsa **I** para desembarcar y selecciona un enemigo para acercarte automáticamente. El bastón tiene 1,7 m de alcance y entrena la destreza de armas contundentes (*Mace Fighting*).
+
+El bastón conserva el diseño de [las seis vistas](./Fabrica%20de%20modelos/referencias/Seis%20bastones%20r%C3%BAnicos%20en%20fila.png) en todos los estados. Tiene tres cristales azules sobre el aro dorado, runas turquesas y una empuñadura de cuero rojo trenzado. Mientras el guardián orbita o está fusionado con el chamán, un disco de jade ocupa el aro. Durante la posesión, el disco se retrae, el guardián queda enmarcado en el aro y el aura de jade y esmeralda recorre el bastón hasta el pomo.
+
+Cada ataque elige al azar un barrido, un golpe descendente, un golpe ascendente o una estocada, sin repetir el anterior. Cada gesto tiene un paso y un cambio de altura propios. La dirección se fija al terminar la preparación. Un enemigo que esquiva la trayectoria evita tanto el daño físico como el mágico.
+
+El alcance sirve para iniciar el gesto. Para confirmar un impacto, el juego recorre las trayectorias de las esferas de contacto del bastón contra los triángulos de las piezas visibles y sólidas del rival seleccionado. El primer contacto consume el golpe. La velocidad relativa perpendicular a la superficie y la masa asignada a la criatura determinan el impulso, el retroceso y la fracción del daño físico. La posesión conserva el cálculo de daño mágico. El guardián orbital mide el 65 % del modelo independiente y sus efectos quedan fuera de la detección.
+
+| Habilidad | Rango 1 | Mejora por rango | Rango 10 |
+| --- | --- | --- | --- |
+| Golpe ancestral | 25 % de crítico ×3,5 | +2,5 puntos porcentuales | 47,5 % de crítico ×3,5 |
+| Fusión espiritual | +30 % daño, +10 % evasión y +25 % velocidad de ataque | +5, +2,5 y +2,5 puntos porcentuales, respectivamente | +75 % daño, +32,5 % evasión y +47,5 % velocidad de ataque |
+| Posesión de objeto | +50 físico y 20 % mágico | +15 físico y 5 puntos porcentuales de daño mágico | +185 físico y 65 % mágico |
+
+**Golpe ancestral** empieza aprendido. Su probabilidad se suma a las de los críticos comunes y excepcionales. Solo se aplica un multiplicador por golpe.
+
+Desde el **nivel 6** puedes aprender **Fusión espiritual** en el árbol de habilidades. Pulsa **2** o el icono de órbita. El guardián entra en el pecho del chamán y desaparece. Desde allí se expande un aura fluctuante de jade y esmeralda. Al completarse la fusión en 1,2 segundos, aumentan el daño de los golpes y del orbe, la probabilidad de esquivar ataques físicos y mágicos y los ataques por segundo. Funciona incluso sin arma y no consume maná. Pulsa de nuevo para liberar al guardián.
+
+La fusión y la posesión comparten un único guardián. Al cambiar de habilidad, el guardián vuelve a la órbita antes de entrar en el nuevo destino. Solo se guarda el rango aprendido. Morir o salir del personaje termina la fusión.
+
+Desde el **nivel 10** puedes aprender **Posesión de objeto** en el árbol de habilidades. Pulsa **1** o el icono de llama para que el guardián entre en el arma principal. Al terminar la animación, el daño físico adicional participa en los críticos y el daño mágico se calcula a partir del golpe original, antes del bono y del crítico. La armadura y la resistencia mágica se aplican por separado. La posesión no consume maná. Pulsa de nuevo para liberar al guardián. Cambiar de arma, morir o salir del personaje también lo libera.
+
+Puedes revisar el modelo y sus poses en el [visor de la fábrica](./Fabrica%20de%20modelos/visor.html) con Vite activo. Para comprobar la geometría y las animaciones ejecuta `node "Fabrica de modelos/fabrica.mjs" revisar orco-chaman todo`.
+
+### Editar el chamán en Blender y GLSL
+
+1. Abre [modelo.blend](./Fabrica%20de%20modelos/modelos/orco-chaman/modelo.blend) en Blender. La línea de tiempo incluye reposo, los cuatro gestos, posesión y fusión. El archivo contiene las mallas del orco, el guardián y el bastón, el atlas y una jerarquía de articulaciones con poses de referencia.
+2. Modifica las piezas en modo Edición conservando la propiedad `pieza`, los atributos, los UV y la jerarquía. Los objetos `Contacto_00` a `Contacto_14` permiten ajustar las zonas del bastón. Se exportan su posición local y su radio. Si cambias la forma del bastón, ajusta también esos objetos.
+3. Guarda el archivo y ejecuta `npm run blender` en la raíz. Blender trabaja en segundo plano. El taller comprueba la exportación antes de sustituir `modelo.glb`. Para repetirlo al guardar usa `npm run blender:vigilar` en una terminal y `npm run dev` en otra. En Windows puedes indicar la ruta completa de blender.exe mediante `BLENDER_PATH`.
+4. Los [shaders del guardián y del bastón](./Fabrica%20de%20modelos/modelos/guardian-espectral/shaders/) se editan en archivos `.vert.glsl` y `.frag.glsl`. Vite los integra al guardar. Three.js dibuja el rostro, los contornos y las llamas. El material `baston` añade las runas, el trenzado y los reflejos según el atributo `_ACABADO` de Blender. El material `fusion` anima la misma aura sobre el chamán y sobre el bastón.
+
+El GLB aporta la geometría y las zonas de contacto. El juego conserva el control de las articulaciones, la órbita y las reacciones al impacto. Los cambios manuales de fotogramas en Blender sirven de referencia y no modifican la simulación. `npm run blender:poses` vuelve a escribir las claves de referencia del archivo desde el código del juego. Guarda una copia de tus cambios de animación antes de usarlo. `npm run blender:crear` solo se usa cuando falta el archivo original.
+
 ## Isla del Alba y tutorial inicial
 
 Cuna del Alba comienza con la misión de iluminar su gran loto. Una ruta de luces y el botón **Seguir la ruta luminosa** ayudan a navegar hacia una fuente y a realizar la primera entrega. Después se explica cómo lanzar el orbe y leer su señal de proximidad; el tutorial exige que el orbe detecte una fuente real. Completar la carga del gran loto tras esa lección revela la zona y la Isla del Alba. El progreso del tutorial se guarda en `flamming-lottus-tutorial-v1`; las partidas que ya activaron el primer checkpoint comienzan en la llegada a la isla.

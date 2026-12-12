@@ -1,36 +1,41 @@
 ---
 name: fabrica-de-modelos
-description: Construye y revisa enemigos y razas originales de Flamming Lottus en Three.js a partir de una lámina. Usa la fábrica local para trabajar por silueta, volumen, poses y acabado, con diagnósticos por pieza.
+description: Crea, modifica y comprueba modelos 3D de Flamming Lottus en Three.js a partir de referencias. Úsala para personajes, criaturas, compañeros y equipo, incluidas poses de cuerpo completo, contacto físico del juego, geometría de Blender, materiales GLSL y transiciones de habilidades.
 ---
 
 # Fábrica de modelos
 
-Parte de la anatomía que muestre la referencia. Náyade y el slime rubí fijan el nivel de detalle que se aprecia en juego. Cada especie puede tener su propia topología, sistema de movimiento, material y paleta.
+Trabaja sobre el modelo que usa el juego. Identifica su expediente, el módulo que lo instancia, las láminas y las pruebas que fijan su comportamiento. Conserva las ediciones del usuario, la escala, la orientación y las funciones ajenas al encargo. En este proyecto el usuario se ocupa de las pruebas visuales. Consulta las láminas aportadas y realiza las verificaciones técnicas sin abrir el juego, capturar imágenes ni generar renders, salvo que el usuario pida otra cosa.
 
-## Cuando llegue una lámina
+## Expediente y referencias
 
-1. Desde la raíz del proyecto, crea el expediente. El comando conserva una copia de la imagen y crea `ficha.json` y `modelo.mjs` en `Fabrica de modelos/modelos/<id>/`. Para retomar un modelo existente, abre directamente su expediente.
+Desde la raíz, retoma `Fabrica de modelos/modelos/<id>/`. Crea un expediente solo para un diseño nuevo.
 
-   ```sh
-   node "Fabrica de modelos/fabrica.mjs" iniciar nombre-corto "ruta a la lámina.png"
-   ```
+```sh
+node "Fabrica de modelos/fabrica.mjs" iniciar nombre-corto "ruta a la lámina.png"
+```
 
-2. Lee la imagen. En la ficha, anota los rasgos que deben sobrevivir a distancia de juego, la orientación frontal y las dimensiones aproximadas en metros. Distingue lo observado de las decisiones sobre partes ocultas. Si falta el perfil, registra cómo interpretaste la profundidad. La [guía de dirección artística](referencias/direccion-artistica.md) recoge las decisiones concretas de los dos patrones.
-3. **Silueta y volumen.** Construye primero las masas principales y los espacios entre ellas. Compara ancho, alto y fondo en reposo con la referencia. Cuando la especie se reconozca por un estrechamiento o ensanchamiento, define un corte a esa altura para que el verificador mida la pieza. Añade contornos, articulaciones o relieve según la anatomía. Usa las [operaciones y el contrato del taller](referencias/taller.md) al escribir la geometría.
-4. **Movimiento.** Nombra los pivotes y puntos de contacto. Para cada acción relevante, elige fases que muestren lo que cambia y un control que pueda fallar si la pose está mal. Una criatura que ataca suele necesitar anticipación, contacto y recuperación. En una mandíbula interesa cuánto abre y en qué dirección. En una criatura blanda puede bastar la distancia entre dos puntos de la piel durante la compresión.
-5. **Acabado.** Traslada a la geometría los detalles que alteran la silueta. Lleva al atlas o al material los motivos superficiales. Si habrá una multitud, contempla cuántas copias se verán a la vez y qué recursos podrán compartir. El comando `patrones` mide la versión local de Náyade y del slime cuando haga falta una comparación de coste.
+El comando copia la referencia principal y prepara `ficha.json` y `modelo.mjs`. Registra en `laminas` las vistas adicionales del compañero o equipo. Distingue vistas de un mismo diseño de variantes diferentes. En `rasgos` y `decisiones` separa lo observado de las interpretaciones sobre profundidad, escala y partes ocultas. Mantén en la ficha las medidas en metros y el frente local.
 
-## Revisión y correcciones
+## Elegir el trabajo
 
-Ejecuta únicamente la etapa en la que estés trabajando. Las opciones son `ficha`, `silueta`, `poses`, `acabado` y `todo`.
+- **Forma y acabado.** Sigue la [dirección artística](referencias/direccion-artistica.md). Modela masas, huecos y perfil antes del detalle. Usa relieves para la silueta, atlas o shaders para la superficie. Define cortes donde cambie el volumen. Elige el presupuesto según cercanía y cantidad de instancias.
+- **Geometría y movimiento.** Consulta el [contrato del taller](referencias/taller.md) para las operaciones de construcción, pivotes, tiempos y controles. Da nombres estables a los nodos que se van a medir. La misma acción, fase y tiempo deben recuperar la pose, incluso después de cambiar de acción.
+- **Blender y GLSL.** Sigue el [flujo de edición](referencias/personajes-articulados.md#blender-y-glsl). Comprueba qué modelo consume cada comando antes de exportar. El puente actual de Blender está conectado al chamán orco. El cargador GLSL se puede reutilizar en otros expedientes.
+- **Acciones y contacto.** Antes de diseñar una acción nueva, estudia las referencias de movimiento pertinentes. Planifica el gesto completo, incluidos apoyos, cambio de peso y recuperación. Para el combate físico del juego consulta [movimiento y contacto](referencias/personajes-articulados.md#movimiento-y-contacto). El alcance inicia el gesto. El contacto de la geometría animada confirma el impacto.
+- **Compañeros, equipo y habilidades.** Separa la identidad de cada pieza de su tamaño, destino y estado. Anota las piezas persistentes y qué debe verse antes, durante y después. Sigue el [ejemplo del chamán](referencias/personajes-articulados.md#guardián-y-estados) para coordinar animación, efectos, estadísticas y controles cuando el encargo incluya jugabilidad.
+
+## Comprobaciones
+
+Durante el ajuste, ejecuta la etapa pertinente entre `ficha`, `silueta`, `poses` y `acabado`. Para comprobar el expediente completo usa `todo`. Al modificar el taller o varias piezas relacionadas, ejecuta la revisión del catálogo y sus pruebas de integración.
 
 ```sh
 node "Fabrica de modelos/fabrica.mjs" revisar nombre-corto poses
 node "Fabrica de modelos/fabrica.mjs" revisar nombre-corto todo
+node "Fabrica de modelos/fabrica.mjs" patrones
+npm run fabrica:revisar
 ```
 
-Lee primero el nombre de la pieza, la fase, el valor medido y su intervalo. Corrige esa pieza y repite la misma etapa. Conserva en la ficha los criterios que vienen del diseño. Modifícalos cuando cambie la referencia, la escala acordada o la interpretación anatómica, y registra el motivo. Para reanudar otra sesión bastan el expediente, el último hallazgo y la referencia pertinente.
+Lee la pieza, la fase, el valor y su intervalo. Corrige la causa y repite la comprobación. Cambia una tolerancia de diseño cuando cambie su referencia, escala o interpretación y documenta el motivo. Si tocaste el juego o su carga de recursos, ejecuta también `npm run build`.
 
-El resultado `OK técnico` cubre las comprobaciones declaradas. La fidelidad de la silueta, el acabado y la lectura del ataque corresponden a la revisión artística. Para dar feedback manual, abre `/Fabrica%20de%20modelos/visor.html` en el servidor habitual de Vite (`npm run dev`). Permite cotejar la lámina con el frente, el perfil, el dorso y las poses detenidas. Respeta la preferencia del usuario sobre quién hace esa revisión.
-
-Al entregar, identifica qué se construyó, qué etapa pasó y qué decisión artística queda abierta. La incorporación a un encuentro, las estadísticas de combate y las habilidades se hacen cuando formen parte del encargo.
+`OK técnico` cubre lo declarado en la ficha. Indica qué se construyó, qué se verificó y qué queda para revisión artística. El [visor](visor.html) está en `/Fabrica%20de%20modelos/visor.html` con Vite activo. El usuario puede contrastar láminas, vistas, movimiento en cámara lenta y estados mantenidos.

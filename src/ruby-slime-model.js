@@ -129,6 +129,7 @@ export function createRubyModels(texture) {
         phase:0,flash:0,biteWindup:0,biteRecovery:0,biteTimer:0},material);
       group.name=variant==='jade'?'Restos de slime jade':'Restos de slime rubí';
       return {group, dispose:()=>material.dispose(), pose(age,vanish){
+        group.position.set(drop.x,drop.y??y,drop.z);
         const fall=THREE.MathUtils.smoothstep(age,0,.65);
         const decay=THREE.MathUtils.smoothstep(age,.6,60);
         jelly.position.y=(1-fall)*.12;

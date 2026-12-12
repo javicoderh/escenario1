@@ -1,0 +1,40 @@
+{
+  "nombre": "Guardián espectral",
+  "referencia": "referencia.png",
+  "frente": "-Z",
+  "rasgos": [
+    "Espíritu celeste esférico con ojos dorados oblicuos, sonrisa y dos colmillos cortos.",
+    "Coleta blanca asimétrica recogida con un aro dorado, flequillo y mechones laterales.",
+    "Llamas turquesa a ambos lados y una lengua de fuego curva bajo la esfera."
+  ],
+  "decisiones": [
+    "La esfera mide 33,6 cm de diámetro para mantener la escala del compañero del chamán.",
+    "Las medidas incluyen la envolvente transparente que contiene el fuego animado."
+  ],
+  "medidas": {
+    "ancho": [0.62, 0.66],
+    "alto": [0.68, 0.73],
+    "fondo": [0.66, 0.72]
+  },
+  "cortes": [
+    {"nombre":"Ecuador del espíritu","pieza":"Rostro","y":0,"ancho":[0.33,0.34],"fondo":[0.33,0.34]}
+  ],
+  "acabado": "Luz celeste, contornos de tinta, sombras azules en el cabello y destellos en el aro.",
+  "poses": {
+    "reposo": {
+      "duracion": 4.028,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "controles": [
+        {"nodo":"Punta de la coleta","eje":"x","recorridoMin":0.045},
+        {"nodo":"Punta de la coleta","eje":"y","fase":0,"rango":[0.37,0.39]}
+      ]
+    }
+  },
+  "presupuesto": {"triangulos":7200,"pasadas":6,"materiales":4}
+}

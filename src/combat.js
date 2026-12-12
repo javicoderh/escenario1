@@ -6,6 +6,7 @@ import { readRangedRespawns, OBSIDIAN_GOLEM_COUNT } from './shadow-wolves.js';
 import { PROFICIENCIES, proficiencyStats, trainProficiency } from './proficiencies.js';
 import { ITEMS, readGear } from './equipment.js';
 import { NECROMANCER_EFFECTS } from './necromancer-effects.js';
+import { SHAMAN_SKILLS, advanceGuardian, ancestralChance, fusionBonus, possessionBonus } from './shaman.js';
 
 export const MAX_SKILL_RANK = 20;
 export const STANDARD_ORB={cost:12,power:int=>18*(1+int/100)};
@@ -37,8 +38,9 @@ const raise = {
   },
 };
 const necromancerSlots={raise,...NECROMANCER_EFFECTS};
-export const skillsForClass=id=>id==='necromancer'?necromancerSlots:SKILLS;
-export const slotsForClass=id=>id==='necromancer'?necromancerSlots:SLOT_SKILLS;
+const shamanSlots={possession:SHAMAN_SKILLS.possession,fusion:SHAMAN_SKILLS.fusion};
+export const skillsForClass=id=>id==='shaman'?SHAMAN_SKILLS:id==='necromancer'?necromancerSlots:SKILLS;
+export const slotsForClass=id=>id==='shaman'?shamanSlots:id==='necromancer'?necromancerSlots:SLOT_SKILLS;
 const BONUS_SKILL_POINTS = 1;
 export const LEVEL_GAIN = { str: 2, agi: 3, int: 2, points: 1, attributePoints: 5, hp: 30, mana: 20 };
 export const ATTRIBUTES = { str: 'Fuerza', agi: 'Agilidad', int: 'Inteligencia' };
@@ -57,11 +59,21 @@ export function focusBonuses(rank=0) {
     normal:Math.round(250*multiplier)/10,exceptional:Math.round(50*multiplier)/10};
 }
 
-export function rollPhysicalHit(damage, random = Math.random, canCrit = true, {normal=25,exceptional=5}={}) {
+export function rollPhysicalHit(damage, random = Math.random, canCrit = true, {normal=25,exceptional=5,ancestral=0}={}) {
   const roll = canCrit ? random() : 1;
   if (roll < exceptional/100) return { damage: damage * 5, critical: 'exceptional' };
   if (roll < (normal+exceptional)/100) return { damage: damage * 2.5, critical: 'critical' };
+  if (roll < (normal+exceptional+ancestral)/100) return { damage: damage * 3.5, critical: 'ancestral' };
   return { damage, critical: null };
+}
+
+export function rollAttack(damage, stats, random = Math.random) {
+  const hit = rollPhysicalHit(damage,random,true,stats.criticalChances);
+  if (stats.imbuement) {
+    const { physical, magicPercent } = stats.imbuement;
+    hit.magic = (damage - physical) * magicPercent / 100;
+  }
+  return hit;
 }
 
 export function experienceProgress(xp) {
@@ -108,6 +120,7 @@ export function createCombat(save = {}, classId = 'archer') {
   const inventory=readInventory(save.inventory);
   const gear=readGear(save.gear,equipment,dualWield,classId,inventory);
   const state = { classId, xp, level, gear, inventory, dualWield, ranks, points, allocations, attributePoints, skillRules:2, cooldown: 0, tripleShotCooldown:0, attackTimer: 0, engaged: 0 };
+  if (classId === 'shaman') Object.assign(state, { possession: 0, possessedItem: null, fusion: 0, fusionRequested: false });
   state.proficiencies={};
   for(const id of Object.keys(PROFICIENCIES)) trainProficiency(state.proficiencies,id,save.proficiencies?.[id] ?? 0);
   const stats = combatStats(state);
@@ -152,27 +165,32 @@ export function combatStats(state, vessel = false) {
   const int = 9 + growth * LEVEL_GAIN.int + (state.allocations?.int ?? 0) + bonus('int');
   const primaryAttribute = state.classId === 'necromancer' ? 'int' : 'agi';
   const weapon=ITEMS[state.gear?.equipped.main];
-  const melee=!!weapon && !weapon.ranged;
-  const attackSkill=melee?'sword':'distance';
+  const melee=state.classId==='shaman' || (!!weapon && !weapon.ranged);
+  const attackSkill=state.classId==='shaman' && !weapon?'fist':weapon===ITEMS.staff?'mace':melee?'sword':'distance';
   const attackBonus=proficiencyStats(state.proficiencies,attackSkill).bonuses;
   const magic=proficiencyStats(state.proficiencies,'magic').bonuses;
   const {level:spiritLevel,bonuses:aura}=proficiencyStats(state.proficiencies,'spirit');
-  const damage = ((vessel ? 12 : 6) + 2 * (primaryAttribute === 'int' ? int : agi)+bonus('damage')) * damageMultiplier
+  const damage = ((vessel && state.classId!=='shaman' ? 12 : 6) + 2 * (primaryAttribute === 'int' ? int : agi)+bonus('damage')) * damageMultiplier
     +attackBonus.damage+(!melee && state.classId==='necromancer' ? magic.magicDamage : 0);
   const auraMultiplier=1+aura.auraDamage/100;
   const focus=focusBonuses(state.ranks?.focus);
-  const focusDamageMultiplier=1+focus.damage/100;
-  const attackMultiplier=auraMultiplier*focusDamageMultiplier;
-  return { str, agi, int, primaryAttribute, spiritLevel, auraMultiplier, auraDefense:aura.auraDefense,
+  if(state.classId==='shaman') focus.ancestral=ancestralChance(state.ranks.ancestralStrike);
+  const imbuement=state.possessedItem && state.possessedItem===state.gear.equipped.main &&
+    state.possession===1 && state.hp>0 ? possessionBonus(state.ranks.possession) : null;
+  const fusion=state.fusionRequested && state.fusion===1 && state.hp>0 ? fusionBonus(state.ranks.fusion) : null;
+  const skillDamageMultiplier=1+(focus.damage+(fusion?.damage ?? 0))/100;
+  const attackMultiplier=auraMultiplier*skillDamageMultiplier;
+  const attackDamage=damage*attackMultiplier+(imbuement?.physical ?? 0);
+  return { str, agi, int, primaryAttribute, spiritLevel, auraMultiplier, auraDefense:aura.auraDefense, imbuement,
     maxHp: 60 + str * 5 + growth * LEVEL_GAIN.hp,
     maxMana: 25 + int * 4 + growth * LEVEL_GAIN.mana,
     armor:Math.floor(agi/3)+bonus('armor'), resistance:bonus('resistance'), magicDamage:magic.magicDamage, melee, attackSkill,
     hpRegen: .6 + str * .08, manaRegen: 1 + int * .1 + bonus('manaRegen'),
-    damage:damage*attackMultiplier, damageMin:(damage-2)*attackMultiplier, damageMax:(damage+2)*attackMultiplier,
-    criticalChances:focus,focusDamageMultiplier,evasion:SKILLS.evasion.power(state.ranks?.evasion ?? 0),
+    damage:attackDamage, damageMin:attackDamage-2*attackMultiplier, damageMax:attackDamage+2*attackMultiplier,
+    criticalChances:focus,skillDamageMultiplier,evasion:fusion?.evasion ?? SKILLS.evasion.power(state.ranks?.evasion ?? 0),
     doubleShotPercent: SKILLS.doubleShot.power(state.ranks?.doubleShot ?? 0),
-    range: melee ? 1.7 : (vessel ? 24 : 16) + bonus('range')+attackBonus.range,
-    interval: Math.max(.12,1.5 / (1 + agi * .025 + attackBonus.speed/100)) };
+    range: attackSkill==='fist' ? .84 : melee ? 1.7 : (vessel ? 24 : 16) + bonus('range')+attackBonus.range,
+    interval: Math.max(.12,1.5 / (1 + agi * .025 + attackBonus.speed/100) / (1 + (fusion?.speed ?? 0)/100)) };
 }
 
 export function grantCombatXp(state, xp, storage) {
@@ -217,6 +235,7 @@ export function applyDamage(target, amount, type) {
 }
 
 export function stepCombat(state, dt, stats) {
+  if (state.classId==='shaman') advanceGuardian(state,dt);
   state.cooldown = Math.max(0, state.cooldown - dt);
   state.tripleShotCooldown = Math.max(0, (state.tripleShotCooldown ?? 0) - dt);
   state.attackTimer = Math.max(0, state.attackTimer - dt);

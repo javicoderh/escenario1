@@ -1,9 +1,11 @@
 import * as THREE from 'three';
+import {aplicarFase} from './reproduccion.mjs';
 
 const dimensiones=['ancho','alto','fondo'];
 const texto=s=>typeof s==='string' && s.trim().length>0;
 const intervalo=a=>Array.isArray(a) && a.length===2 && a.every(Number.isFinite) && a[0]<=a[1];
 const faseValida=n=>Number.isFinite(n) && n>=0 && n<=1;
+const nombresValidos=a=>Array.isArray(a) && a.every(texto) && new Set(a).size===a.length;
 
 export function revisarFicha(f,etapa='todo') {
   const errores=[];
@@ -11,6 +13,11 @@ export function revisarFicha(f,etapa='todo') {
   if(!['+Z','-Z'].includes(f.frente))errores.push('ficha.frente · usa +Z o -Z');
   if(!Array.isArray(f.rasgos) || !f.rasgos.length || !f.rasgos.every(texto))
     errores.push('ficha.rasgos · describe la silueta que distingue esta especie');
+  if(f.laminas!==undefined && (!f.laminas || typeof f.laminas!=='object' || Array.isArray(f.laminas) ||
+      !Object.entries(f.laminas).every(([nombre,ruta])=>texto(nombre) && texto(ruta) && /^[^\\/:]+\.(png|jpg|webp)$/i.test(ruta))))
+    errores.push('ficha.laminas · usa nombres y archivos de imagen de la carpeta referencias');
+  if(f.persistentes!==undefined && !nombresValidos(f.persistentes))
+    errores.push('ficha.persistentes · usa nombres de piezas únicos');
   if(['ficha','silueta','todo'].includes(etapa))for(const eje of dimensiones){
     const r=f.medidas?.[eje];
     if(!intervalo(r) || r[0]<=0)errores.push('ficha.medidas.'+eje+' · define [mínimo,máximo] positivos en metros');
@@ -26,17 +33,31 @@ export function revisarFicha(f,etapa='todo') {
   }
   if(['ficha','acabado','todo'].includes(etapa) && !texto(f.acabado))
     errores.push('ficha.acabado · indica material, motivo o detalle tomado de la lámina');
-  if(etapa!=='poses' && etapa!=='todo')return errores;
+  if(!['ficha','poses','todo'].includes(etapa))return errores;
   if(!f.poses || typeof f.poses!=='object' || Array.isArray(f.poses) || !Object.hasOwn(f.poses,'reposo'))
     errores.push('ficha.poses · incluye reposo');
   for(const [nombre,pose] of Object.entries(f.poses??{})){
     const ruta='ficha.poses.'+nombre;
     if(!texto(nombre) || !Array.isArray(pose?.fases) || !pose.fases.length || !pose.fases.every(faseValida))
       errores.push(ruta+'.fases · usa muestras entre 0 y 1');
-    if(!Array.isArray(pose?.controles) || !pose.controles.length){
+    if(pose?.duracion!==undefined && !(Number.isFinite(pose.duracion) && pose.duracion>0))
+      errores.push(ruta+'.duracion · usa segundos positivos');
+    if(pose?.mantener!==undefined && typeof pose.mantener!=='boolean')
+      errores.push(ruta+'.mantener · usa true o false');
+    if(pose?.estados!==undefined){
+      if(!Array.isArray(pose.estados))errores.push(ruta+'.estados · usa una lista de fases');
+      else for(const [i,e] of pose.estados.entries()){
+        const ver=e?.visibles??[],ocultar=e?.ocultos??[];
+        if(!faseValida(e?.fase) || !nombresValidos(ver) || !nombresValidos(ocultar) ||
+           !(ver.length+ocultar.length) || ver.some(n=>ocultar.includes(n)))
+          errores.push(ruta+'.estados['+i+'] · indica fase y piezas visibles u ocultas sin repetir');
+      }
+    }
+    if(etapa==='ficha' && !pose?.controles?.length && !pose?.estados?.length)continue;
+    if(!Array.isArray(pose?.controles??[]) || (!pose?.controles?.length && !pose?.estados?.length)){
       errores.push(ruta+'.controles · define un hito medible de esta pose');continue;
     }
-    for(const [i,c] of pose.controles.entries()){
+    for(const [i,c] of (pose.controles??[]).entries()){
       const rango=intervalo(c?.rango) && faseValida(c?.fase);
       const recorrido=Number.isFinite(c?.recorridoMin) && c.recorridoMin>0 && Array.isArray(pose.fases) && new Set(pose.fases).size>=2;
       if(!texto(c?.nodo) || !['x','y','z'].includes(c?.eje) || !(rango || recorrido) ||
@@ -129,21 +150,49 @@ function revisarMallas(grupo,acabado,avisar) {
   });
 }
 
-function revisarPoses(modelo,ficha,avisar) {
+function indexarPiezas(grupo) {
   const nombres=new Map();
-  modelo.grupo.traverse(o=>{if(o.name)nombres.set(o.name,nombres.has(o.name)?null:o);});
+  grupo.traverse(o=>{if(o.name)nombres.set(o.name,nombres.has(o.name)?null:o);});
+  return nombres;
+}
+
+function revisarPoses(modelo,ficha,avisar) {
+  const iniciales=indexarPiezas(modelo.grupo);
+  const persistentes=(ficha.persistentes??[]).map(nombre=>{
+    const nodo=iniciales.get(nombre);
+    return {nombre,nodo,geometria:nodo?.geometry,material:nodo?.material};
+  });
   for(const [nombre,pose] of Object.entries(ficha.poses)){
-    const muestras=[...new Set([...pose.fases,...pose.controles.filter(c=>c.rango).map(c=>c.fase)])].sort((a,b)=>a-b);
-    const valores=pose.controles.map(()=>[]);
+    const {controles=[],estados=[]}=pose;
+    const muestras=[...new Set([...pose.fases,...controles.filter(c=>c.rango).map(c=>c.fase),...estados.map(e=>e.fase)])].sort((a,b)=>a-b);
+    const valores=controles.map(()=>[]);
     const primeraPose=new Map();
     for(const fase of muestras){
-      modelo.posar(nombre,fase);modelo.grupo.updateMatrixWorld(true);
+      aplicarFase(modelo,ficha,nombre,fase);modelo.grupo.updateMatrixWorld(true);
       const etiqueta=nombre+' @ '+fase;
+      const nombres=indexarPiezas(modelo.grupo);
+      for(const p of persistentes){
+        const actual=nombres.get(p.nombre);
+        if(!actual || actual!==p.nodo || actual.geometry!==p.geometria || actual.material!==p.material)
+          avisar(etiqueta+' · pieza persistente ausente, repetida o sustituida · '+p.nombre);
+      }
+      for(const estado of estados)if(estado.fase===fase){
+        // Un hijo con visible=true también desaparece si se oculta un antecesor.
+        const visibles=new Set();
+        modelo.grupo.traverseVisible(o=>visibles.add(o));
+        for(const [lista,esperado] of [[estado.visibles,true],[estado.ocultos,false]]){
+          for(const pieza of lista??[]){
+            const nodo=nombres.get(pieza);
+            if(!nodo)avisar(etiqueta+' · pieza ausente o repetida · '+pieza);
+            else if(visibles.has(nodo)!==esperado)avisar(etiqueta+' · '+pieza+' debe estar '+(esperado?'visible':'oculto'));
+          }
+        }
+      }
       modelo.grupo.traverse(o=>{
         if(!o.matrixWorld.elements.every(Number.isFinite))avisar(etiqueta+' · transformación no finita en '+o.name);
-        if(fase===muestras[0])primeraPose.set(o,[...o.matrixWorld.elements,...(o.morphTargetInfluences??[])]);
+        if(fase===muestras[0])primeraPose.set(o,[Number(o.visible),...o.matrixWorld.elements,...(o.morphTargetInfluences??[])]);
       });
-      for(const [i,c] of pose.controles.entries()){
+      for(const [i,c] of controles.entries()){
         const nodo=nombres.get(c.nodo),origen=c.origen?nombres.get(c.origen):modelo.grupo;
         if(!nodo || !origen){avisar(nombre+' · ancla ausente o repetida: '+(!nodo?c.nodo:c.origen));continue;}
         const punto=origen.worldToLocal(nodo.getWorldPosition(new THREE.Vector3()));
@@ -152,13 +201,13 @@ function revisarPoses(modelo,ficha,avisar) {
           avisar(etiqueta+' · '+c.nodo+'.'+c.eje+' = '+valor.toFixed(3)+' m; esperado '+c.rango.join('…')+' m');
       }
     }
-    modelo.posar(nombre,muestras[0]);modelo.grupo.updateMatrixWorld(true);
+    aplicarFase(modelo,ficha,nombre,muestras[0]);modelo.grupo.updateMatrixWorld(true);
     for(const [o,primera] of primeraPose){
-      const actual=[...o.matrixWorld.elements,...(o.morphTargetInfluences??[])];
+      const actual=[Number(o.visible),...o.matrixWorld.elements,...(o.morphTargetInfluences??[])];
       if(actual.some((v,i)=>!Number.isFinite(v) || Math.abs(v-primera[i])>1e-6))
         avisar(nombre+' @ '+muestras[0]+' · '+(o.name||o.type)+' no recupera su pose al repetir la fase');
     }
-    for(const [i,c] of pose.controles.entries()){
+    for(const [i,c] of controles.entries()){
       if(c.recorridoMin && valores[i].length){
         const recorrido=Math.max(...valores[i])-Math.min(...valores[i]);
         if(!(recorrido+1e-6>=c.recorridoMin))avisar(nombre+' · '+c.nodo+'.'+c.eje+' recorrió '+recorrido.toFixed(3)+' m; mínimo '+c.recorridoMin);
