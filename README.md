@@ -10,9 +10,11 @@ Haz clic en un enemigo o tócalo para elegirlo directamente. Con un arma cuerpo 
 
 En **Crear nuevo personaje**, elige **Chamán orco**. Empieza con un **Bastón de jade** de dos manos y Agilidad como atributo principal. El chamán solo lucha cuerpo a cuerpo. Pulsa **I** para desembarcar y selecciona un enemigo para acercarte automáticamente. El bastón tiene 1,7 m de alcance y entrena la destreza de armas contundentes (*Mace Fighting*).
 
+Al desembarcar llevas el bastón en la espalda. Pulsa **Q** para sacarlo y vuelve a pulsar **Q** para cancelar el ataque y guardarlo. Al ordenar un ataque, el chamán lo saca automáticamente. Si el bastón está poseído, el guardián, el aura y las llamas lo acompañan en ambas posiciones.
+
 El bastón conserva el diseño de [las seis vistas](./Fabrica%20de%20modelos/referencias/Seis%20bastones%20r%C3%BAnicos%20en%20fila.png) en todos los estados. Tiene tres cristales azules sobre el aro dorado, runas turquesas y una empuñadura de cuero rojo trenzado. Mientras el guardián orbita o está fusionado con el chamán, un disco de jade ocupa el aro. Durante la posesión, el disco se retrae, el guardián queda enmarcado en el aro y el aura de jade y esmeralda recorre el bastón hasta el pomo.
 
-Cada ataque elige al azar un barrido, un golpe descendente, un golpe ascendente o una estocada, sin repetir el anterior. Cada gesto tiene un paso y un cambio de altura propios. La dirección se fija al terminar la preparación. Un enemigo que esquiva la trayectoria evita tanto el daño físico como el mágico.
+Cada ataque elige al azar un barrido, un golpe descendente, un golpe ascendente o una estocada, sin repetir el anterior. Cada gesto tiene un paso y un cambio de altura propios. La estela dorada sigue el arco real del arma y cambia a jade durante la fusión o la posesión. La dirección se fija al terminar la preparación. Un enemigo que esquiva la trayectoria evita tanto el daño físico como el mágico.
 
 El alcance sirve para iniciar el gesto. Para confirmar un impacto, el juego recorre las trayectorias de las esferas de contacto del bastón contra los triángulos de las piezas visibles y sólidas del rival seleccionado. El primer contacto consume el golpe. La velocidad relativa perpendicular a la superficie y la masa asignada a la criatura determinan el impulso, el retroceso y la fracción del daño físico. La posesión conserva el cálculo de daño mágico. El guardián orbital mide el 65 % del modelo independiente y sus efectos quedan fuera de la detección.
 
@@ -31,6 +33,14 @@ La fusión y la posesión comparten un único guardián. Al cambiar de habilidad
 Desde el **nivel 10** puedes aprender **Posesión de objeto** en el árbol de habilidades. Pulsa **1** o el icono de llama para que el guardián entre en el arma principal. Al terminar la animación, el daño físico adicional participa en los críticos y el daño mágico se calcula a partir del golpe original, antes del bono y del crítico. La armadura y la resistencia mágica se aplican por separado. La posesión no consume maná. Pulsa de nuevo para liberar al guardián. Cambiar de arma, morir o salir del personaje también lo libera.
 
 Puedes revisar el modelo y sus poses en el [visor de la fábrica](./Fabrica%20de%20modelos/visor.html) con Vite activo. Para comprobar la geometría y las animaciones ejecuta `node "Fabrica de modelos/fabrica.mjs" revisar orco-chaman todo`.
+
+### Vista en vivo del chamán en Blender
+
+Ejecuta `npm run blender:vivo` en la raíz. Se abre una ventana independiente con el personaje completo. Pulsa **Solo cuerpo** en la cabecera de la vista 3D para ocultar o recuperar las alas, el bastón y el guardián. Gira con el botón central del ratón, acerca con la rueda y usa la línea de tiempo para revisar las poses.
+
+El visor observa [modelo.blend](./Fabrica%20de%20modelos/modelos/orco-chaman/modelo.blend). Cada vez que se guarda desde otra sesión o un script, actualiza las piezas y las poses conservando el encuadre, el fotograma y la opción **Solo cuerpo**. **Tinta** ajusta el grosor del contorno en esta ventana. El valor 1 usa los anchos del juego. Los fotogramas 48, 80, 112 y 144 muestran las estelas de los cuatro gestos. El 191 muestra la posesión. La ventana de vista previa se puede cerrar sin guardar. El visor no exporta el GLB.
+
+En la Radeon Vega 8, mantén el sombreado **Sólido** con texturas. El visor usa OpenGL y Workbench porque la previsualización de materiales de Eevee provocó un cierre en este equipo. Para ver los cambios de código y los efectos GLSL del juego, usa el [visor de la fábrica](./Fabrica%20de%20modelos/visor.html) con Vite.
 
 ### Editar el chamán en Blender y GLSL
 
@@ -108,7 +118,7 @@ La aplicación comienza en **Navegar**, con el velero **Espíritu de seda** junt
 
 La carga del loto enciende circuitos cian y magenta sobre el casco, la cubierta, el mástil y la vela. Los pulsos recorren los circuitos y aparecen descargas cortas alrededor de la flor y los bordes; su intensidad aumenta con la carga y se apagan al agotarse. El enlace entre lotos usa filamentos de tinta luminosa con ramificaciones ancladas al trazo principal y pulsos que viajan del emisor al receptor. La forma se interpola entre descargas para evitar saltos bruscos. Estos efectos comparten geometrías y no añaden luces a la escena.
 
-La cámara sigue al velero en tercera persona, desde atrás y ligeramente elevada. Se puede arrastrar para mirar alrededor; al navegar vuelve suavemente detrás del rumbo. La rueda acerca o aleja la cámara entre 7 y 32 metros.
+La cámara sigue al velero en tercera persona, desde atrás y ligeramente elevada. Arrastra para mirar alrededor. Al navegar vuelve suavemente detrás del rumbo. Usa la rueda o los botones **+** y **−** para ajustar el zoom entre 7 y 32 metros a bordo. A pie y en vuelo puedes acercarte hasta **85 cm**. En primer plano la cámara se centra en la cabeza del personaje.
 
 - Haz clic en la escena para tomar el timón. **WASD** mueve el velero respecto a la cámara, con giro suave, aceleración y frenado.
 - **Clic derecho sobre el agua** marca un destino con anillos luminosos. El velero navega hasta él y frena al llegar. WASD cancela ese destino y devuelve el control manual.

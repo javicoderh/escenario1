@@ -30,7 +30,7 @@ def malla(p, atlas):
         face.use_smooth = True
     normales = datos['normal']
     mesh.normals_split_custom_set_from_vertices([xyz(normales[i:i+3]) for i in range(0, len(normales), 3)])
-    if p['atlas']:
+    if p['atlas'] or ('tono' in p and 'uv' in datos):
         uv = mesh.uv_layers.new()
         for loop in mesh.loops:
             k = loop.vertex_index * 2
@@ -54,6 +54,9 @@ def malla(p, atlas):
         nodo = nodos.new('ShaderNodeVertexColor')
         nodo.layer_name = colores.name
         mat.node_tree.links.new(nodo.outputs['Color'], base)
+    elif 'tono' in p:
+        base.default_value = (*p['tono'], 1)
+        mat.diffuse_color = base.default_value
     elif p['nombre'] == 'Rostro':
         base.default_value = (0.51, 0.89, 1, 1)
     mesh.materials.append(mat)
@@ -65,6 +68,70 @@ def animar(obj, pieza):
         orientar(obj, pos, q, escala)
         for canal in ('location', 'rotation_quaternion', 'scale'):
             obj.keyframe_insert(data_path=canal, frame=frame)
+
+
+def activar_clave(clave, f):
+    for instante, valor in ((f-1,0), (f,1), (f+1,0)):
+        clave.value = valor
+        clave.keyframe_insert(data_path='value', frame=instante)
+
+
+def dibujar_efectos(escena, datos):
+    # Workbench no reproduce transparencias aditivas. Dos trazos de anchura
+    # decreciente muestran la trayectoria que utiliza el shader del juego.
+    for actual in list(escena.objects):
+        if actual.get('estela_vista'):
+            bpy.data.objects.remove(actual, do_unlink=True)
+    aura = datos['aura']
+    indices = aura['indices']
+    caras = [indices[i:i+3] for i in range(0,len(indices),3)]
+    m = bpy.data.meshes.new('Fuego de jade')
+    m.from_pydata([(0,0,0)] * (len(aura['color'])//3), [], caras + [c[::-1] for c in caras])
+    colores = m.color_attributes.new('Color', 'FLOAT_COLOR', 'POINT')
+    for i, vert in enumerate(colores.data):
+        vert.color = (*aura['color'][i*3:i*3+3], 1.0)
+    mat = bpy.data.materials.new('Jade luminoso')
+    nodo = mat.node_tree.nodes.new('ShaderNodeVertexColor')
+    nodo.layer_name = 'Color'
+    mat.node_tree.links.new(nodo.outputs['Color'], mat.node_tree.nodes.get('Principled BSDF').inputs['Base Color'])
+    m.materials.append(mat)
+    obj = bpy.data.objects.new('Llamas de posesión', m)
+    escena.collection.objects.link(obj)
+    obj.parent = escena.objects['Punto de impacto']
+    obj['estela_vista'] = True
+    obj.hide_render = True
+    obj.shape_key_add(name='Reposo')
+    for f, puntos in aura['muestras']:
+        clave = obj.shape_key_add(name=f'Llama {f}', from_mix=False)
+        for i in range(0,len(puntos),3):
+            clave.data[i//3].co = xyz(puntos[i:i+3])
+        activar_clave(clave,f)
+
+    muestras = datos['estelas']
+    n = max(len(datos) // 6 for _, datos in muestras)
+    caras = [(i, i+1, i+5, i+4) for k in range(n-1) for i in (k*4, k*4+2)]
+    m = bpy.data.meshes.new('Estela de referencia')
+    m.from_pydata([(0, 0, 0)] * (4*n), [], caras + [c[::-1] for c in caras])
+    obj = bpy.data.objects.new('Estela del bastón', m)
+    escena.collection.objects.link(obj)
+    obj.parent = escena.objects['Arma principal']
+    obj['estela_vista'] = True
+    obj.hide_render = True
+    mat = bpy.data.materials.new('Filo dorado')
+    mat.diffuse_color = (1, .68, .15, 1)
+    mat.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value = mat.diffuse_color
+    m.materials.append(mat)
+    obj.shape_key_add(name='Reposo')
+    for f, datos in muestras:
+        clave = obj.shape_key_add(name=f'Paso {f}', from_mix=False)
+        cantidad = len(datos)//6
+        for i in range(n):
+            k = 6*min(i, cantidad-1)
+            a, b = datos[k:k+3], datos[k+3:k+6]
+            peso = max(0, 1-i/(cantidad-1))
+            for j, u in enumerate((0, .085*peso, .19, .19+.035*peso)):
+                clave.data[4*i+j].co = xyz([x+(y-x)*u for x, y in zip(a,b)])
+        activar_clave(clave,f)
 
 
 def actualizar_poses(fuente, archivo, solo_baston=False):
@@ -86,6 +153,7 @@ def actualizar_poses(fuente, archivo, solo_baston=False):
                 pieza['claves'] = [k for k in pieza['claves'] if k[0] >= inicio]
         if pieza['claves']:
             animar(bpy.data.objects[pieza['nombre']], pieza)
+    dibujar_efectos(escena, datos)
     escena.frame_set(1)
     bpy.context.preferences.filepaths.save_version = 3 if solo_baston else 1
     bpy.ops.wm.save_as_mainfile(filepath=str(fuente), compress=True)
@@ -111,6 +179,8 @@ def crear(fuente, archivo):
             obj.parent = objetos[p['padre']]
         if mesh:
             obj['pieza'] = p['nombre']
+            if 'grosor' in p:
+                obj['grosor'] = p['grosor']
         else:
             obj.empty_display_size = 0.04
         obj.rotation_mode = 'QUATERNION'
@@ -126,6 +196,7 @@ def crear(fuente, archivo):
         obj.empty_display_type = 'SPHERE'
         obj.empty_display_size = radio
         obj['contacto'] = i
+    dibujar_efectos(escena, datos)
     escena.frame_set(1)
     bpy.ops.wm.save_as_mainfile(filepath=str(fuente), compress=True)
 
@@ -133,7 +204,10 @@ def crear(fuente, archivo):
 def exportar(fuente, salida):
     bpy.ops.wm.open_mainfile(filepath=str(fuente), load_ui=False, use_scripts=False)
     bpy.context.scene.frame_set(1)
-    for obj in bpy.context.scene.objects:
+    for obj in list(bpy.context.scene.objects):
+        if obj.get('estela_vista'):
+            bpy.data.objects.remove(obj, do_unlink=True)
+            continue
         if 'contacto' in obj:
             obj['radio'] = obj.empty_display_size
     resultado = bpy.ops.export_scene.gltf(

@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { disposeMeshes } from '../../../src/world-guides.js';
 import { articulacion } from '../../lib/construccion.mjs';
 import { esmalte, rostro, fuego } from './materiales.mjs';
+import {miradaEspiritu} from './mirada.mjs';
 
 const radio = .168;
 const vuelta = 2*Math.PI;
@@ -98,6 +99,7 @@ export function crearModelo() {
   cabeza.scale.setScalar(radio);
   grupo.add(cabeza);
   malla(cabeza,'Rostro',new THREE.SphereGeometry(1,36,22),rostro());
+  miradaEspiritu(cabeza);
   coleta.name='Coleta espectral';
   coleta.position.set(0,1.117,.136);
   cabeza.add(coleta);

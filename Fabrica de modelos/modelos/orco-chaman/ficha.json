@@ -2,24 +2,29 @@
   "nombre": "Chamán orco",
   "referencia": "referencia.png",
   "laminas": {
+    "Piel original": "Orco chamán, cabello blanco y cicatriz.png",
     "Guardián espectral": "Seis vistas del guardián espectral.png",
     "Bastón rúnico": "Seis bastones rúnicos en fila.png"
   },
-  "persistentes": ["Guardián espectral", "Rostro", "Bastón de jade · ornamentos", "Corazón de jade"],
+  "persistentes": ["Mirada ámbar · cicatriz X", "Guardián espectral", "Rostro", "Mirada del guardián · cicatriz X", "Bastón de jade · ornamentos", "Corazón de jade"],
   "frente": "-Z",
   "rasgos": [
-    "Cicatriz diagonal en el torso, colmillos y barba blanca recogida en oro.",
-    "Coleta alta, faja carmesí y dos faldones con espirales doradas sobre el pantalón ancho."
+    "Ojos ámbar, cejas blancas, dos colmillos curvos y barba recogida en oro.",
+    "Faja carmesí baja, seda bordada a la izquierda y bombachos recogidos por debajo de la rodilla."
   ],
   "decisiones": [
-    "Se añadieron tatuajes de tinta tribal y alas con plumas de jade.",
+    "Hoja de referencia del orco blanco.png aporta los cortes y el bordado. Se preserva la piel oliva de la lámina original, con el tatuaje solo en el brazo izquierdo y el pecho limpio.",
+    "La cicatriz en X cruza el ojo izquierdo del orco y el del guardián. Los dedos se cierran en tres articulaciones y el pulgar se opone al agarre.",
+    "Cada tramo de las alas y el eje de sus plumas crecen un 15 %. La apertura se eleva 7 grados desde cada hombro. La silueta de reposo recoge la mayor altura y profundidad de las puntas.",
+    "El presupuesto incluye el torso en relieve, las dos miradas, los dedos y los pliegues. El delineado exterior añade 38 pasadas y 30 825 triángulos en reposo reutilizando las geometrías del cuerpo. El borde interior se calcula en cada material.",
+    "La posesión alcanza 80 322 triángulos y 14 materiales con las tres hélices de jade y las dieciséis llamas de la corona.",
     "Seis bastones rúnicos en fila.png define el bastón en todos los estados. Su aro plano con tres cristales sustituye los adornos salientes y reduce el fondo en reposo.",
     "El guardián orbita al 65 % del modelo independiente. Se aloja en el aro en lugar del disco de jade o desaparece dentro del pecho del chamán. El aura sigue al portador."
   ],
   "medidas": {
-    "ancho": [2.38, 2.58],
-    "alto": [2.25, 2.4],
-    "fondo": [0.90, 0.96]
+    "ancho": [2.66, 2.72],
+    "alto": [2.42, 2.46],
+    "fondo": [0.94, 0.98]
   },
   "cortes": [
     {
@@ -35,7 +40,7 @@
       "ancho": [0.275, 0.32]
     }
   ],
-  "acabado": "Frente y espalda del atlas en la piel y la seda, tatuajes y adornos en relieve, jade con emisión y alma animada.",
+  "acabado": "Piel oliva esculpida, delineado grueso, ojos y tatuaje en relieve, atlas de seda y barba, jade con emisión y alma animada.",
   "poses": {
     "reposo": {
       "duracion": 4.028,
@@ -173,8 +178,8 @@
     }
   },
   "presupuesto": {
-    "triangulos": 32000,
-    "pasadas": 68,
-    "materiales": 8
+    "triangulos": 81000,
+    "pasadas": 114,
+    "materiales": 14
   }
 }

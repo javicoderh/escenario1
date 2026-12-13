@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {aplicarFase,muestraEnTiempo} from './lib/reproduccion.mjs';
+import {crearEstela,recorridoGesto} from './modelos/orco-chaman/estela.mjs';
+import {ataques} from './modelos/orco-chaman/baston.mjs';
 
 const fichas=import.meta.glob('./modelos/*/ficha.json',{import:'default'});
 const modulos=import.meta.glob('./modelos/*/modelo.mjs');
@@ -9,6 +11,8 @@ const laminas=import.meta.glob('./referencias/*.{png,jpg,webp,PNG,JPG,WEBP}',{qu
 const ids=Object.keys(fichas).map(k=>k.split('/')[2]).sort();
 const el=id=>document.getElementById(id);
 const escena=new THREE.Scene();escena.background=new THREE.Color('#203031');
+const estela=crearEstela(),rutas=new Map();
+escena.add(estela.malla);
 escena.add(new THREE.HemisphereLight(0xffefd8,0x849c9a,1.65));
 const luz=new THREE.DirectionalLight(0xffe1b2,2.1);luz.position.set(-3,5,-4);escena.add(luz);
 const camara=new THREE.PerspectiveCamera(38,1,.01,1000);
@@ -54,7 +58,12 @@ function reproduccion(valor){animando=valor;el('reproducir').textContent=valor?'
 function mostrarFase(fase,extra=0){
   el('fase').value=fase;
   el('porcentaje').value=Math.round(fase*100)+' %';
-  aplicarFase(actual,ficha,el('pose').value,fase,extra);
+  const accion=el('pose').value;
+  if(actual.foco && ataques.includes(accion)){
+    if(!rutas.has(accion)) rutas.set(accion,recorridoGesto(actual,accion));
+    estela.mostrar(rutas.get(accion),fase,1,false);
+  }else estela.malla.visible=false;
+  aplicarFase(actual,ficha,accion,fase,extra);
 }
 function cambiarLamina(){
   const opcion=el('lamina').selectedOptions[0];
@@ -63,6 +72,7 @@ function cambiarLamina(){
   el('hoja').src=opcion.value;
 }
 function limpiar(){
+  rutas.clear();estela.malla.visible=false;
   if(actual){escena.remove(actual.grupo);actual.liberar();actual=null;}
   textura?.dispose();textura=null;
 }

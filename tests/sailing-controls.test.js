@@ -4,6 +4,42 @@ import * as THREE from 'three';
 import { createSailingControls } from '../src/sailing-controls.js';
 import { RUN_SPEED, SPRINT_SPEED } from '../src/character-motion.js';
 
+test('wheel and touch zoom frame the head up close and restore boat limits on return',()=>{
+  const previousDocument=globalThis.document,previousWindow=globalThis.window;
+  globalThis.document=new EventTarget();globalThis.window=new EventTarget();
+  const canvas=new EventTarget(), camera=new THREE.PerspectiveCamera(55,1,.1,24000);
+  const controls=createSailingControls(camera,canvas,{x:0,z:0},()=>{});
+  const target=()=>new THREE.Vector3().fromArray(controls.getCameraState().target);
+  const distance=()=>target().distanceTo(camera.position);
+  const head=new THREE.Vector3(), offset=new THREE.Vector3(.01,2.8,-.17);
+  function advance(frames){
+    for(let i=0;i<frames;i++){
+      controls.update(1/60);
+      if(controls.character.active) controls.setHeadPosition(head.copy(controls.state.position).add(offset),1/60);
+    }
+  }
+  try{
+    controls.setEnabled(true);controls.focus();
+    controls.zoom(.01);advance(180);
+    assert.ok(Math.abs(distance()-7)<1e-5);
+    controls.toggleCharacter();
+    for(let i=0;i<20;i++) canvas.dispatchEvent(Object.assign(new Event('wheel'),{deltaY:-150,deltaMode:0}));
+    advance(180);
+    assert.ok(Math.abs(distance()-.85)<1e-5 && target().distanceTo(head)<1e-5);
+    controls.setHelm(0,1);controls.setRunning(true);
+    advance(60);
+    assert.ok(Math.abs(distance()-.85)<1e-5 && target().distanceTo(head)<1e-5);
+    controls.setHelm(0,0);
+    controls.zoom(100);advance(180);
+    assert.ok(Math.abs(distance()-32)<1e-5);
+    assert.ok(Math.abs(target().y-controls.state.position.y-.95)<1e-5);
+    controls.zoom(.001);advance(180);
+    assert.ok(Math.abs(distance()-.85)<1e-5);
+    controls.returnToLotus({x:0,z:0});advance(180);
+    assert.ok(Math.abs(distance()-7)<1e-5);
+  }finally{controls.dispose();globalThis.document=previousDocument;globalThis.window=previousWindow;}
+});
+
 test('the HUD shares movement keys and seated meditation allows sailing and camera drag',()=>{
   const previousDocument=globalThis.document,previousWindow=globalThis.window;
   globalThis.document=new EventTarget();globalThis.window=new EventTarget();

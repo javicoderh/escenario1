@@ -6,10 +6,26 @@ export const P = 240; // píxeles de la lámina por metro
 export const oro = 0xf2b54e, marfil = 0xfff1cc, jade = 0x27c4aa, tinta = 0x132838;
 export const v = (x,y,z) => new THREE.Vector3(x,y,z);
 
+// Tinta interior en una sola pasada. El umbral angular sigue la silueta
+// aunque cambie el tamaño en pantalla, y fwidth suaviza el último píxel.
+export function delinear(material) {
+  material.onBeforeCompile=programa=>{
+    programa.fragmentShader=programa.fragmentShader.replace('#include <opaque_fragment>',`
+      vec3 haciaCamara = isOrthographic ? vec3(0.,0.,1.) : normalize(vViewPosition);
+      float incidencia = abs(dot(normal,haciaCamara));
+      float suavidad = clamp(.67*fwidth(incidencia),.018,.13);
+      float iluminado = smoothstep(.465-suavidad,.465+suavidad,incidencia);
+      outgoingLight = mix(vec3(.011,.007,.017),outgoingLight,iluminado);
+      #include <opaque_fragment>
+    `);
+  };
+  return material;
+}
+
 export function taller(textura) {
-  const atlas=new THREE.MeshStandardMaterial({map:textura,roughness:.83,
-    color:textura?0xffffff:0xbeb485,emissiveMap:textura,emissive:0xffffff,emissiveIntensity:textura ? .12 : 0});
-  const esmalte=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.54,metalness:.16});
+  const atlas=delinear(new THREE.MeshStandardMaterial({map:textura,roughness:.83,
+    color:textura?0xffffff:0xbeb485,emissiveMap:textura,emissive:0xffffff,emissiveIntensity:textura ? .12 : 0}));
+  const esmalte=delinear(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.63,metalness:.06}));
   const luz=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false});
   const lotes=new Map();
   // Agrupar adornos fijos por pivote y material conserva el movimiento sin

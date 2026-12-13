@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import {articulacion as pivot} from '../../lib/construccion.mjs';
 import {oro, tinta, v} from './piezas.mjs';
 import {centroAro,crearBastonRunico,entradaAro} from './baston-runico.mjs';
+import {cerrarMano} from './brazos.mjs';
 
 const {smoothstep,clamp,lerp}=THREE.MathUtils;
-const abajo=v(0,-1,0), arriba=v(0,1,0);
+const arriba=v(0,1,0);
 export const ataques=['barrido','martillo','ascendente','estocada'];
 
 // Centros locales respecto de la gema, la punta de la hoja o el puño.
@@ -29,10 +30,10 @@ export function superficiesDeGolpe(arma){
 
 // Ejes del bastón al cargar el peso y al completar el golpe, en el marco del torso.
 const gestos=[
-  [[-1,.14,.18],[.97,-.26,-.25], .62,-.57],
-  [[-.19,.95,.32],[.2,-.58,-.73],-.19,.18],
-  [[.96,-.58,-.07],[-.84,.87,-.1],-.54,.48],
-  [[-.53,.21,-.84],[-.22,.18,-1], .34,-.11],
+  [[-1,.14,.12],[.99,-.18,-.15], .78,-.78],
+  [[-.22,.96,.37],[.34,-.81,-.61],-.3,.29],
+  [[.96,-.68,-.13],[-.72,1,.22],-.63,.68],
+  [[-.24,.21,-.94],[-.22,.14,-1], .53,-.21],
 ];
 
 export function girarTorso(rig,swing){
@@ -45,9 +46,9 @@ export function girarTorso(rig,swing){
   rig.Chest.rotation.y+=giro;
   rig.Head.rotation.y-=.78*giro;
   const impulso=Math.sin(Math.PI*f)**2;
-  rig.Spine.rotation.x-=[.13,.245,.11,.31][i]*impulso;
-  rig.Head.rotation.x+=.17*impulso;
-  rig.Spine.rotation.z+=vuelta*(i===2 ? -.22 : i===0 ? .13 : 0);
+  rig.Spine.rotation.x-=[.19,.31,.16,.38][i]*impulso;
+  rig.Head.rotation.x+=.21*impulso;
+  rig.Spine.rotation.z+=vuelta*(i===2 ? -.29 : i===0 ? .18 : 0);
 }
 
 function construirArma(rig,t){
@@ -70,10 +71,38 @@ function crearBrazo(rig,side,s){
   const brazo=rig['UpperArm'+side], antebrazo=rig['Forearm'+side], mano=rig['Hand'+side];
   const a=antebrazo.position.length(), b=mano.position.length();
   const eje=v(), polo=v(), codo=v(), muneca=v(), inversa=new THREE.Quaternion();
-  return (punto,orientacion,direccion)=>{
+  const x=v(),y=v(),z=v(),base=new THREE.Matrix4(),agarre=new THREE.Quaternion();
+  const postura=new THREE.Quaternion(),libre=new THREE.Quaternion(),offset=v(),torsion=new THREE.Quaternion();
+  // Dar a ambos huesos el mismo plano de flexión evita girar el brazal
+  // alrededor de la muñeca cuando el codo cruza la línea del torso.
+  function orientar(rotacion,dir,frente){
+    y.copy(dir).normalize().negate();
+    x.crossVectors(frente,y).normalize();
+    z.crossVectors(x,y);
+    rotacion.setFromRotationMatrix(base.makeBasis(x,y,z));
+  }
+  return (punto,direccion,orientacion,cierre,puno)=>{
+    cerrarMano(rig,side,s,puno?1:cierre);
+    if(cierre>0){
+      // Conservar la posición del pulgar al cruzar el eje del hombro. En ese
+      // punto la proyección del codo por sí sola invertiría la palma.
+      offset.subVectors(brazo.position,punto).add(polo.set(s*.08,-.18,.12));
+      offset.applyQuaternion(inversa.copy(orientacion).invert());
+      const neutro=s===1?.78:lerp(.39,-.78,smoothstep(.32+punto.x,0,.36));
+      const lateral=offset.x*Math.cos(neutro)-offset.z*Math.sin(neutro);
+      const fondo=offset.x*Math.sin(neutro)+offset.z*Math.cos(neutro);
+      const giro=neutro+.48*Math.atan2(lateral,Math.max(.30,fondo+.09));
+      y.set(Math.sin(giro),0,Math.cos(giro)).applyQuaternion(orientacion);
+      z.copy(direccion).negate();
+      x.crossVectors(y,z);
+      agarre.setFromRotationMatrix(base.makeBasis(x,y,z));
+      // El eje atraviesa la pinza de los dedos, por delante de la muñeca.
+      offset.set(-s*.049,-.079,0).applyQuaternion(agarre);
+      punto.addScaledVector(offset,-cierre);
+    }
     // Intersección del eje del bastón con la esfera de alcance del brazo.
     // Si se agota la extensión, la muñeca se desliza por el mango.
-    if(direccion){
+    if(cierre===1){
       eje.subVectors(brazo.position,punto);
       const centro=eje.dot(direccion);
       const margen=Math.sqrt(Math.max(0,(a+b-.002)**2-eje.lengthSq()+centro*centro));
@@ -82,15 +111,25 @@ function crearBrazo(rig,side,s){
     eje.subVectors(punto,brazo.position);
     const d=clamp(eje.length(),.04,a+b-.0001);
     eje.normalize();
-    polo.set(s*.49,-1,.32);
+    polo.set(s*.65,-1,.47);
     polo.addScaledVector(eje,-polo.dot(eje)).normalize();
     const proyeccion=(a*a+d*d-b*b)/(2*d);
     codo.copy(eje).multiplyScalar(proyeccion).addScaledVector(polo,Math.sqrt(Math.max(0,a*a-proyeccion**2)));
     muneca.copy(eje).multiplyScalar(d).sub(codo).normalize();
-    brazo.quaternion.setFromUnitVectors(abajo,codo.normalize());
+    polo.negate();
+    orientar(brazo.quaternion,codo,polo);
     inversa.copy(brazo.quaternion).invert();
-    antebrazo.quaternion.setFromUnitVectors(abajo,muneca.applyQuaternion(inversa));
-    mano.quaternion.copy(antebrazo.quaternion).invert().multiply(inversa).multiply(orientacion);
+    orientar(postura,muneca,polo);
+    orientar(libre,muneca,polo.set(-s*.18,.25,-1));
+    if(cierre>0) libre.slerp(agarre,cierre);
+    // La pronación corresponde al antebrazo. Dejar solo la flexión en la
+    // muñeca y repartir el giro axial a lo largo del radio y el cúbito.
+    mano.quaternion.copy(postura).invert().multiply(libre);
+    const q=mano.quaternion;
+    torsion.set(0,q.y,0,q.w).normalize();
+    postura.multiply(torsion);
+    antebrazo.quaternion.copy(inversa).multiply(postura);
+    mano.quaternion.premultiply(torsion.invert());
   };
 }
 
@@ -125,7 +164,7 @@ export function crearManejo(rig,t) {
     return out.lerpVectors(u<1?a:b,u<1?b:c,t*t*(3-2*t))
       .addScaledVector(tangente,u<1?t*t*(t-1):t*(1-t)**2);
   }
-  function animar({time,stance=0,step=0,lotus=0,swing,weapon='staff',possession=0,flight=0}){
+  function animar({time,stance=0,step=0,lotus=0,swing,weapon='staff',staffStow=0,possession=0,flight=0}){
     const dosManos=weapon==='staff'||weapon==='greatsword';
     arma.visible=!!weapon;
     baston.visible=weapon==='staff';
@@ -147,7 +186,7 @@ export function crearManejo(rig,t) {
       const preparar=smoothstep(f,0,.30), volver=Math.max(release,smoothstep(f,.70,1));
       guardiaCentro.copy(centro);guardiaEje.copy(eje);
       const z=i===3?-.22:-.34;
-      agarre.set(i===2 ? .16 : -.16,i===1 ? .078 : -.26,z);
+      agarre.set(i===2 ? .16 : -.16,i===1 ? .168 : -.26,z);
       if(aim) rig.Chest.worldToLocal(blanco.copy(aim));
       else blanco.set(0,-.36,-1.22);
       const cerca=1-smoothstep(-blanco.z,.36,1.1);
@@ -155,6 +194,9 @@ export function crearManejo(rig,t) {
       golpe.copy(blanco).addScaledVector(direccion,-largo);
       arco(centro,agarre,golpe,destino.set(i===0 ? .21 : -.12,i===1 ? -.29 : -.18,-.38),f,i===3);
       arco(eje,inicio.fromArray(antes).normalize(),direccion,fin.fromArray(despues).normalize(),f,i===3);
+      // Separar el aro del pecho en los dos arcos transversales. Así el eje
+      // nunca pasa por el vector cero cuando la cadera y los hombros giran.
+      if(i===0||i===2) eje.z-=.68*Math.sin(Math.PI*clamp((f-.30)/.20,0,2))**2;
       centro.lerp(guardiaCentro,1-preparar*(1-volver));
       eje.lerp(guardiaEje,1-preparar*(1-volver)).normalize();
     } else {
@@ -163,24 +205,39 @@ export function crearManejo(rig,t) {
     }
     centro.lerp(destino.set(0,-.40,-.44),lotus);
     eje.lerp(destino.set(-1,0,0),lotus).normalize();
+    // El mismo bastón rodea el hombro izquierdo y se apoya entre las alas.
+    // El foco lleva consigo el sello, las llamas y el guardián durante el giro.
+    const guardar=baston.visible && !swing ? staffStow : 0;
+    if(guardar>0){
+      const lado=smoothstep(guardar,0,.4), atras=smoothstep(guardar,.25,.64);
+      const apoyo=smoothstep(guardar,.59,1);
+      centro.lerp(destino.set(-.54,-.21,lerp(-.23,.30,atras)),lado);
+      eje.lerp(destino.set(-.13,1,.03),lado);
+      // Al volar, el aro se endereza para despejar las plumas. En loto sube el pomo.
+      centro.lerp(destino.set(.043-.097*lotus,-.28+.37*lotus,.235+.071*flight),apoyo);
+      eje.lerp(destino.set(-.36+.10*flight,.94,-.023+.026*flight),apoyo).normalize();
+    }
     if(swing && baston.visible && flight<.5) respetarSuelo(largo);
     arma.position.copy(centro);
     arma.quaternion.setFromUnitVectors(arriba,eje);
     const offset=clamp(destino.set(0,-.26,-.32).sub(centro).dot(eje),-.53,largo-.28);
     for(const [i,s] of [[0,-1],[1,1]]){
-      libre.set(.359*s,-.507+.041*Math.sin(time*1.8),-.19+s*.115*step);
+      libre.set(.477*s,-.498+.014*Math.sin(time*1.8),-.093+s*.115*step);
       libre.lerp(destino.set(.24*s,-.41,-.27),lotus);
-      const peso=i===0?1:dosManos?Math.max(guardia,carga,lotus):0;
+      const peso=i===0 ? 1-smoothstep(guardar,.60,.94)
+        : dosManos ? Math.max(guardia,carga,lotus)*(1-smoothstep(guardar,0,.3)) : 0;
       // Separar las manos en guardia y dejar que el agarre se deslice
       // durante el golpe sin forzar la extensión máxima de los codos.
       const amplitud=swing ? Math.sin(Math.PI*swing.phase)**2*(1-(swing.release??0)) : 0;
       const separacion=lerp(.208,.154,Math.max(amplitud,lotus));
-      const ajuste=dosManos?lerp(0,offset-s*separacion,Math.max(guardia,carga,lotus)):0;
+      const ajuste=dosManos?lerp(i===0?.135:0,offset-s*separacion,Math.max(guardia,carga,lotus)):0;
       agarre.copy(centro).addScaledVector(eje,ajuste);
       if(!weapon && swing && i===0) agarre.copy(centro);
       if(!weapon && !swing) agarre.copy(libre);
-      brazos[i](libre.lerp(agarre,peso),arma.quaternion,dosManos && peso===1 ? eje : null);
+      brazos[i](libre.lerp(agarre,peso),eje,arma.quaternion,weapon?peso:0,!weapon && !!swing && i===0);
     }
+    // Al llevarlo en la espalda el guardián mira hacia fuera.
+    if(guardar>0) arma.rotateY(Math.PI*smoothstep(guardar,.4,1));
   }
   return {foco,animar};
 }

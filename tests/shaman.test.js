@@ -12,9 +12,80 @@ import {changeGear} from '../src/equipment.js';
 import {disposeMeshes} from '../src/world-guides.js';
 import {crearModelo} from '../Fabrica de modelos/modelos/orco-chaman/modelo.mjs';
 import {ataques} from '../Fabrica de modelos/modelos/orco-chaman/baston.mjs';
+import {crearEstela,recorridoGesto} from '../Fabrica de modelos/modelos/orco-chaman/estela.mjs';
 
 const shaman=save=>createCombat(save,'shaman');
 const armed=()=>shaman({xp:8100,ranks:{possession:1}});
+
+test('las dos caras conservan los ojos, la X izquierda y la tinta sobre las mallas exportadas',async()=>{
+  const actor=crearModelo();
+  try{
+    await actor.listo;
+    const nodo=n=>actor.grupo.getObjectByName(n);
+    for(const nombre of ['Mirada ámbar · cicatriz X','Mirada del guardián · cicatriz X']){
+      const {position,color}=nodo(nombre).geometry.attributes;
+      const ojos=new Set(),cortes=[];
+      for(let i=0;i<position.count;i++){
+        const tono=new THREE.Color().fromBufferAttribute(color,i).getHex();
+        if(tono===0xc45751)cortes.push(position.getX(i));
+        if(tono===0xffb51f || tono===0xffc83c)ojos.add(Math.sign(position.getX(i)));
+      }
+      assert.deepEqual(ojos,new Set([-1,1]));
+      assert.ok(cortes.length>60 && Math.max(...cortes)<0);
+    }
+    const torso=nodo('Torso'), tinta=nodo('Tinta · silueta de Torso');
+    assert.equal(torso.geometry,tinta.geometry);
+    assert.equal(tinta.material.side,THREE.BackSide);
+    assert.equal(tinta.userData.noContact,true);
+    for(const [lado,s] of [['L',-1],['R',1]]){
+      for(const dedo of ['Pulgar','Índice','Medio','Anular','Meñique'])
+        assert.ok(nodo(dedo+(dedo==='Pulgar'?'':' ')+lado));
+      assert.ok(Math.abs(nodo('WingWrist'+lado).position.x-s*.25*1.15)<1e-6);
+      assert.ok(Math.abs(nodo('WingArm'+lado).rotation.z-s*THREE.MathUtils.degToRad(7))<1e-6);
+    }
+  }finally{actor.liberar();}
+});
+
+test('las dos manos siguen el mango y la estela se extingue después de cada gesto',async()=>{
+  const actor=crearModelo(),estela=crearEstela();
+  try{
+    await actor.listo;
+    for(const accion of ataques){
+      const ruta=recorridoGesto(actor,accion);
+      estela.mostrar(ruta,.5,1,false);
+      assert.ok(estela.malla.visible && estela.malla.geometry.drawRange.count>24);
+      const tono=estela.malla.material.uniforms.tono.value.clone();
+      estela.mostrar(ruta,.5,1,true);
+      assert.ok(!estela.malla.material.uniforms.tono.value.equals(tono));
+      estela.mostrar(ruta,1,1,true);
+      assert.equal(estela.malla.visible,false);
+      for(let i=25;i<=75;i++){
+        actor.posar(accion,i/100);
+        for(const [mano,s] of [[actor.rig.HandL,-1],[actor.rig.HandR,1]]){
+          const centro=mano.localToWorld(new THREE.Vector3(-s*.049,-.079,0));
+          actor.foco.worldToLocal(centro);
+          assert.ok(Math.hypot(centro.x,centro.z)<.002,accion+' · '+i);
+        }
+      }
+    }
+  }finally{actor.liberar();estela.malla.geometry.dispose();estela.malla.material.dispose();}
+});
+
+test('la corona de posesión se extiende hasta el pomo y desaparece al liberar el arma',async()=>{
+  const actor=crearModelo();
+  try{
+    await actor.listo;
+    const llamas=actor.grupo.getObjectByName('Llamas de posesión');
+    assert.ok(!llamas.visible);
+    actor.posar('posesión',1);
+    llamas.geometry.computeBoundingBox();
+    assert.ok(llamas.visible && llamas.userData.noContact);
+    assert.ok(llamas.geometry.boundingBox.min.y < -2);
+    assert.ok(llamas.geometry.boundingBox.max.y > .35);
+    actor.posar('fusión',1);
+    assert.ok(!llamas.visible);
+  }finally{actor.liberar();}
+});
 
 test('un chamán empieza con bastón de dos manos y combate exclusivamente de cerca',()=>{
   const hero=shaman();
@@ -325,6 +396,54 @@ test('las cuatro poses de Blender mantienen un pie de apoyo y la geometría sobr
       assert.ok(maxHeight>.08 && high-low>.15,action+' · paso y cambio de altura');
     }
   }finally{actor.liberar();base.liberar();}
+});
+
+test('guardar y sacar el bastón mantiene la posesión y deja las manos libres hasta desenvainar',async()=>{
+  const actor=createCharacter(null,'shaman'), melee=createShamanMelee(()=>0);
+  const node=name=>actor.group.getObjectByName(name);
+  const target=new THREE.Group(), enemy={hp:10,radius:.9,centerY:1}, stats={interval:1,range:1.7};
+  target.position.z=-1.55;
+  try{
+    await actor.ready;
+    const staff=node('Arma principal'), aura=node('Aura del bastón'), spirit=node('Guardián');
+    const pose={grounded:true,weapon:'staff',possession:1,attacking:true};
+    let t=0;
+    function checkAura(){
+      assert.ok(staff.visible && aura.visible && node('Llamas de posesión').visible && spirit.visible);
+      assert.equal(aura.material.uniforms.expansion.value,1);
+      assert.equal(aura.material.uniforms.tiempo.value,t);
+      const ring=node('Punto de impacto').getWorldPosition(new THREE.Vector3());
+      assert.ok(spirit.getWorldPosition(new THREE.Vector3()).distanceTo(ring)<1e-6);
+    }
+    actor.update(t,pose);
+    assert.ok(staff.position.z<0 && actor.staffInHand);
+    const stored={...pose,attacking:false,staffStowed:true};
+    for(let i=0;i<12;i++){
+      actor.update(t+=.05,stored);
+      checkAura();
+    }
+    assert.ok(staff.position.z>0 && !actor.staffInHand);
+    for(const side of ['L','R']) assert.ok(Math.abs(node('Nudillos'+side).rotation.z)<.2);
+    for(const extra of [{grounded:false,fastFlight:true},{mindfocus:true},{}]){
+      for(let i=0;i<36;i++){
+        actor.update(t+=.05,{...stored,...extra});
+        checkAura();
+        assert.ok(staff.position.z>0);
+      }
+      assert.ok(new THREE.Box3().setFromObject(node('Bastón de jade'),true).min.y>0);
+    }
+    let result;
+    for(let i=0;i<15 && !result;i++){
+      const ready=actor.staffInHand;
+      result=melee.update(.05,t+=.05,actor,pose,target,enemy,stats,true);
+      if(!ready) assert.equal(melee.swing,null);
+      checkAura();
+    }
+    assert.ok(result?.started && actor.staffInHand && staff.position.z<0);
+    melee.cancel();
+    for(let i=0;i<12;i++)actor.update(t+=.05,{...stored,possession:0});
+    assert.ok(staff.position.z>0 && !aura.visible && !node('Llamas de posesión').visible);
+  }finally{actor.dispose();disposeMeshes(actor.group);}
 });
 
 test('cuatro gestos sin repetir, cancelación y ninguna baja por apuntar al vacío',()=>{

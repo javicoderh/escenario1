@@ -910,7 +910,7 @@ export function Garden(props) {
         attackTarget.getWorldPosition(attackAim);
         attackAim.y+=targets.get(attackTarget)?.centerY??0;
       }
-      const pose={mindfocus,seated:!onFoot,grounded:onFoot&&sailing.character.grounded,
+      const pose={mindfocus,seated:!onFoot,grounded:onFoot&&sailing.character.grounded,staffStowed:onFoot&&!attacking,
         possession:combat.possession,fusion:combat.fusion,weapon:combat.gear.equipped.main ?? null,
         jumping:onFoot&&!sailing.character.flying&&!sailing.character.grounded,
         attacking:onFoot&&attacking,shooting:archery?.shooting,aimPoint:attackTarget?attackAim:null,tension:archery?.tension,recoil:archery?.recoil,
@@ -937,7 +937,7 @@ export function Garden(props) {
       }
       if(strikes){
         strikes.group.visible=navigating && onFoot && combat.hp>0;
-        if(combatActive()) strikes.update(dt,melee.swing,character,groundCombatStats.imbuement,camera,impact);
+        if(combatActive()) strikes.update(dt,melee.swing,groundCombatStats.imbuement || combat.fusion===1,camera,impact);
       }
       const focusActive=mindfocus && combatActive();
       const spiritLevel=combatStatsNow().spiritLevel;
@@ -977,6 +977,7 @@ export function Garden(props) {
       heroBar.sprite.visible=navigating;
       if(navigating){
         character.getHeadPosition(heroBar.sprite.position);
+        if(onFoot) sailing.setHeadPosition(heroBar.sprite.position,dt);
         heroBar.sprite.position.y+=.52;
         heroBar.update(combat.hp,combatStatsNow().maxHp);
       }

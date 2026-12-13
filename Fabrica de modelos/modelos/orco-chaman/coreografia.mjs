@@ -7,21 +7,21 @@ const abajo=new Vector3(0,-1,0), vertical=new Vector3(0,1,0);
 // después del cambio de apoyo. La raíz del jugador sigue en manos del timón.
 // Cada fila indica fase, X, altura, Z, giro y balanceo.
 const frases=[
-  {lado:1,paso:[.22,-.18,.12],claves:[
+  {lado:1,paso:[.27,-.22,.158],claves:[
     [0,0,.835,0,-.24,0],[.24,-.133,.736,.042,.33,.09],
-    [.46,.005,.661,-.044,-.12,-.035],[.65,.165,.731,-.091,-.68,-.132],
+    [.46,.005,.62,-.067,-.12,-.035],[.65,.198,.71,-.116,-.78,-.15],
     [.83,.061,.81,-.045,-.43,-.065],[1,0,.835,0,-.24,0]]},
-  {lado:-1,paso:[-.067,-.245,.175],claves:[
+  {lado:-1,paso:[-.079,-.293,.223],claves:[
     [0,0,.835,0,-.24,0],[.21,.108,.887,.085,-.49,-.055],
-    [.34,.059,.818,.014,-.38,-.033],[.535,-.085,.61,-.174,.095,.09],
+    [.34,.059,.818,.014,-.38,-.033],[.535,-.094,.559,-.216,.15,.115],
     [.72,-.091,.685,-.111,.15,.06],[1,0,.835,0,-.24,0]]},
-  {lado:1,paso:[.195,-.195,.095],claves:[
+  {lado:1,paso:[.221,-.241,.127],claves:[
     [0,0,.835,0,-.24,0],[.18,-.047,.762,0,-.46,.015],
-    [.32,.106,.604,-.032,-.69,-.137],[.59,-.063,.85,-.129,.29,.129],
+    [.32,.13,.571,-.042,-.76,-.157],[.59,-.086,.906,-.165,.37,.15],
     [.78,-.079,.81,-.075,.081,.048],[1,0,.835,0,-.24,0]]},
-  {lado:-1,paso:[-.04,-.304,.105],claves:[
-    [0,0,.835,0,-.24,0],[.235,.095,.752,.146,.16,-.096],
-    [.48,-.078,.647,-.205,-.47,.088],[.62,-.092,.671,-.219,-.55,.098],
+  {lado:-1,paso:[-.04,-.38,.148],claves:[
+    [0,0,.835,0,-.24,0],[.235,.113,.73,.188,.23,-.118],
+    [.48,-.098,.602,-.277,-.54,.107],[.62,-.106,.639,-.283,-.65,.115],
     [.82,.016,.796,-.079,-.33,.02],[1,0,.835,0,-.24,0]]},
 ];
 
@@ -109,11 +109,11 @@ export function crearCoreografia(rig){
     rig.Spine.rotation.z-=balance*.64*peso;
     const eco=canal(claves,Math.max(0,f-.09),4)-giro;
     for(const [id,s] of [['L',-1],['R',1]]){
-      rig['WingArm'+id].rotation.y+=peso*(eco*.46-s*.27*avance);
-      rig['WingWrist'+id].rotation.z+=peso*(eco*.33+s*balance);
+      rig['WingArm'+id].rotation.y+=peso*(eco*.72-s*.38*avance);
+      rig['WingWrist'+id].rotation.z+=peso*(eco*.55+1.36*s*balance);
       const tela=rig['Skirt'+id].rotation;
       tela.set(lerp(tela.x,-.14*avance+.17*eco,peso),eco*.38*peso,lerp(tela.z,s*(.42+.17*avance),peso));
     }
-    rig.Head.getObjectByName('Coleta').rotation.z+=eco*.58*peso;
+    rig.Head.getObjectByName('Coleta').rotation.z+=eco*.88*peso;
   };
 }

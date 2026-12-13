@@ -127,7 +127,7 @@ export function createCharacter(renderer, classId = 'archer') {
     rig.Bow.quaternion.copy(stowedRotation);
   }
   const poseLotus=createLotusPose(rig);
-  let draw=0, lotusProgress=0;
+  let draw=0, lotusProgress=0, staffStow=0;
   function restHandsOnKnees() {
     const weight=smoothstep(lotusProgress,.12,.93);
     const settle=smoothstep(lotusProgress,.48,.94);
@@ -141,9 +141,10 @@ export function createCharacter(renderer, classId = 'archer') {
   return {group,
     ready:shaman?.listo,
     get staffContacts(){return shaman?.foco.userData.contactos;},
+    get staffInHand(){return staffStow===0;},
     get inLotusPose() { return lotusProgress>0; },
     update(t,{mindfocus=false,seated=false,speed=0,velocity=null,heading=0,grounded=false,jumping=false,verticalSpeed=0,attacking=false,
-      shooting=false,tension=0,recoil=0,aimPoint=null,fastFlight=false,parkourRoll=null,weapon='staff',possession=0,fusion=0,swing=null}={}) {
+      shooting=false,tension=0,recoil=0,aimPoint=null,fastFlight=false,parkourRoll=null,weapon='staff',staffStowed=false,possession=0,fusion=0,swing=null}={}) {
       const first=time===null, dt=first?0:clamp(t-time,0,.1);
       if(!first && dt===0)return;
       time=t;
@@ -281,7 +282,9 @@ export function createCharacter(renderer, classId = 'archer') {
       }
       if(shaman){
         if(lotusProgress>0) poseLotus(lotusProgress,breath);
-        shaman.animar({time:t,flight,ground:groundPose*(1-gait*.91),step:stepSway,stance,lotus:lotusProgress,weapon,possession,fusion,swing});
+        const stowTarget=Number(weapon==='staff' && staffStowed && !swing);
+        staffStow=first || weapon!=='staff' ? stowTarget : clamp(staffStow+(stowTarget?1:-1)*dt*2,0,1);
+        shaman.animar({time:t,flight,ground:groundPose*(1-gait*.91),step:stepSway,stance,lotus:lotusProgress,weapon,staffStow,possession,fusion,swing});
         return;
       }
       for (const [i,joint] of [rig.BraidBase,rig.BraidMiddle,rig.BraidEnd].entries()) {

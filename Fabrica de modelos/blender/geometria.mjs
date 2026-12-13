@@ -61,7 +61,10 @@ export function aplicarEdicion(lista,foco,{piezas,zonas}){
       cambios.push([tinta,borde]);
     }
   }
-  for(const [mesh,g] of cambios){mesh.geometry.dispose();mesh.geometry=g;}
+  for(const [mesh,g] of cambios){
+    for(const hijo of mesh.children)if(hijo.geometry===mesh.geometry) hijo.geometry=g;
+    mesh.geometry.dispose();mesh.geometry=g;
+  }
   foco.userData.contactos=zonas;
 }
 

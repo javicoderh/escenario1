@@ -6,6 +6,7 @@ import {crearAlas,crearGuardian} from './guardian.mjs';
 import {ataques,crearManejo,girarTorso} from './baston.mjs';
 import {aplicarEdicion,cargarEdicion,vinculos} from '../../blender/geometria.mjs';
 import {crearCoreografia} from './coreografia.mjs';
+import {delinearSilueta} from './delineado.mjs';
 
 // El visor presta la textura de referencia. La simulación controla el tiempo.
 export function crearModelo({textura=null,original=false}={}) {
@@ -20,9 +21,14 @@ export function crearModelo({textura=null,original=false}={}) {
   t.unir();
   const hit=new THREE.Vector3();
   function animar(opts) {
-    const {time,flight=0,step=0,swing,possession=0,fusion=0,weapon='staff'}=opts;
-    rig.Head.getObjectByName('Coleta').rotation.set(-.11*flight+.042*Math.sin(3*time),.14*step,.07*Math.sin(time*2));
+    const {time,flight=0,step=0,swing,possession=0,fusion=0,weapon='staff',staffStow=0}=opts;
+    const apartar=THREE.MathUtils.smoothstep(staffStow,.45,.85);
+    rig.Head.getObjectByName('Coleta').rotation.set(-.11*flight+.042*Math.sin(3*time),.14*step+.39*apartar,.07*Math.sin(time*2)+.20*apartar);
     coreografia(opts);
+    // La base se restablece antes de cada pose tanto en la mesa como en juego.
+    const elevacion=THREE.MathUtils.degToRad(7);
+    rig.WingArmL.rotation.z-=elevacion;
+    rig.WingArmR.rotation.z+=elevacion;
     girarTorso(rig,swing);
     manejo.animar(opts);
     guardian(time,possession,fusion,weapon);
@@ -50,6 +56,7 @@ export function crearModelo({textura=null,original=false}={}) {
     animar({time,flight,possession,fusion,swing:variant<0?null:{variant,phase:fase,aim:hit}});
   }
   posar('reposo',0);
+  delinearSilueta(grupo);
   // Capturar las matrices antes de que una pose mueva el bastón o esconda al guardián.
   const piezas=vinculos(grupo);
   let retirado=false;

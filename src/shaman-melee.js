@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {crearEstela,registrarEstela} from '../Fabrica de modelos/modelos/orco-chaman/estela.mjs';
 import {superficiesDeGolpe} from '../Fabrica de modelos/modelos/orco-chaman/baston.mjs';
 import {createContactTracker} from './melee-contact.js';
 import {resolveImpact} from './impact-motion.js';
@@ -20,22 +21,12 @@ export function createStrikeEffects() {
     mesh.scale.y=3+(i%3)*2;
     flash.add(mesh);
   }
-  const path=new THREE.BufferGeometry();
-  const samples=8;
-  const positions=new THREE.BufferAttribute(new Float32Array(samples*6),3);
-  path.setAttribute('position',positions);
-  const indices=[];
-  for(let i=2;i<samples*2;i+=2) indices.push(i-2,i-1,i,i-1,i+1,i);
-  path.setIndex(indices);
-  const trail=new THREE.Mesh(path,new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,
-    side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
-  trail.frustumCulled=false;
-  trail.visible=flash.visible=false;
-  group.add(trail,flash);
-  const tip=new THREE.Vector3(), hand=new THREE.Vector3();
-  let age=1,count=0;
+  const trail=crearEstela();
+  flash.visible=false;
+  group.add(trail.malla,flash);
+  let age=1;
   return {group,
-    update(dt,swing,actor,imbued,camera,hit) {
+    update(dt,swing,imbued,camera,hit) {
       if(hit){
         flash.position.copy(hit);
         flash.quaternion.copy(camera.quaternion);
@@ -45,20 +36,8 @@ export function createStrikeEffects() {
       flash.visible=age<.24;
       flash.scale.setScalar(.34+age*4.7);
       spark.opacity=Math.max(0,1-age/.24);
-      if(!swing || swing.struck || swing.phase<.30 || swing.phase>.72) {
-        count=0;trail.visible=false;return;
-      }
-      actor.getStrikePoint(tip);
-      actor.getLinkPosition(hand).lerp(tip,.81);
-      positions.array.copyWithin(6,0);
-      positions.setXYZ(0,tip.x,tip.y,tip.z);
-      positions.setXYZ(1,hand.x,hand.y,hand.z);
-      positions.needsUpdate=true;
-      count=Math.min(samples,count+1);
-      path.setDrawRange(0,(count-1)*6);
-      trail.visible=count>1;
-      trail.material.color.set(imbued?0x4dfadb:0xffce73);
-      trail.material.opacity=.42*(1-THREE.MathUtils.smoothstep(swing.phase,.52,.82));
+      if(!swing?.weapon){trail.malla.visible=false;return;}
+      trail.mostrar(swing.trail,swing.elapsed,swing.duration,imbued);
     },
   };
 }
@@ -81,6 +60,7 @@ export function createShamanMelee(random = Math.random) {
 
   function sample(actor){
     const frame=actor.getStrikeFrame();
+    if(swing.weapon) registrarEstela(swing.trail,frame,swing.elapsed,swing.phase,swing.weapon==='staff');
     for(const p of swing.samples){
       p.previous.copy(p.current);
       p.current.copy(p.offset).applyMatrix4(frame);
@@ -94,7 +74,7 @@ export function createShamanMelee(random = Math.random) {
       const root=actor.group;
       if(swing && (swing.weapon!==pose.weapon || (!swing.struck && swing.target!==target))) swing=null;
       if(!swing){
-        if(!ready || !target || !(enemy?.hp>0) || !(dt>0)){
+        if(!ready || !target || !(enemy?.hp>0) || !(dt>0) || (pose.weapon==='staff' && !actor.staffInHand)){
           actor.update(time,pose);
           return null;
         }
@@ -105,7 +85,7 @@ export function createShamanMelee(random = Math.random) {
         swing={target,variant:last,weapon:pose.weapon,elapsed:0,duration:Math.min(.94,stats.interval*.93),
           phase:0,release:0,struck:false,offset:new THREE.Vector3(),aim:new THREE.Vector3(),
           origin:root.position.clone(),rotation:root.quaternion.clone(),
-          samples,tracker:createContactTracker(target)};
+          samples,trail:[],tracker:createContactTracker(target)};
         aim(root,enemy,stats.range);
         swing.aim.copy(root.position).add(swing.offset);
         actor.update(time,{...pose,swing});

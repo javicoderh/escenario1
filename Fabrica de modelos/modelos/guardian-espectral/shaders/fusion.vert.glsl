@@ -4,6 +4,7 @@ uniform vec3 pecho;
 varying vec2 superficie;
 varying vec3 vista;
 varying vec3 normalVista;
+varying vec2 planoAro;
 
 void main() {
   vec3 p = position;
@@ -16,8 +17,8 @@ void main() {
   float onda = sin(5.*a + 6.*h - tiempo*3.12);
   float cresta = .5 + .5*sin(9.*a - 3.*h + tiempo*2.1 + onda);
   #ifdef AURA_ARMA
-    p.xz *= 1. + .105*onda + .1*cresta + .08*sin(tiempo*3.12);
-    p.y += smoothstep(.96,1.32,h)*(.052*cresta*cresta + .018*onda);
+    p.xz *= 1. + .16*onda + .23*cresta + .1*sin(tiempo*3.12);
+    p.y += smoothstep(.92,1.5,h)*(.14*cresta*cresta + .038*onda);
   #else
     p.xz *= 1. + .044*onda + .048*cresta + .035*sin(tiempo*3.12);
     p.z *= .83;
@@ -27,6 +28,7 @@ void main() {
     p = mix(pecho,p,.34 + .66*expansion + .09*sin(expansion*3.14159));
   #endif
   vec4 mv = modelViewMatrix * vec4(p,1.);
+  planoAro=p.xy;
   vista = -mv.xyz;
   normalVista = normalMatrix * (normal*vec3(1.,1.,1.205));
   superficie = vec2(a,h);

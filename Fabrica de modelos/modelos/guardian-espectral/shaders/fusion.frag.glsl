@@ -3,6 +3,7 @@ uniform float expansion;
 varying vec2 superficie;
 varying vec3 vista;
 varying vec3 normalVista;
+varying vec2 planoAro;
 
 void main() {
   float a = superficie.x, h = superficie.y;
@@ -27,7 +28,8 @@ void main() {
     float distancia = abs(h-1.08);
     float frente = expansion*2.32;
     float destello = .54*(1.-smoothstep(.0,.19,abs(distancia-frente)));
-    punta = (1.-smoothstep(1.17,1.32,h))*smoothstep(distancia-.14,distancia+.02,frente);
+    base=smoothstep(-1.07,-.92,h);
+    punta = (1.-smoothstep(1.34,1.57,h))*smoothstep(distancia-.14,distancia+.02,frente);
   #else
     float destello = (1.-expansion)*.85;
   #endif
@@ -35,7 +37,8 @@ void main() {
   color = mix(color,vec3(.68,1.,.87),min(1.,.85*luz+ascua+destello));
   float opacidad = .055 + .13*halo + .31*jade + .30*luz + .8*ascua + destello;
   #ifdef AURA_ARMA
-    opacidad *= .16+.84*smoothstep(.03,.44,borde);
+    float ventana=smoothstep(.123,.177,length(planoAro));
+    opacidad = (opacidad*1.55 + .17*llama + .14*halo)*ventana*(.22+.78*smoothstep(.025,.35,borde));
   #endif
   opacidad *= base*punta*smoothstep(0.,.16,expansion)*(.91+.09*sin(t));
   gl_FragColor = sRGBTransferEOTF(vec4(color,min(1.,opacidad)));

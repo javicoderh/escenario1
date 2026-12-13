@@ -5,6 +5,7 @@ import { createCharacterTravel, RUN_SPEED, SPRINT_SPEED } from './character-moti
 import { groundHeight, islandObstacles } from './island.js';
 
 export const TELEPORT_CAMERA_SPEED = 130;
+const CHARACTER_MIN_DISTANCE = .85, BOAT_MIN_DISTANCE = 7, MAX_DISTANCE = 32;
 
 export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChange, onAttackOrder, getAimPoint, focusScope=canvas) {
   const state = createBoatState(lotus), keys = new Set();
@@ -18,6 +19,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   let yaw = state.heading + .25, pitch = .32, distance = 12, desiredDistance = 12;
   let surfaceHeight = 0, cameraHeight = 0, cameraTransfer = null;
   const followTarget = new THREE.Vector3();
+  const headOffset = new THREE.Vector3(0, 1.65, 0);
   const helm = new THREE.Vector2();
   let aimPoint = null;
   let companion=null;
@@ -148,11 +150,15 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     orb.pointercancel(event);
   };
   const context = event => { if (enabled) event.preventDefault(); };
+  function zoom(factor) {
+    const minimum = character.active && !companion ? CHARACTER_MIN_DISTANCE : BOAT_MIN_DISTANCE;
+    desiredDistance = THREE.MathUtils.clamp(desiredDistance * factor, minimum, MAX_DISTANCE);
+  }
   const wheel = event => {
     if (!enabled || event.ctrlKey) return;
     event.preventDefault();
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? (canvas.clientHeight || 800) : 1;
-    desiredDistance = THREE.MathUtils.clamp(desiredDistance * Math.exp(THREE.MathUtils.clamp(event.deltaY * unit, -150, 150) * .0015), 7, 32);
+    zoom(Math.exp(THREE.MathUtils.clamp(event.deltaY * unit, -150, 150) * .0015));
   };
   const visibility = () => { if (document.hidden) stop(); };
   canvas.addEventListener('pointerdown', down);
@@ -180,12 +186,19 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       const difference = Math.atan2(Math.sin(heading - yaw), Math.cos(heading - yaw));
       yaw += difference * (1 - Math.exp(-(aimHeading!==null ? 4 : 1.8) * dt));
     }
+    const followingHero = character.active && !companion;
+    if (!followingHero) desiredDistance = Math.max(BOAT_MIN_DISTANCE, desiredDistance);
     distance = THREE.MathUtils.damp(distance, desiredDistance, 10, dt);
     cameraHeight = snap ? surfaceHeight * .65 : THREE.MathUtils.damp(cameraHeight, surfaceHeight * .65, 3, dt);
     const eyeHeight=character.active ? .95 : 1.6;
-    followTarget.set(state.position.x, state.position.y + eyeHeight + cameraHeight, state.position.z);
-    desiredCamera.set(state.position.x + Math.sin(yaw) * Math.cos(pitch) * distance,
-      state.position.y + eyeHeight + cameraHeight + Math.sin(pitch) * distance, state.position.z + Math.cos(yaw) * Math.cos(pitch) * distance);
+    const closeUp = followingHero ? 1 - THREE.MathUtils.smoothstep(distance, CHARACTER_MIN_DISTANCE, 3.2) : 0;
+    followTarget.set(0, eyeHeight + cameraHeight, 0).lerp(headOffset, closeUp).add(state.position);
+    const angle = pitch - .2 * closeUp;
+    desiredCamera.set(Math.sin(yaw) * Math.cos(angle), Math.sin(angle), Math.cos(yaw) * Math.cos(angle))
+      .multiplyScalar(distance).add(followTarget);
+    // At short range, world-space lag can put the camera inside a retreating character.
+    const lag = followingHero ? THREE.MathUtils.smoothstep(distance, 2, BOAT_MIN_DISTANCE) : 1;
+    const follow = 1 - lag * Math.exp(-7 * dt);
     if (snap) {
       cameraTransfer = null; camera.position.copy(desiredCamera); cameraTarget.copy(followTarget);
     } else if (cameraTransfer) {
@@ -193,7 +206,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       // decaying translation to the camera and its look target. Independent
       // interpolation can let the target cross the camera and flip the view.
       camera.position.sub(cameraTransfer.offset);
-      camera.position.lerp(desiredCamera, 1 - Math.exp(-7 * dt));
+      camera.position.lerp(desiredCamera, follow);
       cameraTarget.copy(followTarget);
       cameraTransfer.elapsed = Math.min(cameraTransfer.duration, cameraTransfer.elapsed + dt);
       const { elapsed, duration, ramp, speed, length } = cameraTransfer;
@@ -208,7 +221,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       camera.position.add(cameraTransfer.offset); cameraTarget.add(cameraTransfer.offset);
       if (elapsed >= duration) cameraTransfer = null;
     } else {
-      camera.position.lerp(desiredCamera, 1 - Math.exp(-7 * dt)); cameraTarget.copy(followTarget);
+      camera.position.lerp(desiredCamera, follow); cameraTarget.copy(followTarget);
     }
     camera.lookAt(cameraTarget); camera.updateMatrixWorld();
   }
@@ -253,7 +266,11 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
         for(const code of ['KeyW','KeyA','KeyS','KeyD'])keys.delete(code);
       }
     },
-    zoom(factor) { desiredDistance = THREE.MathUtils.clamp(desiredDistance * factor, 7, 32); },
+    zoom,
+    setHeadPosition(position, dt) {
+      // Filter the pose relative to the player, so travel and teleports don't move the pivot off the head.
+      headOffset.lerp(hit.subVectors(position, state.position), 1 - Math.exp(-9 * dt));
+    },
     getCameraState() { return { position: camera.position.toArray(), target: cameraTarget.toArray(),
       rotation: camera.quaternion.toArray(), transferring: !!cameraTransfer }; },
     selectOrb() { if(state.transit)return;canvas.focus(); dragging = false; lookGesture = null; orb.select(); },

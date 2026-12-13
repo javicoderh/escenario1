@@ -29,39 +29,105 @@ function crearAura(rig) {
 
 function crearAuraArma(foco) {
   // El origen es el aro. La misma llama de jade se ensancha alrededor de la corona.
-  const perfil=[[.01,-2.09],[.056,-2.02],[.046,-1.94],[.048,-1.54],[.044,-1.17],
-    [.046,-.84],[.05,-.53],[.05,-.23],[.066,-.16],[.15,-.09],[.175,.02],[.18,.11],[.107,.185],[.04,.24]];
-  const aura=new THREE.Mesh(new THREE.LatheGeometry(perfil.map(([r,y])=>new THREE.Vector2(r,y)),24),auraJade(true));
+  const perfil=[[.01,-2.13],[.112,-2.04],[.093,-1.94],[.083,-1.54],[.087,-1.17],
+    [.079,-.84],[.092,-.53],[.096,-.30],[.142,-.18],[.226,-.09],[.264,.02],
+    [.278,.14],[.239,.235],[.19,.33],[.118,.425],[.025,.49]];
+  const aura=new THREE.Mesh(new THREE.LatheGeometry(perfil.map(([r,y])=>new THREE.Vector2(r,y)),40),auraJade(true));
   aura.name='Aura del bastón';
   foco.add(aura);
+  const llamas=crearLlamas(foco);
   const {tiempo,expansion}=aura.material.uniforms;
   return (time,progreso)=>{
     tiempo.value=time;
     expansion.value=smoothstep(progreso,entradaAro,1);
     aura.visible=expansion.value>0;
+    llamas(time,expansion.value);
+  };
+}
+
+// Las lenguas exteriores y las hélices son mallas. Se ven de perfil y
+// en el taller aunque el entorno no pueda reproducir el material GLSL.
+function crearLlamas(foco){
+  const datos=[],colores=[],indices=[],tiras=[];
+  function tira(n,color){
+    const base=datos.length/3;
+    tiras.push({base,n});
+    for(let j=0;j<=n;j++){
+      for(const tono of [color,0xbaffef]){
+        datos.push(0,0,0);
+        colores.push(...new THREE.Color(tono).toArray());
+      }
+      const k=base+2*j;
+      if(j)indices.push(k-2,k-1,k,k,k-1,k+1);
+    }
+  }
+  for(let i=0;i<16;i++) tira(9,i%2?0x00d893:0x25fbd1);
+  for(let i=0;i<3;i++) tira(48,i===0?0xd5ff96:0x00dcb6);
+  const g=new THREE.BufferGeometry(),p=new THREE.Float32BufferAttribute(datos,3).setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('position',p);g.setAttribute('color',new THREE.Float32BufferAttribute(colores,3));g.setIndex(indices);
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,
+    side:THREE.DoubleSide,toneMapped:false,blending:THREE.AdditiveBlending}));
+  m.name='Llamas de posesión';
+  m.userData.noContact=true;m.frustumCulled=false;m.renderOrder=3;
+  foco.add(m);
+  return (t,e)=>{
+    m.visible=e>0;
+    if(!m.visible)return;
+    m.material.opacity=.78*smoothstep(e,0,.16);
+    for(const [i,{base,n}] of tiras.entries()){
+      const a=tau*i/16, latido=Math.sin(5.2*t+i*2.4);
+      for(let j=0;j<=n;j++){
+        const u=j/n;
+        if(i<16){
+          const alto=(.118+.063*(i%3)+.046*latido)*u*e;
+          const r=.164+alto;
+          const giro=a+.125*u*Math.sin(u*6-t*6+i)+.14*u;
+          const w=.118*(1-u**1.65)*e;
+          for(let k=0;k<2;k++){
+            const b=giro+(k?1:-1)*w;
+            p.setXYZ(base+2*j+k,Math.cos(b)*r,Math.sin(b)*r+.59*alto,-.044*Math.sin(2*a+u*3+t));
+          }
+        }else{
+          const b=tau*i/3+u*13-t*4+.3*Math.sin(u*12+t*5);
+          const r=.072+.021*Math.sin(u*18+t*3+i)+.08*(1-smoothstep(u,0,.18));
+          const w=.028*Math.sin(Math.PI*u)*e;
+          for(let k=0;k<2;k++)p.setXYZ(base+2*j+k,r*Math.cos(b),-.134-u*1.928*e+(k?1:-1)*w,r*Math.sin(b));
+        }
+      }
+    }
+    p.needsUpdate=true;
   };
 }
 
 export function crearAlas(rig,{hoja,hilo,ovalo}) {
+  // Alargar la línea central sin engrosar el raquis, los engastes o la pluma.
+  const largo=1.15;
   const wingEdges=[];
   for(const [side,s] of [['L',-1],['R',1]]) {
     const base=rig['WingArm'+side]=pivot(rig.Chest,'WingArm'+side,.135*s,.008,.118);
-    const codo=rig['WingWrist'+side]=pivot(base,'WingWrist'+side,s*.25,.17,.056);
-    const punta=rig['WingFingers'+side]=pivot(codo,'WingFingers'+side,s*.26,.084,.024);
+    const codo=rig['WingWrist'+side]=pivot(base,'WingWrist'+side,s*.25*largo,.17*largo,.056*largo);
+    const punta=rig['WingFingers'+side]=pivot(codo,'WingFingers'+side,s*.26*largo,.084*largo,.024*largo);
     const borde=puntos=>puntos.map(([x,y])=>[s*x,y]);
-    for(const [nodo,y,z] of [[base,.17,.056],[codo,.084,.024]]){
-      hilo(nodo,tinta,.039,[[0,0,0],[s*.127,y*.65,z*.65],[s*.26,y,z]]);
-      hilo(nodo,oro,.011,[[0,.03,.01],[s*.127,y*.65+.031,z*.65+.012],[s*.26,y+.027,z+.01]]);
+    for(const [nodo,hijo] of [[base,codo],[codo,punta]]){
+      const {x,y,z}=hijo.position;
+      hilo(nodo,tinta,.039,[[0,0,0],[x*.5,y*.65,z*.65],[x,y,z]]);
+      hilo(nodo,oro,.011,[[0,.03,.01],[x*.5,y*.65+.031,z*.65+.012],[x,y+.027,z+.01]]);
       ovalo(nodo,oro,0,0,0,.059,.063,.052);
       ovalo(nodo,jade,0,0,.044,.037,.041,.021,true);
     }
+    const extremos=[];
     for(let i=0;i<10;i++){
       const nodo=i<5?punta:i<8?codo:base;
       const a=.58-i*.236, l=.68-i*.025, w=.077-i*.002;
       const x=i<5 ? .03 : i<8 ? .18 : .15, y=i<5 ? .01 : i<8 ? .056 : .093;
-      const z=.026*(i%5)-.042;
-      const trazo=(u,b)=>[x+u*l*Math.cos(a)-b*w*Math.sin(a),y+u*l*Math.sin(a)+b*w*Math.cos(a)-.09*Math.sin(Math.PI*u)];
-      const curva=x=>.08*x*x;
+      const z=(.026*(i%5)-.042)*largo;
+      const trazo=(u,b)=>[largo*(x+u*l*Math.cos(a))-b*w*Math.sin(a),
+        largo*(y+u*l*Math.sin(a)-.09*Math.sin(Math.PI*u))+b*w*Math.cos(a)];
+      const curva=x=>.08*x*x/largo;
+      if(i<2){
+        const [px,py]=trazo(i===0?1:.88,0);
+        extremos.push(v(s*px,py,z+curva(px)));
+      }
       const pluma=(color,ancho,inicio,fin,prof,emitir=false)=>hoja(nodo,color,borde([
         trazo(inicio,0),trazo(.28,-ancho),trazo(.66,-ancho*.77),trazo(fin,0),
         trazo(.59,ancho*.63),trazo(.24,ancho*.8),
@@ -75,7 +141,7 @@ export function crearAlas(rig,{hoja,hilo,ovalo}) {
     hoja(punta,oro,borde([[-.09,.02],[.06,.10],[.26,.14],[.11,.074],[.04,-.08]]),.078,.024);
     ovalo(punta,0x084a4a,0,0,.092,.063,.073,.026);
     ovalo(punta,hielo,0,0,.114,.03,.043,.013,true);
-    wingEdges.push({joint:punta,outer:v(s*.60,.38,-.01),inner:v(s*.49,.25,0)});
+    wingEdges.push({joint:punta,outer:extremos[0],inner:extremos[1]});
   }
   return wingEdges;
 }

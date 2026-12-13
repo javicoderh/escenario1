@@ -30,7 +30,7 @@ export function CharacterControls({boatState,sceneRef,disabled,weapon}) {
           title={'Ataca enemigos en un radio de '+AUTO_ATTACK_RADIUS+' m desde el punto de activación'}>
           <kbd>Z</kbd>{character.autoAttack?'Autoataque · '+AUTO_ATTACK_RADIUS+' m':'Autoataque'}
         </button>
-        <button disabled={disabled} aria-pressed={character.attacking} onClick={()=>sceneRef.current?.toggleAttackStance()}><kbd>Q</kbd>{character.attacking?'Guardar':'Preparar'} {weaponLabel}</button>
+        <button disabled={disabled || character.mindfocus} aria-pressed={character.attacking} onClick={()=>sceneRef.current?.toggleAttackStance()}><kbd>Q</kbd>{character.attacking?'Guardar':armed==='staff'?'Sacar':'Preparar'} {weaponLabel}</button>
       </div>
       <div className="character-flight-buttons">
         <button disabled={disabled} title="Con un objetivo, mantén una dirección y salta para rodar" onPointerDown={e=>e.preventDefault()} onClick={()=>sceneRef.current?.jump()}><kbd>Espacio</kbd>{character.onLand?'Saltar':'Impulso'}</button>

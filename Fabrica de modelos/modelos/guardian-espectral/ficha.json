@@ -3,11 +3,12 @@
   "referencia": "referencia.png",
   "frente": "-Z",
   "rasgos": [
-    "Espíritu celeste esférico con ojos dorados oblicuos, sonrisa y dos colmillos cortos.",
+    "Espíritu celeste esférico con ojos dorados oblicuos, cicatriz en X sobre su izquierda, sonrisa y dos colmillos cortos.",
     "Coleta blanca asimétrica recogida con un aro dorado, flequillo y mechones laterales.",
     "Llamas turquesa a ambos lados y una lengua de fuego curva bajo la esfera."
   ],
   "decisiones": [
+    "La mirada y la cicatriz siguen la esfera en una malla de 776 triángulos con un material propio para verse también en Blender.",
     "La esfera mide 33,6 cm de diámetro para mantener la escala del compañero del chamán.",
     "Las medidas incluyen la envolvente transparente que contiene el fuego animado."
   ],
@@ -36,5 +37,5 @@
       ]
     }
   },
-  "presupuesto": {"triangulos":7200,"pasadas":6,"materiales":4}
+  "presupuesto": {"triangulos":7900,"pasadas":7,"materiales":5}
 }

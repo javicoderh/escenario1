@@ -11,6 +11,7 @@
     "blender:comprobar": "node \"Fabrica de modelos/blender/conexion.mjs\" comprobar",
     "blender:crear": "node \"Fabrica de modelos/blender/conexion.mjs\" crear",
     "blender:poses": "node \"Fabrica de modelos/blender/conexion.mjs\" poses",
+    "blender:vivo": "node \"Fabrica de modelos/blender/conexion.mjs\" vivo",
     "blender": "node \"Fabrica de modelos/blender/conexion.mjs\" exportar",
     "blender:vigilar": "node \"Fabrica de modelos/blender/conexion.mjs\" vigilar"
   },
