@@ -1,7 +1,8 @@
 // La posición del cursor y el reloj de los efectos se separan al mantener una pose.
-export function muestraEnTiempo({duracion=1,mantener=false},segundos) {
+export function muestraEnTiempo({duracion=1,mantener=false,ciclo=false},segundos) {
   if(mantener && segundos>=duracion)return {fase:1,extra:segundos-duracion};
-  return {fase:(segundos%duracion)/duracion,extra:0};
+  const resto=segundos%duracion;
+  return {fase:resto/duracion,extra:ciclo?segundos-resto:0};
 }
 
 export function aplicarFase(modelo,ficha,accion,fase,extra=0) {

@@ -92,3 +92,19 @@ export function articulacion(padre,nombre,x,y,z) {
   pivote.name=nombre;pivote.position.set(x,y,z);padre.add(pivote);
   return pivote;
 }
+
+// Mismo perfil [y, rx, rz, cx?, cz?] que volumen. El frente es el ángulo 0.
+// Las marcas rodean el miembro siguiendo los cambios de ancho y de centro.
+export function superficieEliptica(filas,relieve=0){
+  if(!Array.isArray(filas)||filas.length<2||!Number.isFinite(relieve)||
+    filas.some((f,i)=>!Array.isArray(f)||f.length<3||!f.every(Number.isFinite)||!(f[1]>0&&f[2]>0)||
+      (i>0&&f[0]<=filas[i-1][0])))throw Error('Perfil elíptico inválido');
+  return (angulo,y)=>{
+    let i=1;
+    while(i<filas.length-1&&filas[i][0]<y)i++;
+    const [a,rx,rz,x=0,z=0]=filas[i-1],[b,sx,sz,u=0,w=0]=filas[i];
+    const mezclar=(m,n)=>THREE.MathUtils.lerp(m,n,(y-a)/(b-a));
+    return [mezclar(x,u)+(mezclar(rx,sx)+relieve)*Math.sin(angulo),y,
+      mezclar(z,w)-(mezclar(rz,sz)+relieve)*Math.cos(angulo)];
+  };
+}

@@ -1,0 +1,538 @@
+{
+  "nombre": "Nigromante",
+  "frente": "-Z",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "personaje",
+    "identidad": {
+      "personalidad": "Regia y calculadora. Dirige a la compañía con la palma y la barbilla.",
+      "silueta": "Corona de trenzas, hombrera de cráneo a la derecha y tres faldones de amatista.",
+      "rostro": "Piel malva, iris luminosos, delineado de obsidiana, labios ciruela y diadema.",
+      "vestuario": "Corsé con nervaduras de plata, lazado dorsal, botas altas y broches de hueso.",
+      "postura": "Hombro protegido adelantado, mirada baja y dedos tensos."
+    },
+    "criterios": [
+      "forma",
+      "rostro",
+      "marcha",
+      "ataque",
+      "efectos",
+      "integracion",
+      "ropa",
+      "manos",
+      "pelo",
+      "alas"
+    ],
+    "estudios": {
+      "caminata": {
+        "tipo": "desplazamiento",
+        "fuente": "modelos/orco-chaman/modelo.blend",
+        "tramo": "225–256",
+        "observacion": "Doble apoyo. El tobillo avanza mientras se retrasa la mano del mismo lado.",
+        "adaptacion": "Conservar oposición, ajustar al ancho de las botas y al peso de la trenza.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.25,
+            "Paso"
+          ],
+          [
+            0.55,
+            "Impulso"
+          ],
+          [
+            0.8,
+            "Recobro"
+          ],
+          [
+            1,
+            "Cierre"
+          ]
+        ]
+      },
+      "sprint": {
+        "tipo": "desplazamiento",
+        "fuente": "modelos/orco-chaman/modelo.blend",
+        "tramo": "257–284",
+        "observacion": "En media fase el tobillo derecho alcanza 71 cm y la mano contraria bombea junto al pecho.",
+        "adaptacion": "Bajar el torso, plegar el codo y despejar faldones.",
+        "hitos": [
+          [
+            0,
+            "Recepción"
+          ],
+          [
+            0.25,
+            "Despegue"
+          ],
+          [
+            0.4,
+            "Vuelo"
+          ],
+          [
+            0.59,
+            "Talón alto"
+          ],
+          [
+            1,
+            "Cierre"
+          ]
+        ]
+      },
+      "vuelo": {
+        "tipo": "desplazamiento",
+        "fuente": "modelos/orco-chaman/modelo.mjs",
+        "tramo": "vuelo · 0 a 1",
+        "observacion": "La raíz inicia la elevación y las puntas suben con retraso.",
+        "adaptacion": "Extender membranas entre radios. El punto extremo usa las coordenadas de la pluma exterior.",
+        "hitos": [
+          [
+            0,
+            "Extensión"
+          ],
+          [
+            0.25,
+            "Elevación"
+          ],
+          [
+            0.64,
+            "Batido"
+          ],
+          [
+            1,
+            "Extensión"
+          ]
+        ]
+      },
+      "ánima": {
+        "tipo": "ataque",
+        "fuente": "modelos/orco-chaman/modelo.blend · Elfa oscura nigromante en pose de combate.png",
+        "tramo": "97–127 y 193–223 · compresión, ascenso y expansión",
+        "observacion": "El peso baja en el primer tercio y se recupera antes que la mano. La luz crece desde un punto concreto.",
+        "adaptacion": "Extraer un alma al avanzar el hombro y separar el escudo.",
+        "hitos": [
+          [
+            0,
+            "Guardia"
+          ],
+          [
+            0.24,
+            "Anticipación"
+          ],
+          [
+            0.64,
+            "Tensión"
+          ],
+          [
+            0.72,
+            "Descarga"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "alzar": {
+        "tipo": "gesto",
+        "fuente": "modelos/orco-chaman/modelo.blend · Elfa oscura nigromante en pose de combate.png",
+        "tramo": "97–127 y 193–223 · compresión, ascenso y expansión",
+        "observacion": "El peso baja en el primer tercio y se recupera antes que la mano. La luz crece desde un punto concreto.",
+        "adaptacion": "Bajar, elevar el foco y abrir la otra mano hacia el guerrero.",
+        "hitos": [
+          [
+            0,
+            "Reposo"
+          ],
+          [
+            0.22,
+            "Reunir"
+          ],
+          [
+            0.55,
+            "Acento"
+          ],
+          [
+            0.77,
+            "Eco"
+          ],
+          [
+            1,
+            "Soltar"
+          ]
+        ]
+      },
+      "boneWard": {
+        "tipo": "gesto",
+        "fuente": "modelos/orco-chaman/modelo.blend · Elfa oscura nigromante en pose de combate.png",
+        "tramo": "97–127 y 193–223 · compresión, ascenso y expansión",
+        "observacion": "El peso baja en el primer tercio y se recupera antes que la mano. La luz crece desde un punto concreto.",
+        "adaptacion": "Cerrar el escudo ante el pecho y abrir un arco de costillas.",
+        "hitos": [
+          [
+            0,
+            "Reposo"
+          ],
+          [
+            0.22,
+            "Reunir"
+          ],
+          [
+            0.55,
+            "Acento"
+          ],
+          [
+            0.77,
+            "Eco"
+          ],
+          [
+            1,
+            "Soltar"
+          ]
+        ]
+      },
+      "graveCurse": {
+        "tipo": "ataque",
+        "fuente": "modelos/orco-chaman/modelo.blend · Elfa oscura nigromante en pose de combate.png",
+        "tramo": "97–127 y 193–223 · compresión, ascenso y expansión",
+        "observacion": "El peso baja en el primer tercio y se recupera antes que la mano. La luz crece desde un punto concreto.",
+        "adaptacion": "Extender el brazo, inclinar el mentón y cerrar el sello hacia el suelo.",
+        "hitos": [
+          [
+            0,
+            "Reposo"
+          ],
+          [
+            0.22,
+            "Reunir"
+          ],
+          [
+            0.55,
+            "Acento"
+          ],
+          [
+            0.77,
+            "Eco"
+          ],
+          [
+            1,
+            "Soltar"
+          ]
+        ]
+      },
+      "soulEdge": {
+        "tipo": "gesto",
+        "fuente": "modelos/orco-chaman/modelo.blend · Elfa oscura nigromante en pose de combate.png",
+        "tramo": "97–127 y 193–223 · compresión, ascenso y expansión",
+        "observacion": "El peso baja en el primer tercio y se recupera antes que la mano. La luz crece desde un punto concreto.",
+        "adaptacion": "Trazar una media luna oblicua de luz violeta con el brazo.",
+        "hitos": [
+          [
+            0,
+            "Reposo"
+          ],
+          [
+            0.22,
+            "Reunir"
+          ],
+          [
+            0.55,
+            "Acento"
+          ],
+          [
+            0.77,
+            "Eco"
+          ],
+          [
+            1,
+            "Soltar"
+          ]
+        ]
+      }
+    },
+    "planos": {
+      "Expresión": {
+        "nodo": "Head",
+        "radio": 0.218,
+        "vista": "Frente",
+        "pose": "reposo",
+        "fase": 0
+      },
+      "Peinado": {
+        "nodo": "BraidMiddle",
+        "radio": 0.41,
+        "vista": "Dorso",
+        "pose": "reposo",
+        "fase": 0
+      },
+      "Cintura": {
+        "nodo": "Hips",
+        "radio": 0.4,
+        "vista": "Tres cuartos",
+        "pose": "reposo",
+        "fase": 0
+      },
+      "Membrana": {
+        "nodo": "WingFingersR",
+        "radio": 0.88,
+        "vista": "Dorso",
+        "pose": "vuelo",
+        "fase": 0.25
+      },
+      "Apoyos": {
+        "nodo": "Hips",
+        "radio": 0.71,
+        "vista": "Perfil",
+        "pose": "sprint",
+        "fase": 0.42,
+        "centro": [
+          0,
+          -0.48,
+          0
+        ]
+      },
+      "Hombrera": {
+        "nodo": "Hombrera de marfil",
+        "radio": 0.24,
+        "vista": "Tres cuartos",
+        "pose": "reposo",
+        "fase": 0
+      },
+      "Sello": {
+        "nodo": "Foco de la varita",
+        "radio": 0.37,
+        "vista": "Tres cuartos",
+        "pose": "alzar",
+        "fase": 0.55
+      }
+    }
+  },
+  "rasgos": [
+    "Corona de trenzas, hombrera de cráneo a la derecha y tres faldones de amatista.",
+    "Piel malva, iris luminosos, delineado de obsidiana, labios ciruela y diadema.",
+    "Corsé con nervaduras de plata, lazado dorsal, botas altas y broches de hueso."
+  ],
+  "decisiones": [
+    "Pivotes de ala y extremos tomados del chamán. Longitudes ×1,15 y elevación de 7°. Membranas y ornamentación propias.",
+    "El color y los materiales se construyen en 3D. La hoja se conserva para el modelado."
+  ],
+  "medidas": {
+    "ancho": [
+      2.45,
+      3.25
+    ],
+    "alto": [
+      1.94,
+      2.72
+    ],
+    "fondo": [
+      0.5,
+      1.75
+    ]
+  },
+  "acabado": "Cuero carbón, bordes de plata, trenza azabache, hueso antiguo y focos de malaquita.",
+  "persistentes": [
+    "Head",
+    "Chest",
+    "HandL",
+    "HandR",
+    "WingFingersL",
+    "WingFingersR",
+    "BraidEnd"
+  ],
+  "poses": {
+    "reposo": {
+      "duracion": 4,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "estados": [
+        {
+          "fase": 0,
+          "visibles": [
+            "Head",
+            "Chest",
+            "HandL",
+            "HandR",
+            "WingFingersL",
+            "WingFingersR",
+            "BraidEnd"
+          ]
+        }
+      ]
+    },
+    "caminata": {
+      "duracion": 0.5333333333333333,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.55,
+        0.75,
+        0.8,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "FootR",
+          "eje": "y",
+          "recorridoMin": 0.012
+        }
+      ],
+      "ciclo": true
+    },
+    "sprint": {
+      "duracion": 0.4666666666666667,
+      "fases": [
+        0,
+        0.25,
+        0.4,
+        0.5,
+        0.59,
+        0.75,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "FootR",
+          "eje": "y",
+          "recorridoMin": 0.012
+        }
+      ],
+      "ciclo": true
+    },
+    "vuelo": {
+      "duracion": 1.6,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.64,
+        0.75,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "WingFingersR",
+          "eje": "y",
+          "recorridoMin": 0.012
+        }
+      ],
+      "ciclo": true
+    },
+    "ánima": {
+      "duracion": 0.64,
+      "fases": [
+        0,
+        0.24,
+        0.25,
+        0.5,
+        0.64,
+        0.72,
+        0.75,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "HandL",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "alzar": {
+      "duracion": 1.2,
+      "fases": [
+        0,
+        0.22,
+        0.25,
+        0.5,
+        0.55,
+        0.75,
+        0.77,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "HandL",
+          "eje": "y",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "boneWard": {
+      "duracion": 0.98,
+      "fases": [
+        0,
+        0.22,
+        0.25,
+        0.5,
+        0.55,
+        0.75,
+        0.77,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "HandR",
+          "eje": "x",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "graveCurse": {
+      "duracion": 0.85,
+      "fases": [
+        0,
+        0.22,
+        0.25,
+        0.5,
+        0.55,
+        0.75,
+        0.77,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "HandL",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "soulEdge": {
+      "duracion": 0.96,
+      "fases": [
+        0,
+        0.22,
+        0.25,
+        0.5,
+        0.55,
+        0.75,
+        0.77,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "HandL",
+          "eje": "x",
+          "recorridoMin": 0.012
+        }
+      ]
+    }
+  },
+  "presupuesto": {
+    "triangulos": 155000,
+    "pasadas": 14,
+    "materiales": 14
+  }
+}

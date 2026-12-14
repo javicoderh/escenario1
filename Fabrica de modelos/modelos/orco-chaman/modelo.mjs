@@ -1,5 +1,7 @@
+import {elevacionAla} from '../../lib/alas.mjs';
 import * as THREE from 'three';
 import { disposeMeshes } from '../../../src/world-guides.js';
+import {createLotusPose} from '../../../src/character-lotus-pose.js';
 import {taller} from './piezas.mjs';
 import {crearCuerpo} from './orco.mjs';
 import {crearAlas,crearGuardian} from './guardian.mjs';
@@ -24,6 +26,7 @@ export function crearModelo({textura=null,original=false}={}) {
   const manejo=crearManejo(rig,t);
   const coreografia=crearCoreografia(rig);
   const avanzar=crearLocomocion(rig);
+  const sentar=createLotusPose(rig);
   const guardian=crearGuardian(grupo,rig,manejo.foco,t);
   t.unir();
   const incendiar=crearPosesionIgnea(grupo,rig,wingEdges);
@@ -35,7 +38,7 @@ export function crearModelo({textura=null,original=false}={}) {
     rig.Head.getObjectByName('Coleta').rotation.set(-.11*flight+.042*Math.sin(3*time),.14*step+.39*apartar,.07*Math.sin(time*2)+.20*apartar);
     coreografia(opts);
     // La base se restablece antes de cada pose tanto en la mesa como en juego.
-    const elevacion=THREE.MathUtils.degToRad(7);
+    const elevacion=elevacionAla;
     rig.WingArmL.rotation.z-=elevacion;
     rig.WingArmR.rotation.z+=elevacion;
     girarTorso(rig,swing);
@@ -67,8 +70,10 @@ export function crearModelo({textura=null,original=false}={}) {
     }
     hit.set(0,1.12,-1.42);
     const firePhase=accion==='paso ígneo'?fase:accion==='alas de fuego'?-fase:0;
-    const staffStow=accion==='bastón guardado'?fase:marcha?1:0;
-    animar({time,flight,possession,fusion,firePhase,marcha,staffStow,step:marcha?beat:0,
+    const lotus=accion==='Mind Focus'?fase:0;
+    if(lotus)sentar(lotus,Math.sin(time*2));
+    const staffStow=accion==='bastón guardado'?fase:marcha || accion==='Mind Focus'?1:0;
+    animar({time,lotus,flight,possession,fusion,firePhase,marcha,staffStow,step:marcha?beat:0,
       swing:variant<0?null:{variant,phase:fase,aim:hit}});
   }
   posar('reposo',0);

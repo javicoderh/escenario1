@@ -1,13 +1,22 @@
-# Patrones del juego
+# Dirección artística del taller
 
-| Qué observar | Náyade | Slime rubí | Decisión para otra especie |
-| --- | --- | --- | --- |
-| Silueta | Alas separadas del cuerpo, arco y trenza legibles | Cuerpo lobulado, cresta y aletas cortas | Identificar los dos o tres contornos por los que se reconoce la criatura a distancia. Mantener claros los huecos que los separan. |
-| Volumen | Las elevaciones frontal y trasera se apoyan en una malla con profundidad. El perfil ayuda a resolver los laterales. | El cuerpo combina secciones ovales, lóbulos y una cresta desplazada. Las aletas tienen espesor y curvatura. | Revisar dónde está el máximo espesor y cómo cambia desde el frente al perfil. |
-| Superficie | Tela, metal y membrana conservan motivos de la lámina. Las alas responden al movimiento de sus articulaciones. | El brillo del cuerpo acompaña la forma de gel. El emblema posterior, la filigrana cobriza y el borde vino siguen siendo distinguibles. | Escoger qué superficie domina, dónde cambia la respuesta a la luz y qué detalle solo pertenece a esta especie. |
-| Pose | Los codos abren hacia sus lados. La posición de las manos depende de la cuerda y de la empuñadura. | La compresión precede al mordisco. El máximo avance coincide con el contacto. La recuperación devuelve el cuerpo a su volumen. | Describir qué parte anticipa, cuál hace contacto y cuál la sigue. Medir un hito anatómico en esas fases. |
-| Coste | Un personaje protagonista utiliza piel articulada y varios grupos de material. | Muchos ejemplares comparten geometrías y material. Cada uno conserva su pose. | Elegir detalle, huesos y materiales según cercanía a cámara y cantidad simultánea. |
+El [orco chamán](../modelos/orco-chaman/ficha.json) fija el grado de detalle. La hoja de cada encargo define su lenguaje visual. Antes de esculpir, decide cómo reconocer a ese personaje en sombra, al verlo a los ojos y al observarlo de espaldas.
 
-Las hojas originales están en la raíz del proyecto, en `Hoja de referencia de elfa alada.png` y `Slime rubí alado_ hoja técnica.png`. Para una duda sobre articulación, consulta `src/character.js` o `src/elf-mesh.js`. Para compresión, atlas o instancias repetidas, consulta `src/ruby-slime-model.js` y el ciclo de vida en `src/ruby-encounter.js`.
+| Decisión | Qué hace el chamán | Cómo resolverla en el nuevo diseño |
+| --- | --- | --- |
+| Temperamento | Veterano sereno con mirada firme, en contraste con el gesto juguetón de su guardián | Escribe un rasgo de carácter y tradúcelo a mirada, postura y ritmo. Una persona desconfiada puede observar de lado, cargar un pie y mantener una mano cerca del cuerpo. |
+| Silueta | Coleta alta, pecho ancho, cintura ceñida y volumen bajo en los pantalones | Define las masas dominantes, el hueco entre brazos y torso, el perfil de la cabeza y una señal reconocible por detrás. Mantén proporciones propias. |
+| Cara | Cejas blancas inclinadas, nariz ancha, colmillos curvos, cicatriz izquierda | Modela frente, cuencas, pómulos, párpados, nariz, mandíbula, labios y orejas. Elige rasgos específicos de edad y expresión. Conserva el lado anatómico de las asimetrías en todas las vistas. |
+| Indumentaria | La bandolera deja el brazo marcado libre y sostiene el bastón. La hebilla recoge la seda lateral | Traza cada prenda desde su punto de sujeción. Decide qué se abre, qué soporta peso y dónde se acumula tela. Personaliza patrones, bordados, herrajes, calzado y señales de uso. Da espesor a los cantos y resuelve el dorso. |
+| Superficie | Tatuaje curvado, mechones blancos con hebras, seda y metal diferenciados | Separa volumen, relieve y pintura. Elige una familia de formas y una paleta por material. Sigue el crecimiento real de pelo, fibra o pluma con el shader. |
+| Lectura en movimiento | Guardar el bastón libera las manos y aparta la coleta | Dibuja la envolvente que ocupa cada pieza al doblar articulaciones. Diseña huecos y pivotes para que el atuendo, el pelo y los compañeros conserven espacio durante el recorrido. |
 
-El frente local de Náyade es −Z. El mordisco del slime avanza en +Z. Declara el frente del nuevo modelo en la ficha y úsalo también para la pose de ataque. Los colores rubí y el dorado pertenecen a estos diseños. Para otro enemigo, parte de su propia lámina.
+## Del dibujo al volumen
+
+1. Alinea suelo y altura en las vistas de frente, perfil, dorso y tres cuartos. Fija secciones de pecho, cintura, cabeza y puntos donde cambia la silueta. Registra la profundidad deducida si falta una vista.
+2. Esculpe primero los planos grandes y la expresión. Diseña pupila, iris, ceja y línea de boca para que el gesto se lea a la distancia de juego. El primer plano debe revelar volumen lateral y detalles finos.
+3. Viste en capas desde la piel. Diferencia brillo, desgaste y respuesta a la luz de piel, paño, cuero, madera y metales. Reserva el mayor contraste para la cara y el elemento narrativo principal.
+4. Define un reposo particular y cómo cambia con el equipo. La dirección del mentón, el reparto del peso y la apertura de manos también caracterizan al personaje.
+5. Registra planos cercanos en la ficha. Prioriza cara, detalle distintivo del atuendo, manos, zona de apoyo y elementos que cambian de lugar. Ajusta el coste a la cercanía de cámara y al número de instancias.
+
+Una criatura expresa carácter mediante la orientación del cráneo, hocico, ojos, orejas, apoyos y superficies propias. Para un espíritu define gesto, ritmo de flotación, silueta en reposo y rumbo al vincularse. Para equipo define oficio, material, fabricación, escala y sujeción.

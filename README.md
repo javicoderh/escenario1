@@ -6,6 +6,12 @@ Con el personaje fuera del velero, pulsa **Z** o toca **Autoataque** para fijar 
 
 Haz clic en un enemigo o tócalo para elegirlo directamente. Con un arma cuerpo a cuerpo, el personaje se acerca y lo sigue hasta quedar a distancia de golpe. Con un arma a distancia, dispara desde su posición cuando el enemigo está a tiro. WASD y el timón tienen prioridad sobre el acercamiento. **Esc** cancela la orden de combate.
 
+## Fábrica de modelos
+
+El [orco chamán](./Fabrica%20de%20modelos/modelos/orco-chaman/ficha.json) es el único estándar de calidad. La [guía de producción](./Fabrica%20de%20modelos/SKILL.md) describe el trabajo en Blender, las fuentes GLSL y el [estudio de referencias previo a animar](./Fabrica%20de%20modelos/referencias/estandar.md#estudio-antes-de-animar). La identidad, la cara, el vestuario y la actitud se diseñan para cada personaje.
+
+Usa `node "Fabrica de modelos/fabrica.mjs" iniciar nombre-corto "ruta/hoja.png" personaje` para un diseño nuevo o `node "Fabrica de modelos/fabrica.mjs" abrir orco-chaman` para editar el referente. La [mesa de revisión](./Fabrica%20de%20modelos/visor.html) abre en el chamán y permite recorrer los hitos, comparar detalles con su lámina y ver las siete capas de Spirit sin modificar la partida.
+
 ## Chamán orco
 
 En **Crear nuevo personaje**, elige **Chamán orco**. Empieza con un **Bastón de jade** de dos manos y Agilidad como atributo principal. El chamán solo lucha cuerpo a cuerpo. Pulsa **I** para desembarcar y selecciona un enemigo para acercarte automáticamente. El bastón tiene 1,7 m de alcance y entrena la destreza de armas contundentes (*Mace Fighting*).
@@ -78,13 +84,24 @@ Antes de morder, el slime se comprime y se gira hacia Náyade. Si la alcanza al 
 
 Terreno y puntos de caza: `src/island.js`; malla y decoración: `src/island-visual.js`; progresión: `src/tutorial.js`; ayuda en pantalla: `src/Tutorial.jsx`.
 
-## Prototipo del personaje · Náyade del loto
+## Blood Elf Hunter, nigromante y compañeros
+
+| Escena editable | Movimiento y habilidades |
+| --- | --- |
+| [Blood Elf Hunter](Fabrica%20de%20modelos/modelos/blood-elf-hunter/modelo.blend) | Desenfunda el arco, tensa la cuerda y suelta el disparo. El segundo disparo tiene un retroceso corto y Triple Shot abre las trayectorias en abanico. |
+| [Wargo de sombras](Fabrica%20de%20modelos/modelos/wargo/modelo.blend) | Lobo de pecho ancho, cruz alta y melena oscura. Alterna las patas delanteras y cierra la secuencia con un salto y una mordida. |
+| [Nigromante](Fabrica%20de%20modelos/modelos/nigromante/modelo.blend) | Dirige el ánima con la varita. Los gestos de invocación, Pacto de hueso, Maldición sepulcral y Filo espectral tienen efectos propios. |
+| [Guerrero esquelético](Fabrica%20de%20modelos/modelos/guerrero-esqueletico/modelo.blend) | Se recompone desde los restos. Cada guerrero tiene su propia fase de ataque y de guardia. |
+
+Cada carpeta incluye el modelo de juego en GLB, la referencia, la ficha de movimientos y los shaders GLSL. Las dos elfas comparten con el orco chamán las medidas y los puntos de articulación de las alas definidos en `Fabrica de modelos/lib/alas.mjs`.
+
+### Personaje y controles
 
 El panel inferior muestra vida, maná, atributos, daño, alcance y tiempo entre ataques. El anillo alrededor del retrato indica la experiencia ganada en el nivel actual. Pasa el cursor, enfoca o toca el retrato para ver cuánta XP falta.
 
 Cada nivel ganado añade automáticamente 2 de fuerza, 3 de agilidad y 2 de inteligencia. También otorga 2 puntos de atributo de libre asignación y 1 punto de habilidad. **Asignar atributos** permite repartir los puntos libres de uno en uno. Desde **Árbol de habilidades** puedes mejorar Orbe ilusorio o Recuperación hasta el rango 5. La pestaña **Atajos** permite cambiar las cuatro ranuras. Las partidas anteriores reciben los puntos de atributo correspondientes a los niveles ya ganados.
 
-Náyade es una arquera élfica de trenza rubia, alas de dragón carmesí y armadura granate con adornos dorados. El modelo utiliza las vistas frontal, lateral y trasera de la hoja de referencia como textura sobre una malla con volumen. Los hombros, brazos, muslos y pantorrillas tienen una silueta atlética. Un esqueleto controla el cuerpo, el arco en la mano izquierda, los faldones, la trenza y las membranas de las alas. A bordo se mantiene de pie con las alas desplegadas y un batido pausado. Las nervaduras y escamas de la membrana captan la luz al moverse. En tierra baja las caderas y separa las botas. Al apuntar, las piernas siguen la dirección de desplazamiento y el torso acompaña el arco. Durante el salto recoge las piernas al llegar a la cima, las extiende al caer y flexiona las rodillas al tocar tierra. En vuelo el batido gana amplitud y las puntas siguen el movimiento de los hombros con un ligero retraso.
+Náyade conserva su partida como Blood Elf Hunter. Al apuntar, las piernas siguen el desplazamiento y el torso acompaña el arco. En vuelo, las puntas de las alas siguen el batido de los hombros con un ligero retraso.
 
 - **I / Desembarcar** ancla el velero. Al pulsar de nuevo **I / Volver al velero**, Náyade levanta el vuelo, regresa al barco y embarca al llegar. Usa los controles de movimiento o pulsa **I** para cancelar el regreso.
 - En vuelo, Náyade se inclina ligeramente y las puntas de sus alas dejan una breve estela carmesí y dorada. **Shift** con una dirección acentúa la inclinación. En pantalla táctil, activa **Inclinarse** y mueve el timón.
@@ -93,7 +110,7 @@ Náyade es una arquera élfica de trenza rubia, alas de dragón carmesí y armad
 - **T, clic/toque, R:** seleccionar, lanzar y transportarse al orbe ilusorio. El salto mueve al personaje y conserva la posición del velero anclado. Durante el vuelo llega a la altura del orbe.
 - El mapa muestra un ancla en la posición del velero. La pausa y el mapa suspenden el movimiento; perder el foco libera los controles.
 
-La geometría y el esqueleto están en `src/elf-mesh.js`, las animaciones en `src/character.js`, el movimiento en `src/character-motion.js` y los botones en `src/CharacterControls.jsx`. La posición del personaje es temporal. Al recargar vuelve a aparecer a bordo.
+Las elfas se articulan en `Fabrica de modelos/lib/elfas.mjs`. El juego combina sus gestos con el desplazamiento en `src/character.js` y `src/character-motion.js`. Los controles están en `src/CharacterControls.jsx`. Al recargar, el personaje vuelve a aparecer a bordo.
 
 ## Actualización del 26 de octubre de 2026
 

@@ -1,15 +1,23 @@
+import {abrirBlender,exportarBlender} from './blender/sesion.mjs';
 import {constants} from 'node:fs';
-import {access,copyFile,mkdir,readFile,rmdir,unlink,writeFile} from 'node:fs/promises';
+import {access,copyFile,mkdir,readFile,rename,rmdir,unlink,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import * as THREE from 'three';
 import {medir,revisarFicha,revisarModelo} from './lib/revision.mjs';
+import {crearEstandar,estudio,revisarEstandar,referente,criterios} from './lib/estandar.mjs';
+import {fotogramas} from './lib/locomocion.mjs';
 
 const base=path.dirname(fileURLToPath(import.meta.url)), modelos=path.join(base,'modelos');
 const etapas=['ficha','silueta','poses','acabado','todo'];
 const ayuda=`Desde la raíz del proyecto:
   node "Fabrica de modelos/fabrica.mjs" patrones
-  node "Fabrica de modelos/fabrica.mjs" iniciar <id> "ruta/a/la referencia.png"
+  node "Fabrica de modelos/fabrica.mjs" iniciar <id> "ruta/a/la referencia.png" [personaje|criatura|espiritu|equipo]
+  node "Fabrica de modelos/fabrica.mjs" abrir <id>
+  node "Fabrica de modelos/fabrica.mjs" exportar <id>
+  node "Fabrica de modelos/fabrica.mjs" registrar <id> "nombre de la acción"
+  node "Fabrica de modelos/fabrica.mjs" preparar <id> <desplazamiento|ataque|transición|gesto> "nombre de la acción"
+  node "Fabrica de modelos/fabrica.mjs" plan <id>
   node "Fabrica de modelos/fabrica.mjs" revisar <id> [ficha|silueta|poses|acabado|todo]`;
 
 function expediente(carpeta,id) {
@@ -25,12 +33,18 @@ function formato(bytes) {
   throw Error('La referencia debe ser una lámina PNG, JPEG o WebP');
 }
 
-export async function iniciar(carpeta,id,origen) {
+export async function iniciar(carpeta,id,origen,perfil='personaje') {
   const destino=expediente(carpeta,id);
   if(!origen)throw Error('Falta la ruta de la lámina');
   const imagen=await readFile(origen), referencia='referencia.'+formato(imagen);
-  const ficha={nombre:id,referencia,laminas:{},frente:'-Z',rasgos:[],decisiones:[],medidas:{ancho:[],alto:[],fondo:[]},cortes:[],acabado:'',
+  const ficha={nombre:id,referencia,laminas:{},frente:'-Z',estandar:crearEstandar(perfil),
+    rasgos:[],decisiones:[],medidas:{ancho:[],alto:[],fondo:[]},cortes:[],acabado:'',
     persistentes:[],poses:{reposo:{duracion:1,fases:[0,.25,.5,.75,1],controles:[],estados:[]}},presupuesto:{}};
+  if(perfil==='personaje'){
+    ficha.persistentes=['Chest','Head','HandL','HandR','FootL','FootR'];
+    ficha.poses.reposo.duracion=4;
+    ficha.poses.reposo.estados=[{fase:0,visibles:[...ficha.persistentes]}];
+  }
   await mkdir(carpeta,{recursive:true});
   try{await mkdir(destino);}catch(error){if(error.code==='EEXIST')throw Error('El expediente ya existe: '+destino);throw error;}
   const creados=[];
@@ -39,12 +53,94 @@ export async function iniciar(carpeta,id,origen) {
       const archivo=path.join(destino,nombre);
       await writeFile(archivo,contenido,{flag:'wx'});creados.push(archivo);
     }
-    await copyFile(path.join(base,'plantillas','modelo.mjs'),path.join(destino,'modelo.mjs'),constants.COPYFILE_EXCL);
+    const shaders=path.join(destino,'shaders');
+    await mkdir(shaders);
+    creados.push(shaders);
+    for(const [origen,archivo] of [
+      ['plantillas/modelo.mjs','modelo.mjs'],
+      ['plantillas/'+(perfil==='personaje'?'personaje':'otro')+'.mjs','cuerpo.mjs'],
+      ['lib/shaders/tinta.vert.glsl','shaders/tinta.vert.glsl'],
+      ['lib/shaders/tinta.frag.glsl','shaders/tinta.frag.glsl'],
+    ]){
+      const salida=path.join(destino,archivo);
+      await copyFile(path.join(base,origen),salida,constants.COPYFILE_EXCL);
+      creados.push(salida);
+    }
   }catch(error){
-    for(const archivo of creados)await unlink(archivo);
+    for(const archivo of creados.reverse()){
+      if(archivo===path.join(destino,'shaders'))await rmdir(archivo);
+      else await unlink(archivo);
+    }
     await rmdir(destino);throw error;
   }
   return destino;
+}
+
+async function guardarFicha(archivo,ficha){
+  const temporal=archivo+'.'+process.pid+'.tmp';
+  await writeFile(temporal,JSON.stringify(ficha,null,2)+'\n',{flag:'wx'});
+  try{await rename(temporal,archivo);}
+  catch(error){await unlink(temporal);throw error;}
+  return archivo;
+}
+
+// El estudio se reserva antes de implementar. Solo el registro publica la
+// acción en el visor. Los movimientos propios se programan en cuerpo.mjs.
+export async function registrar(carpeta,id,accion){
+  const archivo=path.join(expediente(carpeta,id),'ficha.json');
+  const ficha=JSON.parse(await readFile(archivo,'utf8')),e=ficha.estandar;
+  if(!accion||!Object.hasOwn(e?.estudios??{},accion))throw Error('Reserva primero la acción con preparar.');
+  if(Object.hasOwn(ficha.poses,accion))throw Error('La pose ya está registrada · '+accion);
+  const pendientes=revisarEstandar(ficha,'plan',accion);
+  if(pendientes.length)throw Error(pendientes.join('\n'));
+  const fases=e.estudios[accion].hitos.map(h=>h[0]);
+  const pose={duracion:1,fases,controles:[]};
+  if(e.perfil==='personaje'&&Object.hasOwn(fotogramas,accion)){
+    const sprint=accion==='sprint';
+    pose.ciclo=true;
+    pose.duracion=fotogramas[accion]/30;
+    pose.fases=[...new Set([...fases,0,.125,.25,.375,.5,.625,.75,.875,1])].sort((a,b)=>a-b);
+    pose.controles=['L','R'].flatMap(lado=>[
+      {nodo:'Hand'+lado,origen:'Chest',eje:sprint?'y':'z',recorridoMin:sprint?.32:.35},
+      {nodo:'Foot'+lado,eje:'y',recorridoMin:sprint?.42:.06},
+    ]);
+    if(e.planos.Apoyos&&(!sprint||!e.planos.Apoyos.pose))e.planos.Apoyos.pose=accion;
+  }
+  ficha.poses[accion]=pose;
+  return guardarFicha(archivo,ficha);
+}
+
+export async function preparar(carpeta,id,tipo,accion){
+  if(!accion?.trim()||accion!==accion.trim()||['reposo','__proto__','constructor','prototype'].includes(accion))
+    throw Error('Indica un nombre de acción propio');
+  const archivo=path.join(expediente(carpeta,id),'ficha.json');
+  const ficha=JSON.parse(await readFile(archivo,'utf8'));
+  const e=ficha.estandar;
+  if(!e?.estudios)throw Error('Define primero el perfil de este expediente en ficha.estandar');
+  if(Object.hasOwn(e.estudios,accion))throw Error('Ya existe un estudio para '+accion);
+  e.estudios[accion]=estudio(tipo);
+  if(tipo==='ataque'&&!e.criterios.includes('ataque'))e.criterios.push('ataque');
+  return guardarFicha(archivo,ficha);
+}
+
+async function plan(id){
+  const ficha=JSON.parse(await readFile(path.join(expediente(modelos,id),'ficha.json'),'utf8'));
+  const e=ficha.estandar;
+  if(!e)throw Error('Expediente histórico. El estándar de la fábrica es '+referente+'.');
+  console.log(ficha.nombre+' · '+e.perfil+' · referente '+referente);
+  for(const [campo,valor] of Object.entries(e.identidad??{}))if(valor)console.log(campo+' · '+valor);
+  for(const clave of e.criterios??[])if(Object.hasOwn(criterios,clave))console.log(criterios[clave].join(' · '));
+  for(const [nombre,s] of Object.entries(e.estudios??{})){
+    if(!s)continue;
+    console.log('\n'+nombre+' · '+s.tipo+' · '+(s.fuente||'fuente pendiente')+' · '+(s.tramo||'tramo pendiente'));
+    if(s.observacion)console.log('Observación · '+s.observacion);
+    if(s.adaptacion)console.log('Adaptación · '+s.adaptacion);
+    if(Array.isArray(s.hitos))for(const h of s.hitos)if(Array.isArray(h))console.log('  '+Math.round(h[0]*100)+' % · '+h[1]);
+    if(!Object.hasOwn(ficha.poses,nombre))console.log('  Pendiente de registrar en poses');
+  }
+  const pendientes=revisarEstandar(ficha,'plan');
+  for(const pendiente of pendientes)console.log('• '+pendiente);
+  console.log(pendientes.length?pendientes.length+' campos pendientes antes de animar':'Plan documentado. La revisión artística queda en manos del usuario.');
 }
 
 export async function revisar(carpeta,id,etapa='todo') {
@@ -70,35 +166,45 @@ export async function revisar(carpeta,id,etapa='todo') {
   finally{try{modelo?.liberar?.();}finally{textura.dispose();}}
 }
 
-export async function patrones() {
-  const {createCharacter}=await import('../src/character.js');
-  const {createRubyModels}=await import('../src/ruby-slime-model.js');
-  const {disposeMeshes}=await import('../src/world-guides.js');
-  const elfa=createCharacter(), rubi=createRubyModels(null);
+export async function patrones(){
+  const dir=expediente(modelos,referente);
+  const ficha=JSON.parse(await readFile(path.join(dir,'ficha.json'),'utf8'));
+  const {crearModelo}=await import(pathToFileURL(path.join(dir,'modelo.mjs')).href);
+  const modelo=crearModelo(),tabla={};
   try{
-    elfa.update(0,{grounded:true});
-    const slime=rubi.create({x:0,y:0,z:0,heading:0,phase:0,biteWindup:0,biteRecovery:0,flash:0});
-    const tabla={'Náyade · en tierra':medir(elfa.group),'Slime rubí · reposo':medir(slime.group)};
-    for(const [id,poses] of [['guardian-espectral',['reposo']],['orco-chaman',['reposo','fusión','posesión']]]){
-      const {crearModelo}=await import('./modelos/'+id+'/modelo.mjs');
-      const modelo=crearModelo();
-      try{
-        await modelo.listo;
-        for(const accion of poses){
-          modelo.posar(accion,accion==='reposo'?0:1);
-          tabla[modelo.grupo.name+' · '+accion]=medir(modelo.grupo);
-        }
-      }finally{modelo.liberar();}
+    await modelo.listo;
+    for(const accion of Object.keys(ficha.poses)){
+      const tipo=ficha.estandar.estudios[accion]?.tipo;
+      const fase=accion==='reposo'?0:tipo==='ataque'?.5:tipo==='desplazamiento'?.375:1;
+      modelo.posar(accion,fase);
+      tabla[ficha.nombre+' · '+accion]=medir(modelo.grupo);
     }
     return tabla;
-  }finally{elfa.dispose();disposeMeshes(elfa.group);rubi.dispose();}
+  }finally{modelo.liberar();}
 }
 
 async function main([comando,id,argumento,...extras]){
   if(!comando || comando==='--help'){console.log(ayuda);return;}
-  if(extras.length)throw Error(ayuda);
+  if(extras.length>1||extras.length&&!['iniciar','preparar'].includes(comando))throw Error(ayuda);
+  if(comando==='abrir'&&id&&!argumento)return abrirBlender(expediente(modelos,id),id);
+  if(comando==='exportar'&&id&&!argumento)return exportarBlender(expediente(modelos,id),id);
+  if(comando==='registrar'){
+    console.log('Pose registrada en '+await registrar(modelos,id,argumento));
+    return plan(id);
+  }
+  if(comando==='plan'&&id&&!argumento)return plan(id);
+  if(comando==='preparar'){
+    console.log('Estudio creado en '+await preparar(modelos,id,argumento,extras[0]));
+    return plan(id);
+  }
   if(comando==='patrones' && !id){console.table(await patrones());return;}
-  if(comando==='iniciar'){console.log('Expediente creado en '+await iniciar(modelos,id,argumento));return;}
+  if(comando==='iniciar'){
+    const dir=await iniciar(modelos,id,argumento,extras[0]);
+    console.log('Expediente creado en '+dir);
+    try{await abrirBlender(dir,id);}
+    catch(error){throw Error(error.message+'\nSe conservó el expediente. Configura BLENDER_PATH y retoma con abrir '+id+'.');}
+    return plan(id);
+  }
   if(comando!=='revisar')throw Error(ayuda);
   const etapa=argumento??'todo',resultado=await revisar(modelos,id,etapa);
   if(resultado.medidas){

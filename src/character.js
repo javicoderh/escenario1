@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { createNecromancerRegalia } from './necromancer-regalia.js';
-import { createElfMesh } from './elf-mesh.js';
+import {crearModelo as createHunter} from '../Fabrica de modelos/modelos/blood-elf-hunter/modelo.mjs';
+import {crearModelo as createNecromancer} from '../Fabrica de modelos/modelos/nigromante/modelo.mjs';
+import {duracionGesto} from '../Fabrica de modelos/lib/elfas.mjs';
 import { createLotusPose } from './character-lotus-pose.js';
 import { JUMP_SPEED, RUN_SPEED, SPRINT_SPEED } from './character-motion.js';
 import { crearModelo as createShaman } from '../Fabrica de modelos/modelos/orco-chaman/modelo.mjs';
@@ -9,9 +10,6 @@ import { fotogramas } from '../Fabrica de modelos/modelos/orco-chaman/locomocion
 export const CHARACTER_HOVER_CLEARANCE = 1.1;
 const { clamp, damp, lerp, smoothstep } = THREE.MathUtils;
 const TAU = Math.PI*2;
-const elbowInterior = THREE.MathUtils.degToRad(50);
-const elbowCos = Math.cos(elbowInterior), elbowSin = Math.sin(elbowInterior);
-
 function animateLeg(rig, side, phase, {stride, gait, flight, jump, pelvisDrop, shift, roll, beat,
   support, forward, lateral, width, stagger, stanceDepth, tuck, pace}) {
   const contact=phase<support;
@@ -52,101 +50,38 @@ function animateLeg(rig, side, phase, {stride, gait, flight, jump, pelvisDrop, s
 
 export function createCharacter(renderer, classId = 'archer') {
   const necromancer=classId==='necromancer';
-  const atlas=classId==='shaman' ? new URL('../Fabrica de modelos/modelos/orco-chaman/referencia.png',import.meta.url)
-    : necromancer ? new URL('./assets/necromancer-atlas.jpg',import.meta.url) : new URL('./assets/elf-atlas.jpg',import.meta.url);
-  const texture=renderer ? new THREE.TextureLoader().load(atlas.href) : null;
+  const atlas=classId==='shaman' ? new URL('../Fabrica de modelos/modelos/orco-chaman/referencia.png',import.meta.url) : null;
+  const texture=renderer&&atlas ? new THREE.TextureLoader().load(atlas.href) : null;
   if(texture) {
     texture.colorSpace=THREE.SRGBColorSpace;
     texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   }
   const shaman=classId==='shaman' ? createShaman({textura:texture}) : null;
-  shaman?.listo.catch(error=>console.warn('Se mantiene el chamán base.',error));
-  const {mesh,rig,wingEdges}=shaman ?? createElfMesh(texture,necromancer);
-  const regalia=necromancer ? createNecromancerRegalia(rig,texture) : null;
+  const elf=shaman?null:(necromancer?createNecromancer():createHunter());
+  const actor=shaman??elf;
+  actor.listo.catch(error=>console.warn('Se mantiene la geometría de origen.',error));
+  const {mesh,rig,wingEdges,grupo:group}=actor;
   rig.ThighL.rotation.order=rig.ThighR.rotation.order='ZXY';
-  const group=shaman?.grupo ?? new THREE.Group();
-  if(!shaman) group.name=necromancer?'Nigromante — elfa oscura':'Náyade — elfa alada';
   group.userData={entityId:'player',entityType:'character'};
-  if(mesh) group.add(mesh);
-  const restY=rig.Hips.position.y;
-  const stowedBow=new THREE.Vector3(-.04,-.07,.23);
-  const stowedRotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,-.55));
-  const gripTransform=new THREE.Matrix4(), chestInverse=new THREE.Matrix4();
-  const gripPosition=new THREE.Vector3();
-  const readyRotation=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2);
-  const nockRest=rig.BowNock?.position.x;
-  const aimDirection=new THREE.Vector3(), worldRotation=new THREE.Quaternion(), mountRotation=new THREE.Quaternion();
-  const upright=new THREE.Vector3(0,1,0);
-  const wandRest=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.42,0,.35));
-  const shieldRest=new THREE.Quaternion().setFromEuler(new THREE.Euler(.12,-.22,.25));
-  function orientInChestSpace(item, orientation) {
-    item.parent.getWorldQuaternion(mountRotation).invert();
-    rig.Chest.getWorldQuaternion(worldRotation);
-    item.quaternion.copy(mountRotation).multiply(worldRotation).multiply(orientation);
-  }
-  const reach=new THREE.Vector3(), pole=new THREE.Vector3(), elbowDir=new THREE.Vector3(), handDir=new THREE.Vector3();
-  const rotations=new THREE.Quaternion(), inverseArm=new THREE.Quaternion();
-  const rollAxis=new THREE.Vector3(), rollRotation=new THREE.Quaternion();
-  const arms={};
-  for(const [side,sign] of [['L',-1],['R',1]]){
-    const upper=rig['UpperArm'+side], forearm=rig['Forearm'+side], hand=rig['Hand'+side];
-    arms[side]={upper,forearm,sign,upperRest:forearm.position.clone().normalize(),lowerRest:hand.position.clone().normalize(),
-      upperLength:forearm.position.length(),lowerLength:hand.position.length()};
-  }
-  // Solve in chest space: each elbow bends on its own side even when the
-  // torso banks, turns to aim or rotates through a directional roll.
-  function reachWithOpenElbow(arm, target, weight) {
-    const {upper,forearm,sign,upperRest,lowerRest,upperLength,lowerLength}=arm;
-    reach.subVectors(target,upper.position);
-    const distance=clamp(reach.length(),Math.abs(upperLength-lowerLength)+.001,upperLength+lowerLength-.001);
-    reach.normalize();
-    pole.set(sign,.24,.32).addScaledVector(reach,-reach.dot(pole)).normalize();
-    const along=(distance**2+upperLength**2-lowerLength**2)/(2*distance);
-    elbowDir.copy(reach).multiplyScalar(along).addScaledVector(pole,Math.sqrt(Math.max(0,upperLength**2-along**2)));
-    handDir.copy(reach).multiplyScalar(distance).sub(elbowDir).normalize();
-    rotations.setFromUnitVectors(upperRest,elbowDir.normalize());
-    upper.quaternion.slerp(rotations,weight);
-    inverseArm.copy(upper.quaternion).invert();
-    rotations.setFromUnitVectors(lowerRest,handDir.applyQuaternion(inverseArm));
-    forearm.quaternion.slerp(rotations,weight);
-  }
-  function poseCastingArm(arm, forwardPitch, outwardSweep) {
-    const {upper,forearm,sign,upperRest,lowerRest}=arm;
-    // Chest space: -Y points down, -Z points forward. Tip the upper arm
-    // toward the cast while keeping the elbow close to the ribs.
-    elbowDir.set(sign*.17,-Math.cos(forwardPitch),-Math.sin(forwardPitch)).normalize();
-    upper.quaternion.setFromUnitVectors(upperRest,elbowDir);
-    // Measure the interior angle from elbow-to-shoulder to elbow-to-wrist.
-    pole.set(sign*outwardSweep,0,-1);
-    pole.addScaledVector(elbowDir,-pole.dot(elbowDir)).normalize();
-    handDir.copy(elbowDir).multiplyScalar(-elbowCos).addScaledVector(pole,elbowSin);
-    handDir.applyQuaternion(inverseArm.copy(upper.quaternion).invert());
-    forearm.quaternion.setFromUnitVectors(lowerRest,handDir);
-  }
-  if(rig.Bow) {
-    rig.Bow.position.copy(stowedBow);
-    rig.Bow.quaternion.copy(stowedRotation);
-  }
+  const restY=shaman?rig.Hips.position.y:1;
+  const rollAxis=new THREE.Vector3(),rollRotation=new THREE.Quaternion();
   const poseLotus=createLotusPose(rig);
+  let gesture=null,elapsed=0;
   let draw=0, lotusProgress=0, staffStow=0, sprint=0;
-  function restHandsOnKnees() {
-    const weight=smoothstep(lotusProgress,.12,.93);
-    const settle=smoothstep(lotusProgress,.48,.94);
-    for(const arm of [arms.L,arms.R]) {
-      gripPosition.set(arm.sign*lerp(.19,.23,settle),lerp(-.24,-.34,settle),lerp(-.25,-.16,settle));
-      reachWithOpenElbow(arm,gripPosition,weight);
-    }
-  }
   let time=null, lastHeading=null, flight=0, jump=0, gait=0, phase=0, beat=0, bank=0;
   let athletic=0, wasJumping=false, landingTime=1, streamlining=0;
   return {group,
-    ready:shaman?.listo,
+    ready:actor.listo,
+    playSkill(id){
+      if(!elf||!Object.hasOwn(duracionGesto,id))return;
+      gesture=id;elapsed=0;
+    },
     get staffContacts(){return shaman?.foco.userData.contactos;},
     get staffInHand(){return staffStow===0;},
     get inLotusPose() { return lotusProgress>0; },
     update(t,{mindfocus=false,seated=false,speed=0,velocity=null,heading=0,grounded=false,jumping=false,verticalSpeed=0,attacking=false,
-      shooting=false,tension=0,recoil=0,aimPoint=null,fastFlight=false,parkourRoll=null,weapon='staff',staffStowed=false,possession=0,fusion=0,
-      firePhase=0,groundSpeedMultiplier=1,swing=null}={}) {
+      shooting=false,secondShot=false,tension=0,recoil=0,aimPoint=null,fastFlight=false,parkourRoll=null,weapon='staff',staffStowed=false,possession=0,fusion=0,
+      firePhase=0,groundSpeedMultiplier=1,swing=null,focusPower=0}={}) {
       const first=time===null, dt=first?0:clamp(t-time,0,.1);
       if(!first && dt===0)return;
       time=t;
@@ -174,10 +109,9 @@ export function createCharacter(renderer, classId = 'archer') {
       const stepSpeed=grounded?speed/groundSpeedMultiplier:speed;
       const sprintTarget=smoothstep(stepSpeed,RUN_SPEED,SPRINT_SPEED);
       sprint=first?sprintTarget:damp(sprint,sprintTarget,13,dt);
-      const pace=shaman?sprint:smoothstep(speed,2.7,SPRINT_SPEED);
-      const cadence=shaman
-        ? lerp(lerp(.93,30/fotogramas.caminata,smoothstep(stepSpeed,.12,RUN_SPEED)),30/fotogramas.sprint,sprint)*Math.sqrt(groundSpeedMultiplier)
-        : 1.06+.77*smoothstep(speed,.12,2.7)+1.30*pace;
+      const pace=sprint;
+      const cadence=lerp(lerp(.93,30/fotogramas.caminata,smoothstep(stepSpeed,.12,RUN_SPEED)),
+        30/fotogramas.sprint,sprint)*Math.sqrt(groundSpeedMultiplier);
       phase=(phase+dt*cadence*gait)%1;
       const glide=clamp(speed/14,0,1);
       const wingTempo=lerp(2.15+.65*gait+.7*jump,4.4-glide*.8,flight);
@@ -204,7 +138,7 @@ export function createCharacter(renderer, classId = 'archer') {
       const roll=.019*weightShift*idle+.037*stepSway;
       // Lower the hips slightly at full extension so the longer step reaches the ground.
       const stepExtension=.018*smoothstep(stride,.28,.36)*Math.cos(TAU*phase)**2;
-      const guard=necromancer ? athletic*(1-jump)*(.72+.28*stance) : 0;
+      const guard=necromancer ? athletic*(1-jump)*(.19+.39*stance) : 0;
       const staffGuard=shaman ? stance*athletic*(1-jump)*(1-lotusProgress)*(1-.74*gait) : 0;
       const drive=swing ? Math.sin(Math.PI*swing.phase)**2*(1-(swing.release??0)) : 0;
       const pelvisDrop=.13*guard+staffGuard*(.066+.024*drive)+(.016+.026*gait)*(1-flight)+athletic*(.060+.023*stance)*(1-.88*jump)
@@ -297,69 +231,14 @@ export function createCharacter(renderer, classId = 'archer') {
         shaman.animar({time:t,flight,ground:groundPose*(1-gait*.91),step:stepSway,stance,lotus:lotusProgress,weapon,staffStow,possession,fusion,firePhase,swing,marcha});
         return;
       }
-      for (const [i,joint] of [rig.BraidBase,rig.BraidMiddle,rig.BraidEnd].entries()) {
-        if(necromancer) {
-          joint.rotation.set(-.025-.018*flight+.012*gait*Math.sin(TAU*phase-i*.5),0,
-            .009*Math.sin(t*1.6-i*.55));
-          // Keep the braid hanging along the spine as the head turns to aim.
-          if(i===0) joint.quaternion.premultiply(rotations.copy(rig.Head.quaternion).invert());
-          continue;
-        }
-        joint.rotation.x=-.018-.085*flight+.033*Math.sin(beat-.55*i)*flight;
-        joint.rotation.z=.023*Math.sin(t*2.1-i*.54)+gait*.045*Math.cos(TAU*phase-i*.47)-bank*.24;
+      if(lotusProgress>0)poseLotus(lotusProgress,breath);
+      if(gesture){
+        elapsed+=dt;
+        if(elapsed>=duracionGesto[gesture]||mindfocus)gesture=null;
       }
-      if(regalia) rig.Tabard.rotation.x=-.14+.41*rig.ThighL.rotation.x-.25*flight;
-      if(lotusProgress>0) poseLotus(lotusProgress,breath);
-      function tuckArms() {
-        for(const [side,sign] of [['R',1],['L',-1]]) {
-          const shoulder=rig['UpperArm'+side].rotation, elbow=rig['Forearm'+side].rotation;
-          shoulder.x=lerp(shoulder.x,.84,curl);
-          shoulder.z=lerp(shoulder.z,sign*.19,curl);
-          elbow.x=lerp(elbow.x,1.62,curl);
-          elbow.z=lerp(elbow.z,-sign*.56,curl);
-        }
-      }
-      if(regalia) {
-        const swing=.075*stepSway+.018*breath;
-        poseCastingArm(arms.L,.14+.31*tension-.08*recoil+swing,.70);
-        poseCastingArm(arms.R,.035+.12*stance-swing,.84);
-        if(curl) tuckArms();
-        rig.HandL.rotation.set(-.14-.12*tension,0,.07);
-        rig.HandR.rotation.set(.05,0,-.04);
-        if(lotusProgress>0) restHandsOnKnees();
-        orientInChestSpace(regalia.shield,shieldRest);
-        if(aimPoint) {
-          rig.HandL.getWorldPosition(gripPosition);
-          aimDirection.subVectors(aimPoint,gripPosition).normalize();
-          aimDirection.applyQuaternion(rig.Chest.getWorldQuaternion(worldRotation).invert());
-        } else aimDirection.set(-.18,.14,-1).normalize();
-        rotations.setFromUnitVectors(upright,aimDirection);
-        rotations.slerp(wandRest,1-tension);
-        orientInChestSpace(regalia.wand,rotations);
-        regalia.tip.rotation.y=t*1.5;
-        regalia.gem.material.emissiveIntensity=1.2+.2*breath+1.8*tension;
-        return;
-      }
-      if(stance>0){
-        gripPosition.set(-.038,.087+.035*tension,-.322+.025*recoil);
-        reachWithOpenElbow(arms.L,gripPosition,stance);
-      }
-      if(curl) tuckArms();
-      rig.HandL.updateWorldMatrix(true,false);
-      chestInverse.copy(rig.Chest.matrixWorld).invert();
-      gripTransform.multiplyMatrices(chestInverse,rig.HandL.matrixWorld);
-      gripPosition.setFromMatrixPosition(gripTransform);
-      rig.Bow.position.copy(stowedBow).lerp(gripPosition,stance);
-      rig.Bow.quaternion.copy(stowedRotation).slerp(readyRotation,stance);
-      rig.BowNock.position.x=nockRest-.25*tension;
-      if(stance>.001){
-        // Bring the drawing hand to the string, with the right elbow pointing out.
-        rig.BowNock.getWorldPosition(gripPosition);
-        rig.Chest.worldToLocal(gripPosition);
-        gripPosition.z+=recoil*.09;
-        reachWithOpenElbow(arms.R,gripPosition,stance);
-      }
-      if(lotusProgress>0) restHandsOnKnees();
+      elf.animar({time:t,phase,gait:gait*athletic*(1-flight)*(1-jump)*(1-curl)*(1-lotusProgress)*(1-.48*stance),
+        sprint,forward,largo:clamp(speed*.55/(.84*cadence),.26,1),stance,tension,recoil,flight,curl,focusPower,
+        lotus:lotusProgress,aimPoint,gesto:gesture,progreso:gesture?elapsed/duracionGesto[gesture]:0,segunda:secondShot});
     },
     getLinkPosition(target) { return rig.HandL.localToWorld(target.set(0,0,-.018)); },
     getStrikeFrame() {
@@ -370,7 +249,10 @@ export function createCharacter(renderer, classId = 'archer') {
     getStrikePoint(target) {
       return (shaman.foco.parent.visible ? shaman.foco : rig.HandL).getWorldPosition(target);
     },
-    getProjectileOrigin(target) { return (regalia?.tip ?? rig.BowNock).getWorldPosition(target); },
+    getProjectileOrigin(target) { return actor.foco.getWorldPosition(target); },
+    getVolleyOrigin(target) {
+      return draw>.95?actor.foco.getWorldPosition(target):rig.Chest.localToWorld(target.set(-.07,.06,-.32));
+    },
     getNockPosition(target) { return rig.BowNock?.getWorldPosition(target); },
     getHeadPosition(target) { return rig.Head.getWorldPosition(target); },
     sampleWingEdges(points) {
@@ -380,6 +262,6 @@ export function createCharacter(renderer, classId = 'archer') {
         points[i*2+1].copy(inner).applyMatrix4(joint.matrixWorld);
       });
     },
-    dispose() { shaman?.cancelarCarga();mesh?.skeleton.dispose(); texture?.dispose(); },
+    dispose() { actor.cancelarCarga();mesh?.skeleton.dispose(); texture?.dispose(); },
   };
 }

@@ -4,7 +4,7 @@ const lanes=3, sections=32, lifetime=.36;
 
 export function createWolfAttackEffects(){
   const group=new THREE.Group();
-  group.name='Ataques del lobo espíritu';
+  group.name='Zarpazos y mordida del wargo';
   const history=Array.from({length:sections},()=>({time:-Infinity,points:Array.from({length:lanes},()=>new THREE.Vector3())}));
   const geometry=new THREE.BufferGeometry(), count=sections*lanes*2, indices=[];
   const positions=new THREE.Float32BufferAttribute(count*3,3).setUsage(THREE.DynamicDrawUsage);
@@ -15,7 +15,7 @@ export function createWolfAttackEffects(){
     const a=(s*lanes+lane)*2,b=a+lanes*2; indices.push(a,b,a+1,b,b+1,a+1);
   }
   geometry.setIndex(indices);
-  const slash=new THREE.Color('#7519e8');
+  const slash=new THREE.Color('#117e9f');
   const material=new THREE.ShaderMaterial({
     uniforms:{ink:{value:slash.clone()},width:{value:.054}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
     vertexShader:`attribute vec3 tangentLine; attribute vec2 edge; uniform float width; varying vec2 vEdge;
@@ -29,7 +29,9 @@ export function createWolfAttackEffects(){
     fragmentShader:`uniform vec3 ink; varying vec2 vEdge;
       void main(){
         float d=abs(vEdge.x);
-        gl_FragColor=vec4(mix(ink,vec3(.94,.025,.34),1.-smoothstep(.08,.55,d)),vEdge.y*(1.-smoothstep(.58,1.,d))*.96);
+        vec3 edgeLight=mix(ink,vec3(.12,.94,.81),1.-smoothstep(.17,.73,d));
+        vec3 core=mix(edgeLight,vec3(1.,.85,.41),1.-smoothstep(.035,.21,d));
+        gl_FragColor=vec4(core,vEdge.y*(1.-smoothstep(.58,1.,d))*.96);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -51,11 +53,17 @@ export function createWolfAttackEffects(){
           float d=abs(p.x-.22*y-.17*y*y-s*.29);
           mark=max(mark,(1.-smoothstep(w,w+.024,d))*(1.-smoothstep(.68,.86,abs(u))));
         }
-        if(side==0.)mark=1.-smoothstep(.075,.15,length(vec2(abs(p.x)-.24,p.y*1.6)));
+        if(side==0.){
+          float radius=length(p);
+          float teeth=abs(abs(p.x)-.29)+abs(abs(p.y)-.18)*.43;
+          mark=1.-smoothstep(.047,.087,teeth);
+          mark=max(mark,.86*(1.-smoothstep(.012,.047,abs(radius-.44-.046*cos(atan(p.y,p.x+.00001)*8.)))));
+        }
         float flash=(1.-smoothstep(0.,.40,length(p)))*(1.-smoothstep(0.,.30,age));
         float ring=(1.-smoothstep(.018,.06,abs(length(p)-(.12+age*.9))))*(1.-smoothstep(0.,.45,age));
         float alpha=max(mark,max(flash,ring*.6))*(1.-smoothstep(.30,1.,age));
-        gl_FragColor=vec4(mix(ink,vec3(.94,.025,.34),clamp(flash+mark*(1.-age)*.64,0.,1.)),alpha);
+        vec3 tone=side==0.?vec3(1.,.34,.058):vec3(.29,1.,.89);
+        gl_FragColor=vec4(mix(mix(ink,tone,mark),vec3(1.,.9,.55),flash),alpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

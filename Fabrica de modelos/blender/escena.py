@@ -1,4 +1,4 @@
-"""Puente de geometría para el chamán. Se ejecuta dentro del Python de Blender."""
+"""Puente de geometría de la fábrica. Se ejecuta dentro del Python de Blender."""
 import json
 import sys
 from pathlib import Path
@@ -30,7 +30,7 @@ def malla(p, atlas):
         face.use_smooth = True
     normales = datos['normal']
     mesh.normals_split_custom_set_from_vertices([xyz(normales[i:i+3]) for i in range(0, len(normales), 3)])
-    if p['atlas'] or ('tono' in p and 'uv' in datos):
+    if p['atlas'] or (('tono' in p or p.get('taller')) and 'uv' in datos):
         uv = mesh.uv_layers.new()
         for loop in mesh.loops:
             k = loop.vertex_index * 2
@@ -167,7 +167,7 @@ def crear(fuente, archivo):
     escena = bpy.context.scene
     escena.render.fps = 30
     escena.frame_end = datos['fin']
-    atlas = bpy.data.images.load(str(fuente.with_name('referencia.png')))
+    atlas = bpy.data.images.load(str(fuente.with_name(datos.get('referencia', 'referencia.png'))))
     atlas.pack()
     objetos = []
     for p in datos['piezas']:
@@ -179,6 +179,9 @@ def crear(fuente, archivo):
             obj.parent = objetos[p['padre']]
         if mesh:
             obj['pieza'] = p['nombre']
+            if p.get('taller'):
+                obj['atlas'] = p['atlas']
+                obj['luz'] = p['luz']
             if 'grosor' in p:
                 obj['grosor'] = p['grosor']
         else:
@@ -196,18 +199,38 @@ def crear(fuente, archivo):
         obj.empty_display_type = 'SPHERE'
         obj.empty_display_size = radio
         obj['contacto'] = i
-    dibujar_efectos(escena, datos)
+    if 'aura' in datos:
+        dibujar_efectos(escena, datos)
+    else:
+        # Lámina lateral editable, fuera de la jerarquía y del GLB.
+        hoja = bpy.data.objects.new('Lámina de trabajo', None)
+        escena.collection.objects.link(hoja)
+        hoja.empty_display_type = 'IMAGE'
+        hoja.data = atlas
+        hoja.empty_display_size = 3.2
+        hoja.location = (2.55, 0.5, 1)
+        hoja.rotation_euler.x = 1.570796327
+        hoja.hide_render = True
+        hoja['solo_taller'] = True
+        escena.unit_settings.system = 'METRIC'
     escena.frame_set(1)
     bpy.ops.wm.save_as_mainfile(filepath=str(fuente), compress=True)
 
 
-def exportar(fuente, salida):
+def exportar(fuente, salida, taller=False):
     bpy.ops.wm.open_mainfile(filepath=str(fuente), load_ui=False, use_scripts=False)
     bpy.context.scene.frame_set(1)
     for obj in list(bpy.context.scene.objects):
-        if obj.get('estela_vista'):
+        if obj.get('estela_vista') or obj.get('solo_taller'):
             bpy.data.objects.remove(obj, do_unlink=True)
             continue
+        if taller:
+            obj['pieza'] = obj.name
+            if obj.type == 'MESH' and obj.active_material and not obj.data.color_attributes:
+                mat = obj.active_material
+                base = mat.node_tree.nodes.get('Principled BSDF') if mat.node_tree else None
+                color = base.inputs['Base Color'].default_value if base else mat.diffuse_color
+                obj['tono'] = list(color[:3])
         if 'contacto' in obj:
             obj['radio'] = obj.empty_display_size
     resultado = bpy.ops.export_scene.gltf(
@@ -228,5 +251,5 @@ elif modo == 'crear':
     crear(*map(Path, rutas))
 elif modo in ('poses', 'baston'):
     actualizar_poses(*map(Path, rutas), solo_baston=modo == 'baston')
-elif modo == 'exportar':
-    exportar(*map(Path, rutas))
+elif modo in ('exportar', 'exportar-taller'):
+    exportar(*map(Path, rutas), taller=modo == 'exportar-taller')

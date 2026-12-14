@@ -1,28 +1,65 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fábrica de modelos · Mesa de revisión</title>
-<style>
-  :root{color-scheme:dark;font:15px system-ui,sans-serif;background:#121b1b;color:#edf3e4}
-  body{max-width:1500px;margin:auto;padding:1.4rem}h1{font:500 1.8rem Georgia,serif;margin:0 0 1rem}
-  nav{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:1rem 0}label{display:flex;gap:.4rem;align-items:center}
-  select,button{font:inherit;padding:.35rem .6rem;background:#263533;color:inherit;border:1px solid #66736c;border-radius:.25rem}
-  output{min-width:3.8em;text-align:right;font-variant-numeric:tabular-nums}
-  main{display:grid;grid-template-columns:1fr 1fr;gap:1rem}figure{margin:0;min-width:0}figcaption{margin:.5rem 0;color:#c5cec5}
-  #hoja,#escena{width:100%;height:clamp(320px,65vh,800px);background:#203031;display:block;object-fit:contain}
-  #escena canvas{width:100%;height:100%;display:block;touch-action:none}#estado{color:#e3d1a8}
-  @media(max-width:740px){main{grid-template-columns:1fr}#hoja,#escena{height:42vh}}
-</style></head>
-<body><h1>Fábrica de modelos</h1><p id="estado" role="status"></p>
-<nav hidden id="controles" aria-label="Controles de revisión">
-  <label>Modelo <select id="modelo"></select></label><label>Pose <select id="pose"></select></label>
-  <label id="laminas" hidden>Lámina <select id="lamina"></select></label>
-  <label>Fase <input id="fase" type="range" min="0" max="1" step=".005" value="0"><output id="porcentaje" for="fase">0 %</output></label>
-  <button id="reproducir" type="button">Reproducir</button>
-  <button id="reiniciar" type="button">Reiniciar</button>
-  <label>Velocidad <select id="velocidad"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option></select></label>
-  <label>Vista <select id="vista"><option>Frente</option><option>Perfil</option><option>Perfil opuesto</option><option>Dorso</option><option>Tres cuartos</option><option>Tres cuartos opuesto</option></select></label>
-</nav>
-<main id="mesa" hidden><figure><figcaption id="titulo-hoja">Referencia</figcaption><img id="hoja" alt="Lámina de referencia del modelo"></figure>
-<figure><figcaption>Modelo 3D</figcaption><div id="escena"></div></figure></main>
-<style>[hidden]{display:none!important}</style>
-<script type="module" src="./visor.mjs"></script></body></html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Fábrica de modelos · Estudio</title>
+  <style>
+    :root{color-scheme:dark;font:15px/1.5 system-ui,sans-serif;background:#101918;color:#eff2e9;--linea:#374945;--oro:#f4cc89;--suave:#b0c3bd;accent-color:var(--oro)}
+    *{box-sizing:border-box}[hidden]{display:none!important}
+    body{max-width:1660px;margin:auto;padding:clamp(.9rem,2.4vw,2.5rem)}
+    header,nav,section,figcaption,label,#hitos,.tiempo{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+    header,figcaption{justify-content:space-between}header{padding-bottom:1.1rem;border-bottom:1px solid var(--linea)}
+    h1,h2{font:500 clamp(1.6rem,2.5vw,2.4rem)/1.2 Georgia,serif;margin:.2rem 0}h2{font-size:1.45rem;margin-bottom:.8rem}
+    small,figcaption span,dt{font-size:.74rem;text-transform:uppercase;letter-spacing:.12em;color:var(--oro);font-weight:650}
+    nav{margin:1rem 0}label{color:var(--suave);gap:.48rem;font-size:.87rem}
+    select,button{padding:.48rem .7rem;border:1px solid #49605a;border-radius:.35rem;font:inherit;background:#1a2926;color:#f2f4ea;cursor:pointer;max-width:100%}
+    select:hover,button:hover,button[aria-current=true]{border-color:var(--oro);color:var(--oro)}
+    button#reproducir{background:var(--oro);color:#2a2113;border-color:transparent;min-width:7.3rem;font-weight:650}
+    output{font-variant-numeric:tabular-nums}input[type=range]{cursor:pointer;min-width:5rem}
+    main,.notas{display:grid;grid-template-columns:1fr 1.15fr;gap:1rem}figure,article{min-width:0;margin:0}
+    figure{border-radius:.55rem;background:#1a2725;overflow:hidden;border:1px solid var(--linea)}
+    figcaption{min-height:3rem;padding:.6rem 1rem;color:var(--suave);font-size:.88rem}
+    #hoja,#escena{width:100%;height:clamp(315px,50vh,750px);display:block;object-fit:contain;background:#203031}
+    #escena canvas{display:block;width:100%;height:100%;touch-action:none}
+    #estado{color:var(--oro)}#estado:empty{display:none}
+    section{padding:1rem 0;border-bottom:1px solid var(--linea)}.tiempo{flex:1;flex-wrap:nowrap;min-width:12rem}
+    #fase{width:100%}#porcentaje{min-width:3.5rem;text-align:right}
+    #hitos{gap:.45rem;margin:1rem 0}#hitos:empty{display:none}#hitos button{font-size:.85rem}
+    .notas{margin-top:1.3rem;gap:2rem}p,dd{color:#d3e0d9;margin:.45rem 0 .9rem;overflow-wrap:anywhere}
+    #fuente{font-size:.86rem;color:var(--suave)}dl{margin:0}
+    summary{color:var(--oro);cursor:pointer}details{border-top:1px solid var(--linea);padding-top:.8rem}
+    @media(max-width:820px){main,.notas{grid-template-columns:1fr}#hoja{height:30vh}#escena{height:44vh}.tiempo{flex-basis:100%;order:-1}nav label{max-width:100%}}
+  </style>
+</head>
+<body>
+  <header>
+    <div><small>Fábrica de modelos</small><h1 id="nombre">Estudio de personaje</h1></div>
+    <label>Modelo <select id="modelo"></select></label>
+  </header>
+  <p id="estado" role="status"></p>
+  <nav hidden id="controles" aria-label="Controles de revisión">
+    <label id="laminas" hidden>Lámina <select id="lamina"></select></label>
+    <label>Pose <select id="pose"></select></label>
+    <label>Detalle <select id="plano"></select></label>
+    <label>Vista <select id="vista"></select></label>
+    <label id="luz" hidden>Spirit <input id="spirit" type="range" min="0" max="28" step="1" value="0"><output id="nivel" for="spirit">0</output></label>
+  </nav>
+  <main id="mesa" hidden>
+    <figure><figcaption><span>Referencia</span><strong id="titulo-hoja"></strong></figcaption><img id="hoja" alt="Lámina de referencia"></figure>
+    <figure><figcaption><span>Modelo 3D</span>Arrastra para girar · Rueda para acercar</figcaption><div id="escena"></div></figure>
+  </main>
+  <section id="reloj" hidden aria-label="Reproducción">
+    <button id="reproducir" type="button">Reproducir</button>
+    <button id="reiniciar" type="button">Reiniciar</button>
+    <label class="tiempo">Fase <input id="fase" type="range" min="0" max="1" step=".001" value="0"><output id="porcentaje" for="fase">0 %</output></label>
+    <label>Velocidad <select id="velocidad"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option></select></label>
+  </section>
+  <div id="hitos" aria-label="Momentos del gesto"></div>
+  <div class="notas" id="notas" hidden>
+    <article><h2>Identidad</h2><dl id="identidad"></dl><details><summary>Criterios de acabado</summary><dl id="criterios"></dl></details></article>
+    <article><h2 id="accion"></h2><p id="fuente"></p><dl id="estudio"></dl></article>
+  </div>
+  <script type="module" src="./visor.mjs"></script>
+</body>
+</html>

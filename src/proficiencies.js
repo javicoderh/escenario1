@@ -16,6 +16,11 @@ export function trainProficiency(progress, id, amount = 1) {
   progress[id]=Math.min(Number.MAX_SAFE_INTEGER,(progress[id] ?? 0)+amount);
 }
 
+// Spirit exige 25, 55, 85… puntos por nivel.
+export function spiritPointsForLevel(level) {
+  return 15*level**2+10*level;
+}
+
 export function proficiencyStats(progress, id) {
   const {cost,bonuses}=PROFICIENCIES[id];
   let points=progress?.[id];
@@ -24,7 +29,7 @@ export function proficiencyStats(progress, id) {
   if(id==='spirit') {
     // Costs are 25, 55, 85… and the total to reach level n is 15n² + 10n.
     level=Math.floor((Math.sqrt(100+60*points)-10)/30);
-    points-=15*level**2+10*level;
+    points-=spiritPointsForLevel(level);
     required=cost+level*30;
   }
   while(points>=required) {

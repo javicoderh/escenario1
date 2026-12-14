@@ -77,7 +77,7 @@ export function createSkeletonCompany(state, renderer, strike) {
       destination.set(leader.x+Math.cos(angle)*radius,0,leader.z+Math.sin(angle)*radius);
       if(groundHeight(destination.x,destination.z)===null) destination.copy(leader);
     }
-    const walking=follow(unit,destination,dt,target?range:.25);
+    const walking=unit.rise===0&&follow(unit,destination,dt,target?range:.25);
     const inRange=target && !walking && unit.position.distanceTo(destination)<=range+.3;
     if(target!==unit.target || !inRange) {unit.cycle=0;unit.swung=false;}
     unit.target=target;
@@ -106,6 +106,7 @@ export function createSkeletonCompany(state, renderer, strike) {
     },
     // Only deployed, living units can intercept attacks or be chosen as victims.
     get positions(){return group.visible ? Array.from(units.values(),u=>u.position) : [];},
+    anchor(position){return byPosition.get(position)?.view.anchor;},
     chooseVictim(enemy,other) {
       if(!group.visible) return other;
       const distance=p=>(p.x-enemy.x)**2+(p.y-enemy.y)**2+(p.z-enemy.z)**2;
@@ -131,7 +132,7 @@ export function createSkeletonCompany(state, renderer, strike) {
     },
     raised(body) {
       for(const unit of units.values()) if(!state.warriors.includes(unit.record)) remove(unit);
-      deploy(state.warriors.at(-1),body);
+      return deploy(state.warriors.at(-1),body).position;
     },
     update(leader,rank,targets,selected,dt,now,attributes) {
       const wasVisible=group.visible;

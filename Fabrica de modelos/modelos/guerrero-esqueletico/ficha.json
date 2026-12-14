@@ -1,0 +1,355 @@
+{
+  "nombre": "Guerrero de la cripta",
+  "frente": "-Z",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "criatura",
+    "identidad": {
+      "personalidad": "Centinela disciplinado. El cráneo se orienta antes que el cuerpo.",
+      "silueta": "Costillas abiertas, hombrera pesada asimétrica y bufanda rota.",
+      "rostro": "Órbitas hundidas, fisura frontal, gema de la invocadora y mandíbula separada.",
+      "superficie": "Marfil sombreado, grebas de hierro, cuero cruzado y jirones ciruela.",
+      "postura": "Se alza encorvado y después adelanta la defensa."
+    },
+    "criterios": [
+      "forma",
+      "rostro",
+      "marcha",
+      "ataque",
+      "efectos",
+      "integracion",
+      "ropa",
+      "manos"
+    ],
+    "estudios": {
+      "carrera": {
+        "tipo": "desplazamiento",
+        "fuente": "modelos/orco-chaman/modelo.blend",
+        "tramo": "257–284",
+        "observacion": "Hay vuelo y recogida de rodilla.",
+        "adaptacion": "Acortar el gesto de manos y dejar arrastrar el manto.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.3,
+            "Despegue"
+          ],
+          [
+            0.68,
+            "Recobro"
+          ],
+          [
+            1,
+            "Apoyo"
+          ]
+        ]
+      },
+      "alzar": {
+        "tipo": "transición",
+        "fuente": "modelos/orco-chaman/modelo.blend",
+        "tramo": "193–223 en sentido inverso",
+        "observacion": "El efecto aparece en el destino de la transformación.",
+        "adaptacion": "El sello reúne primero los huesos, se encienden los ojos y cae el paño.",
+        "hitos": [
+          [
+            0,
+            "Reposo"
+          ],
+          [
+            0.22,
+            "Reunir"
+          ],
+          [
+            0.55,
+            "Acento"
+          ],
+          [
+            0.77,
+            "Eco"
+          ],
+          [
+            1,
+            "Soltar"
+          ]
+        ]
+      },
+      "media luna": {
+        "tipo": "ataque",
+        "fuente": "modelos/orco-chaman/modelo.blend",
+        "tramo": "33–63",
+        "observacion": "Arco lateral, el pecho acaba de girar después de cambiar el apoyo.",
+        "adaptacion": "Asentar los pies y marcar el acento de juego en el 56 % sin perder la guardia.",
+        "hitos": [
+          [
+            0,
+            "Guardia"
+          ],
+          [
+            0.31,
+            "Carga"
+          ],
+          [
+            0.56,
+            "Acento"
+          ],
+          [
+            0.74,
+            "Continuación"
+          ],
+          [
+            1,
+            "Guardia"
+          ]
+        ]
+      },
+      "caída": {
+        "tipo": "ataque",
+        "fuente": "modelos/orco-chaman/modelo.blend",
+        "tramo": "65–95",
+        "observacion": "El peso desciende junto al acento y rebota.",
+        "adaptacion": "Asentar los pies y marcar el acento de juego en el 56 % sin perder la guardia.",
+        "hitos": [
+          [
+            0,
+            "Guardia"
+          ],
+          [
+            0.31,
+            "Carga"
+          ],
+          [
+            0.56,
+            "Acento"
+          ],
+          [
+            0.74,
+            "Continuación"
+          ],
+          [
+            1,
+            "Guardia"
+          ]
+        ]
+      },
+      "ascenso": {
+        "tipo": "ataque",
+        "fuente": "modelos/orco-chaman/modelo.blend",
+        "tramo": "97–127",
+        "observacion": "Las piernas se pliegan antes de la subida y la cabeza acompaña.",
+        "adaptacion": "Asentar los pies y marcar el acento de juego en el 56 % sin perder la guardia.",
+        "hitos": [
+          [
+            0,
+            "Guardia"
+          ],
+          [
+            0.31,
+            "Carga"
+          ],
+          [
+            0.56,
+            "Acento"
+          ],
+          [
+            0.74,
+            "Continuación"
+          ],
+          [
+            1,
+            "Guardia"
+          ]
+        ]
+      }
+    },
+    "planos": {
+      "Cráneo": {
+        "nodo": "Cráneo",
+        "radio": 0.27,
+        "vista": "Frente",
+        "pose": "reposo",
+        "fase": 0
+      },
+      "Caja torácica": {
+        "nodo": "Costillas",
+        "radio": 0.39,
+        "vista": "Tres cuartos",
+        "pose": "reposo",
+        "fase": 0
+      },
+      "Manto": {
+        "nodo": "Costillas",
+        "radio": 0.48,
+        "vista": "Dorso",
+        "pose": "reposo",
+        "fase": 0
+      },
+      "Invocación": {
+        "nodo": "Pelvis",
+        "radio": 1.02,
+        "vista": "Tres cuartos",
+        "pose": "alzar",
+        "fase": 0.58
+      }
+    }
+  },
+  "rasgos": [
+    "Costillas abiertas, hombrera pesada asimétrica y bufanda rota.",
+    "Órbitas hundidas, fisura frontal, gema de la invocadora y mandíbula separada.",
+    "Marfil sombreado, grebas de hierro, cuero cruzado y jirones ciruela."
+  ],
+  "decisiones": [],
+  "medidas": {
+    "ancho": [
+      0.6,
+      1.7
+    ],
+    "alto": [
+      1.38,
+      1.98
+    ],
+    "fondo": [
+      0.36,
+      1.54
+    ]
+  },
+  "acabado": "Hueso con grietas finas, remaches y tela con el rombo de la nigromante.",
+  "persistentes": [
+    "Cráneo",
+    "Costillas",
+    "Mandíbula",
+    "Escudo"
+  ],
+  "poses": {
+    "reposo": {
+      "duracion": 4,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "estados": [
+        {
+          "fase": 0,
+          "visibles": [
+            "Cráneo",
+            "Costillas",
+            "Mandíbula",
+            "Escudo"
+          ]
+        }
+      ]
+    },
+    "carrera": {
+      "duracion": 0.44,
+      "fases": [
+        0,
+        0.25,
+        0.3,
+        0.5,
+        0.68,
+        0.75,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "PieR",
+          "eje": "y",
+          "recorridoMin": 0.012
+        }
+      ],
+      "ciclo": true
+    },
+    "alzar": {
+      "duracion": 1.2,
+      "fases": [
+        0,
+        0.22,
+        0.25,
+        0.5,
+        0.55,
+        0.75,
+        0.77,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "Cráneo",
+          "eje": "y",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "media luna": {
+      "duracion": 0.9,
+      "fases": [
+        0,
+        0.25,
+        0.31,
+        0.5,
+        0.56,
+        0.74,
+        0.75,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "ManoR",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "caída": {
+      "duracion": 0.9,
+      "fases": [
+        0,
+        0.25,
+        0.31,
+        0.5,
+        0.56,
+        0.74,
+        0.75,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "ManoR",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "ascenso": {
+      "duracion": 0.9,
+      "fases": [
+        0,
+        0.25,
+        0.31,
+        0.5,
+        0.56,
+        0.74,
+        0.75,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "ManoR",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ]
+    }
+  },
+  "presupuesto": {
+    "triangulos": 70000,
+    "pasadas": 14,
+    "materiales": 14
+  }
+}

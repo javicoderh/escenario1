@@ -1,0 +1,588 @@
+{
+  "nombre": "Blood Elf Hunter",
+  "frente": "-Z",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "personaje",
+    "identidad": {
+      "personalidad": "Vigilante. La mirada se adelanta al cuerpo.",
+      "silueta": "Trenza rubia alta, orejas finas, talle ceñido, faldones partidos y alas de granate.",
+      "rostro": "Ojos verde pino bajo cejas oblicuas, mentón estrecho y pecas en los pómulos.",
+      "vestuario": "Cuero vino con costuras de oro, hebillas y brazales. El sol del wargo se repite en su broche.",
+      "postura": "Descansa el peso sobre una cadera y adelanta el hombro al concentrarse."
+    },
+    "criterios": [
+      "forma",
+      "rostro",
+      "marcha",
+      "ataque",
+      "efectos",
+      "integracion",
+      "ropa",
+      "manos",
+      "pelo",
+      "alas",
+      "espiritu"
+    ],
+    "estudios": {
+      "caminata": {
+        "tipo": "desplazamiento",
+        "fuente": "modelos/orco-chaman/modelo.blend",
+        "tramo": "225–256",
+        "observacion": "Doble apoyo. El tobillo avanza mientras se retrasa la mano del mismo lado.",
+        "adaptacion": "Conservar oposición, ajustar al ancho de las botas y al peso de la trenza.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.25,
+            "Paso"
+          ],
+          [
+            0.55,
+            "Impulso"
+          ],
+          [
+            0.8,
+            "Recobro"
+          ],
+          [
+            1,
+            "Cierre"
+          ]
+        ]
+      },
+      "sprint": {
+        "tipo": "desplazamiento",
+        "fuente": "modelos/orco-chaman/modelo.blend",
+        "tramo": "257–284",
+        "observacion": "En media fase el tobillo derecho alcanza 71 cm y la mano contraria bombea junto al pecho.",
+        "adaptacion": "Bajar el torso, plegar el codo y despejar faldones.",
+        "hitos": [
+          [
+            0,
+            "Recepción"
+          ],
+          [
+            0.25,
+            "Despegue"
+          ],
+          [
+            0.4,
+            "Vuelo"
+          ],
+          [
+            0.59,
+            "Talón alto"
+          ],
+          [
+            1,
+            "Cierre"
+          ]
+        ]
+      },
+      "vuelo": {
+        "tipo": "desplazamiento",
+        "fuente": "modelos/orco-chaman/modelo.mjs",
+        "tramo": "vuelo · 0 a 1",
+        "observacion": "La raíz inicia la elevación y las puntas suben con retraso.",
+        "adaptacion": "Extender membranas entre radios. El punto extremo usa las coordenadas de la pluma exterior.",
+        "hitos": [
+          [
+            0,
+            "Extensión"
+          ],
+          [
+            0.25,
+            "Elevación"
+          ],
+          [
+            0.64,
+            "Batido"
+          ],
+          [
+            1,
+            "Extensión"
+          ]
+        ]
+      },
+      "disparo": {
+        "tipo": "ataque",
+        "fuente": "src/character.js (a3f1fa4) · src/archery.js · revisión del usuario",
+        "tramo": "Desde que la mano se acerca a la cuerda hasta los 0,18 s de recuperación",
+        "observacion": "La muñeca sube hacia la cara. En el remake la flexión hacía que el codo derecho subiera por encima de la mano.",
+        "adaptacion": "Separar el codo hacia fuera y abajo, acompañar el giro del pecho y amortiguar la vuelta de la muñeca.",
+        "hitos": [
+          [
+            0,
+            "Guardia"
+          ],
+          [
+            0.24,
+            "Anticipación"
+          ],
+          [
+            0.64,
+            "Tensión"
+          ],
+          [
+            0.72,
+            "Descarga"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "doble": {
+        "tipo": "ataque",
+        "fuente": "src/character.js · src/archery.js",
+        "tramo": "Secuencia de la Hunter antes del remake · tensión de 0 a 1",
+        "observacion": "La mano vuelve al rostro y el tronco apenas cambia. El segundo pulso tiene menos tiempo.",
+        "adaptacion": "Enlazar una segunda anticipación con un recorrido de muñeca más corto y mantener el codo por debajo de la mano.",
+        "hitos": [
+          [
+            0,
+            "Guardia"
+          ],
+          [
+            0.41,
+            "Primer pulso"
+          ],
+          [
+            0.58,
+            "Retoma"
+          ],
+          [
+            0.8,
+            "Segundo pulso"
+          ],
+          [
+            1,
+            "Vuelta"
+          ]
+        ]
+      },
+      "tripleShot": {
+        "tipo": "ataque",
+        "fuente": "src/character.js · src/archery.js",
+        "tramo": "Secuencia de la Hunter antes del remake · tensión de 0 a 1",
+        "observacion": "La mano vuelve al rostro y el tronco apenas cambia. El segundo pulso tiene menos tiempo.",
+        "adaptacion": "Abrir tres luces en abanico con un solo gesto y la misma flexión lateral de los codos que en el disparo normal.",
+        "hitos": [
+          [
+            0,
+            "Guardia"
+          ],
+          [
+            0.24,
+            "Anticipación"
+          ],
+          [
+            0.64,
+            "Tensión"
+          ],
+          [
+            0.72,
+            "Descarga"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "heal": {
+        "tipo": "gesto",
+        "fuente": "modelos/orco-chaman/modelo.blend · Hoja de referencia de elfa alada.png",
+        "tramo": "97–127 y 193–223 · compresión, ascenso y expansión",
+        "observacion": "El peso baja en el primer tercio y se recupera antes que la mano. La luz crece desde un punto concreto.",
+        "adaptacion": "Recoger las manos al pecho, extender una flor de luz y soltar.",
+        "hitos": [
+          [
+            0,
+            "Reposo"
+          ],
+          [
+            0.22,
+            "Reunir"
+          ],
+          [
+            0.55,
+            "Acento"
+          ],
+          [
+            0.77,
+            "Eco"
+          ],
+          [
+            1,
+            "Soltar"
+          ]
+        ]
+      },
+      "orb": {
+        "tipo": "gesto",
+        "fuente": "modelos/orco-chaman/modelo.blend · Hoja de referencia de elfa alada.png",
+        "tramo": "97–127 y 193–223 · compresión, ascenso y expansión",
+        "observacion": "El peso baja en el primer tercio y se recupera antes que la mano. La luz crece desde un punto concreto.",
+        "adaptacion": "Giro de la mano y extensión de una esfera hacia delante.",
+        "hitos": [
+          [
+            0,
+            "Reposo"
+          ],
+          [
+            0.22,
+            "Reunir"
+          ],
+          [
+            0.55,
+            "Acento"
+          ],
+          [
+            0.77,
+            "Eco"
+          ],
+          [
+            1,
+            "Soltar"
+          ]
+        ]
+      },
+      "evasion": {
+        "tipo": "gesto",
+        "fuente": "modelos/orco-chaman/modelo.blend · Hoja de referencia de elfa alada.png",
+        "tramo": "97–127 y 193–223 · compresión, ascenso y expansión",
+        "observacion": "El peso baja en el primer tercio y se recupera antes que la mano. La luz crece desde un punto concreto.",
+        "adaptacion": "Cargar un lado con rapidez y regresar al eje.",
+        "hitos": [
+          [
+            0,
+            "Reposo"
+          ],
+          [
+            0.22,
+            "Reunir"
+          ],
+          [
+            0.55,
+            "Acento"
+          ],
+          [
+            0.77,
+            "Eco"
+          ],
+          [
+            1,
+            "Soltar"
+          ]
+        ]
+      }
+    },
+    "planos": {
+      "Expresión": {
+        "nodo": "Head",
+        "radio": 0.218,
+        "vista": "Frente",
+        "pose": "reposo",
+        "fase": 0
+      },
+      "Peinado": {
+        "nodo": "BraidMiddle",
+        "radio": 0.41,
+        "vista": "Dorso",
+        "pose": "reposo",
+        "fase": 0
+      },
+      "Cintura": {
+        "nodo": "Hips",
+        "radio": 0.4,
+        "vista": "Tres cuartos",
+        "pose": "reposo",
+        "fase": 0
+      },
+      "Membrana": {
+        "nodo": "WingFingersR",
+        "radio": 0.88,
+        "vista": "Dorso",
+        "pose": "vuelo",
+        "fase": 0.25
+      },
+      "Apoyos": {
+        "nodo": "Hips",
+        "radio": 0.71,
+        "vista": "Perfil",
+        "pose": "sprint",
+        "fase": 0.42,
+        "centro": [
+          0,
+          -0.48,
+          0
+        ]
+      },
+      "Carcaj": {
+        "nodo": "Quiver",
+        "radio": 0.32,
+        "vista": "Perfil",
+        "pose": "reposo",
+        "fase": 0
+      },
+      "Disparo": {
+        "nodo": "Bow",
+        "radio": 0.96,
+        "vista": "Tres cuartos",
+        "pose": "disparo",
+        "fase": 0.64
+      }
+    }
+  },
+  "rasgos": [
+    "Trenza rubia alta, orejas finas, talle ceñido, faldones partidos y alas de granate.",
+    "Ojos verde pino bajo cejas oblicuas, mentón estrecho y pecas en los pómulos.",
+    "Cuero vino con costuras de oro, hebillas y brazales. El sol del wargo se repite en su broche."
+  ],
+  "decisiones": [
+    "Pivotes de ala y extremos tomados del chamán. Longitudes ×1,15 y elevación de 7°. Membranas y ornamentación propias.",
+    "El color y los materiales se construyen en 3D. La hoja se conserva para el modelado."
+  ],
+  "medidas": {
+    "ancho": [
+      2.45,
+      3.25
+    ],
+    "alto": [
+      1.94,
+      2.72
+    ],
+    "fondo": [
+      0.5,
+      1.65
+    ]
+  },
+  "acabado": "Satén rubí, bordado solar, metales miel, ojos de jade y fibras doradas.",
+  "persistentes": [
+    "Head",
+    "Chest",
+    "HandL",
+    "HandR",
+    "WingFingersL",
+    "WingFingersR",
+    "BraidEnd"
+  ],
+  "poses": {
+    "reposo": {
+      "duracion": 4,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "estados": [
+        {
+          "fase": 0,
+          "visibles": [
+            "Head",
+            "Chest",
+            "HandL",
+            "HandR",
+            "WingFingersL",
+            "WingFingersR",
+            "BraidEnd"
+          ]
+        }
+      ]
+    },
+    "caminata": {
+      "duracion": 0.5333333333333333,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.55,
+        0.75,
+        0.8,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "FootR",
+          "eje": "y",
+          "recorridoMin": 0.012
+        }
+      ],
+      "ciclo": true
+    },
+    "sprint": {
+      "duracion": 0.4666666666666667,
+      "fases": [
+        0,
+        0.25,
+        0.4,
+        0.5,
+        0.59,
+        0.75,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "FootR",
+          "eje": "y",
+          "recorridoMin": 0.012
+        }
+      ],
+      "ciclo": true
+    },
+    "vuelo": {
+      "duracion": 1.6,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.64,
+        0.75,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "WingFingersR",
+          "eje": "y",
+          "recorridoMin": 0.012
+        }
+      ],
+      "ciclo": true
+    },
+    "disparo": {
+      "duracion": 0.64,
+      "fases": [
+        0,
+        0.24,
+        0.25,
+        0.5,
+        0.64,
+        0.72,
+        0.75,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "HandR",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "doble": {
+      "duracion": 0.84,
+      "fases": [
+        0,
+        0.25,
+        0.41,
+        0.5,
+        0.58,
+        0.75,
+        0.8,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "HandR",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "tripleShot": {
+      "duracion": 0.67,
+      "fases": [
+        0,
+        0.24,
+        0.25,
+        0.5,
+        0.64,
+        0.72,
+        0.75,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "HandR",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "heal": {
+      "duracion": 0.96,
+      "fases": [
+        0,
+        0.22,
+        0.25,
+        0.5,
+        0.55,
+        0.75,
+        0.77,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "HandL",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "orb": {
+      "duracion": 0.68,
+      "fases": [
+        0,
+        0.22,
+        0.25,
+        0.5,
+        0.55,
+        0.75,
+        0.77,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "HandL",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "evasion": {
+      "duracion": 0.46,
+      "fases": [
+        0,
+        0.22,
+        0.25,
+        0.5,
+        0.55,
+        0.75,
+        0.77,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "Hips",
+          "eje": "x",
+          "recorridoMin": 0.012
+        }
+      ]
+    }
+  },
+  "presupuesto": {
+    "triangulos": 155000,
+    "pasadas": 14,
+    "materiales": 14
+  }
+}

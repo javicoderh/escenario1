@@ -1,41 +1,42 @@
 ---
 name: fabrica-de-modelos
-description: Crea, modifica y comprueba modelos 3D de Flamming Lottus en Three.js a partir de referencias. Úsala para personajes, criaturas, compañeros y equipo, incluidas poses de cuerpo completo, contacto físico del juego, geometría de Blender, materiales GLSL y transiciones de habilidades.
+description: Crea y modifica personajes, criaturas, espíritus y equipo de Flamming Lottus en Blender, con shaders GLSL para Three.js. Usa el orco chamán como único estándar de calidad, define una identidad original y estudia referencias antes de animar ataques y desplazamientos.
 ---
 
 # Fábrica de modelos
 
-Trabaja sobre el modelo que usa el juego. Identifica su expediente, el módulo que lo instancia, las láminas y las pruebas que fijan su comportamiento. Conserva las ediciones del usuario, la escala, la orientación y las funciones ajenas al encargo. En este proyecto el usuario se ocupa de las pruebas visuales. Consulta las láminas aportadas y realiza las verificaciones técnicas sin abrir el juego, capturar imágenes ni generar renders, salvo que el usuario pida otra cosa.
+El **orco chamán** es el único estándar de la fábrica. Lee su [ficha](modelos/orco-chaman/ficha.json) y el [flujo de producción](referencias/estandar.md). Los expedientes históricos quedan fuera de los patrones y de las plantillas. Conserva su contenido salvo encargo expreso. Cada diseño nuevo tiene su propia identidad, anatomía, vestuario y repertorio.
 
-## Expediente y referencias
+Respeta la dirección del usuario y limita el cambio al encargo. En este proyecto el usuario hace las pruebas y da el feedback visual. Omite pruebas, builds, capturas, renders y propuestas de mejoras salvo que los pida. Abrir Blender para modelar y estudiar referencias forma parte de la implementación.
 
-Desde la raíz, retoma `Fabrica de modelos/modelos/<id>/`. Crea un expediente solo para un diseño nuevo.
+## 1. Leer el encargo y mirar la lámina
 
-```sh
-node "Fabrica de modelos/fabrica.mjs" iniciar nombre-corto "ruta a la lámina.png"
-```
+Localiza el expediente y el módulo que instancia el modelo. Abre las imágenes aportadas. Distingue vistas de variantes y anota frente, escala, proporciones, asimetrías y partes ocultas. Conserva los cambios manuales y la orientación del juego. Define una intención reconocible en una frase.
 
-El comando copia la referencia principal y prepara `ficha.json` y `modelo.mjs`. Registra en `laminas` las vistas adicionales del compañero o equipo. Distingue vistas de un mismo diseño de variantes diferentes. En `rasgos` y `decisiones` separa lo observado de las interpretaciones sobre profundidad, escala y partes ocultas. Mantén en la ficha las medidas en metros y el frente local.
+## 2. Abrir Blender y las fuentes GLSL para modelar
 
-## Elegir el trabajo
-
-- **Forma y acabado.** Sigue la [dirección artística](referencias/direccion-artistica.md). Modela masas, huecos y perfil antes del detalle. Usa relieves para la silueta, atlas o shaders para la superficie. Define cortes donde cambie el volumen. Elige el presupuesto según cercanía y cantidad de instancias.
-- **Geometría y movimiento.** Consulta el [contrato del taller](referencias/taller.md) para las operaciones de construcción, pivotes, tiempos y controles. Da nombres estables a los nodos que se van a medir. La misma acción, fase y tiempo deben recuperar la pose, incluso después de cambiar de acción.
-- **Blender y GLSL.** Sigue el [flujo de edición](referencias/personajes-articulados.md#blender-y-glsl). Comprueba qué modelo consume cada comando antes de exportar. El puente actual de Blender está conectado al chamán orco. El cargador GLSL se puede reutilizar en otros expedientes.
-- **Acciones y contacto.** Antes de diseñar una acción nueva, estudia las referencias de movimiento pertinentes. Planifica el gesto completo, incluidos apoyos, cambio de peso y recuperación. Para el combate físico del juego consulta [movimiento y contacto](referencias/personajes-articulados.md#movimiento-y-contacto). El alcance inicia el gesto. El contacto de la geometría animada confirma el impacto.
-- **Compañeros, equipo y habilidades.** Separa la identidad de cada pieza de su tamaño, destino y estado. Anota las piezas persistentes y qué debe verse antes, durante y después. Sigue el [ejemplo del chamán](referencias/personajes-articulados.md#guardián-y-estados) para coordinar animación, efectos, estadísticas y controles cuando el encargo incluya jugabilidad.
-
-## Comprobaciones
-
-Durante el ajuste, ejecuta la etapa pertinente entre `ficha`, `silueta`, `poses` y `acabado`. Para comprobar el expediente completo usa `todo`. Al modificar el taller o varias piezas relacionadas, ejecuta la revisión del catálogo y sus pruebas de integración.
+Desde la raíz, usa `iniciar` para un diseño nuevo o `abrir` para retomar el expediente. Ambos abren Blender en una ventana de edición. Si la sesión del mismo archivo ya está abierta, consérvala. En una máquina sin interfaz, deja constancia de la limitación y conserva el expediente.
 
 ```sh
-node "Fabrica de modelos/fabrica.mjs" revisar nombre-corto poses
-node "Fabrica de modelos/fabrica.mjs" revisar nombre-corto todo
-node "Fabrica de modelos/fabrica.mjs" patrones
-npm run fabrica:revisar
+node "Fabrica de modelos/fabrica.mjs" iniciar nombre-corto "ruta a la lámina.png" personaje
+node "Fabrica de modelos/fabrica.mjs" abrir nombre-corto
 ```
 
-Lee la pieza, la fase, el valor y su intervalo. Corrige la causa y repite la comprobación. Cambia una tolerancia de diseño cuando cambie su referencia, escala o interpretación y documenta el motivo. Si tocaste el juego o su carga de recursos, ejecuta también `npm run build`.
+Trabaja la geometría, los pivotes, las UV y las uniones en `modelo.blend`. Implementa los materiales y efectos en fuentes GLSL externas. Sigue [Blender y GLSL](referencias/personajes-articulados.md#blender-y-glsl) para guardar cada parte en su archivo. El visor en vivo del chamán es una ventana auxiliar.
 
-`OK técnico` cubre lo declarado en la ficha. Indica qué se construyó, qué se verificó y qué queda para revisión artística. El [visor](visor.html) está en `/Fabrica%20de%20modelos/visor.html` con Vite activo. El usuario puede contrastar láminas, vistas, movimiento en cámara lenta y estados mantenidos.
+## 3. Darle personalidad antes de detallar
+
+Completa `estandar.identidad` y sigue la [dirección artística](referencias/direccion-artistica.md). Esculpe una expresión propia, con párpados, cejas, nariz, boca y perfil reconocibles. Diseña un atuendo a medida del oficio, el entorno y la historia. Construye sus cierres, reversos y puntos de carga. Define dónde descansa el peso y un gesto en reposo que revele carácter. Adapta estos criterios a la anatomía de cada criatura. Registra en `rasgos` lo observado, en `decisiones` lo interpretado y en `laminas` las vistas complementarias.
+
+## 4. Ver referencias antes de tocar un ataque o desplazamiento
+
+Este paso se hace **antes de crear o retocar cada movimiento**, incluido el uso de un ciclo de la biblioteca. Busca y mira la secuencia pertinente. Prioriza material del usuario, luego el chamán cuando la mecánica coincida y fuentes visuales externas si falta ese movimiento. Examina el gesto a velocidad normal, lenta y por fotogramas. Una ficha de proporciones o un enlace sin abrir no documentan un movimiento.
+
+Registra fuente, tramo, observación, adaptación e hitos por acción. Estudia caminata y sprint por separado. Para cada ataque identifica intención, apoyo, cambio de peso, acento, continuidad y recuperación. Para desplazamientos registra contacto, despegue, compensación, suspensión cuando corresponda y unión del ciclo. Usa el [procedimiento de estudio](referencias/estandar.md#estudio-antes-de-animar). Si la fuente falla, busca otra accesible. Deja pendiente cualquier observación que no pudiste hacer.
+
+## 5. Construir, animar e integrar
+
+- Sigue el [contrato del taller](referencias/taller.md) para pivotes, manos, relieve, pelo, delineado y recorridos medibles. Registra la acción tras el estudio y adapta el movimiento completo al diseño.
+- Sigue [movimiento y contacto](referencias/personajes-articulados.md#movimiento-y-contacto) para coordinar pies, manos, mirada, equipo y respuesta del juego. Separa los movimientos principales de la inercia de pelo, tela, alas y apéndices.
+- Para poderes o acompañantes, conserva la identidad del portador, la continuidad del objeto y las transiciones de luz. Consulta [guardián y estados](referencias/personajes-articulados.md#guardián-y-estados). Las habilidades y estadísticas pertenecen al diseño que las necesita.
+- Guarda la escena, exporta las superficies del modelo solicitado y conserva el control de la animación en su módulo. Entrega el cambio, sus archivos y lo pendiente de revisión. Las comprobaciones técnicas opcionales se describen en el contrato del taller.

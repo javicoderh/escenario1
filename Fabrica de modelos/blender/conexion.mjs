@@ -1,5 +1,6 @@
+import {localizar} from './ejecutable.mjs';
 import {execFileSync} from 'node:child_process';
-import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmdirSync, unlinkSync, watchFile, writeFileSync} from 'node:fs';
+import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmdirSync, unlinkSync, watchFile, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -16,18 +17,6 @@ const carpeta=fileURLToPath(new URL('../modelos/orco-chaman/',import.meta.url));
 const python=fileURLToPath(new URL('./escena.py',import.meta.url));
 const fuente=join(carpeta,'modelo.blend'), destino=join(carpeta,'modelo.glb');
 const modo=process.argv[2]??'exportar';
-function localizar(){
-  if(process.env.BLENDER_PATH) return process.env.BLENDER_PATH;
-  const base=join(process.env.ProgramFiles??'C:/Program Files','Blender Foundation');
-  if(existsSync(base)){
-    const versiones=readdirSync(base).sort((a,b)=>b.localeCompare(a,'en',{numeric:true}));
-    for(const dir of versiones){
-      const exe=join(base,dir,'blender.exe');
-      if(existsSync(exe)) return exe;
-    }
-  }
-  return 'blender';
-}
 const blender=localizar();
 function ejecutar(...args){
   execFileSync(blender,['--background','--factory-startup','--disable-autoexec','--python-exit-code','1',

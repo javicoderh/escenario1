@@ -229,7 +229,7 @@ export function Garden(props) {
         options.current.onSailingStatus('Orbe no disponible · requiere 12 de maná');
         return false;
       },
-      launched() { spendMana(STANDARD_ORB.cost); orbHits.clear(); },
+      launched() { character.playSkill('orb');spendMana(STANDARD_ORB.cost); orbHits.clear(); },
       segment(start,end) {
         if (!combatActive()||combat.hp<=0||start.equals(end)) return;
         orbSegment.set(start,end);
@@ -266,6 +266,8 @@ export function Garden(props) {
       const stats=combatStatsNow();
       if(stats.evasion>0 && amount>0 && combat.hp>0 && Math.random()*100<stats.evasion) {
         combat.engaged=5;
+        if(victim===pet.state.position)pet.evade();
+        else if(!skeletons?.knows(victim))character.playSkill('evasion');
         damageNumbers.show(victim===pet.state.position?pet.group:character.group,0,type,camera,{incoming:true,evaded:true});
         return 0;
       }
@@ -563,6 +565,7 @@ export function Garden(props) {
             return false;
           }
           if(!necromancerEffects.cast(id,rank,enemy)) return false;
+          character.playSkill(id);
           spendMana(skill.cost);
           options.current.onSailingStatus(skill.name+' · '+skill.power(rank));
           return true;
@@ -574,7 +577,8 @@ export function Garden(props) {
             options.current.onSailingStatus('Triple Shot · objetivo fuera de alcance');
             return false;
           }
-          archery.tripleShot(character.getProjectileOrigin(nockPosition),attackTarget,stats,enemy.centerY);
+          character.playSkill('tripleShot');
+          archery.tripleShot(character.getVolleyOrigin(nockPosition),attackTarget,stats,enemy.centerY);
           combat.tripleShotCooldown=SKILLS.tripleShot.cooldown;
           return true;
         }
@@ -590,7 +594,8 @@ export function Garden(props) {
             return false;
           }
           spendMana(cost);
-          skeletons.raised(body);saveCombat(combat);
+          character.playSkill('alzar');
+          necromancerVisuals.conjure(character,skeletons.raised(body));saveCombat(combat);
           options.current.onSailingStatus('Guerrero esquelético alzado · '+body.name);
           return true;
         }
@@ -598,6 +603,7 @@ export function Garden(props) {
         const stats=combatStatsNow(), skill=SKILLS.heal;
         if (combat.cooldown>0||combat.mana<skill.cost||combat.hp>=stats.maxHp) return false;
         combat.hp=Math.min(stats.maxHp,combat.hp+skill.power(combat.ranks.heal, stats.int));
+        character.playSkill('heal');
         spendMana(skill.cost); combat.cooldown=skill.cooldown;
         return true;
       },
@@ -840,7 +846,7 @@ export function Garden(props) {
       skeletons?.update(skeletonLeader,combat.ranks.raise,targets,attackTarget,combatActive()?dt:0,Date.now()/1000,groundCombatStats);
       if(necromancerVisuals) {
         necromancerVisuals.group.visible=navigating;
-        if(navigating) necromancerVisuals.update(actorTime,skeletons.positions,necromancerEffects.buffBadges,targets,necromancerEffects);
+        if(navigating) necromancerVisuals.update(actorTime,skeletons.positions,necromancerEffects.buffBadges,targets,necromancerEffects,skeletons);
       }
       encounter.update(islandRevealed&&navigating,combatActive(),dt,hero,chooseVictim);
       wolves.update(islandRevealed&&navigating,combatActive(),dt,hero,groundCombatStats.range,chooseVictim);
@@ -939,7 +945,9 @@ export function Garden(props) {
         possession:combat.possession,fusion:combat.fusion,firePhase:combat.firePhase,
         groundSpeedMultiplier:groundCombatStats.groundSpeedMultiplier,weapon:combat.gear.equipped.main ?? null,
         jumping:onFoot&&!sailing.character.flying&&!sailing.character.grounded,
-        attacking:onFoot&&attacking,shooting:archery?.shooting,aimPoint:attackTarget?attackAim:null,tension:archery?.tension,recoil:archery?.recoil,
+        attacking:onFoot&&attacking,shooting:archery?.shooting,secondShot:archery?.secondShot,
+        focusPower:(combat.ranks.focus??0)/SKILLS.focus.maxRank,
+        aimPoint:attackTarget?attackAim:null,tension:archery?.tension,recoil:archery?.recoil,
         velocity:boatState.velocity,speed:boatState.velocity.length(),heading:boatState.heading,
         verticalSpeed:sailing.character.verticalSpeed,fastFlight:sailing.fastFlight || sailing.character.returning,
         parkourRoll:boatState.transit ? null : sailing.character.roll};

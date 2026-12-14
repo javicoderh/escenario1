@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {crearModelo} from '../Fabrica de modelos/modelos/lobo-espiritu-negro/modelo.mjs';
+import {crearModelo} from '../Fabrica de modelos/modelos/wargo/modelo.mjs';
 import {companionRankBonus,experienceProgress,rollPhysicalHit} from './combat.js';
 import {stepBoat,relocateBoat} from './boat-motion.js';
 import {groundHeight} from './island.js';
@@ -15,9 +15,9 @@ const {clamp,damp,lerp,smoothstep}=THREE.MathUtils;
 
 export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random){
   const bar=createHealthBar(), group=new THREE.Group(), position=group.position;
-  group.name='Lobo espíritu negro';
-  let model=null, textura=null;
-  group.add(bar.sprite);bar.sprite.position.y=1.44;group.visible=false;
+  group.name='Wargo de la Hunter';
+  let model=null, llegada=0, evasión=0;
+  group.add(bar.sprite);bar.sprite.position.y=1.63;group.visible=false;
   const fx=createWolfAttackEffects(), tips=Array.from({length:3},()=>new THREE.Vector3());
   const ray=new THREE.Raycaster(), solids=[], intersections=[], normalMatrix=new THREE.Matrix3();
   const surfacePoint=new THREE.Vector3(),surfaceNormal=new THREE.Vector3(),localContact=new THREE.Vector3();
@@ -28,19 +28,53 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
   const goal=new THREE.Vector3(), zero={x:0,z:0};
   let hp=0,maxHp=0,regen=0,revive=0,cooldown=0,time=0,jump=0,ready=false,manualTarget=null;
   let aboard=false,strike=null,gaitPhase=0,gaitSpeed=0,lastDistance=0;
+  let lastHeading=0,turn=0,tailTurn=0,transition=[],recover=0;
   let stats={level:1,agi:0,str:0,damage:0,canCrit:false};
 
+  function capturePose(){
+    for(const {bone,p,q} of transition){
+      p.copy(bone.position);
+      q.copy(bone.quaternion);
+    }
+  }
+  function blendFromPose(weight){
+    for(const {bone,p,q} of transition){
+      bone.position.lerp(p,weight);
+      bone.quaternion.slerp(q,weight);
+    }
+  }
+
+  function resetTravel(){
+    lastDistance=state.distance;lastHeading=state.heading;
+    gaitSpeed=gaitPhase=turn=tailTurn=stalk=recover=0;
+  }
+
   function animateTravel(dt){
-    const distance=state.distance-lastDistance;
+    const distance=Math.max(0,state.distance-lastDistance);
     lastDistance=state.distance;
-    gaitSpeed=damp(gaitSpeed,distance/dt,14,dt);
-    const mezcla=smoothstep(gaitSpeed,2.1,4.8);
-    const longitud=lerp(1.25,2.35,mezcla);
-    gaitPhase=(gaitPhase+distance/longitud)%1;
-    if(gaitSpeed<.04)model.posar('reposo',(time*.65)%1,{acecho:stalk});
-    else model.posar('galope',gaitPhase,{
-      mezcla,longitud,impulso:clamp(gaitSpeed/.45,0,1),acecho:stalk,
+    const delta=state.heading-lastHeading;
+    lastHeading=state.heading;
+    turn=damp(turn,clamp(Math.atan2(Math.sin(delta),Math.cos(delta))/(dt*5),-1,1),10,dt);
+    tailTurn=damp(tailTurn,turn,5,dt);
+    const speed=distance/dt;
+    gaitSpeed=damp(gaitSpeed,speed,13,dt);
+    const trot=smoothstep(gaitSpeed,.65,2.55),gallop=smoothstep(gaitSpeed,2.55,5.35);
+    const mezcla=.36*trot+.64*gallop;
+    const longitud=lerp(lerp(.85,1.38,trot),2.35,gallop);
+    const impulso=smoothstep(gaitSpeed,.035,.95);
+    // Al frenar completa el último apoyo sin congelar la fase de vuelo.
+    const stride=speed<gaitSpeed?lerp(gaitSpeed*dt,distance,.65):distance;
+    gaitPhase=(gaitPhase+stride/longitud)%1;
+    const faseReposo=(time/4)%1;
+    model.posar(impulso>0?'galope':'reposo',impulso>0?gaitPhase:faseReposo,{
+      mezcla,longitud,impulso,faseReposo,giro:turn,arrastre:tailTurn,
+      acecho:stalk,salto:jump>0?1-jump/.8:0,tiempo:time,
+      esquiva:evasión?Math.sin(Math.PI*evasión/.46):0,invocado:Math.max(llegada,evasión*2),
     });
+    if(recover>0){
+      recover=Math.max(0,recover-dt);
+      blendFromPose(smoothstep(recover,0,.16));
+    }
   }
 
   function startAttack(order,enemy,heroStats){
@@ -57,6 +91,8 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
       poseOptions:{ladoAtaque:style.side,acecho:stalk},claws:claws[style.side]};
     group.rotation.y=state.heading;
     model.grupo.position.set(0,0,0);
+    capturePose();
+    recover=0;
     model.posar(style.pose,style.contact,strike.poseOptions);
     strike.tip=strike.claws?.[1]??fang;
     group.worldToLocal(strike.tip.getWorldPosition(reach));
@@ -120,6 +156,7 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
     const weight=smoothstep(phase,.29,style.contact)*(1-smoothstep(phase,style.contact,.94));
     model.grupo.position.copy(correction).multiplyScalar(weight);
     model.posar(style.pose,phase,strike.poseOptions);
+    if(phase<.25)blendFromPose(1-smoothstep(phase,0,.25));
     if(!strike.claws || phase<.28 || phase>.76)return;
     for(let i=0;i<3;i++)strike.claws[i].getWorldPosition(tips[i]);
     fx.trace(sampleTime,tips);
@@ -155,7 +192,11 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
     }else traceBetween(previous,phase);
     poseAttack(phase,time);
     strike.phase=phase;
-    if(phase===1)strike=null;
+    if(phase===1)finishAttack();
+  }
+
+  function finishAttack(){
+    capturePose();recover=.16;strike=null;
   }
 
   const pet={group,effects:fx.group,state,selected:false,
@@ -164,6 +205,7 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
     get snapshot(){return {...stats,hp:Math.ceil(hp),maxHp,regen,selected:pet.selected,auto:combat.petAuto};},
     order(target){if(!pet.deployed)return;manualTarget=target;state.destination=null;},
     clear(){manualTarget=null;strike=null;missedTarget=null;comboTarget=null;state.destination=null;state.velocity.set(0,0,0);fx.clear();model?.grupo.position.set(0,0,0);},
+    evade(){evasión=.46;},
     jump(){if(pet.deployed && jump===0)jump=.8;},
     receive(amount){
       if(!pet.deployed)return 0;
@@ -173,7 +215,7 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
     },
     move(input,dt,sprint,obstacles){
       if(!pet.deployed)return;
-      if(input.x || input.z){manualTarget=null;strike=null;}
+      if(input.x || input.z){manualTarget=null;if(strike)finishAttack();}
       if(strike || manualTarget)return;
       stepBoat(state,input,dt,sprint?6.2:4.6,obstacles,{velocityResponse:18,turnResponse:16});
     },
@@ -185,12 +227,9 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
         return;
       }
       if(!model){
-        if(renderer){
-          textura=new THREE.TextureLoader().load(new URL('../Fabrica de modelos/modelos/lobo-espiritu-negro/referencia.png',import.meta.url).href);
-          textura.colorSpace=THREE.SRGBColorSpace;
-          textura.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-        }
-        model=crearModelo({textura});group.add(model.grupo);
+        model=crearModelo();group.add(model.grupo);
+        transition=Object.values(model.rig).map(bone=>({bone,p:new THREE.Vector3(),q:new THREE.Quaternion()}));
+        model.listo.catch(error=>console.warn('Se mantiene el wargo de origen.',error));
         fang=model.grupo.getObjectByName('Colmillo superior');
         claws={
           1:[-1,0,1].map(i=>model.grupo.getObjectByName('Garra '+i)),
@@ -214,13 +253,13 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
       const changedMode=onDeck!==aboard;
       if(changedMode){
         aboard=onDeck;pet.selected=false;pet.clear();jump=0;
-        lastDistance=state.distance;gaitSpeed=0;gaitPhase=0;
+        resetTravel();
       }
       revive=Math.max(0,revive-dt);
       if(revive>0)return;
       if(!aboard && (changedMode || !ready || hp<=0)){
-        relocateBoat(state,alongside());
-        model.posar('reposo',0);
+        llegada=1;relocateBoat(state,alongside());resetTravel();
+        model.posar('reposo',(time/4)%1);
       }
       if(!ready || hp<=0){hp=maxHp;ready=true;}
       group.visible=true;
@@ -228,7 +267,7 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
       hp=Math.min(maxHp,hp+regen*dt);
       bar.update(hp,maxHp);
       cooldown=Math.max(0,cooldown-dt);
-      time+=dt;
+      time+=dt;llegada=Math.max(0,llegada-dt/1.12);evasión=Math.max(0,evasión-dt);
       if(aboard){
         position.set(.38,.373,-.035);
         group.rotation.set(0,0,0);
@@ -236,14 +275,16 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
         return;
       }
       if(!dt)return;
-      if(!pet.selected && Math.hypot(position.x-hero.x,position.z-hero.z)>36)relocateBoat(state,alongside());
+      if(!pet.selected && Math.hypot(position.x-hero.x,position.z-hero.z)>36){
+        relocateBoat(state,alongside());resetTravel();
+      }
       const order=combat.petAuto?target:manualTarget;
       const enemy=findTarget(order);
-      if(strike && strike.phase<strike.style.contact && (strike.order!==order || !enemy))strike=null;
+      if(strike && strike.phase<strike.style.contact && (strike.order!==order || !enemy))finishAttack();
       if(manualTarget && !combat.petAuto && !enemy){manualTarget=null;state.destination=null;}
       if(enemy)order.getWorldPosition(goal);
       const targetDistance=enemy?Math.hypot(goal.x-position.x,goal.z-position.z):Infinity;
-      stalk=damp(stalk,enemy?1-smoothstep(targetDistance,4,10):.55*(1-smoothstep(gaitSpeed,2,4.8)),5,dt);
+      stalk=damp(stalk,enemy?1-smoothstep(targetDistance,4,10):0,5,dt);
       const attackReach=enemy && missedTarget===order?missedDistance:(enemy?.radius??.7)+.70;
       if(!strike && (!pet.selected || enemy)){
         if(!enemy)alongside();
@@ -264,12 +305,12 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
         startAttack(order,enemy,heroStats);
       if(strike){
         animateAttack(dt,enemy);
-        lastDistance=state.distance;gaitSpeed=0;
+        lastDistance=state.distance;lastHeading=state.heading;gaitSpeed=turn=tailTurn=0;
       }else {model.grupo.position.set(0,0,0);animateTravel(dt);}
       fx.update(time);
       group.rotation.y=state.heading;
     },
-    dispose(){fx.dispose();bar.dispose();model?.liberar();textura?.dispose();group.removeFromParent();},
+    dispose(){fx.dispose();bar.dispose();model?.liberar();group.removeFromParent();},
   };
   return pet;
 }

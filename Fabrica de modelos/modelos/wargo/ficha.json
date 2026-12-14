@@ -1,0 +1,611 @@
+{
+  "nombre": "Wargo de la Hunter",
+  "frente": "-Z",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "criatura",
+    "identidad": {
+      "personalidad": "Guardián territorial que baja la cabeza antes de lanzarse.",
+      "silueta": "Cruz elevada, cuello y pecho potentes, cintura recogida, corvejones angulados, cola gruesa y orejas en punta.",
+      "rostro": "Hocico largo oscuro, máscara dorada, párpados duros y ojos ámbar.",
+      "superficie": "Gorguera de mechones superpuestos, pinceladas turquesa y marcas solares en los hombros.",
+      "postura": "En reposo, las manos quedan bajo la cruz con una ligeramente adelantada. La grupa contrapesa al pecho en cada paso."
+    },
+    "criterios": [
+      "forma",
+      "rostro",
+      "marcha",
+      "ataque",
+      "efectos",
+      "integracion",
+      "pelo",
+      "marcas"
+    ],
+    "estudios": {
+      "caminata": {
+        "tipo": "desplazamiento",
+        "fuente": "https://npgallery.nps.gov/AssetDetail/e84039aa-599e-47f6-9f8f-ddd0b309ee59",
+        "tramo": "Lobo negro de Yellowstone de perfil, paso sobre nieve · comparar con la vista lateral de referencia.png",
+        "observacion": "Una pata delantera sostiene el pecho mientras la otra adelanta la muñeca y pliega la zarpa. El dorso se prolonga casi horizontal hasta la cadera.",
+        "adaptacion": "Alternar los apoyos, deslizar las escápulas y plegar los dedos al iniciar el recobro. Extender la zarpa antes de plantar.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.28,
+            "Empuje"
+          ],
+          [
+            0.5,
+            "Relevo"
+          ],
+          [
+            0.76,
+            "Recobro"
+          ],
+          [
+            1,
+            "Cierre"
+          ]
+        ]
+      },
+      "acecho": {
+        "tipo": "desplazamiento",
+        "fuente": "https://www.stuartsumida.com/ANIMATION/LocomotionImages.pdf#page=50",
+        "tramo": "Láminas de locomoción canina · secuencia de trote y galope",
+        "observacion": "El trote alterna diagonales. Al acelerar los pies rebasan la vertical del hombro y la cadera.",
+        "adaptacion": "Descender la cruz y prolongar el apoyo.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.28,
+            "Empuje"
+          ],
+          [
+            0.5,
+            "Relevo"
+          ],
+          [
+            0.76,
+            "Recobro"
+          ],
+          [
+            1,
+            "Cierre"
+          ]
+        ]
+      },
+      "trote": {
+        "tipo": "desplazamiento",
+        "fuente": "https://www.stuartsumida.com/ANIMATION/LocomotionImages.pdf#page=50",
+        "tramo": "Láminas de locomoción canina · secuencia de trote y galope",
+        "observacion": "El trote alterna diagonales. Al acelerar los pies rebasan la vertical del hombro y la cadera.",
+        "adaptacion": "Emparejar patas diagonales con rotación opuesta entre el pecho y la grupa. Retrasar primero la base y luego la punta de la cola.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.28,
+            "Empuje"
+          ],
+          [
+            0.5,
+            "Relevo"
+          ],
+          [
+            0.76,
+            "Recobro"
+          ],
+          [
+            1,
+            "Cierre"
+          ]
+        ]
+      },
+      "galope": {
+        "tipo": "desplazamiento",
+        "fuente": "https://www.stuartsumida.com/ANIMATION/LocomotionImages.pdf#page=50",
+        "tramo": "Láminas de locomoción canina · secuencia de trote y galope",
+        "observacion": "El trote alterna diagonales. Al acelerar los pies rebasan la vertical del hombro y la cadera.",
+        "adaptacion": "Separar la recepción de las manos y el impulso posterior. Al acelerar se acorta el tiempo de apoyo y aumenta la extensión.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.28,
+            "Empuje"
+          ],
+          [
+            0.5,
+            "Relevo"
+          ],
+          [
+            0.76,
+            "Recobro"
+          ],
+          [
+            1,
+            "Cierre"
+          ]
+        ]
+      },
+      "arañazo": {
+        "tipo": "ataque",
+        "fuente": "src/wolf-companion.js · Lobo espíritu negro_ seis vistas.png",
+        "tramo": "combo y poseAttack · apoyos, contacto y salida",
+        "observacion": "La patada delantera cambia de lado y la mordida cierra la secuencia con un salto.",
+        "adaptacion": "Girar el pecho y descargar la zarpa sobre la diagonal.",
+        "hitos": [
+          [
+            0,
+            "Inicio"
+          ],
+          [
+            0.27,
+            "Carga"
+          ],
+          [
+            0.54,
+            "Acento"
+          ],
+          [
+            0.78,
+            "Amortiguar"
+          ],
+          [
+            1,
+            "Vuelta"
+          ]
+        ]
+      },
+      "zarpazo izquierdo": {
+        "tipo": "ataque",
+        "fuente": "src/wolf-companion.js · Lobo espíritu negro_ seis vistas.png",
+        "tramo": "combo y poseAttack · apoyos, contacto y salida",
+        "observacion": "La patada delantera cambia de lado y la mordida cierra la secuencia con un salto.",
+        "adaptacion": "Invertir lado y retrasar la cola.",
+        "hitos": [
+          [
+            0,
+            "Inicio"
+          ],
+          [
+            0.27,
+            "Carga"
+          ],
+          [
+            0.54,
+            "Acento"
+          ],
+          [
+            0.78,
+            "Amortiguar"
+          ],
+          [
+            1,
+            "Vuelta"
+          ]
+        ]
+      },
+      "mordida": {
+        "tipo": "ataque",
+        "fuente": "src/wolf-companion.js · Lobo espíritu negro_ seis vistas.png",
+        "tramo": "combo y poseAttack · apoyos, contacto y salida",
+        "observacion": "La patada delantera cambia de lado y la mordida cierra la secuencia con un salto.",
+        "adaptacion": "Comprimir la grupa y recuperar con la mandíbula cerrada.",
+        "hitos": [
+          [
+            0,
+            "Inicio"
+          ],
+          [
+            0.27,
+            "Carga"
+          ],
+          [
+            0.55,
+            "Acento"
+          ],
+          [
+            0.78,
+            "Amortiguar"
+          ],
+          [
+            1,
+            "Vuelta"
+          ]
+        ]
+      },
+      "salto": {
+        "tipo": "desplazamiento",
+        "fuente": "src/wolf-companion.js · Lobo espíritu negro_ seis vistas.png",
+        "tramo": "combo y poseAttack · apoyos, contacto y salida",
+        "observacion": "La patada delantera cambia de lado y la mordida cierra la secuencia con un salto.",
+        "adaptacion": "Recoger las patas y extender antes del aterrizaje.",
+        "hitos": [
+          [
+            0,
+            "Inicio"
+          ],
+          [
+            0.27,
+            "Carga"
+          ],
+          [
+            0.51,
+            "Acento"
+          ],
+          [
+            0.78,
+            "Amortiguar"
+          ],
+          [
+            1,
+            "Vuelta"
+          ]
+        ]
+      },
+      "echado": {
+        "tipo": "gesto",
+        "fuente": "src/wolf-companion.js · referencia.png",
+        "tramo": "Descanso en cubierta · respiración y escucha",
+        "observacion": "En cubierta el compañero permanece echado. La silueta debe dejar ver las dos patas por delante de la gorguera.",
+        "adaptacion": "Extender las manos a distinta distancia y alternar el giro de orejas, el alzado de la cabeza y un pequeño reajuste de la zarpa.",
+        "hitos": [
+          [
+            0,
+            "Inicio"
+          ],
+          [
+            0.27,
+            "Carga"
+          ],
+          [
+            0.5,
+            "Acento"
+          ],
+          [
+            0.78,
+            "Amortiguar"
+          ],
+          [
+            1,
+            "Vuelta"
+          ]
+        ]
+      },
+      "evasion": {
+        "tipo": "gesto",
+        "fuente": "src/wolf-companion.js · Lobo espíritu negro_ seis vistas.png",
+        "tramo": "combo y poseAttack · apoyos, contacto y salida",
+        "observacion": "La patada delantera cambia de lado y la mordida cierra la secuencia con un salto.",
+        "adaptacion": "Inclinar el pecho a un costado y plegar las orejas.",
+        "hitos": [
+          [
+            0,
+            "Inicio"
+          ],
+          [
+            0.27,
+            "Carga"
+          ],
+          [
+            0.55,
+            "Acento"
+          ],
+          [
+            0.78,
+            "Amortiguar"
+          ],
+          [
+            1,
+            "Vuelta"
+          ]
+        ]
+      }
+    },
+    "planos": {
+      "Máscara": {
+        "nodo": "Testuz",
+        "radio": 0.36,
+        "vista": "Frente",
+        "pose": "reposo",
+        "fase": 0
+      },
+      "Gorguera": {
+        "nodo": "Pecho",
+        "radio": 0.55,
+        "vista": "Tres cuartos",
+        "pose": "reposo",
+        "fase": 0
+      },
+      "Zarpas": {
+        "nodo": "Garra 0",
+        "radio": 0.22,
+        "vista": "Perfil",
+        "pose": "arañazo",
+        "fase": 0.54
+      },
+      "Apoyos": {
+        "nodo": "Pecho",
+        "radio": 0.98,
+        "vista": "Perfil",
+        "pose": "galope",
+        "fase": 0.4,
+        "centro": [
+          0,
+          -0.29,
+          0.28
+        ]
+      }
+    }
+  },
+  "rasgos": [
+    "Cruz elevada, cuello y pecho potentes, cintura recogida, corvejones angulados, cola gruesa y orejas en punta.",
+    "Hocico largo oscuro, máscara dorada, párpados duros y ojos ámbar.",
+    "Gorguera de mechones superpuestos, pinceladas turquesa y marcas solares en los hombros."
+  ],
+  "decisiones": [
+    "Aumentar un 12 % el largo del tronco entre la cruz y la grupa. Mantener el volumen del pecho, la cabeza, las patas y la cola.",
+    "Reservar el acecho para cuando hay un objetivo. La marcha enlaza con el trote y el galope sin reiniciar el ciclo."
+  ],
+  "medidas": {
+    "ancho": [
+      0.56,
+      1.12
+    ],
+    "alto": [
+      1.15,
+      1.75
+    ],
+    "fondo": [
+      1.7,
+      2.9
+    ]
+  },
+  "acabado": "Pelaje de obsidiana con reflejos fríos, subpelo índigo y acentos de cobre.",
+  "persistentes": [
+    "Testuz",
+    "Colmillo superior",
+    "Garra 0",
+    "Garra I 0"
+  ],
+  "poses": {
+    "reposo": {
+      "duracion": 4,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "estados": [
+        {
+          "fase": 0,
+          "visibles": [
+            "Testuz",
+            "Colmillo superior",
+            "Garra 0",
+            "Garra I 0"
+          ]
+        }
+      ]
+    },
+    "caminata": {
+      "duracion": 0.94,
+      "fases": [
+        0,
+        0.25,
+        0.28,
+        0.5,
+        0.75,
+        0.76,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "Huella delantera D",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ],
+      "ciclo": true
+    },
+    "acecho": {
+      "duracion": 1.12,
+      "fases": [
+        0,
+        0.25,
+        0.28,
+        0.5,
+        0.75,
+        0.76,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "Huella delantera D",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ],
+      "ciclo": true
+    },
+    "trote": {
+      "duracion": 0.56,
+      "fases": [
+        0,
+        0.25,
+        0.28,
+        0.5,
+        0.75,
+        0.76,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "Huella delantera D",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ],
+      "ciclo": true
+    },
+    "galope": {
+      "duracion": 0.43,
+      "fases": [
+        0,
+        0.25,
+        0.28,
+        0.5,
+        0.75,
+        0.76,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "Huella delantera D",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ],
+      "ciclo": true
+    },
+    "arañazo": {
+      "duracion": 0.6,
+      "fases": [
+        0,
+        0.25,
+        0.27,
+        0.5,
+        0.54,
+        0.75,
+        0.78,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "Garra 0",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "zarpazo izquierdo": {
+      "duracion": 0.6,
+      "fases": [
+        0,
+        0.25,
+        0.27,
+        0.5,
+        0.54,
+        0.75,
+        0.78,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "Garra I 0",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "mordida": {
+      "duracion": 0.72,
+      "fases": [
+        0,
+        0.25,
+        0.27,
+        0.5,
+        0.55,
+        0.75,
+        0.78,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "Colmillo superior",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "salto": {
+      "duracion": 0.8,
+      "fases": [
+        0,
+        0.25,
+        0.27,
+        0.5,
+        0.51,
+        0.75,
+        0.78,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "Huella delantera D",
+          "eje": "z",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "echado": {
+      "duracion": 4,
+      "fases": [
+        0,
+        0.25,
+        0.27,
+        0.5,
+        0.75,
+        0.78,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "Testuz",
+          "eje": "y",
+          "recorridoMin": 0.012
+        }
+      ]
+    },
+    "evasion": {
+      "duracion": 0.46,
+      "fases": [
+        0,
+        0.25,
+        0.27,
+        0.5,
+        0.55,
+        0.75,
+        0.78,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "Pecho",
+          "eje": "x",
+          "recorridoMin": 0.012
+        }
+      ]
+    }
+  },
+  "presupuesto": {
+    "triangulos": 125000,
+    "pasadas": 14,
+    "materiales": 14
+  }
+}

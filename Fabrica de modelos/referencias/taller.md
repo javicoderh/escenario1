@@ -1,5 +1,18 @@
 # Contrato del taller
 
+Empieza por el [estándar del chamán](estandar.md) y el [flujo de Blender y GLSL](personajes-articulados.md#blender-y-glsl). `iniciar` crea `modelo.mjs`, `cuerpo.mjs`, `shaders/` y `ficha.json`, además de preparar y abrir `modelo.blend`. En las plantillas, `construir` crea la base de trabajo una sola vez y `prepararPose(rig)` devuelve la función que anima los pivotes editados. Espera `modelo.listo` antes de usar las mallas exportadas.
+
+## Biblioteca del chamán
+
+| Módulo de `lib/` | Uso |
+| --- | --- |
+| `taller.mjs` | `taller(textura,{pixelesPorMetro,ancho,alto})` proporciona `perfil` para atlas y `pieza`, `ovalo`, `hilo` y `hoja` para volúmenes coloreados. `unir()` agrupa las piezas rígidas por pivote y material. |
+| `construccion.mjs` | `superficieEliptica(filas,relieve)` recibe las mismas secciones que `volumen`. Usa el resultado como `punto(angulo,y)` para curvar una marca sobre la piel. Todas las distancias se expresan en metros. |
+| `manos.mjs` | `crearMano(t,rig,mano,signo,lado,paleta)` crea la palma y las articulaciones. `cerrarMano(rig,lado,signo,cierre)` mueve falanges y pulgar con cierre entre 0 y 1. L usa −1 y R usa +1. |
+| `locomocion.mjs` | `crearLocomocion(rig,{escala,tobillera,punta,talon})` devuelve el paso y `crearBraceo(rig,cerrarMano)` el movimiento de brazos. Ambos reciben la misma marcha con `fase`, `sprint`, `peso`, `frente` y `largo`. Ajusta por lado el peso de la mano libre. |
+| `acabado.mjs` | `delinearSilueta(grupo,{ancho,cabello,materiales})` comparte geometría con el borde. `ancho` depende de la malla. `cabello` relaciona nombres con inicio y fin del afinado hacia −Y. La orientación por defecto sigue la UV longitudinal y admite un vértice GLSL propio. |
+| `estandar.mjs` | Define perfiles, preguntas de identidad, criterios, vistas y campos del estudio. `preparar` reserva una acción. `plan` enumera decisiones pendientes. `registrar` publica la pose después de documentarla. |
+
 ## Superficies y pivotes
 
 Desde el `modelo.mjs` de un expediente, importa de `../../lib/construccion.mjs`.
@@ -48,4 +61,18 @@ Ejemplo de un fragmento de `poses` para una anatomía con pinza. Los nombres y l
 
 El punto se mide en el sistema local de `origen` o, si se omite, en el del grupo raíz. Usa un origen con escala unitaria para medidas en metros. Para comprobar un apoyo contra el suelo, usa la raíz. Para comprobar flexión sin contar el movimiento del cuerpo, usa un pivote del torso. `recorridoMin` compara el máximo y el mínimo en las fases muestreadas. Un hito en reposo también puede tener un intervalo fijo. Los nodos medidos deben acompañar la pieza real que representan.
 
-`presupuesto` es opcional. Admite máximos por ejemplar en `triangulos`, `pasadas`, `geometrias` y `materiales`. `pasadas` estima los envíos de malla y grupos de material en una pasada de escena. Sombras, reflejos, posprocesado y tiempo de GPU se evalúan aparte. Los valores de `patrones` describen los modelos presentes en el proyecto.
+`presupuesto` es opcional. Admite máximos por ejemplar en `triangulos`, `pasadas`, `geometrias` y `materiales`. `pasadas` estima los envíos de malla y grupos de material en una pasada de escena. Sombras, reflejos, posprocesado y tiempo de GPU se evalúan aparte. `patrones` mide únicamente las poses del orco chamán.
+
+## Poses y encuadres
+
+`ciclo` conserva el reloj de pelo, órbitas y efectos al cerrar un paso. `mantener` deja la fase en 1 y permite que la luz siga animada. Elige uno por pose. `estados` declara piezas visibles y ocultas por fase. `persistentes` conserva la identidad del nodo y sus recursos. `anclajes` mide la distancia entre dos pivotes en el espacio de la escena, incluso si uno se oculta al llegar. En el chamán, el zorro queda a menos de un milímetro del engaste.
+
+```json
+{
+  "anclajes": [{"nodo":"Zorro ígneo","destino":"Engaste del zorro","fase":1,"rango":[0,0.001]}]
+}
+```
+
+En `estandar.planos` cada etiqueta tiene `nodo` y `radio`. Puedes añadir un desplazamiento `centro` en ejes de escena, `vista`, `pose`, `fase` y el nombre de una `lamina`. La cámara sigue el pivote durante la reproducción. El visor enlaza los hitos del estudio con el cursor de tiempo.
+
+Si el usuario pide comprobaciones, `node "Fabrica de modelos/fabrica.mjs" revisar nombre-corto todo` cubre el expediente completo. Las etapas individuales son `ficha`, `silueta`, `poses` y `acabado`. `poses` incluye las fases del estudio, la continuidad de los ejes controlados en un ciclo y la distancia de anclaje. `npm run fabrica:revisar` cubre el catálogo y la integración. La valoración artística queda en manos del usuario.

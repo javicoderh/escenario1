@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {aplicarFase} from './reproduccion.mjs';
+import {revisarEstandar} from './estandar.mjs';
 
 const dimensiones=['ancho','alto','fondo'];
 const texto=s=>typeof s==='string' && s.trim().length>0;
@@ -34,6 +35,7 @@ export function revisarFicha(f,etapa='todo') {
   if(['ficha','acabado','todo'].includes(etapa) && !texto(f.acabado))
     errores.push('ficha.acabado · indica material, motivo o detalle tomado de la lámina');
   if(!['ficha','poses','todo'].includes(etapa))return errores;
+  if(f.estandar!==undefined)errores.push(...revisarEstandar(f,etapa));
   if(!f.poses || typeof f.poses!=='object' || Array.isArray(f.poses) || !Object.hasOwn(f.poses,'reposo'))
     errores.push('ficha.poses · incluye reposo');
   for(const [nombre,pose] of Object.entries(f.poses??{})){
@@ -44,6 +46,15 @@ export function revisarFicha(f,etapa='todo') {
       errores.push(ruta+'.duracion · usa segundos positivos');
     if(pose?.mantener!==undefined && typeof pose.mantener!=='boolean')
       errores.push(ruta+'.mantener · usa true o false');
+    if(pose?.ciclo!==undefined&&(typeof pose.ciclo!=='boolean'||pose.ciclo&&pose.mantener))
+      errores.push(ruta+'.ciclo · usa un booleano y elige entre repetir o mantener');
+    if(pose?.anclajes!==undefined){
+      if(!Array.isArray(pose.anclajes))errores.push(ruta+'.anclajes · indica una lista de distancias');
+      else for(const [i,a] of pose.anclajes.entries()){
+        if(!texto(a?.nodo)||!texto(a?.destino)||a.nodo===a.destino||!faseValida(a.fase)||!intervalo(a.rango)||a.rango[0]<0)
+          errores.push(ruta+'.anclajes['+i+'] · indica nodo, destino, fase y distancia en metros');
+      }
+    }
     if(pose?.estados!==undefined){
       if(!Array.isArray(pose.estados))errores.push(ruta+'.estados · usa una lista de fases');
       else for(const [i,e] of pose.estados.entries()){
@@ -54,7 +65,7 @@ export function revisarFicha(f,etapa='todo') {
       }
     }
     if(etapa==='ficha' && !pose?.controles?.length && !pose?.estados?.length)continue;
-    if(!Array.isArray(pose?.controles??[]) || (!pose?.controles?.length && !pose?.estados?.length)){
+    if(!Array.isArray(pose?.controles??[]) || (!pose?.controles?.length && !pose?.estados?.length && !pose?.anclajes?.length)){
       errores.push(ruta+'.controles · define un hito medible de esta pose');continue;
     }
     for(const [i,c] of (pose.controles??[]).entries()){
@@ -156,21 +167,52 @@ function indexarPiezas(grupo) {
   return nombres;
 }
 
+// Comparar en fase normalizada quita del cálculo la duración del clip.
+// El desplazamiento del grupo por el mundo tampoco cuenta como zancada.
+function compararMarchas(modelo,ficha,nodos,avisar){
+  if(ficha.estandar?.perfil!=='personaje'||!ficha.poses.caminata||!ficha.poses.sprint)return;
+  const pies=['FootL','FootR'].map(nombre=>nodos.get(nombre));
+  if(pies.some(p=>!p))return;
+  const trayectoria=(accion,fase)=>{
+    aplicarFase(modelo,ficha,accion,fase);
+    modelo.grupo.updateMatrixWorld(true);
+    return pies.map(p=>modelo.grupo.worldToLocal(p.getWorldPosition(new THREE.Vector3())));
+  };
+  for(let i=0;i<16;i++){
+    const paso=trayectoria('caminata',i/16),carrera=trayectoria('sprint',i/16);
+    if(paso.some((p,k)=>p.distanceTo(carrera[k])>1e-5))return;
+  }
+  avisar('sprint · los pies repiten la caminata a igual fase. Revisa apoyo, suspensión y recobro.');
+}
+
 function revisarPoses(modelo,ficha,avisar) {
   const iniciales=indexarPiezas(modelo.grupo);
+  for(const [nombre,p] of Object.entries(ficha.estandar?.planos??{})){
+    if(!iniciales.get(p.nodo))avisar('Plano '+nombre+' · pivote ausente o repetido · '+p.nodo);
+  }
   const persistentes=(ficha.persistentes??[]).map(nombre=>{
     const nodo=iniciales.get(nombre);
     return {nombre,nodo,geometria:nodo?.geometry,material:nodo?.material};
   });
+  compararMarchas(modelo,ficha,iniciales,avisar);
   for(const [nombre,pose] of Object.entries(ficha.poses)){
-    const {controles=[],estados=[]}=pose;
-    const muestras=[...new Set([...pose.fases,...controles.filter(c=>c.rango).map(c=>c.fase),...estados.map(e=>e.fase)])].sort((a,b)=>a-b);
+    const {controles=[],estados=[],anclajes=[]}=pose;
+    const hitos=ficha.estandar?.estudios?.[nombre]?.hitos??[];
+    const muestras=[...new Set([...pose.fases,...controles.filter(c=>c.rango).map(c=>c.fase),
+      ...estados.map(e=>e.fase),...anclajes.map(a=>a.fase),...hitos.map(h=>h[0]),...(pose.ciclo?[0,1]:[])])].sort((a,b)=>a-b);
     const valores=controles.map(()=>[]);
     const primeraPose=new Map();
     for(const fase of muestras){
       aplicarFase(modelo,ficha,nombre,fase);modelo.grupo.updateMatrixWorld(true);
       const etiqueta=nombre+' @ '+fase;
       const nombres=indexarPiezas(modelo.grupo);
+      for(const a of anclajes)if(a.fase===fase){
+        const nodo=nombres.get(a.nodo),destino=nombres.get(a.destino);
+        if(!nodo||!destino){avisar(etiqueta+' · ancla ausente o repetida · '+(!nodo?a.nodo:a.destino));continue;}
+        const d=nodo.getWorldPosition(new THREE.Vector3()).distanceTo(destino.getWorldPosition(new THREE.Vector3()));
+        if(!(d>=a.rango[0]-1e-6&&d<=a.rango[1]+1e-6))
+          avisar(etiqueta+' · '+a.nodo+' a '+a.destino+' · '+d.toFixed(4)+' m fuera de '+a.rango.join('…'));
+      }
       for(const p of persistentes){
         const actual=nombres.get(p.nombre);
         if(!actual || actual!==p.nodo || actual.geometry!==p.geometria || actual.material!==p.material)
@@ -197,6 +239,8 @@ function revisarPoses(modelo,ficha,avisar) {
         if(!nodo || !origen){avisar(nombre+' · ancla ausente o repetida: '+(!nodo?c.nodo:c.origen));continue;}
         const punto=origen.worldToLocal(nodo.getWorldPosition(new THREE.Vector3()));
         const valor=punto[c.eje];valores[i].push(valor);
+        if(pose.ciclo && fase===1 && Math.abs(valor-valores[i][0])>1e-5)
+          avisar(etiqueta+' · salto al cerrar el ciclo en '+c.nodo+'.'+c.eje);
         if(c.rango && fase===c.fase && !(valor>=c.rango[0]-1e-6 && valor<=c.rango[1]+1e-6))
           avisar(etiqueta+' · '+c.nodo+'.'+c.eje+' = '+valor.toFixed(3)+' m; esperado '+c.rango.join('…')+' m');
       }

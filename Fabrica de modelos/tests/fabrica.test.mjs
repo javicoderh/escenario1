@@ -41,18 +41,22 @@ test('expediente de principio a fin y diagnóstico por fase sin WebGL',async t=>
   const dir=path.join(temporal,id), ruta=path.join(temporal,'lámina de ensayo.png');
   t.after(async()=>{
     // Remove only files created inside this test's exclusive directory.
+    const shaders=path.join(dir,'shaders');
+    for(const archivo of await readdir(shaders).catch(()=>[]))await unlink(path.join(shaders,archivo));
+    await rmdir(shaders).catch(e=>{if(e.code!=='ENOENT')throw e;});
     for(const archivo of await readdir(dir).catch(()=>[]))await unlink(path.join(dir,archivo));
     await rmdir(dir).catch(e=>{if(e.code!=='ENOENT')throw e;});
     await unlink(ruta);await rmdir(temporal);
   });
   const muestra=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=','base64');
   await writeFile(ruta,muestra);
-  assert.equal(await iniciar(temporal,id,ruta),dir);
+  assert.equal(await iniciar(temporal,id,ruta,'equipo'),dir);
   assert.deepEqual(await readFile(path.join(dir,'referencia.png')),muestra);
   await assert.rejects(iniciar(temporal,id,ruta),/ya existe/);
   await assert.rejects(iniciar(temporal,'../salir',ruta),/identificador/);
   const archivo=path.join(dir,'ficha.json'),f=JSON.parse(await readFile(archivo,'utf8'));
   assert.ok((await revisar(temporal,id,'ficha')).errores.length>0);
+  f.estandar.identidad={silueta:'Cono truncado',materiales:'Atlas pintado',anclaje:'Base fija',uso:'La punta avanza y vuelve'};
   Object.assign(f,{rasgos:['dos secciones de grosor distinto'],medidas:{ancho:[.99,1.01],alto:[.99,1.01],fondo:[.49,.51]},
     acabado:'Pintura aplicada al atlas',poses:{reposo:{fases:[0,.5,1],controles:[
       {nodo:'punta',eje:'z',fase:.5,rango:[.19,.21]},{nodo:'punta',eje:'z',recorridoMin:.19}]}}});

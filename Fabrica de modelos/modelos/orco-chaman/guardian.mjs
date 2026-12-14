@@ -1,3 +1,4 @@
+import {cadenaAla,lineaAla} from '../../lib/alas.mjs';
 import * as THREE from 'three';
 import {articulacion as pivot} from '../../lib/construccion.mjs';
 import {crearModelo as crearEspiritu} from '../guardian-espectral/modelo.mjs';
@@ -101,12 +102,9 @@ function crearLlamas(foco){
 
 export function crearAlas(rig,{hoja,hilo,ovalo}) {
   // Alargar la línea central sin engrosar el raquis, los engastes o la pluma.
-  const largo=1.15;
   const wingEdges=[];
   for(const [side,s] of [['L',-1],['R',1]]) {
-    const base=rig['WingArm'+side]=pivot(rig.Chest,'WingArm'+side,.135*s,.008,.118);
-    const codo=rig['WingWrist'+side]=pivot(base,'WingWrist'+side,s*.25*largo,.17*largo,.056*largo);
-    const punta=rig['WingFingers'+side]=pivot(codo,'WingFingers'+side,s*.26*largo,.084*largo,.024*largo);
+    const {base,codo,punta}=cadenaAla(rig,pivot,side,s);
     const borde=puntos=>puntos.map(([x,y])=>[s*x,y]);
     for(const [nodo,hijo] of [[base,codo],[codo,punta]]){
       const {x,y,z}=hijo.position;
@@ -118,17 +116,7 @@ export function crearAlas(rig,{hoja,hilo,ovalo}) {
     const extremos=[],plumas=[];
     for(let i=0;i<10;i++){
       const nodo=i<5?punta:i<8?codo:base;
-      const a=.58-i*.236, l=.68-i*.025, w=.077-i*.002;
-      const x=i<5 ? .03 : i<8 ? .18 : .15, y=i<5 ? .01 : i<8 ? .056 : .093;
-      const z=(.026*(i%5)-.042)*largo;
-      const trazo=(u,b)=>[largo*(x+u*l*Math.cos(a))-b*w*Math.sin(a),
-        largo*(y+u*l*Math.sin(a)-.09*Math.sin(Math.PI*u))+b*w*Math.cos(a)];
-      const curva=x=>.08*x*x/largo;
-      // Las llamas de cada pluma siguen su tramo articulado y la curvatura del raquis.
-      const centro=u=>{
-        const [px,py]=trazo(u,0);
-        return v(s*px,py,z+curva(px));
-      };
+      const {z,trazo,curva,centro}=lineaAla(i,s);
       plumas.push({nodo,base:centro(.44),punta:centro(1)});
       if(i<2){
         extremos.push(centro(i===0?1:.88));

@@ -1,5 +1,45 @@
 {
   "nombre": "Chamán orco",
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "personaje",
+    "identidad": {
+      "personalidad": "Veterano sereno y protector. Sostiene la mirada al caminar. La sonrisa del guardián y la inquietud del zorro contrastan con su gesto severo.",
+      "silueta": "Hombros anchos y cintura ceñida. Coleta alta hacia atrás, barba anudada, bombachos recogidos y alas abiertas por encima de los hombros.",
+      "rostro": "Ojos ámbar bajo cejas blancas inclinadas, nariz ancha, colmillos curvos y boca firme. La cicatriz en X cruza el ojo izquierdo y se repite en su guardián.",
+      "vestuario": "La bandolera azul de plumas nace a la derecha, deja libre el tatuaje izquierdo y sujeta el bastón por dos presillas. Seda bordada sobre faja carmesí, jade, oro y sandalias de cuero.",
+      "postura": "Pies separados y pecho abierto. Las manos cambian entre sostener el bastón y balancearse libres. Coleta, alas y compañeros respiran con ritmos distintos."
+    },
+    "criterios": ["forma","rostro","ropa","pelo","marcas","marcha","manos","ataque","alas","espiritu","efectos","integracion"],
+    "estudios": {
+      "caminata": {"tipo":"desplazamiento","fuente":"modelos/orco-chaman/modelo.blend","tramo":"225–256 · dos ciclos de 16 cuadros","observacion":"Hay doble apoyo. El hombro contrario acompaña al pie, el codo y la muñeca cambian de dirección después.","adaptacion":"Liberar las manos guardando el bastón. Compensar la pelvis con el tórax y conservar estable la mirada.","hitos":[[0,"Contacto derecho"],[0.25,"Paso sobre el apoyo"],[0.5,"Contacto izquierdo"],[0.55,"Despegue derecho"],[0.8,"Recobro"],[1,"Relevo"]]},
+      "sprint": {"tipo":"desplazamiento","fuente":"modelos/orco-chaman/modelo.blend","tramo":"257–284 · dos ciclos de 14 cuadros","observacion":"El pie apoya un cuarto de ciclo. Hay suspensión, talón alto y un recobro amplio de la rodilla.","adaptacion":"Inclinar el torso, flexionar los codos y aumentar el bombeo. Recoger las manos y separar la seda de las piernas.","hitos":[[0,"Recepción"],[0.25,"Impulso"],[0.375,"Vuelo"],[0.5,"Apoyo opuesto"],[0.59,"Talón alto"],[0.875,"Segunda suspensión"],[1,"Recepción"]]},
+      "barrido": {"tipo":"ataque","fuente":"modelos/orco-chaman/modelo.blend","tramo":"33–63 · coreografia.mjs","observacion":"El torso anticipa un arco lateral que continúa después del acento.","adaptacion":"Separar los brazos del torso y dejar que el peso acompañe el giro.","hitos":[[0,"Guardia"],[0.3,"Apertura lateral"],[0.5,"Acento"],[0.7,"Salida del arco"],[1,"Regreso"]]},
+      "martillo": {"tipo":"ataque","fuente":"modelos/orco-chaman/modelo.blend","tramo":"65–95 · coreografia.mjs","observacion":"El gesto se lee por el cambio de altura y la compresión del cuerpo.","adaptacion":"Coordinar ambas manos y dar espacio a la coleta durante la recuperación.","hitos":[[0,"Guardia"],[0.3,"Punto alto"],[0.5,"Acento"],[0.7,"Amortiguación"],[1,"Regreso"]]},
+      "ascendente": {"tipo":"ataque","fuente":"modelos/orco-chaman/modelo.blend","tramo":"97–127 · coreografia.mjs","observacion":"La preparación baja contrasta con la extensión del cuerpo.","adaptacion":"Graduar la flexión de piernas y el giro del pecho para que se vea el ascenso de perfil.","hitos":[[0,"Guardia"],[0.3,"Compresión"],[0.5,"Acento"],[0.7,"Extensión"],[1,"Regreso"]]},
+      "estocada": {"tipo":"ataque","fuente":"modelos/orco-chaman/modelo.blend","tramo":"129–159 · coreografia.mjs","observacion":"La silueta se recoge antes de alargarse hacia delante.","adaptacion":"Sincronizar el avance del pie con la extensión del torso y el regreso al centro.","hitos":[[0,"Guardia"],[0.3,"Repliegue"],[0.5,"Acento"],[0.7,"Fin del avance"],[1,"Regreso"]]},
+      "posesión": {"tipo":"transición","fuente":"modelos/orco-chaman/modelo.blend","tramo":"161–191","observacion":"El guardián abandona su órbita y gira hacia el aro.","adaptacion":"Retirar el disco al entrar el rostro y propagar la luz de jade por el objeto.","hitos":[[0,"Órbita"],[0.5,"Arco"],[0.78,"Encaje"],[1,"Luz sostenida"]]},
+      "fusión": {"tipo":"transición","fuente":"modelos/orco-chaman/modelo.blend","tramo":"193–223","observacion":"La espiral converge en el pecho antes de que se ilumine la piel.","adaptacion":"Ocultar al compañero al llegar y extender el aura por el mismo cuerpo.","hitos":[[0,"Órbita"],[0.6,"Espiral"],[0.7,"Entrada"],[1,"Aura"]]},
+      "bastón guardado": {"tipo":"transición","fuente":"modelos/orco-chaman/modelo.blend","tramo":"289–319","observacion":"La pieza rodea el hombro antes de deslizarse por las presillas.","adaptacion":"Apartar la coleta y alinear las dos sujeciones con un solo eje.","hitos":[[0,"En mano"],[0.4,"Paso lateral"],[0.59,"Guía dorsal"],[1,"Sujeción"]]},
+      "paso ígneo": {"tipo":"transición","fuente":"modelos/orco-chaman/modelo.blend","tramo":"321–351","observacion":"Las nueve colas se recogen antes de viajar. La luz aparece al acercarse al destino.","adaptacion":"Desviar el vuelo por fuera de la pierna, ocultar al zorro y encender ambas sandalias.","hitos":[[0,"Hombro tatuado"],[0.23,"Colas recogidas"],[0.69,"Ignición"],[0.81,"Entrada en el calzado"],[1,"Posesión"]]},
+      "alas de fuego": {"tipo":"transición","fuente":"modelos/orco-chaman/modelo.blend","tramo":"353–383","observacion":"Las nueve colas se recogen antes de viajar. La luz aparece al acercarse al destino.","adaptacion":"Sobrevolar el borde, orientar la cara hacia el dorso y desplegar las colas en el engaste izquierdo.","hitos":[[0,"Hombro tatuado"],[0.23,"Colas recogidas"],[0.69,"Ignición"],[0.81,"Encaje en el ala"],[1,"Posesión"]]},
+      "vuelo": {"tipo":"desplazamiento","fuente":"modelos/orco-chaman/modelo.mjs","tramo":"posar · vuelo · ciclo completo","observacion":"Los dos lados baten en espejo. Las puntas tienen mayor recorrido que la raíz.","adaptacion":"Distribuir el giro entre hombros y muñecas. Inclinar la coleta conservando la lectura de las alas.","hitos":[[0,"Centro"],[0.25,"Apertura alta"],[0.5,"Cruce"],[0.75,"Apertura baja"],[1,"Centro"]]},
+      "Mind Focus": {"tipo":"transición","fuente":"src/character-lotus-pose.js","tramo":"poseLotus · entrada y asentamiento","observacion":"Primero baja el peso y después se cruzan los tobillos en dos tiempos.","adaptacion":"Deslizar el bastón por las presillas y separar la tela de las rodillas. Mantener la respiración.","hitos":[[0,"De pie"],[0.25,"Pliegue izquierdo"],[0.48,"Pliegue derecho"],[0.92,"Piernas cruzadas"],[1,"Meditación"]]}
+    },
+    "planos": {
+      "Rostro y barba": {"nodo":"Head","radio":0.24,"centro":[0,-0.05,-0.04],"vista":"Frente","lamina":"Piel original","pose":"reposo"},
+      "Coleta": {"nodo":"Coleta","radio":0.31,"centro":[0,-0.17,0],"vista":"Perfil","pose":"reposo","lamina":"Piel original"},
+      "Bandolera": {"nodo":"Chest","radio":0.48,"centro":[0,-0.17,0],"vista":"Frente","pose":"reposo","lamina":"Bandolera"},
+      "Tatuaje": {"nodo":"UpperArmL","radio":0.26,"centro":[-0.05,-0.12,0],"vista":"Tres cuartos opuesto","pose":"reposo","lamina":"Piel original"},
+      "Mano": {"nodo":"HandL","radio":0.19,"centro":[0,-0.06,0],"vista":"Tres cuartos opuesto","pose":"reposo","lamina":"Bastón rúnico"},
+      "Presillas": {"nodo":"Anclaje dorsal","radio":0.52,"pose":"bastón guardado","fase":1,"vista":"Dorso","lamina":"Bandolera"},
+      "Apoyos": {"nodo":"Hips","radio":0.72,"centro":[0,-0.51,0],"vista":"Perfil","pose":"caminata"},
+      "Guardián": {"nodo":"Guardián","radio":0.32,"pose":"posesión","fase":1,"vista":"Frente","lamina":"Guardián espectral"},
+      "Zorro": {"nodo":"Zorro ígneo","radio":0.26,"pose":"reposo","vista":"Frente","lamina":"Zorro ígneo"},
+      "Sandalias": {"nodo":"FootL","radio":0.38,"pose":"paso ígneo","fase":1,"vista":"Tres cuartos opuesto","lamina":"Zorro ígneo"},
+      "Engaste": {"nodo":"Engaste del zorro","radio":0.35,"pose":"alas de fuego","fase":1,"vista":"Dorso","lamina":"Zorro ígneo"}
+    }
+  },
   "referencia": "referencia.png",
   "laminas": {
     "Piel original": "Orco chamán, cabello blanco y cicatriz.png",
@@ -63,6 +103,7 @@
       ]
     },
     "bastón guardado": {
+      "anclajes": [{"nodo":"Arma principal","destino":"Anclaje dorsal","fase":1,"rango":[0,0.001]}],
       "duracion": 0.5,
       "mantener": true,
       "fases": [0, 0.25, 0.5, 0.75, 1],
@@ -72,6 +113,7 @@
       ]
     },
     "paso ígneo": {
+      "anclajes": [{"nodo":"Zorro ígneo","destino":"Entrada de la sandalia","fase":1,"rango":[0,0.001]}],
       "duracion": 1,
       "mantener": true,
       "fases": [0, 0.25, 0.5, 0.75, 1],
@@ -81,6 +123,7 @@
       ]
     },
     "alas de fuego": {
+      "anclajes": [{"nodo":"Zorro ígneo","destino":"Engaste del zorro","fase":1,"rango":[0,0.001]}],
       "duracion": 1,
       "mantener": true,
       "fases": [0, 0.25, 0.5, 0.75, 1],
@@ -94,6 +137,7 @@
       ]
     },
     "caminata": {
+      "ciclo": true,
       "duracion": 0.5333333333333333,
       "fases": [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1],
       "controles": [
@@ -102,6 +146,7 @@
       ]
     },
     "sprint": {
+      "ciclo": true,
       "duracion": 0.4666666666666667,
       "fases": [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1],
       "controles": [
@@ -110,6 +155,12 @@
         {"nodo": "HandL", "origen": "Chest", "eje": "y", "recorridoMin": 0.32},
         {"nodo": "HandR", "origen": "Chest", "eje": "y", "recorridoMin": 0.32}
       ]
+    },
+    "Mind Focus": {
+      "duracion": 1.55,
+      "mantener": true,
+      "fases": [0, 0.25, 0.48, 0.72, 0.92, 1],
+      "controles": [{"nodo":"Hips","eje":"y","fase":1,"rango":[0.30,0.32]}]
     },
     "vuelo": {
       "duracion": 4.028,
@@ -123,6 +174,7 @@
       ]
     },
     "fusión": {
+      "anclajes": [{"nodo":"Guardián","destino":"Chest","fase":0.7,"rango":[0,0.001]}],
       "duracion": 1.2,
       "mantener": true,
       "fases": [0, 0.35, 0.6, 0.7, 0.85, 1],
@@ -138,6 +190,7 @@
       ]
     },
     "posesión": {
+      "anclajes": [{"nodo":"Guardián","destino":"Punto de impacto","fase":1,"rango":[0,0.001]}],
       "duracion": 1.15,
       "mantener": true,
       "fases": [0, 0.3, 0.5, 0.78, 0.9, 1],
