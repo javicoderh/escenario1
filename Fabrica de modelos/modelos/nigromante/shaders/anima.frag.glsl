@@ -1,9 +1,10 @@
-varying vec3 direccion;
-varying vec3 mirada;
-varying float energia;
+varying vec3 pigmento;
+varying float distancia;
+varying float pulso;
 void main(){
-  float borde=pow(1.-abs(dot(normalize(mirada),normalize(direccion))),2.);
-  vec3 humo=mix(vec3(.12,.025,.31),vec3(.12,1.,.66),energia);
-  gl_FragColor=vec4(humo+vec3(.44,.9,1.)*borde,.31+.49*borde+.16*energia);
+  float brillo=smoothstep(.43,.49,pulso);
+  vec3 tinta=pigmento*(.85+.32*brillo)+vec3(.076,.008,.11)*pulso;
+  float densidad=(.76+.22*brillo)*(1.-smoothstep(.71,1.04,distancia));
+  gl_FragColor=vec4(tinta,densidad);
   #include <colorspace_fragment>
 }

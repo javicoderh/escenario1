@@ -5,6 +5,10 @@ from pathlib import Path
 import bpy
 from mathutils import Quaternion
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+import slash_agua
+
 
 def xyz(p):
     return (p[0], -p[2], p[1])
@@ -77,8 +81,7 @@ def activar_clave(clave, f):
 
 
 def dibujar_efectos(escena, datos):
-    # Workbench no reproduce transparencias aditivas. Dos trazos de anchura
-    # decreciente muestran la trayectoria que utiliza el shader del juego.
+    # Las llamas son una guía de Workbench. El agua sí se exporta al juego.
     for actual in list(escena.objects):
         if actual.get('estela_vista'):
             bpy.data.objects.remove(actual, do_unlink=True)
@@ -107,31 +110,7 @@ def dibujar_efectos(escena, datos):
             clave.data[i//3].co = xyz(puntos[i:i+3])
         activar_clave(clave,f)
 
-    muestras = datos['estelas']
-    n = max(len(datos) // 6 for _, datos in muestras)
-    caras = [(i, i+1, i+5, i+4) for k in range(n-1) for i in (k*4, k*4+2)]
-    m = bpy.data.meshes.new('Estela de referencia')
-    m.from_pydata([(0, 0, 0)] * (4*n), [], caras + [c[::-1] for c in caras])
-    obj = bpy.data.objects.new('Estela del bastón', m)
-    escena.collection.objects.link(obj)
-    obj.parent = escena.objects['Arma principal']
-    obj['estela_vista'] = True
-    obj.hide_render = True
-    mat = bpy.data.materials.new('Filo dorado')
-    mat.diffuse_color = (1, .68, .15, 1)
-    mat.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value = mat.diffuse_color
-    m.materials.append(mat)
-    obj.shape_key_add(name='Reposo')
-    for f, datos in muestras:
-        clave = obj.shape_key_add(name=f'Paso {f}', from_mix=False)
-        cantidad = len(datos)//6
-        for i in range(n):
-            k = 6*min(i, cantidad-1)
-            a, b = datos[k:k+3], datos[k+3:k+6]
-            peso = max(0, 1-i/(cantidad-1))
-            for j, u in enumerate((0, .085*peso, .19, .19+.035*peso)):
-                clave.data[4*i+j].co = xyz([x+(y-x)*u for x, y in zip(a,b)])
-        activar_clave(clave,f)
+    slash_agua.instalar(escena)
 
 
 def actualizar_poses(fuente, archivo, solo_baston=False):
@@ -224,6 +203,8 @@ def exportar(fuente, salida, taller=False):
         if obj.get('estela_vista') or obj.get('solo_taller'):
             bpy.data.objects.remove(obj, do_unlink=True)
             continue
+        if obj.get('slash_agua'):
+            slash_agua.exportar(bpy.context.scene, obj)
         if taller:
             obj['pieza'] = obj.name
             if obj.type == 'MESH' and obj.active_material and not obj.data.color_attributes:
@@ -249,6 +230,17 @@ if modo == 'comprobar':
     bpy.ops.export_scene.gltf.get_rna_type()
 elif modo == 'crear':
     crear(*map(Path, rutas))
+elif modo == 'slash':
+    bpy.ops.wm.open_mainfile(filepath=rutas[0], load_ui=False, use_scripts=False)
+    slash_agua.instalar(bpy.context.scene)
+    bpy.context.preferences.filepaths.save_version = 4
+    bpy.ops.wm.save_as_mainfile(filepath=rutas[0], compress=True)
+elif modo == 'hunter':
+    from hunter import integrar
+    integrar(*map(Path, rutas), malla=malla, orientar=orientar, animar=animar)
+elif modo == 'nigromante':
+    from nigromante import integrar
+    integrar(*map(Path, rutas), malla=malla, orientar=orientar, animar=animar)
 elif modo in ('poses', 'baston'):
     actualizar_poses(*map(Path, rutas), solo_baston=modo == 'baston')
 elif modo in ('exportar', 'exportar-taller'):

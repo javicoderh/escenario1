@@ -20,7 +20,7 @@ Al desembarcar llevas el bastón sujeto a las dos presillas de la bandolera azul
 
 El bastón conserva el diseño de [las seis vistas](./Fabrica%20de%20modelos/referencias/Seis%20bastones%20r%C3%BAnicos%20en%20fila.png) en todos los estados. Tiene tres cristales azules sobre el aro dorado, runas turquesas y una empuñadura de cuero rojo trenzado. Mientras el guardián orbita o está fusionado con el chamán, un disco de jade ocupa el aro. Durante la posesión, el disco se retrae, el guardián queda enmarcado en el aro y el aura de jade y esmeralda recorre el bastón hasta el pomo.
 
-Cada ataque elige al azar un barrido, un golpe descendente, un golpe ascendente o una estocada, sin repetir el anterior. Cada gesto tiene un paso y un cambio de altura propios. La estela dorada sigue el arco real del arma y cambia a jade durante la fusión o la posesión. La dirección se fija al terminar la preparación. Un enemigo que esquiva la trayectoria evita tanto el daño físico como el mágico.
+Cada ataque elige al azar un barrido, un golpe descendente, un golpe ascendente o una estocada, sin repetir el anterior. Cada gesto tiene un paso y un cambio de altura propios. Un arco de agua azul con espuma blanca sigue el movimiento del arma y se disipa al impactar. Durante la fusión o la posesión, el reflejo turquesa cambia a jade. La dirección se fija al terminar la preparación. Un enemigo que esquiva la trayectoria evita tanto el daño físico como el mágico.
 
 El alcance sirve para iniciar el gesto. Para confirmar un impacto, el juego recorre las trayectorias de las esferas de contacto del bastón contra los triángulos de las piezas visibles y sólidas del rival seleccionado. El primer contacto consume el golpe. La velocidad relativa perpendicular a la superficie y la masa asignada a la criatura determinan el impulso, el retroceso y la fracción del daño físico. La posesión conserva el cálculo de daño mágico. El guardián orbital mide el 65 % del modelo independiente y sus efectos quedan fuera de la detección.
 
@@ -55,7 +55,9 @@ Ejecuta `npm run blender:vivo` en la raíz. Se abre una ventana independiente co
 
 Los fotogramas **289–319** muestran cómo se guarda el bastón, **321–351** la entrada del zorro en las sandalias y **353–383** su vuelo al engaste. Los materiales animados de fuego se ven en el juego y en las poses **paso ígneo** y **alas de fuego** del visor de la fábrica.
 
-El visor observa [modelo.blend](./Fabrica%20de%20modelos/modelos/orco-chaman/modelo.blend). Cada vez que se guarda desde otra sesión o un script, actualiza las piezas y las poses conservando el encuadre, el fotograma y la opción **Solo cuerpo**. **Tinta** ajusta el grosor del contorno en esta ventana. El valor 1 usa los anchos del juego. Los fotogramas 48, 80, 112 y 144 muestran las estelas de los cuatro gestos. El 191 muestra la posesión. La ventana de vista previa se puede cerrar sin guardar. El visor no exporta el GLB.
+El visor observa [modelo.blend](./Fabrica%20de%20modelos/modelos/orco-chaman/modelo.blend). Cada vez que se guarda desde otra sesión o un script, actualiza las piezas y las poses conservando el encuadre, el fotograma y la opción **Solo cuerpo**. **Tinta** ajusta el grosor del contorno en esta ventana. El valor 1 usa los anchos del juego. El fotograma 191 muestra la posesión. La ventana de vista previa se puede cerrar sin guardar. El visor no exporta el GLB.
+
+En Blender, **Slash de agua** cuelga de **Punto de impacto**. Los fotogramas **48, 80, 112 y 144** muestran el barrido, el martillo, el ascendente y la estocada, respectivamente. La malla, los tres colores y las claves de cada ataque se exportan con el chamán.
 
 En la Radeon Vega 8, mantén el sombreado **Sólido** con texturas. El visor usa OpenGL y Workbench porque la previsualización de materiales de Eevee provocó un cierre en este equipo. Para ver los cambios de código y los efectos GLSL del juego, usa el [visor de la fábrica](./Fabrica%20de%20modelos/visor.html) con Vite.
 
@@ -88,14 +90,16 @@ Terreno y puntos de caza: `src/island.js`; malla y decoración: `src/island-visu
 
 | Escena editable | Movimiento y habilidades |
 | --- | --- |
-| [Blood Elf Hunter](Fabrica%20de%20modelos/modelos/blood-elf-hunter/modelo.blend) | Desenfunda el arco, tensa la cuerda y suelta el disparo. El segundo disparo tiene un retroceso corto y Triple Shot abre las trayectorias en abanico. |
-| [Wargo de sombras](Fabrica%20de%20modelos/modelos/wargo/modelo.blend) | Lobo de pecho ancho, cruz alta y melena oscura. Alterna las patas delanteras y cierra la secuencia con un salto y una mordida. |
-| [Nigromante](Fabrica%20de%20modelos/modelos/nigromante/modelo.blend) | Dirige el ánima con la varita. Los gestos de invocación, Pacto de hueso, Maldición sepulcral y Filo espectral tienen efectos propios. |
+| [Blood Elf Hunter](Fabrica%20de%20modelos/modelos/blood-elf-hunter/modelo.blend) | El arco fénix lanza flechas de cristal escarlata. Cada flecha deja una ola azul con espuma blanca, también en el disparo doble y en Triple Shot. |
+| [Wargo de sombras](Fabrica%20de%20modelos/modelos/wargo/modelo.blend) | El lobo negro de ojos ámbar encadena un barrido izquierdo, un zarpazo ascendente, una mordida en salto y una caída con ambas garras. La espuma sigue cada ataque. |
+| [Nigromante](Fabrica%20de%20modelos/modelos/nigromante/modelo.blend) | Alterna cuatro gestos de varita para lanzar el mismo cometa de amatista. La invocación, Pacto de hueso, Maldición sepulcral y Filo espectral tienen efectos propios. |
 | [Guerrero esquelético](Fabrica%20de%20modelos/modelos/guerrero-esqueletico/modelo.blend) | Se recompone desde los restos. Cada guerrero tiene su propia fase de ataque y de guardia. |
 
 Cada carpeta incluye el modelo de juego en GLB, la referencia, la ficha de movimientos y los shaders GLSL. Las dos elfas comparten con el orco chamán las medidas y los puntos de articulación de las alas definidos en `Fabrica de modelos/lib/alas.mjs`.
 
 ### Personaje y controles
+
+La nigromante desembarca con el equipo en las manos. Pulsa **Q** para guardar la varita en diagonal en la espalda y colocar el escudo encima. Vuelve a pulsar **Q** o da una orden de ataque para sacar ambos. Los lanzamientos se alternan en orden directo, lateral, ascendente y descendente.
 
 El panel inferior muestra vida, maná, atributos, daño, alcance y tiempo entre ataques. El anillo alrededor del retrato indica la experiencia ganada en el nivel actual. Pasa el cursor, enfoca o toca el retrato para ver cuánta XP falta.
 

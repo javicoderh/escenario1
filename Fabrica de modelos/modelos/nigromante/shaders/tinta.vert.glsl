@@ -10,6 +10,8 @@ void main(){
   vec4 p=modelViewMatrix*vec4(transformed,1.);
   vec3 n=normalize(normalMatrix*objectNormal);
   float w=detalle.x*length(modelViewMatrix[0].xyz);
+  float distancia=isOrthographic?1.:max(0.,-p.z);
+  w*=1.+.46*smoothstep(2.,8.,distancia)*smoothstep(.002,.007,detalle.x);
   p.xy+=w*n.xy;
   p.z-=w*.82;
   gl_Position=projectionMatrix*p;

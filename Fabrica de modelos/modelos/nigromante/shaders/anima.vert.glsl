@@ -1,19 +1,17 @@
 uniform float reloj;
-varying vec3 direccion;
-varying vec3 mirada;
-varying float energia;
+varying vec3 pigmento;
+varying float distancia;
+varying float pulso;
 void main(){
-  float cola=smoothstep(-.08,1.,-position.z);
-  float a=atan(position.y,position.x+.0001);
-  float llama=sin(a*7.+cola*3.-reloj*5.);
   vec3 p=position;
-  p.xy*=.132*(1.+.095*llama-.56*cola);
-  p.z=.13*position.z-cola*(.4+.09*llama);
-  p.x+=.078*cola*sin(7.*cola-reloj*8.);
-  p.y+=.067*cola*cos(8.*cola-reloj*6.);
-  vec4 mv=modelViewMatrix*vec4(p,1.);
-  direccion=normalMatrix*normal;
-  mirada=-mv.xyz;
-  energia=(1.-cola)*(.78+.2*llama);
-  gl_Position=projectionMatrix*mv;
+  distancia=max(0.,-p.z);
+  float cola=smoothstep(.015,.87,distancia);
+  float fase=distancia*12.-reloj*10.;
+  pulso=.5+.5*sin(fase+p.y*23.);
+  p.xy*=1.+.094*sin(15.*p.y+fase);
+  p.x+=cola*(.071*sin(fase)+.028*sin(2.1*fase));
+  p.y+=cola*(.046*cos(1.3*fase)+.068*distancia);
+  p.z-=.053*cola*cos(fase);
+  pigmento=color.rgb;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
 }

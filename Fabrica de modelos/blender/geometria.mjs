@@ -5,8 +5,10 @@ export async function leerEdicion(bytes){
   const data=ArrayBuffer.isView(bytes)?bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength):bytes;
   const {scene}=await new GLTFLoader().parseAsync(data,'');
   const piezas=new Map(),zonas=[];
+  let slash;
   scene.traverse(obj=>{
     const {pieza,contacto,radio}=obj.userData;
+    if(obj.isMesh && obj.userData.slash_agua) slash=obj;
     if(pieza && obj.isMesh){
       if(piezas.has(pieza)) throw Error('Pieza duplicada en Blender · '+pieza);
       piezas.set(pieza,obj);
@@ -18,7 +20,7 @@ export async function leerEdicion(bytes){
     }
   });
   if(!zonas.length) throw Error('El bastón necesita puntos de contacto.');
-  return {piezas,zonas};
+  return {piezas,zonas,slash};
 }
 
 // Blender entrega superficies locales. Los grupos, la cinemática, los efectos

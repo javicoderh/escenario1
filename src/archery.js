@@ -1,41 +1,30 @@
 import * as THREE from 'three';
 import {crearAnima} from '../Fabrica de modelos/modelos/nigromante/anima.mjs';
+import {ataquesVarita} from '../Fabrica de modelos/modelos/nigromante/guardia.mjs';
+import {crearFlecha,largoFlecha} from '../Fabrica de modelos/modelos/blood-elf-hunter/fenix.mjs';
+import {crearOla} from '../Fabrica de modelos/lib/ola.mjs';
 import {rollPhysicalHit} from './combat.js';
 import {disposeMeshes} from './world-guides.js';
 import {createWake} from './spell-wake.js';
 import {sello} from '../Fabrica de modelos/lib/ritos.mjs';
 
-function makeArrow(){
-  // Local +Z points toward the tip. The tail sits on the animated string.
-  const arrow=new THREE.Group();
-  arrow.name='Destello solar de la Hunter';
-  const wood=new THREE.MeshStandardMaterial({color:0x935439});
-  const metal=new THREE.MeshStandardMaterial({color:0xffcc83,metalness:.45,roughness:.4,
-    emissive:0x88602c,emissiveIntensity:.42});
-  const feather=new THREE.MeshStandardMaterial({color:0xc14257,side:THREE.DoubleSide});
-  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.65,7),wood);
-  shaft.rotation.x=Math.PI/2;shaft.position.z=.325;
-  const tip=new THREE.Mesh(new THREE.ConeGeometry(.054,.14,4),metal);
-  tip.rotation.x=Math.PI/2;tip.position.z=.705;
-  const fin=new THREE.BufferGeometry();
-  fin.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.02,0,.064,0,0,.043,.14,0,0,.20],3));
-  fin.setIndex([0,1,2,0,2,3]);fin.computeVertexNormals();
-  arrow.add(shaft,tip);
-  for(let i=0;i<3;i++){const mesh=new THREE.Mesh(fin,feather);mesh.rotation.z=i*2*Math.PI/3;arrow.add(mesh);}
-  return arrow;
-}
-
 export function createArchery(hit,random=Math.random,classId='archer'){
   const spectral=classId==='necromancer';
-  const tipOffset=spectral?0:.775;
-  const group=new THREE.Group(), nocked=spectral?crearAnima():makeArrow(), flights=[];
+  const tipOffset=spectral?0:largoFlecha;
+  const group=new THREE.Group(), nocked=spectral?crearAnima():crearFlecha(), flights=[];
   const spiritTime=nocked.getObjectByName('Velo de ánima')?.material.uniforms.reloj;
   const end=new THREE.Vector3(), forward=new THREE.Vector3(), nose=new THREE.Vector3();
   const burstOrigin=new THREE.Vector3(), side=new THREE.Vector3();
-  const axis=new THREE.Vector3(0,0,1);
+  const origin=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
+  const frame=new THREE.Matrix4();
   group.add(nocked);nocked.visible=false;
-  let draw=null,recoil=0,time=0;
+  let draw=null,recoil=0,time=0,castVariant=0,nextCast=0;
   const pulses=[];
+  function orient(mesh){
+    // The skull faces local +Z. Keep its horns above the jaw on either side of the caster.
+    mesh.quaternion.setFromRotationMatrix(frame.lookAt(forward,origin,up));
+    if(!spectral)mesh.rotateZ(1.12);
+  }
   function impact(arrow){
     let effect=pulses.find(p=>!p.grupo.visible);
     if(!effect){effect=sello(group,'Eco del impacto');pulses.push(effect);}
@@ -54,14 +43,16 @@ export function createArchery(hit,random=Math.random,classId='archer'){
     const arrow=flights.find(f=>!f.mesh.visible)??{mesh:nocked.clone(),start:new THREE.Vector3(),end:new THREE.Vector3()};
     if(!arrow.mesh.parent){
       group.add(arrow.mesh);flights.push(arrow);
-      arrow.trail=createWake(group,spectral?0x69ffcd:0xff9b3d,spectral?.097:.042);
+      arrow.trail=spectral?createWake(group,0xa537ff,.061):crearOla('blood-elf-hunter',.35,.104);
+      if(!spectral)group.add(arrow.trail.malla);
       arrow.lateral=new THREE.Vector3();
     }
     arrow.kind=spectral?'ánima':shot.triple?'tripleShot':shot.second?'doble':'disparo';
     arrow.trail.reset();arrow.lateral.set(0,0,0);
+    if(!spectral)arrow.trail.push(nock,time);
     if(shot.triple)arrow.lateral.copy(side).multiplyScalar(shot.fan*.64);
     arrow.start.copy(nock).addScaledVector(forward,tipOffset);arrow.end.copy(end);
-    arrow.mesh.position.copy(nock);arrow.mesh.quaternion.setFromUnitVectors(axis,forward);arrow.mesh.visible=true;
+    arrow.mesh.position.copy(nock);orient(arrow.mesh);arrow.mesh.visible=true;
     arrow.mesh.scale.setScalar(1);
     const damage=shot.damageMin===shot.damageMax ? shot.damageMin : THREE.MathUtils.lerp(shot.damageMin,shot.damageMax,random());
     const hitResult=rollPhysicalHit(damage,random,true,shot.criticalChances);
@@ -70,6 +61,7 @@ export function createArchery(hit,random=Math.random,classId='archer'){
     arrow.duration=Math.max(.08,arrow.start.distanceTo(end)/19)+extraFlight;
   }
   return {group,cancel,
+    get castVariant(){return castVariant;},
     get tension(){return draw?THREE.MathUtils.smoothstep(draw.elapsed/draw.duration,0,.92):0;},
     get recoil(){return recoil/.18;},
     get shooting(){return !!draw || recoil>0;},
@@ -80,6 +72,7 @@ export function createArchery(hit,random=Math.random,classId='archer'){
       if(draw){draw.elapsed=Math.min(draw.duration,draw.elapsed+dt);return false;}
       if(!target||!canStart)return false;
       recoil=0;
+      if(spectral)castVariant=nextCast;
       draw={target,centerY,damageMin:stats.damageMin??stats.damage,damageMax:stats.damageMax??stats.damage,
         duration:Math.min(.46,stats.interval*.52),elapsed:0,
         doubleShotPercent:stats.doubleShotPercent??0,criticalChances:stats.criticalChances};
@@ -89,11 +82,12 @@ export function createArchery(hit,random=Math.random,classId='archer'){
       if(!draw)return;
       aim(draw.target,draw.centerY,end);
       forward.subVectors(end,nock).normalize();
-      nocked.position.copy(nock);nocked.quaternion.setFromUnitVectors(axis,forward);
+      nocked.position.copy(nock);orient(nocked);
       nocked.visible=true;
       if(spectral) nocked.scale.setScalar(.18+.82*draw.elapsed/draw.duration);
       if(draw.elapsed<draw.duration)return;
       launch(nock,draw);
+      if(spectral)nextCast=(castVariant+1)%ataquesVarita.length;
       // The second arrow draws on the same attack timer and cannot start another pair.
       if(draw.doubleShotPercent>0 && random()*100<draw.doubleShotPercent){
         draw={...draw,duration:Math.min(.19,draw.duration*.55),elapsed:0,doubleShotPercent:0,second:true};
@@ -118,7 +112,7 @@ export function createArchery(hit,random=Math.random,classId='archer'){
         pulse.actualizar(pulse.kind,time,(1-f)**1.3,.18+.43*f,.45*f);
       }
       for(const arrow of flights){
-        if(!arrow.mesh.visible)continue;
+        if(!arrow.mesh.visible){if(!spectral)arrow.trail.actualizar(time);continue;}
         arrow.elapsed+=dt;
         const u=Math.min(1,arrow.elapsed/arrow.duration);
         if(arrow.target)aim(arrow.target,arrow.centerY,arrow.end);
@@ -128,8 +122,9 @@ export function createArchery(hit,random=Math.random,classId='archer'){
         forward.subVectors(arrow.end,arrow.start).addScaledVector(arrow.lateral,4*(1-2*u));
         forward.y+=4*arc*(1-2*u);forward.normalize();
         arrow.mesh.position.copy(nose).addScaledVector(forward,-tipOffset);
-        arrow.trail.push(nose,time,spectral?.86:.72);
-        arrow.mesh.quaternion.setFromUnitVectors(axis,forward);
+        arrow.trail.push(spectral?nose:arrow.mesh.position,time,.86);
+        if(!spectral)arrow.trail.actualizar(time);
+        orient(arrow.mesh);
         if(spectral) {
           const breath=Math.sin(u*Math.PI*4);
           arrow.mesh.rotateZ(.14*breath);
@@ -137,7 +132,7 @@ export function createArchery(hit,random=Math.random,classId='archer'){
         }
         if(u===1){
           arrow.mesh.visible=false;
-          arrow.trail.reset();
+          if(spectral)arrow.trail.reset();
           if(arrow.target)impact(arrow);
           if(arrow.target)hit(arrow.target,arrow.damage,'physical',arrow.critical);
           arrow.target=null;

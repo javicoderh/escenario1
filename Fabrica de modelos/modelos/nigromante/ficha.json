@@ -2,16 +2,21 @@
   "nombre": "Nigromante",
   "frente": "-Z",
   "referencia": "referencia.png",
-  "laminas": {},
+  "laminas": {
+    "Escudo de alma violeta": "Escudo necrómano de alma violeta.png",
+    "Varita larga": "Varita nigromántica larga en seis vistas.png",
+    "Cometa de amatista": "Cometa espectral de calavera amatista.png",
+    "Cráneo demoníaco": "Pauldron de cráneo demoníaco del nigromante.png"
+  },
   "estandar": {
     "referente": "orco-chaman",
     "perfil": "personaje",
     "identidad": {
       "personalidad": "Regia y calculadora. Dirige a la compañía con la palma y la barbilla.",
-      "silueta": "Corona de trenzas, hombrera de cráneo a la derecha y tres faldones de amatista.",
+      "silueta": "Corona de trenzas, cráneo demoníaco de perfil sobre el deltoides derecho y tres faldones de amatista.",
       "rostro": "Piel malva, iris luminosos, delineado de obsidiana, labios ciruela y diadema.",
       "vestuario": "Corsé con nervaduras de plata, lazado dorsal, botas altas y broches de hueso.",
-      "postura": "Hombro protegido adelantado, mirada baja y dedos tensos."
+      "postura": "Codos bajo los hombros. Las muñecas suben por delante del cuerpo. La varita y el escudo descansan erguidos en guardia."
     },
     "criterios": [
       "forma",
@@ -111,10 +116,10 @@
       },
       "ánima": {
         "tipo": "ataque",
-        "fuente": "modelos/orco-chaman/modelo.blend · Elfa oscura nigromante en pose de combate.png",
-        "tramo": "97–127 y 193–223 · compresión, ascenso y expansión",
-        "observacion": "El peso baja en el primer tercio y se recupera antes que la mano. La luz crece desde un punto concreto.",
-        "adaptacion": "Extraer un alma al avanzar el hombro y separar el escudo.",
+        "fuente": "modelos/nigromante/modelo.blend · Elfa oscura nigromante en pose de combate.png · modelos/orco-chaman/modelo.blend",
+        "tramo": "Guardia original 1 y ánima 278–297. Estocada del chamán 129–159.",
+        "observacion": "En la escena original el codo queda encima de la muñeca en guardia y al cargar. En la vista lateral de la lámina, la mano adelantada queda más alta que el codo. En la estocada la cadera precede al avance del foco.",
+        "adaptacion": "Apoyar el peso delante, adelantar el hombro de la varita y extender la mano desde abajo. Recoger el antebrazo después de la descarga.",
         "hitos": [
           [
             0,
@@ -137,6 +142,34 @@
             "Recuperación"
           ]
         ]
+      },
+      "ánima lateral": {
+        "tipo":"ataque","fuente":"modelos/orco-chaman/modelo.blend · modelos/nigromante/modelo.blend",
+        "tramo":"Barrido 33–63 y Filo espectral 392–421",
+        "observacion":"La cadera se desplaza hacia el apoyo de carga y luego invierte el sentido. La mano cruza por delante del pecho antes de recuperar la posición.",
+        "adaptacion":"Abrir la varita hacia la izquierda, cerrar el arco con el torso y separar el escudo a la derecha. Frenar después de soltar el cometa.",
+        "hitos":[[0,"Guardia"],[0.32,"Apertura"],[0.56,"Giro"],[0.72,"Descarga"],[0.82,"Freno"],[1,"Guardia"]]
+      },
+      "ánima ascendente": {
+        "tipo":"ataque","fuente":"modelos/orco-chaman/modelo.blend · modelos/nigromante/modelo.blend",
+        "tramo":"Ascendente 97–127 y Alzar 298–334",
+        "observacion":"El apoyo baja antes del ascenso de la mano. Al alzar, la muñeca termina por encima del hombro y tarda en bajar.",
+        "adaptacion":"Comprimir el torso con la varita hacia fuera. Elevar el cristal, liberar el cometa en la subida y dejar que la muñeca continúe el arco.",
+        "hitos":[[0,"Guardia"],[0.31,"Compresión"],[0.57,"Ascenso"],[0.72,"Descarga"],[0.81,"Culminación"],[1,"Guardia"]]
+      },
+      "ánima descendente": {
+        "tipo":"ataque","fuente":"modelos/orco-chaman/modelo.blend · modelos/nigromante/modelo.blend",
+        "tramo":"Martillo 65–95 y Maldición sepulcral 365–391",
+        "observacion":"En el martillo el foco ya está arriba mientras el peso sigue atrás. El pecho acompaña la bajada. La maldición acaba con la mano adelantada.",
+        "adaptacion":"Elevar la varita junto a la cabeza, inclinar el pecho al descargar y amortiguar con la muñeca sin invertir la punta.",
+        "hitos":[[0,"Guardia"],[0.36,"Punto alto"],[0.6,"Descenso"],[0.72,"Descarga"],[0.8,"Amortiguación"],[1,"Guardia"]]
+      },
+      "equipo guardado": {
+        "tipo":"transición","fuente":"modelos/orco-chaman/modelo.blend · Escudo necrómano de alma violeta.png · Varita nigromántica larga en seis vistas.png",
+        "tramo":"Bastón guardado 289–319 y vistas de perfil y dorso de las dos láminas",
+        "observacion":"El bastón pasa por fuera del hombro. En el dorso del escudo hay dos correas y la punta inferior es más larga que las dos esquinas superiores.",
+        "adaptacion":"Desviar la trenza, pasar la varita en diagonal y superponer el escudo con las correas hacia la espalda.",
+        "hitos":[[0,"En mano"],[0.3,"Paso lateral"],[0.62,"Varita encajada"],[0.83,"Giro del escudo"],[1,"Escudo sobre la varita"]]
       },
       "alzar": {
         "tipo": "gesto",
@@ -299,10 +332,15 @@
       "Hombrera": {
         "nodo": "Hombrera de marfil",
         "radio": 0.24,
+        "lamina": "Cráneo demoníaco",
         "vista": "Tres cuartos",
         "pose": "reposo",
         "fase": 0
       },
+      "Escudo": {"nodo":"Escudo de hueso","radio":0.53,"vista":"Frente","pose":"reposo","lamina":"Escudo de alma violeta"},
+      "Varita": {"nodo":"Varita de ánimas","radio":0.74,"centro":[0,0.38,0],"vista":"Tres cuartos","pose":"reposo","lamina":"Varita larga"},
+      "Espalda": {"nodo":"Chest","radio":0.84,"vista":"Dorso","pose":"equipo guardado","fase":1,"lamina":"Escudo de alma violeta"},
+      "Cometa": {"nodo":"Foco de la varita","radio":0.86,"centro":[0,0,-0.45],"vista":"Perfil","pose":"ánima","fase":0.81,"lamina":"Cometa de amatista"},
       "Sello": {
         "nodo": "Foco de la varita",
         "radio": 0.37,
@@ -313,7 +351,7 @@
     }
   },
   "rasgos": [
-    "Corona de trenzas, hombrera de cráneo a la derecha y tres faldones de amatista.",
+    "Corona de trenzas, cráneo demoníaco con cuernos recurvados mirando al costado derecho y tres faldones de amatista.",
     "Piel malva, iris luminosos, delineado de obsidiana, labios ciruela y diadema.",
     "Corsé con nervaduras de plata, lazado dorsal, botas altas y broches de hueso."
   ],
@@ -335,7 +373,7 @@
       1.75
     ]
   },
-  "acabado": "Cuero carbón, bordes de plata, trenza azabache, hueso antiguo y focos de malaquita.",
+  "acabado": "Cuero carbón, bordes de plata, trenza azabache y broches de malaquita. Las tres láminas comparten cráneo de pico largo, cuernos, costillas y amatista tallada. La llama central se prolonga en la cola del cometa.",
   "persistentes": [
     "Head",
     "Chest",
@@ -528,7 +566,11 @@
           "recorridoMin": 0.012
         }
       ]
-    }
+    },
+    "ánima lateral": {"duracion":0.64,"fases":[0,0.32,0.56,0.72,0.82,1],"controles":[{"nodo":"Foco de la varita","eje":"x","recorridoMin":0.12}]},
+    "ánima ascendente": {"duracion":0.64,"fases":[0,0.31,0.57,0.72,0.81,1],"controles":[{"nodo":"Foco de la varita","eje":"y","recorridoMin":0.12}]},
+    "ánima descendente": {"duracion":0.64,"fases":[0,0.36,0.6,0.72,0.8,1],"controles":[{"nodo":"Foco de la varita","eje":"y","recorridoMin":0.12}]},
+    "equipo guardado": {"duracion":0.64,"mantener":true,"fases":[0,0.3,0.62,0.83,1],"anclajes":[{"nodo":"Varita de ánimas","destino":"Soporte de la varita","fase":1,"rango":[0,0.001]},{"nodo":"Escudo de hueso","destino":"Soporte del escudo","fase":1,"rango":[0,0.001]}]}
   },
   "presupuesto": {
     "triangulos": 155000,

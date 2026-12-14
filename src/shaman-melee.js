@@ -60,7 +60,7 @@ export function createShamanMelee(random = Math.random) {
 
   function sample(actor){
     const frame=actor.getStrikeFrame();
-    if(swing.weapon) registrarEstela(swing.trail,frame,swing.elapsed,swing.phase,swing.weapon==='staff');
+    if(swing.weapon) registrarEstela(swing.trail,frame,swing.elapsed,swing.variant,swing.weapon==='staff');
     for(const p of swing.samples){
       p.previous.copy(p.current);
       p.current.copy(p.offset).applyMatrix4(frame);
@@ -85,7 +85,7 @@ export function createShamanMelee(random = Math.random) {
         swing={target,variant:last,weapon:pose.weapon,elapsed:0,duration:Math.min(.94,stats.interval*.93),
           phase:0,release:0,struck:false,offset:new THREE.Vector3(),aim:new THREE.Vector3(),
           origin:root.position.clone(),rotation:root.quaternion.clone(),
-          samples,trail:[],tracker:createContactTracker(target)};
+          samples,trail:{},tracker:createContactTracker(target)};
         aim(root,enemy,stats.range);
         swing.aim.copy(root.position).add(swing.offset);
         actor.update(time,{...pose,swing});

@@ -1,16 +1,12 @@
 import * as THREE from 'three';
 import {crearModelo} from '../Fabrica de modelos/modelos/wargo/modelo.mjs';
+import {ataques as combo} from '../Fabrica de modelos/modelos/wargo/cuerpo.mjs';
 import {companionRankBonus,experienceProgress,rollPhysicalHit} from './combat.js';
 import {stepBoat,relocateBoat} from './boat-motion.js';
 import {groundHeight} from './island.js';
 import {createHealthBar} from './combat-visuals.js';
 import {createWolfAttackEffects} from './wolf-attack-effects.js';
 
-const combo=[
-  {pose:'arañazo',side:-1,duration:.60,contact:.54},
-  {pose:'arañazo',side:1,duration:.60,contact:.54},
-  {pose:'mordida',side:0,duration:.72,contact:.55},
-];
 const {clamp,damp,lerp,smoothstep}=THREE.MathUtils;
 
 export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random){
@@ -18,7 +14,7 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
   group.name='Wargo de la Hunter';
   let model=null, llegada=0, evasión=0;
   group.add(bar.sprite);bar.sprite.position.y=1.63;group.visible=false;
-  const fx=createWolfAttackEffects(), tips=Array.from({length:3},()=>new THREE.Vector3());
+  const fx=createWolfAttackEffects(), secondTip=new THREE.Vector3();
   const ray=new THREE.Raycaster(), solids=[], intersections=[], normalMatrix=new THREE.Matrix3();
   const surfacePoint=new THREE.Vector3(),surfaceNormal=new THREE.Vector3(),localContact=new THREE.Vector3();
   const reach=new THREE.Vector3(),correction=new THREE.Vector3(),tip=new THREE.Vector3(),aim=new THREE.Vector3();
@@ -60,7 +56,7 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
     gaitSpeed=damp(gaitSpeed,speed,13,dt);
     const trot=smoothstep(gaitSpeed,.65,2.55),gallop=smoothstep(gaitSpeed,2.55,5.35);
     const mezcla=.36*trot+.64*gallop;
-    const longitud=lerp(lerp(.85,1.38,trot),2.35,gallop);
+    const longitud=lerp(lerp(.87,1.39,trot),2.42,gallop);
     const impulso=smoothstep(gaitSpeed,.035,.95);
     // Al frenar completa el último apoyo sin congelar la fase de vuelo.
     const stride=speed<gaitSpeed?lerp(gaitSpeed*dt,distance,.65):distance;
@@ -88,13 +84,12 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
     cooldown=interval;
     strike={order,style,damage:stats.damage*lerp(.8,1.2,random()),canCrit:stats.canCrit,
       duration:Math.min(interval,style.duration),phase:0,
-      poseOptions:{ladoAtaque:style.side,acecho:stalk},claws:claws[style.side]};
+      poseOptions:{acecho:stalk},tip:claws[style.side]??fang};
     group.rotation.y=state.heading;
     model.grupo.position.set(0,0,0);
     capturePose();
     recover=0;
     model.posar(style.pose,style.contact,strike.poseOptions);
-    strike.tip=strike.claws?.[1]??fang;
     group.worldToLocal(strike.tip.getWorldPosition(reach));
     findSurface(enemy);
     fx.begin();
@@ -157,17 +152,17 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
     model.grupo.position.copy(correction).multiplyScalar(weight);
     model.posar(style.pose,phase,strike.poseOptions);
     if(phase<.25)blendFromPose(1-smoothstep(phase,0,.25));
-    if(!strike.claws || phase<.28 || phase>.76)return;
-    for(let i=0;i<3;i++)strike.claws[i].getWorldPosition(tips[i]);
-    fx.trace(sampleTime,tips);
+    if(phase<style.from || phase>style.to)return;
+    strike.tip.getWorldPosition(tip);
+    fx.trace(sampleTime,tip,style.both?claws[1].getWorldPosition(secondTip):null);
   }
 
   function animateAttack(dt,enemy){
     const {style,phase:previous}=strike;
     const phase=Math.min(1,previous+dt/strike.duration);
     function traceBetween(from,to){
-      for(let i=Math.max(7,Math.floor(from*24)+1);i<=18 && i/24<to;i++){
-        poseAttack(i/24,time-(phase-i/24)*strike.duration);
+      for(let i=Math.max(Math.ceil(style.from*36),Math.floor(from*36)+1);i/36<to && i/36<=style.to;i++){
+        poseAttack(i/36,time-(phase-i/36)*strike.duration);
       }
     }
     if(previous<style.contact && phase>=style.contact){
@@ -181,7 +176,7 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
       comboStep=(comboStep+1)%combo.length;
       if(hasSurface && nearSkin){
         const hit=rollPhysicalHit(strike.damage,random,strike.canCrit);
-        fx.impact(time,strike.surface,surfacePoint,surfaceNormal,strike.poseOptions.ladoAtaque);
+        fx.impact(time,strike.surface,surfacePoint,surfaceNormal,style.side);
         hitTarget(strike.order,hit.damage,'physical',hit.critical,surfacePoint.clone());
         missedTarget=null;
       }else{
@@ -227,13 +222,13 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
         return;
       }
       if(!model){
-        model=crearModelo();group.add(model.grupo);
+        model=crearModelo({partida:true});group.add(model.grupo);
         transition=Object.values(model.rig).map(bone=>({bone,p:new THREE.Vector3(),q:new THREE.Quaternion()}));
         model.listo.catch(error=>console.warn('Se mantiene el wargo de origen.',error));
         fang=model.grupo.getObjectByName('Colmillo superior');
         claws={
-          1:[-1,0,1].map(i=>model.grupo.getObjectByName('Garra '+i)),
-          [-1]:[-1,0,1].map(i=>model.grupo.getObjectByName('Garra I '+i)),
+          1:model.rig['Garra 0'],
+          [-1]:model.rig['Garra I 0'],
         };
       }
       const level=experienceProgress(combat.petXp).level;

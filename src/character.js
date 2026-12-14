@@ -78,9 +78,10 @@ export function createCharacter(renderer, classId = 'archer') {
     },
     get staffContacts(){return shaman?.foco.userData.contactos;},
     get staffInHand(){return staffStow===0;},
+    get wandReady(){return !necromancer || staffStow===0;},
     get inLotusPose() { return lotusProgress>0; },
     update(t,{mindfocus=false,seated=false,speed=0,velocity=null,heading=0,grounded=false,jumping=false,verticalSpeed=0,attacking=false,
-      shooting=false,secondShot=false,tension=0,recoil=0,aimPoint=null,fastFlight=false,parkourRoll=null,weapon='staff',staffStowed=false,possession=0,fusion=0,
+      shooting=false,secondShot=false,castVariant=0,tension=0,recoil=0,aimPoint=null,fastFlight=false,parkourRoll=null,weapon='staff',staffStowed=false,possession=0,fusion=0,
       firePhase=0,groundSpeedMultiplier=1,swing=null,focusPower=0}={}) {
       const first=time===null, dt=first?0:clamp(t-time,0,.1);
       if(!first && dt===0)return;
@@ -231,6 +232,10 @@ export function createCharacter(renderer, classId = 'archer') {
         shaman.animar({time:t,flight,ground:groundPose*(1-gait*.91),step:stepSway,stance,lotus:lotusProgress,weapon,staffStow,possession,fusion,firePhase,swing,marcha});
         return;
       }
+      if(necromancer){
+        const guardar=(staffStowed||mindfocus)&&!shooting;
+        staffStow=first?Number(guardar):clamp(staffStow+(guardar?1:-1)*dt/.64,0,1);
+      }
       if(lotusProgress>0)poseLotus(lotusProgress,breath);
       if(gesture){
         elapsed+=dt;
@@ -238,6 +243,7 @@ export function createCharacter(renderer, classId = 'archer') {
       }
       elf.animar({time:t,phase,gait:gait*athletic*(1-flight)*(1-jump)*(1-curl)*(1-lotusProgress)*(1-.48*stance),
         sprint,forward,largo:clamp(speed*.55/(.84*cadence),.26,1),stance,tension,recoil,flight,curl,focusPower,
+        variante:castVariant,guardado:staffStow,
         lotus:lotusProgress,aimPoint,gesto:gesture,progreso:gesture?elapsed/duracionGesto[gesture]:0,segunda:secondShot});
     },
     getLinkPosition(target) { return rig.HandL.localToWorld(target.set(0,0,-.018)); },

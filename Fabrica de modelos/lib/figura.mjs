@@ -13,6 +13,10 @@ const fuentes=import.meta.env?import.meta.glob('./shaders/*.glsl',{eager:true,qu
 const leer=fuentesGLSL(import.meta.url,fuentes);
 const modelos=import.meta.env?import.meta.glob('../modelos/*/modelo.glb',{query:'?url',import:'default'}):null;
 const cache=new Map();
+export function cargarSuperficies(id){
+  if(!cache.has(id))cache.set(id,leerSuperficies(id));
+  return cache.get(id);
+}
 
 async function leerSuperficies(id){
   const clave='../modelos/'+id+'/modelo.glb',loader=new GLTFLoader();
@@ -131,8 +135,7 @@ export function figura(nombre){
     esqueleto=new T.Skeleton(huesos);piel.bind(esqueleto);contorno.bind(esqueleto,piel.bindMatrix);
     for(const m of [piel,contorno])m.boundingSphere=new T.Sphere(v(0,1,0),2.65);
     api.mesh=piel;
-    if(!cache.has(id))cache.set(id,leerSuperficies(id));
-    api.listo=cache.get(id).then(editadas=>{
+    api.listo=cargarSuperficies(id).then(editadas=>{
       if(vivo&&editadas){
         const nueva=unirPiel(partes,editadas);
         piel.geometry=contorno.geometry=nueva;geometria.dispose();

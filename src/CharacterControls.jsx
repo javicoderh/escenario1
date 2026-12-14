@@ -4,7 +4,7 @@ import { AUTO_ATTACK_RADIUS } from './auto-attack.js';
 export function CharacterControls({boatState,sceneRef,disabled,weapon}) {
   const holding=useRef(null),character=boatState.character;
   const armed=boatState.combat?.gear.equipped.main;
-  const weaponLabel=weapon==='bastón' && armed!=='staff' ? (armed?'espada':'puños') : weapon;
+  const weaponLabel=weapon==='varita'?'varita y escudo':weapon==='bastón' && armed!=='staff' ? (armed?'espada':'puños') : weapon;
   function release(){holding.current=null;sceneRef.current?.setVertical(0);}
   useEffect(()=>{if(disabled)release();},[disabled]);
   useEffect(()=>{
@@ -30,7 +30,7 @@ export function CharacterControls({boatState,sceneRef,disabled,weapon}) {
           title={'Ataca enemigos en un radio de '+AUTO_ATTACK_RADIUS+' m desde el punto de activación'}>
           <kbd>Z</kbd>{character.autoAttack?'Autoataque · '+AUTO_ATTACK_RADIUS+' m':'Autoataque'}
         </button>
-        <button disabled={disabled || character.mindfocus} aria-pressed={character.attacking} onClick={()=>sceneRef.current?.toggleAttackStance()}><kbd>Q</kbd>{character.attacking?'Guardar':armed==='staff'?'Sacar':'Preparar'} {weaponLabel}</button>
+        <button disabled={disabled || character.mindfocus} aria-pressed={character.attacking} onClick={()=>sceneRef.current?.toggleAttackStance()}><kbd>Q</kbd>{character.attacking?'Guardar':armed==='staff'||weapon==='varita'?'Sacar':'Preparar'} {weaponLabel}</button>
       </div>
       <div className="character-flight-buttons">
         <button disabled={disabled} title="Para hacer un mortal, salta en plena carrera con Shift o mantén una dirección al apuntar a un enemigo" onPointerDown={e=>e.preventDefault()} onClick={()=>sceneRef.current?.jump()}><kbd>Espacio</kbd>{character.onLand?'Saltar':'Impulso'}</button>

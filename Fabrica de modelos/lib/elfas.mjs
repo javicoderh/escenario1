@@ -7,6 +7,8 @@ import {elevacionAla} from './alas.mjs';
 import {sello} from './ritos.mjs';
 import {crearBraceo,crearLocomocion} from './locomocion.mjs';
 import {cerrarMano} from './manos.mjs';
+import {ataquesVarita,crearGuardia} from '../modelos/nigromante/guardia.mjs';
+import {reposoCuerda} from '../modelos/blood-elf-hunter/fenix.mjs';
 
 export const duracionGesto={tripleShot:.67,orb:.68,heal:.96,evasion:.46,alzar:1.2,boneWard:.98,graveCurse:.85,soulEdge:.96};
 
@@ -38,18 +40,13 @@ export function elfa({id,original,url,glsl,oscura}){
   const t=figura(oscura?'Nigromante':'Blood Elf Hunter'),{rig:r,grupo}=t;
   const paleta=vestir(t,oscura),obj=equipo(t,paleta),wingEdges=alasElficas(t,oscura);
   const marcha=crearLocomocion(r,{punta:.196,talon:.067}),bracear=crearBraceo(r,cerrarMano),alcanzar=brazos(r);
-  const foco=v(),orientacion=new T.Quaternion(),inv=new T.Quaternion(),dir=v(),alto=v(0,1,0);
+  const foco=v(),inv=new T.Quaternion(),alto=v(0,1,0);
   const espalda=v(-.12,-.18,.245),diagonal=new T.Quaternion().setFromEuler(new T.Euler(0,0,-.59));
   const erguido=new T.Quaternion(),agarre=v();
-  const reposoCetro=new T.Quaternion().setFromEuler(new T.Euler(-.42,0,.35)),reposoEscudo=new T.Quaternion().setFromEuler(new T.Euler(.08,-.18,.24));
+  const guardia=oscura?crearGuardia(r,obj):null;
   let luz;
-  function orientar(nodo,q){
-    nodo.parent.getWorldQuaternion(inv).invert();
-    r.Chest.getWorldQuaternion(nodo.quaternion);
-    nodo.quaternion.premultiply(inv).multiply(q);
-  }
   function animar({time,phase=0,gait=0,sprint=0,forward=1,largo=1,stance=0,tension=0,recoil=0,
-    flight=0,curl=0,lotus=0,aimPoint,gesto,progreso=0,segunda=false,focusPower=0}){
+    flight=0,curl=0,lotus=0,aimPoint,gesto,progreso=0,segunda=false,focusPower=0,variante=0,guardado=0}){
     const f=progreso,u=gesto?pulso(f,0,.51,1):0,gestoLibre=u*(1-curl)*(1-lotus);
     const tensionReal=tension*(1-curl)*(1-lotus),pulsa=gesto==='tripleShot'?pulso(f,0,.24,.96):0;
     const toma=Math.max(stance,pulsa)*(1-curl)*(1-lotus);
@@ -67,13 +64,15 @@ export function elfa({id,original,url,glsl,oscura}){
     r.Spine.rotation.x+=.16*subida-.12*salida-.09*tensionReal+.05*recoil;
     r.Chest.rotation.y+=(oscura?.17:-.32)*toma-.18*tensionReal+.12*recoil
       +.39*filo*Math.cos(f*Math.PI)+.16*pacto-.27*salida;
+    guardia?.preparar(variante,tensionReal,recoil,1-Math.max(curl,lotus,guardado,gestoLibre));
     r.Head.rotation.y-=r.Chest.rotation.y*.76;
     r.Head.rotation.x+=(oscura?-.055:.042)*espera+.09*subida-.12*salida;
     r.Head.rotation.z+=(oscura?-.045:.034)*espera+.095*esquiva;
     r.Mirada.scale.y=1-.87*ss(Math.cos(time*1.87),.989,.9999);
     for(const [i,b] of [r.BraidBase,r.BraidMiddle,r.BraidEnd].entries()){
       b.rotation.set(-.056-.09*flight-.024*gait+Math.sin(time*3.1-i*.61)*.022-.084*recoil,
-        0,.036*Math.sin(time*2-i*.57)+.085*gait*Math.cos(tau*phase-i*.7)+.11*u*(i+1));
+        0,.036*Math.sin(time*2-i*.57)+.085*gait*Math.cos(tau*phase-i*.7)+.11*u*(i+1)
+          +guardado*[-.87,.54,.27][i]);
       if(!i)b.quaternion.premultiply(inv.copy(r.Head.quaternion).invert());
     }
     if(r.Tabard)r.Tabard.rotation.set(-.16-.38*gait-1.14*lotus,0,.04*apoyo);
@@ -88,27 +87,16 @@ export function elfa({id,original,url,glsl,oscura}){
       brazo.rotation.set(-.12+vaiven*.024,0,s*(.24+.021*vaiven+.21*flight));
       codo.rotation.set(.29+.02*vaiven,0,-s*.09);
       mano.rotation.set(-.09+.033*vaiven,s*.11,s*.05);
-      cerrarMano(r,lado,s,oscura?.8:.12);
-      if(gait>0)bracear(lado,s,mover,oscura?.44:1-toma);
+      const libre=oscura?(s<0?ss(guardado,.18,.52):ss(guardado,.55,.89)):1-toma;
+      cerrarMano(r,lado,s,oscura?.94-.78*libre:.12);
+      if(gait>0)bracear(lado,s,mover,libre);
       if(curl){brazo.rotation.x+=curl; codo.rotation.x+=1.3*curl;}
     }
     const recoger=1-Math.max(curl,lotus);
     if(oscura){
       const descenso=gesto==='alzar'?pulso(f,0,.19,.56):0;
-      alcanzar('L',-1,-.307-.12*subida+.33*filo*Math.cos(f*Math.PI)-.074*pacto,
-        -.238+.029*vaiven+.14*tensionReal+.48*subida-.17*descenso-.18*salida+.23*filo,
-        -.246-.21*tensionReal+.096*recoil-.18*salida-.093*filo+.05*apoyo,recoger*(1-.36*gait));
-      alcanzar('R',1,.352-.28*pacto+.079*subida,-.26+.16*pacto-.06*subida+.021*vaiven,
-        -.24-.18*pacto-.14*tensionReal-.052*apoyo,recoger*(1-.35*gait));
-      orientar(obj.defensa,reposoEscudo);
-      if(aimPoint){
-        r.HandL.getWorldPosition(foco);
-        dir.subVectors(aimPoint,foco).normalize().applyQuaternion(r.Chest.getWorldQuaternion(inv).invert());
-      }else dir.set(-.16,.08,-1).normalize();
-      orientacion.copy(reposoCetro).slerp(inv.setFromUnitVectors(alto,dir),tensionReal*(1-u));
-      orientacion.multiply(inv.setFromAxisAngle(dir.set(0,0,1),filo*(f-.5)*2-.28*subida));
-      orientar(obj.cetro,orientacion);
-      obj.foco.rotation.y=2.1*time;
+      guardia.mover({tiempo:time,guardado,recoger,vaiven,apoyo,subida,descenso,salida,pacto,
+        filo,f,tension:tensionReal,recoil,aimPoint});
     }else{
       const curar=gesto==='heal'?gestoLibre:0,orbe=gesto==='orb'?gestoLibre:0;
       const d=Math.max(tensionReal,.86*pulsa);
@@ -121,19 +109,20 @@ export function elfa({id,original,url,glsl,oscura}){
       r.Bow.position.x-=.42*Math.sin(toma*Math.PI);
       erguido.setFromAxisAngle(alto,Math.PI/2+.42+.32*extension);
       r.Bow.quaternion.copy(diagonal).slerp(erguido,toma);
-      r.BowNock.position.x=-.122-.271*d;
+      const recorrido=.393-reposoCuerda;
+      r.BowNock.position.x=-reposoCuerda-recorrido*d;
       obj.actualizar();
       // La muñeca sigue la cuerda hasta la suelta. Después conserva el gesto
       // un instante mientras la cuerda vuelve y el codo desciende.
       foco.copy(r.BowNock.position);
-      foco.x-=(.271+(segunda?.014:.038))*soltar;
+      foco.x-=(recorrido+(segunda?.014:.038))*soltar;
       foco.applyQuaternion(erguido).add(agarre);
       alcanzar('R',1,foco.x,foco.y,foco.z,toma,.47-.31*extension+.08*soltar);
       alcanzar('R',1,.066,-.103,-.194,curar);
       cerrarMano(r,'L',-1,.13+.71*toma+.25*gait);
       cerrarMano(r,'R',1,.1+.54*d+.21*gait);
     }
-    if(lotus>0)for(const [i,s] of lados)alcanzar(i,s,s*.23,-.34,-.19,lotus);
+    if(lotus>0 && !oscura)for(const [i,s] of lados)alcanzar(i,s,s*.23,-.34,-.19,lotus);
     if(luz){
       const brillo=oscura||gesto?0:focusPower*tensionReal;
       const intensidad=Math.max(u,Math.min(1,tensionReal*.84+recoil+.16*brillo));
@@ -145,11 +134,12 @@ export function elfa({id,original,url,glsl,oscura}){
   }
   function posar(a,f,{tiempo=f*4}={}){
     const gait=Number(a==='caminata'||a==='sprint'),flight=Number(a==='vuelo'),ritmo=Math.sin(tau*f);
-    const doble=a==='doble',ataque=doble||a==='disparo'||a==='ánima';
+    const variante=ataquesVarita.indexOf(a);
+    const doble=a==='doble',ataque=doble||a==='disparo'||variante>=0;
     const segundo=doble&&f>.49,liberar=doble?(segundo?.8:.41):.72;
-    const tension=ataque?pulso(f,segundo?.49:0,liberar-.063,liberar+.01):0;
+    const tension=variante>=0?(f<=liberar?ss(f,0,liberar*.92):0):ataque?pulso(f,segundo?.49:0,liberar-.063,liberar+.01):0;
     // En el segundo disparo la recuperación del primero se solapa con la retoma.
-    const recoil=!ataque?0:oscura?pulso(f,liberar-.02,liberar+.03,1):
+    const recoil=!ataque?0:oscura?(f<=liberar?0:(1-f)/(1-liberar)):
       doble?Math.max(pulso(f,.347,.41,.64),pulso(f,.737,.8,1)):pulso(f,.657,.72,1);
     r.Hips.position.set(0,.966+.007*ritmo+.05*ritmo*flight,0);
     r.Hips.rotation.set(-.18*flight,0,0);r.Spine.rotation.set(-.042+.011*ritmo,0,0);
@@ -162,10 +152,13 @@ export function elfa({id,original,url,glsl,oscura}){
       r['WingFingers'+name].rotation.set(0,0,s*.15*flight*Math.sin(tau*f-1.22));
     }
     animar({time:tiempo,phase:f%1,gait,flight,sprint:Number(a==='sprint'),stance:Number(ataque),tension,recoil,segunda:segundo,
+      variante:Math.max(variante,0),guardado:a==='equipo guardado'?f:0,
       gesto:Object.hasOwn(duracionGesto,a)?a:null,progreso:f});
   }
   const actor=t.terminar({id,original,url,glsl,posar,extras:{animar,wingEdges,foco:obj.foco},
-    perfil:n=>[/^(Mirada|Ojo|Nudillos|Yemas|Falanges|Hilo)/.test(n)?.001: n==='Head'?.0027:.0045,/^(Peinado|Braid)/.test(n)?1:0]});
+    perfil:n=>[/^(Mirada|Ojo|Nudillos|Yemas|Falanges|Hilo)/.test(n)?.001:
+      !oscura?(n==='Head'?.0027:n==='Bow'?.0068:n.startsWith('Plumas')?.0022:.0045):n==='Head'?.0042:/^(Varita|Foco|Hand|Pulgar)/.test(n)?.0048:
+      /^(Escudo|Hombrera|Wing|Chest|Hips)/.test(n)?.009:.0068,/^(Peinado|Braid)/.test(n)?1:0]});
   if(!original)luz=sello(grupo,'Foco de habilidad');
   return actor;
 }

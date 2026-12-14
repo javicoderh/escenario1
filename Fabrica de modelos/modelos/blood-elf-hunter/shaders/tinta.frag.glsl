@@ -1,4 +1,4 @@
 void main(){
-  gl_FragColor=vec4(.008,.005,.013,1.);
+  gl_FragColor=vec4(.0007,.00035,.0011,1.);
   #include <colorspace_fragment>
 }

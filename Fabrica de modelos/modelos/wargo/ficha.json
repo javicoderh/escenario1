@@ -2,16 +2,19 @@
   "nombre": "Wargo de la Hunter",
   "frente": "-Z",
   "referencia": "referencia.png",
-  "laminas": {},
+  "laminas": {
+    "Diseño anterior": "Lobo espíritu negro_ seis vistas.png",
+    "Ola de espuma": "Arco angular de agua con espuma.png"
+  },
   "estandar": {
     "referente": "orco-chaman",
     "perfil": "criatura",
     "identidad": {
-      "personalidad": "Guardián territorial que baja la cabeza antes de lanzarse.",
-      "silueta": "Cruz elevada, cuello y pecho potentes, cintura recogida, corvejones angulados, cola gruesa y orejas en punta.",
-      "rostro": "Hocico largo oscuro, máscara dorada, párpados duros y ojos ámbar.",
-      "superficie": "Gorguera de mechones superpuestos, pinceladas turquesa y marcas solares en los hombros.",
-      "postura": "En reposo, las manos quedan bajo la cruz con una ligeramente adelantada. La grupa contrapesa al pecho en cada paso."
+      "personalidad": "Protector impaciente. Mantiene la cabeza baja y adelanta el pecho antes del salto.",
+      "silueta": "Melena quebrada en abanico desde la frente a la cruz, lomo horizontal, cintura recogida y cola de puntas largas.",
+      "rostro": "Cejas negras oblicuas, ojos ámbar pequeños, pliegues en el hocico y dos colmillos de marfil por delante de los dientes.",
+      "superficie": "Pelaje negro azulado con mechones opacos y reflejos lavanda en el lomo. Uñas claras en cuatro dedos.",
+      "postura": "Pecho bajo entre escápulas anchas, manos abiertas y corvejones marcados. Las orejas y el penacho reaccionan después de la cabeza."
     },
     "criterios": [
       "forma",
@@ -20,32 +23,35 @@
       "ataque",
       "efectos",
       "integracion",
-      "pelo",
-      "marcas"
+      "pelo"
     ],
     "estudios": {
       "caminata": {
         "tipo": "desplazamiento",
-        "fuente": "https://npgallery.nps.gov/AssetDetail/e84039aa-599e-47f6-9f8f-ddd0b309ee59",
-        "tramo": "Lobo negro de Yellowstone de perfil, paso sobre nieve · comparar con la vista lateral de referencia.png",
-        "observacion": "Una pata delantera sostiene el pecho mientras la otra adelanta la muñeca y pliega la zarpa. El dorso se prolonga casi horizontal hasta la cadera.",
-        "adaptacion": "Alternar los apoyos, deslizar las escápulas y plegar los dedos al iniciar el recobro. Extender la zarpa antes de plantar.",
+        "fuente": "modelos/lobo-espiritu-negro/modelo.mjs · modelos/wargo/modelo.blend antes de la revisión",
+        "tramo": "caminata × 2 ciclos y fotogramas 122–177",
+        "observacion": "La mano derecha avanza primero, luego el pie izquierdo, la otra mano y el pie derecho. Hay un tramo largo de apoyo y un recobro corto.",
+        "adaptacion": "Deslizar primero la escápula. Hundir unos centímetros el pecho en la recepción. Desfasar el extremo de la cola.",
         "hitos": [
           [
             0,
-            "Apoyo"
+            "Apoyo posterior derecho"
           ],
           [
-            0.28,
-            "Empuje"
+            0.12,
+            "Mano derecha libre"
+          ],
+          [
+            0.25,
+            "Contacto anterior derecho"
           ],
           [
             0.5,
             "Relevo"
           ],
           [
-            0.76,
-            "Recobro"
+            0.75,
+            "Contacto anterior izquierdo"
           ],
           [
             1,
@@ -55,26 +61,30 @@
       },
       "acecho": {
         "tipo": "desplazamiento",
-        "fuente": "https://www.stuartsumida.com/ANIMATION/LocomotionImages.pdf#page=50",
-        "tramo": "Láminas de locomoción canina · secuencia de trote y galope",
-        "observacion": "El trote alterna diagonales. Al acelerar los pies rebasan la vertical del hombro y la cadera.",
-        "adaptacion": "Descender la cruz y prolongar el apoyo.",
+        "fuente": "modelos/lobo-espiritu-negro/modelo.mjs · modelos/wargo/modelo.blend antes de la revisión",
+        "tramo": "acecho × 2 ciclos y fotogramas 178–245",
+        "observacion": "El lobo animado baja la nariz y no hay suspensión. Una sola zarpa despega por vez.",
+        "adaptacion": "Extender el apoyo a más de tres cuartos del ciclo y reducir el arco del pie y el balanceo de la cola.",
         "hitos": [
           [
             0,
-            "Apoyo"
+            "Peso atrás"
           ],
           [
-            0.28,
-            "Empuje"
+            0.12,
+            "Paso raso"
+          ],
+          [
+            0.25,
+            "Planta la mano"
           ],
           [
             0.5,
-            "Relevo"
+            "Cambio de lado"
           ],
           [
-            0.76,
-            "Recobro"
+            0.75,
+            "Otro apoyo"
           ],
           [
             1,
@@ -84,26 +94,26 @@
       },
       "trote": {
         "tipo": "desplazamiento",
-        "fuente": "https://www.stuartsumida.com/ANIMATION/LocomotionImages.pdf#page=50",
-        "tramo": "Láminas de locomoción canina · secuencia de trote y galope",
-        "observacion": "El trote alterna diagonales. Al acelerar los pies rebasan la vertical del hombro y la cadera.",
-        "adaptacion": "Emparejar patas diagonales con rotación opuesta entre el pecho y la grupa. Retrasar primero la base y luego la punta de la cola.",
+        "fuente": "modelos/lobo-espiritu-negro/modelo.mjs · modelos/wargo/modelo.blend antes de la revisión",
+        "tramo": "trote × 2 ciclos y fotogramas 246–279",
+        "observacion": "La huella anterior derecha sube junto con la posterior izquierda y el par cambia a mitad de ciclo.",
+        "adaptacion": "Sincronizar diagonales al ganar velocidad, dejar que hombros y grupa giren en oposición y estabilizar la mirada.",
         "hitos": [
           [
             0,
-            "Apoyo"
+            "Diagonal izquierda"
           ],
           [
-            0.28,
-            "Empuje"
+            0.25,
+            "Recobro"
           ],
           [
             0.5,
-            "Relevo"
+            "Diagonal derecha"
           ],
           [
-            0.76,
-            "Recobro"
+            0.75,
+            "Paso"
           ],
           [
             1,
@@ -113,146 +123,162 @@
       },
       "galope": {
         "tipo": "desplazamiento",
-        "fuente": "https://www.stuartsumida.com/ANIMATION/LocomotionImages.pdf#page=50",
-        "tramo": "Láminas de locomoción canina · secuencia de trote y galope",
-        "observacion": "El trote alterna diagonales. Al acelerar los pies rebasan la vertical del hombro y la cadera.",
-        "adaptacion": "Separar la recepción de las manos y el impulso posterior. Al acelerar se acorta el tiempo de apoyo y aumenta la extensión.",
+        "fuente": "modelos/lobo-espiritu-negro/modelo.mjs · modelos/wargo/modelo.blend antes de la revisión",
+        "tramo": "galope × 2 ciclos y fotogramas 280–305",
+        "observacion": "Los pies empujan casi juntos. Ambas manos vuelan por delante antes de recibir la masa. Hay dos intervalos sin apoyo.",
+        "adaptacion": "Separar un poco las recepciones. Llevar la grupa hacia delante al plegar el lomo y retrasar el penacho.",
         "hitos": [
           [
             0,
-            "Apoyo"
+            "Empuje posterior"
           ],
           [
-            0.28,
-            "Empuje"
+            0.34,
+            "Extensión en el aire"
           ],
           [
             0.5,
-            "Relevo"
+            "Recepción anterior"
           ],
           [
-            0.76,
-            "Recobro"
+            0.68,
+            "Flexión"
+          ],
+          [
+            0.87,
+            "Recogida en el aire"
           ],
           [
             1,
-            "Cierre"
+            "Relevo"
           ]
         ]
       },
       "arañazo": {
         "tipo": "ataque",
-        "fuente": "src/wolf-companion.js · Lobo espíritu negro_ seis vistas.png",
-        "tramo": "combo y poseAttack · apoyos, contacto y salida",
-        "observacion": "La patada delantera cambia de lado y la mordida cierra la secuencia con un salto.",
-        "adaptacion": "Girar el pecho y descargar la zarpa sobre la diagonal.",
+        "fuente": "modelos/wargo/modelo.blend antes de la revisión · modelos/lobo-espiritu-negro/modelo.mjs",
+        "tramo": "306–324 y arañazo 0–1",
+        "observacion": "La garra derecha avanza entre 310 y 316 mientras el pecho pasa de cargado a extendido. En el espíritu la grupa sostiene el alzado.",
+        "adaptacion": "Invertir la trayectoria del barrido. Recoger la muñeca ante el pecho al erguirse y lanzar desde abajo hacia fuera con torsión de la cruz.",
         "hitos": [
           [
             0,
-            "Inicio"
+            "Base"
           ],
           [
-            0.27,
-            "Carga"
+            0.24,
+            "Recoger"
           ],
           [
-            0.54,
-            "Acento"
+            0.38,
+            "Punto bajo"
           ],
           [
-            0.78,
-            "Amortiguar"
+            0.5,
+            "Ascenso"
+          ],
+          [
+            0.63,
+            "Apertura"
           ],
           [
             1,
-            "Vuelta"
+            "Asentar"
           ]
         ]
       },
       "zarpazo izquierdo": {
         "tipo": "ataque",
-        "fuente": "src/wolf-companion.js · Lobo espíritu negro_ seis vistas.png",
-        "tramo": "combo y poseAttack · apoyos, contacto y salida",
-        "observacion": "La patada delantera cambia de lado y la mordida cierra la secuencia con un salto.",
-        "adaptacion": "Invertir lado y retrasar la cola.",
+        "fuente": "modelos/lobo-espiritu-negro/modelo.mjs · modelos/wargo/modelo.blend antes de la revisión",
+        "tramo": "arañazo izquierdo 0–1 y 325–343",
+        "observacion": "La mano izquierda se abre fuera del hombro al levantarse. Cruza el eje del pecho y sigue hacia dentro mientras la cabeza baja.",
+        "adaptacion": "Retener el punto alto y dejar caer el brazo en diagonal. La otra mano vuelve primero al suelo.",
         "hitos": [
           [
             0,
-            "Inicio"
+            "Base"
           ],
           [
-            0.27,
-            "Carga"
+            0.29,
+            "Apertura alta"
+          ],
+          [
+            0.4,
+            "Descarga"
           ],
           [
             0.54,
-            "Acento"
+            "Cruce"
           ],
           [
-            0.78,
-            "Amortiguar"
+            0.69,
+            "Arrastre"
           ],
           [
             1,
-            "Vuelta"
+            "Apoyo"
           ]
         ]
       },
       "mordida": {
         "tipo": "ataque",
-        "fuente": "src/wolf-companion.js · Lobo espíritu negro_ seis vistas.png",
-        "tramo": "combo y poseAttack · apoyos, contacto y salida",
-        "observacion": "La patada delantera cambia de lado y la mordida cierra la secuencia con un salto.",
-        "adaptacion": "Comprimir la grupa y recuperar con la mandíbula cerrada.",
+        "fuente": "modelos/lobo-espiritu-negro/modelo.mjs · modelos/lobo-juvenil-feroz/modelo.mjs · modelos/wargo/modelo.blend antes de la revisión",
+        "tramo": "mordida 0–1 en ambos módulos y 344–366",
+        "observacion": "El juvenil recoge primero la nariz y proyecta la cabeza por debajo del eje del lomo. El espíritu alcanza la extensión pasada la cima del salto.",
+        "adaptacion": "Retrasar la mandíbula inferior durante la carga, plegar las orejas y cerrar los dientes justo antes de recibir el peso con las manos.",
         "hitos": [
           [
             0,
-            "Inicio"
+            "Base"
           ],
           [
-            0.27,
-            "Carga"
+            0.23,
+            "Compresión"
+          ],
+          [
+            0.38,
+            "Apertura"
           ],
           [
             0.55,
-            "Acento"
+            "Cierre"
           ],
           [
-            0.78,
-            "Amortiguar"
+            0.77,
+            "Recepción"
           ],
           [
             1,
-            "Vuelta"
+            "Recuperación"
           ]
         ]
       },
       "salto": {
         "tipo": "desplazamiento",
-        "fuente": "src/wolf-companion.js · Lobo espíritu negro_ seis vistas.png",
-        "tramo": "combo y poseAttack · apoyos, contacto y salida",
-        "observacion": "La patada delantera cambia de lado y la mordida cierra la secuencia con un salto.",
-        "adaptacion": "Recoger las patas y extender antes del aterrizaje.",
+        "fuente": "modelos/wargo/modelo.blend antes de la revisión · modelos/lobo-espiritu-negro/modelo.mjs",
+        "tramo": "367–391 y dash 0–1",
+        "observacion": "Las manos se adelantan y las patas posteriores se estiran atrás antes de recogerse.",
+        "adaptacion": "Elevar la cola con retraso mientras el controlador de la partida resuelve la altura.",
         "hitos": [
           [
             0,
-            "Inicio"
+            "Salida"
           ],
           [
             0.27,
-            "Carga"
+            "Impulso"
           ],
           [
-            0.51,
-            "Acento"
+            0.5,
+            "Extensión"
           ],
           [
-            0.78,
-            "Amortiguar"
+            0.8,
+            "Recogida"
           ],
           [
             1,
-            "Vuelta"
+            "Aterrizaje"
           ]
         ]
       },
@@ -313,16 +339,42 @@
             "Vuelta"
           ]
         ]
+      },
+      "caída de garras": {
+        "tipo": "ataque",
+        "fuente": "modelos/lobo-espiritu-negro/modelo.mjs · modelos/wargo/modelo.blend antes de la revisión",
+        "tramo": "dash 0–1, salto 367–391 y arañazo 0–0.54",
+        "observacion": "En dash el hocico retrocede hasta el primer cuarto y las dos manos se alargan juntas hacia mitad de la acción. El arañazo aporta el alzado del pecho.",
+        "adaptacion": "Exagerar la suspensión, retrasar la cabeza, abatir ambas manos y marcar un solo contacto con la izquierda algo adelantada. Comprimir el pecho al caer.",
+        "hitos": [
+          [
+            0,
+            "Base"
+          ],
+          [
+            0.2,
+            "Agazaparse"
+          ],
+          [
+            0.44,
+            "Suspensión"
+          ],
+          [
+            0.625,
+            "Caída de las manos"
+          ],
+          [
+            0.76,
+            "Amortiguar"
+          ],
+          [
+            1,
+            "Regreso"
+          ]
+        ]
       }
     },
     "planos": {
-      "Máscara": {
-        "nodo": "Testuz",
-        "radio": 0.36,
-        "vista": "Frente",
-        "pose": "reposo",
-        "fase": 0
-      },
       "Gorguera": {
         "nodo": "Pecho",
         "radio": 0.55,
@@ -335,7 +387,7 @@
         "radio": 0.22,
         "vista": "Perfil",
         "pose": "arañazo",
-        "fase": 0.54
+        "fase": 0.5
       },
       "Apoyos": {
         "nodo": "Pecho",
@@ -348,17 +400,39 @@
           -0.29,
           0.28
         ]
+      },
+      "Mirada": {
+        "nodo": "Testuz",
+        "radio": 0.36,
+        "vista": "Frente",
+        "pose": "reposo",
+        "fase": 0
+      },
+      "Colmillos": {
+        "nodo": "Testuz",
+        "radio": 0.43,
+        "vista": "Perfil",
+        "pose": "mordida",
+        "fase": 0.37
+      },
+      "Caída": {
+        "nodo": "Pecho",
+        "radio": 1.26,
+        "vista": "Tres cuartos",
+        "pose": "caída de garras",
+        "fase": 0.44
       }
     }
   },
   "rasgos": [
-    "Cruz elevada, cuello y pecho potentes, cintura recogida, corvejones angulados, cola gruesa y orejas en punta.",
-    "Hocico largo oscuro, máscara dorada, párpados duros y ojos ámbar.",
-    "Gorguera de mechones superpuestos, pinceladas turquesa y marcas solares en los hombros."
+    "Melena quebrada en abanico desde la frente a la cruz, lomo horizontal, cintura recogida y cola de puntas largas.",
+    "Cejas negras oblicuas, ojos ámbar pequeños, pliegues en el hocico y dos colmillos de marfil por delante de los dientes.",
+    "Pelaje negro azulado con mechones opacos y reflejos lavanda en el lomo. Uñas claras en cuatro dedos."
   ],
   "decisiones": [
-    "Aumentar un 12 % el largo del tronco entre la cruz y la grupa. Mantener el volumen del pecho, la cabeza, las patas y la cola.",
-    "Reservar el acecho para cuando hay un objetivo. La marcha enlaza con el trote y el galope sin reiniciar el ciclo."
+    "Las seis vistas describen un único lobo. La frente y los flancos quedan libres de ornamentos. El pelaje absorbe la luz en el vientre y se separa en capas sobre la cruz.",
+    "Estudio de las curvas de los lobos animados del proyecto en pasos de fotograma y medio fotograma. Se usan dos ciclos de cada marcha y una acción completa de cada ataque.",
+    "La zarpa izquierda abre en diagonal, la derecha asciende, la mandíbula cierra en vuelo y ambas zarpas preceden a la caída final. Un solo impacto por gesto."
   ],
   "medidas": {
     "ancho": [
@@ -374,7 +448,7 @@
       2.9
     ]
   },
-  "acabado": "Pelaje de obsidiana con reflejos fríos, subpelo índigo y acentos de cobre.",
+  "acabado": "Sombras de tinta, bandas de luz índigo, ojos de ámbar y silueta negra.",
   "persistentes": [
     "Testuz",
     "Colmillo superior",
@@ -407,11 +481,10 @@
       "duracion": 0.94,
       "fases": [
         0,
+        0.12,
         0.25,
-        0.28,
         0.5,
         0.75,
-        0.76,
         1
       ],
       "controles": [
@@ -427,11 +500,10 @@
       "duracion": 1.12,
       "fases": [
         0,
+        0.12,
         0.25,
-        0.28,
         0.5,
         0.75,
-        0.76,
         1
       ],
       "controles": [
@@ -448,10 +520,8 @@
       "fases": [
         0,
         0.25,
-        0.28,
         0.5,
         0.75,
-        0.76,
         1
       ],
       "controles": [
@@ -468,10 +538,11 @@
       "fases": [
         0,
         0.25,
-        0.28,
+        0.34,
         0.5,
+        0.68,
         0.75,
-        0.76,
+        0.87,
         1
       ],
       "controles": [
@@ -487,12 +558,12 @@
       "duracion": 0.6,
       "fases": [
         0,
+        0.24,
         0.25,
-        0.27,
+        0.38,
         0.5,
-        0.54,
+        0.63,
         0.75,
-        0.78,
         1
       ],
       "controles": [
@@ -508,11 +579,12 @@
       "fases": [
         0,
         0.25,
-        0.27,
+        0.29,
+        0.4,
         0.5,
         0.54,
+        0.69,
         0.75,
-        0.78,
         1
       ],
       "controles": [
@@ -527,12 +599,13 @@
       "duracion": 0.72,
       "fases": [
         0,
+        0.23,
         0.25,
-        0.27,
+        0.38,
         0.5,
         0.55,
         0.75,
-        0.78,
+        0.77,
         1
       ],
       "controles": [
@@ -550,9 +623,8 @@
         0.25,
         0.27,
         0.5,
-        0.51,
         0.75,
-        0.78,
+        0.8,
         1
       ],
       "controles": [
@@ -600,6 +672,32 @@
           "eje": "x",
           "recorridoMin": 0.012
         }
+      ]
+    },
+    "caída de garras": {
+      "duracion": 0.8,
+      "controles": [
+        {
+          "nodo": "Garra I 0",
+          "eje": "y",
+          "recorridoMin": 0.45
+        },
+        {
+          "nodo": "Garra 0",
+          "eje": "y",
+          "recorridoMin": 0.45
+        }
+      ],
+      "fases": [
+        0,
+        0.2,
+        0.25,
+        0.44,
+        0.5,
+        0.625,
+        0.75,
+        0.76,
+        1
       ]
     }
   },

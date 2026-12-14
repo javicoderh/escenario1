@@ -10,7 +10,8 @@ export function rostro(t,c){
   masa(cabeza,piel,[[-.041,.009,.008,0,-.11],[-.034,.015,.015,0,-.113],[-.019,.01,.013,0,-.109],[.025,.007,.009,0,-.099]],7);
   curva(cabeza,boca,[[-.029,-.056,-.101],[-.009,-.054,-.108],[0,-.056,-.109],[.011,-.054,-.108],[.029,oscura?-.058:-.053,-.101]],[.0009,.0035,.0024,.0033,.0008]);
   curva(cabeza,sombra,[[-.017,-.059,-.104],[0,-.062,-.109],[.017,-.059,-.104]],[.001,.004,.001]);
-  const mirada=eje(cabeza,'Mirada',0,.002,0);
+  const alza=oscura?.011:0;
+  const mirada=eje(cabeza,'Mirada',0,.002+alza,0);
   for(const [,s] of lados){
     const punto=(x,y,z)=>[x*s,y,z];
     const contorno=[[.09,-.033],[.132,-.007],[.205,oscura?.082:.058],[.12,.035],[.087,.021]];
@@ -26,8 +27,8 @@ export function rostro(t,c){
     ovalo(orbita,0x10222a,0,-.001,-.012,.004,.009,.002);
     ovalo(orbita,0xffffed,-.004,.004,-.014,.003,.003,.001,true);
     curva(orbita,tinta,[[-s*.028,.003,-.006],[0,.011,-.007],[s*.026,.006,-.006],[s*.038,.013,0]],[.001,.0035,.004,.0005]);
-    curva(cabeza,oscura?tinta:0x82492c,[punto(.014,.022,-.111),punto(.046,oscura?.04:.034,-.098),punto(.082,.031,-.066)],[.003,.006,.001]);
-    if(oscura)curva(cabeza,0x4c264b,[punto(.058,-.012,-.094),punto(.065,-.026,-.084),punto(.061,-.044,-.074)],[.004,.003,.0003]);
+    curva(cabeza,oscura?tinta:0x82492c,[punto(.014,.022+alza,-.111),punto(.046,oscura?.051:.034,-.098),punto(.082,.031+alza,-.066)],[.003,.006,.001]);
+    if(oscura)curva(cabeza,0x4c264b,[punto(.058,-.001,-.094),punto(.065,-.02,-.084),punto(.061,-.044,-.074)],[.004,.003,.0003]);
     else for(let j=0;j<4;j++)ovalo(cabeza,0xb96449,s*(.034+.009*j),-.024-.004*(j%2),-.106+.005*j,.0019,.0017,.0019);
     // Raya nacida en la coronilla. Las mechas dejan libre la mirada.
     for(let i=0;i<4;i++){

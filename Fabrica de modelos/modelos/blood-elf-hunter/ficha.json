@@ -2,7 +2,11 @@
   "nombre": "Blood Elf Hunter",
   "frente": "-Z",
   "referencia": "referencia.png",
-  "laminas": {},
+  "laminas": {
+    "Arco fénix": "Arco fénix carmesí en seis vistas.png",
+    "Flecha escarlata": "Flecha de cristal élfica escarlata.png",
+    "Ola de espuma": "Arco angular de agua con espuma.png"
+  },
   "estandar": {
     "referente": "orco-chaman",
     "perfil": "personaje",
@@ -10,7 +14,7 @@
       "personalidad": "Vigilante. La mirada se adelanta al cuerpo.",
       "silueta": "Trenza rubia alta, orejas finas, talle ceñido, faldones partidos y alas de granate.",
       "rostro": "Ojos verde pino bajo cejas oblicuas, mentón estrecho y pecas en los pómulos.",
-      "vestuario": "Cuero vino con costuras de oro, hebillas y brazales. El sol del wargo se repite en su broche.",
+      "vestuario": "Cuero vino con costuras de oro, hebillas y brazales. El broche solar recoge el verde del arco.",
       "postura": "Descansa el peso sobre una cadera y adelanta el hombro al concentrarse."
     },
     "criterios": [
@@ -112,9 +116,9 @@
       },
       "disparo": {
         "tipo": "ataque",
-        "fuente": "src/character.js (a3f1fa4) · src/archery.js · revisión del usuario",
-        "tramo": "Desde que la mano se acerca a la cuerda hasta los 0,18 s de recuperación",
-        "observacion": "La muñeca sube hacia la cara. En el remake la flexión hacía que el codo derecho subiera por encima de la mano.",
+        "fuente": "modelos/blood-elf-hunter/modelo.blend · src/character.js (a3f1fa4) · src/archery.js · revisión del usuario",
+        "tramo": "278–297 a 30 fps. Desde que la mano se acerca a la cuerda hasta los 0,18 s de recuperación",
+        "observacion": "La muñeca sube hacia la cara. En el remake la flexión hacía que el codo derecho subiera por encima de la mano. La distancia entre la empuñadura y la mano de cuerda crece antes de la suelta.",
         "adaptacion": "Separar el codo hacia fuera y abajo, acompañar el giro del pecho y amortiguar la vuelta de la muñeca.",
         "hitos": [
           [
@@ -141,9 +145,9 @@
       },
       "doble": {
         "tipo": "ataque",
-        "fuente": "src/character.js · src/archery.js",
-        "tramo": "Secuencia de la Hunter antes del remake · tensión de 0 a 1",
-        "observacion": "La mano vuelve al rostro y el tronco apenas cambia. El segundo pulso tiene menos tiempo.",
+        "fuente": "modelos/blood-elf-hunter/modelo.blend · src/character.js · src/archery.js",
+        "tramo": "298–323 a 30 fps. Secuencia de la Hunter antes del remake · tensión de 0 a 1",
+        "observacion": "La mano vuelve al rostro y el tronco apenas cambia. El segundo pulso tiene menos tiempo. La distancia entre la empuñadura y la mano de cuerda crece antes de la suelta.",
         "adaptacion": "Enlazar una segunda anticipación con un recorrido de muñeca más corto y mantener el codo por debajo de la mano.",
         "hitos": [
           [
@@ -170,9 +174,9 @@
       },
       "tripleShot": {
         "tipo": "ataque",
-        "fuente": "src/character.js · src/archery.js",
-        "tramo": "Secuencia de la Hunter antes del remake · tensión de 0 a 1",
-        "observacion": "La mano vuelve al rostro y el tronco apenas cambia. El segundo pulso tiene menos tiempo.",
+        "fuente": "modelos/blood-elf-hunter/modelo.blend · src/character.js · src/archery.js",
+        "tramo": "324–344 a 30 fps. Secuencia de la Hunter antes del remake · tensión de 0 a 1",
+        "observacion": "La mano vuelve al rostro y el tronco apenas cambia. El segundo pulso tiene menos tiempo. La distancia entre la empuñadura y la mano de cuerda crece antes de la suelta.",
         "adaptacion": "Abrir tres luces en abanico con un solo gesto y la misma flexión lateral de los codos que en el disparo normal.",
         "hitos": [
           [
@@ -331,25 +335,42 @@
         "radio": 0.32,
         "vista": "Perfil",
         "pose": "reposo",
-        "fase": 0
+        "fase": 0,
+        "lamina": "Flecha escarlata"
       },
       "Disparo": {
         "nodo": "Bow",
         "radio": 0.96,
         "vista": "Tres cuartos",
         "pose": "disparo",
-        "fase": 0.64
+        "fase": 0.64,
+        "lamina": "Arco fénix"
+      },
+      "Cristal": {
+        "nodo": "BowNock",
+        "centro": [
+          0.39,
+          0,
+          0
+        ],
+        "radio": 0.51,
+        "vista": "Tres cuartos",
+        "pose": "disparo",
+        "fase": 0.63,
+        "lamina": "Flecha escarlata"
       }
     }
   },
   "rasgos": [
     "Trenza rubia alta, orejas finas, talle ceñido, faldones partidos y alas de granate.",
     "Ojos verde pino bajo cejas oblicuas, mentón estrecho y pecas en los pómulos.",
-    "Cuero vino con costuras de oro, hebillas y brazales. El sol del wargo se repite en su broche."
+    "Cuero vino con costuras de oro, hebillas y brazales. El broche solar recoge el verde del arco.",
+    "Ramas de plumas rojas, remates marfil curvados hacia fuera, dos rubíes alargados y esmeralda en el centro del sol. Flecha de cristal con emplumado rojo y blanco."
   ],
   "decisiones": [
     "Pivotes de ala y extremos tomados del chamán. Longitudes ×1,15 y elevación de 7°. Membranas y ornamentación propias.",
-    "El color y los materiales se construyen en 3D. La hoja se conserva para el modelado."
+    "El color y los materiales se construyen en 3D. La hoja se conserva para el modelado.",
+    "La cuerda queda en el lado −X del arco. El empuñador conserva el origen de la mano y el cristal de la flecha apunta a +Z local. Las dos caras llevan relieve."
   ],
   "medidas": {
     "ancho": [

@@ -7,7 +7,6 @@ import {fileURLToPath} from 'node:url';
 import {Texture} from 'three';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {ataques,superficiesDeGolpe} from '../modelos/orco-chaman/baston.mjs';
-import {crearEstela,recorridoGesto} from '../modelos/orco-chaman/estela.mjs';
 import {crearModelo} from '../modelos/orco-chaman/modelo.mjs';
 import {fotogramas} from '../modelos/orco-chaman/locomocion.mjs';
 import {revisarModelo} from '../lib/revision.mjs';
@@ -44,9 +43,7 @@ function preparar(){
     }
     piezas.push(pieza);
   });
-  const marcas=[],estelas=[];
-  const estela=crearEstela();
-  const arma=modelo.foco.parent;
+  const marcas=[];
   const fuego=modelo.foco.getObjectByName('Llamas de posesión').geometry;
   const aura={indices:Array.from(fuego.index.array),color:Array.from(fuego.attributes.color.array),muestras:[]};
   let fin;
@@ -58,21 +55,11 @@ function preparar(){
     const cantidad=ciclo?2*ciclo:31;
     fin=inicio+cantidad-1;
     marcas.push([inicio,accion]);
-    const ruta=ataques.includes(accion)?recorridoGesto(modelo,accion):null;
     for(let f=0;f<cantidad;f++){
       if(ciclo) modelo.posar(accion,(f%ciclo)/ciclo,{tiempo:f/30});
       else modelo.posar(accion,f/30);
       if(accion==='posesión' && modelo.foco.getObjectByName('Llamas de posesión').visible){
         aura.muestras.push([inicio+f,Array.from(fuego.attributes.position.array)]);
-      }
-      if(ruta){
-        estela.mostrar(ruta,f/30,1,false);
-        if(estela.malla.visible){
-          arma.updateWorldMatrix(true,false);
-          const g=estela.malla.geometry;
-          const p=g.attributes.position.clone().applyMatrix4(arma.matrixWorld.clone().invert());
-          estelas.push([inicio+f,Array.from(p.array.slice(0,g.drawRange.count+6))]);
-        }
       }
       for(const [o,k] of juntas) if(!o.isMesh || o.name==='Corazón de jade'){
         piezas[k].claves.push([inicio+f,o.position.toArray(),o.quaternion.toArray(),o.scale.toArray()]);
@@ -82,7 +69,7 @@ function preparar(){
   const zonas=superficiesDeGolpe('staff').map(p=>[p.offset.toArray(),p.radius]);
   const dir=mkdtempSync(join(tmpdir(),'lottus-')),temporal=join(dir,'escena.json');
   try{
-    writeFileSync(temporal,JSON.stringify({piezas,marcas,fin,zonas,estelas,aura}));
+    writeFileSync(temporal,JSON.stringify({piezas,marcas,fin,zonas,aura}));
     if(modo==='borrador'){
       const base=fileURLToPath(new URL('../../.preview/',import.meta.url));
       mkdirSync(base,{recursive:true});
@@ -115,6 +102,7 @@ async function exportar(){
 }
 
 if(['crear','poses','baston','borrador'].includes(modo)) preparar();
+else if(modo==='slash') ejecutar('slash',fuente);
 else if(modo==='comprobar') ejecutar('comprobar');
 else if(modo==='vivo'){
   const visor=fileURLToPath(new URL('./vivo.py',import.meta.url));
@@ -135,4 +123,4 @@ else if(modo==='vigilar'){
   watchFile(fuente,{interval:500},programar);
   console.log('Observando',fuente,'· Ctrl+C para salir');
   await guardar();
-}else throw Error('Usa crear, poses, baston, comprobar, vivo, exportar o vigilar.');
+}else throw Error('Usa crear, poses, baston, slash, comprobar, vivo, exportar o vigilar.');

@@ -656,8 +656,13 @@ export function Garden(props) {
           pet.selected=false;
           sailing.controlCompanion(null);
         }
+        const desembarcar=!sailing.character.active;
         const result=sailing.toggleCharacter();
-        if(result.allowed){mindfocus=false;cancelCombatOrder();pendingDestination=null;renderer.domElement.focus();}
+        if(result.allowed){
+          mindfocus=false;cancelCombatOrder();pendingDestination=null;
+          if(desembarcar && combat.classId==='necromancer')attacking=true;
+          renderer.domElement.focus();
+        }
         return result.allowed;
       },
       jump: () => { if(!inMindfocusPose() && options.current.playing && !options.current.suspended){sailing.jump();renderer.domElement.focus();} },
@@ -879,7 +884,7 @@ export function Garden(props) {
             if(hitTarget(attackTarget,damage,'physical',critical)) practice(stats.attackSkill);
             combat.attackTimer=stats.interval;
           }
-        } else if(archery.prepare(dt,canAim?attackTarget:null,stats,combat.attackTimer===0,targets.get(attackTarget)?.centerY??0))
+        } else if(archery.prepare(dt,canAim?attackTarget:null,stats,combat.attackTimer===0 && character.wandReady,targets.get(attackTarget)?.centerY??0))
           combat.attackTimer=stats.interval;
       }
       boat.group.position.x = vesselState.position.x; boat.group.position.z = vesselState.position.z;
@@ -945,7 +950,7 @@ export function Garden(props) {
         possession:combat.possession,fusion:combat.fusion,firePhase:combat.firePhase,
         groundSpeedMultiplier:groundCombatStats.groundSpeedMultiplier,weapon:combat.gear.equipped.main ?? null,
         jumping:onFoot&&!sailing.character.flying&&!sailing.character.grounded,
-        attacking:onFoot&&attacking,shooting:archery?.shooting,secondShot:archery?.secondShot,
+        attacking:onFoot&&attacking,shooting:archery?.shooting,secondShot:archery?.secondShot,castVariant:archery?.castVariant,
         focusPower:(combat.ranks.focus??0)/SKILLS.focus.maxRank,
         aimPoint:attackTarget?attackAim:null,tension:archery?.tension,recoil:archery?.recoil,
         velocity:boatState.velocity,speed:boatState.velocity.length(),heading:boatState.heading,

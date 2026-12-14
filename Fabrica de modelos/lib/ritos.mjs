@@ -3,7 +3,7 @@ import {materialesGLSL} from './glsl.mjs';
 const fuentes=import.meta.env?import.meta.glob('./shaders/*.glsl',{eager:true,query:'?raw',import:'default'}):null;
 const shader=materialesGLSL(import.meta.url,fuentes);
 export const colores={heal:0x61ffc9,orb:0x77caff,disparo:0xffbe58,doble:0xff813d,tripleShot:0xff503e,evasion:0x80ffe2,
-  ánima:0x86ffca,alzar:0x47ffb5,boneWard:0xb5ffcf,graveCurse:0xff508f,soulEdge:0x8d78ff};
+  ánima:0xc551ff,alzar:0x47ffb5,boneWard:0xb5ffcf,graveCurse:0xff508f,soulEdge:0x8d78ff};
 export function sello(padre,nombre){
   const grupo=new T.Group(),color=new T.Color(),u={color:{value:color},tiempo:{value:0},fuerza:{value:0},puntas:{value:6}};
   grupo.name=nombre;grupo.visible=false;grupo.scale.setScalar(.00001);grupo.userData.noContact=true;padre.add(grupo);

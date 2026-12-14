@@ -32,6 +32,7 @@
       "Bandolera": {"nodo":"Chest","radio":0.48,"centro":[0,-0.17,0],"vista":"Frente","pose":"reposo","lamina":"Bandolera"},
       "Tatuaje": {"nodo":"UpperArmL","radio":0.26,"centro":[-0.05,-0.12,0],"vista":"Tres cuartos opuesto","pose":"reposo","lamina":"Piel original"},
       "Mano": {"nodo":"HandL","radio":0.19,"centro":[0,-0.06,0],"vista":"Tres cuartos opuesto","pose":"reposo","lamina":"Bastón rúnico"},
+      "Slash de agua": {"nodo":"Punto de impacto","radio":1.2,"centro":[0,0.65,0.25],"vista":"Perfil","pose":"martillo","fase":0.5,"lamina":"Arco de agua"},
       "Presillas": {"nodo":"Anclaje dorsal","radio":0.52,"pose":"bastón guardado","fase":1,"vista":"Dorso","lamina":"Bandolera"},
       "Apoyos": {"nodo":"Hips","radio":0.72,"centro":[0,-0.51,0],"vista":"Perfil","pose":"caminata"},
       "Guardián": {"nodo":"Guardián","radio":0.32,"pose":"posesión","fase":1,"vista":"Frente","lamina":"Guardián espectral"},
@@ -45,6 +46,7 @@
     "Piel original": "Orco chamán, cabello blanco y cicatriz.png",
     "Guardián espectral": "Seis vistas del guardián espectral.png",
     "Bastón rúnico": "Seis bastones rúnicos en fila.png",
+    "Arco de agua": "Arco angular de agua con espuma.png",
     "Bandolera": "Hoja de orco con bandolera de plumas.png",
     "Zorro ígneo": "Zorro ígneo de nueve colas.png"
   },
@@ -65,6 +67,7 @@
     "El presupuesto incluye el torso en relieve, las dos miradas, los dedos y los pliegues. El delineado exterior añade 38 pasadas y 30 656 triángulos en reposo reutilizando las geometrías del cuerpo. El borde interior se calcula en cada material.",
     "El zorro se posa en el hombro izquierdo. Pliega las nueve colas al viajar a las sandalias o al engaste del ala izquierda. Las dos posesiones de fuego comparten la envoltura animada de la fusión de jade.",
     "Seis bastones rúnicos en fila.png define el bastón en todos los estados. Su aro plano con tres cristales sustituye los adornos salientes y reduce el fondo en reposo.",
+    "La lámina de agua muestra una cola afilada, dos filos blancos, un reflejo turquesa y una cresta de espuma con rizos. La malla Slash de agua sigue el aro del bastón. El barrido abre el arco en horizontal en el cuadro 48, el martillo lo baja en el 80, el ascendente lo eleva en diagonal en el 112 y la estocada recoge la cola en el 144.",
     "El guardián orbita al 65 % del modelo independiente. Se aloja en el aro en lugar del disco de jade o desaparece dentro del pecho del chamán. El aura sigue al portador."
   ],
   "medidas": {
