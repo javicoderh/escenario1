@@ -33,9 +33,17 @@ void main() {
   #else
     float destello = (1.-expansion)*.85;
   #endif
-  vec3 color = mix(vec3(.01,.69,.39),vec3(.07,.97,.68),jade);
-  color = mix(color,vec3(.68,1.,.87),min(1.,.85*luz+ascua+destello));
+  #ifdef AURA_IGNEA
+    vec3 color = mix(vec3(.74,.018,.104),vec3(1.,.124,.105),jade);
+    color = mix(color,vec3(1.,.78,.46),min(1.,.75*luz+ascua+destello));
+  #else
+    vec3 color = mix(vec3(.01,.69,.39),vec3(.07,.97,.68),jade);
+    color = mix(color,vec3(.68,1.,.87),min(1.,.85*luz+ascua+destello));
+  #endif
   float opacidad = .055 + .13*halo + .31*jade + .30*luz + .8*ascua + destello;
+  #ifdef AURA_IGNEA
+    opacidad=1.42*opacidad+.21*halo+.15*llama;
+  #endif
   #ifdef AURA_ARMA
     float ventana=smoothstep(.123,.177,length(planoAro));
     opacidad = (opacidad*1.55 + .17*llama + .14*halo)*ventana*(.22+.78*smoothstep(.025,.35,borde));

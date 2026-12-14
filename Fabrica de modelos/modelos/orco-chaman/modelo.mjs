@@ -6,7 +6,11 @@ import {crearAlas,crearGuardian} from './guardian.mjs';
 import {ataques,crearManejo,girarTorso} from './baston.mjs';
 import {aplicarEdicion,cargarEdicion,vinculos} from '../../blender/geometria.mjs';
 import {crearCoreografia} from './coreografia.mjs';
+import {crearLocomocion,fotogramas} from './locomocion.mjs';
 import {delinearSilueta} from './delineado.mjs';
+import {crearBandolera} from './bandolera.mjs';
+import {crearZorro} from './zorro.mjs';
+import {crearPosesionIgnea} from './posesion-ignea.mjs';
 
 // El visor presta la textura de referencia. La simulación controla el tiempo.
 export function crearModelo({textura=null,original=false}={}) {
@@ -15,13 +19,18 @@ export function crearModelo({textura=null,original=false}={}) {
   const t=taller(textura);
   const rig=crearCuerpo(grupo,t);
   const wingEdges=crearAlas(rig,t);
+  crearBandolera(rig,t);
+  const zorro=crearZorro(rig);
   const manejo=crearManejo(rig,t);
   const coreografia=crearCoreografia(rig);
+  const avanzar=crearLocomocion(rig);
   const guardian=crearGuardian(grupo,rig,manejo.foco,t);
   t.unir();
+  const incendiar=crearPosesionIgnea(grupo,rig,wingEdges);
   const hit=new THREE.Vector3();
   function animar(opts) {
-    const {time,flight=0,step=0,swing,possession=0,fusion=0,weapon='staff',staffStow=0}=opts;
+    const {time,flight=0,step=0,swing,possession=0,fusion=0,firePhase=0,weapon='staff',staffStow=0}=opts;
+    if(opts.marcha) avanzar(opts.marcha);
     const apartar=THREE.MathUtils.smoothstep(staffStow,.45,.85);
     rig.Head.getObjectByName('Coleta').rotation.set(-.11*flight+.042*Math.sin(3*time),.14*step+.39*apartar,.07*Math.sin(time*2)+.20*apartar);
     coreografia(opts);
@@ -32,12 +41,16 @@ export function crearModelo({textura=null,original=false}={}) {
     girarTorso(rig,swing);
     manejo.animar(opts);
     guardian(time,possession,fusion,weapon);
+    zorro(time,firePhase,staffStow);
+    incendiar(time,firePhase);
   }
   function posar(accion,fase,{tiempo:time=fase*2*Math.PI/1.56}={}) {
     const variant=ataques.indexOf(accion);
     const flight=Number(accion==='vuelo');
     const possession=accion==='posesión'?fase:0;
     const fusion=accion==='fusión'?fase:0;
+    const marcha=Object.hasOwn(fotogramas,accion)
+      ? {fase:fase%1,sprint:Number(accion==='sprint'),peso:1,frente:1,largo:1} : null;
     const beat=Math.sin(Math.PI*2*fase);
     rig.Hips.position.set(0,1,0);
     rig.Hips.rotation.set(0,0,0);
@@ -53,7 +66,10 @@ export function crearModelo({textura=null,original=false}={}) {
       rig['WingWrist'+side].rotation.set(0,0,s*beat*.11);
     }
     hit.set(0,1.12,-1.42);
-    animar({time,flight,possession,fusion,swing:variant<0?null:{variant,phase:fase,aim:hit}});
+    const firePhase=accion==='paso ígneo'?fase:accion==='alas de fuego'?-fase:0;
+    const staffStow=accion==='bastón guardado'?fase:marcha?1:0;
+    animar({time,flight,possession,fusion,firePhase,marcha,staffStow,step:marcha?beat:0,
+      swing:variant<0?null:{variant,phase:fase,aim:hit}});
   }
   posar('reposo',0);
   delinearSilueta(grupo);

@@ -3,6 +3,8 @@ import {articulacion as pivot} from '../../lib/construccion.mjs';
 import {oro, tinta, v} from './piezas.mjs';
 import {centroAro,crearBastonRunico,entradaAro} from './baston-runico.mjs';
 import {cerrarMano} from './brazos.mjs';
+import {crearBraceo} from './locomocion.mjs';
+import {anclaje,guia} from './bandolera.mjs';
 
 const {smoothstep,clamp,lerp}=THREE.MathUtils;
 const arriba=v(0,1,0);
@@ -135,6 +137,7 @@ function crearBrazo(rig,side,s){
 
 export function crearManejo(rig,t) {
   const {arma,baston,espada,foco,gema}=construirArma(rig,t);
+  const bracear=crearBraceo(rig);
   const brazos=[crearBrazo(rig,'L',-1),crearBrazo(rig,'R',1)];
   const eje=v(), agarre=v(), blanco=v(), centro=v(), golpe=v(), direccion=v(), libre=v(), destino=v();
   const inicio=v(), fin=v(), tangente=v(), guardiaCentro=v(), guardiaEje=v();
@@ -164,7 +167,7 @@ export function crearManejo(rig,t) {
     return out.lerpVectors(u<1?a:b,u<1?b:c,t*t*(3-2*t))
       .addScaledVector(tangente,u<1?t*t*(t-1):t*(1-t)**2);
   }
-  function animar({time,stance=0,step=0,lotus=0,swing,weapon='staff',staffStow=0,possession=0,flight=0}){
+  function animar({time,stance=0,step=0,lotus=0,swing,weapon='staff',staffStow=0,possession=0,flight=0,marcha}){
     const dosManos=weapon==='staff'||weapon==='greatsword';
     arma.visible=!!weapon;
     baston.visible=weapon==='staff';
@@ -178,6 +181,8 @@ export function crearManejo(rig,t) {
     const carga=Math.sin(possession*Math.PI);
     const guardia=swing ? Math.max(stance,smoothstep(swing.phase,0,.22)) : stance;
     centro.set(-.42,-.484+.033*step+.022*Math.sin(2*time),-.214-.13*flight);
+    if(marcha) centro.z-=(.13+.07*marcha.sprint)*marcha.peso*marcha.frente*
+      Math.cos(2*Math.PI*marcha.fase+.86*marcha.sprint);
     centro.lerp(destino.set(-.025,-.268+.014*step,-.348),guardia);
     eje.set(-.11,1,-.09).lerp(destino.set(-.64,.465,-.61),guardia).normalize();
     if(swing) {
@@ -211,11 +216,11 @@ export function crearManejo(rig,t) {
     if(guardar>0){
       const lado=smoothstep(guardar,0,.4), atras=smoothstep(guardar,.25,.64);
       const apoyo=smoothstep(guardar,.59,1);
-      centro.lerp(destino.set(-.54,-.21,lerp(-.23,.30,atras)),lado);
+      centro.lerp(destino.set(-.66,-.21,lerp(-.23,.34,atras)),lado);
       eje.lerp(destino.set(-.13,1,.03),lado);
-      // Al volar, el aro se endereza para despejar las plumas. En loto sube el pomo.
-      centro.lerp(destino.set(.043-.097*lotus,-.28+.37*lotus,.235+.071*flight),apoyo);
-      eje.lerp(destino.set(-.36+.10*flight,.94,-.023+.026*flight),apoyo).normalize();
+      // En loto el mango se desliza por las dos presillas sin perder el eje.
+      centro.lerp(destino.copy(anclaje).addScaledVector(guia,.39*lotus),apoyo);
+      eje.lerp(guia,apoyo).normalize();
     }
     if(swing && baston.visible && flight<.5) respetarSuelo(largo);
     arma.position.copy(centro);
@@ -235,6 +240,7 @@ export function crearManejo(rig,t) {
       if(!weapon && swing && i===0) agarre.copy(centro);
       if(!weapon && !swing) agarre.copy(libre);
       brazos[i](libre.lerp(agarre,peso),eje,arma.quaternion,weapon?peso:0,!weapon && !!swing && i===0);
+      if(marcha) bracear(i===0?'L':'R',s,marcha,weapon?1-peso:1);
     }
     // Al llevarlo en la espalda el guardián mira hacia fuera.
     if(guardar>0) arma.rotateY(Math.PI*smoothstep(guardar,.4,1));

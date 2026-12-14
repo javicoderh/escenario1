@@ -33,7 +33,7 @@ export function CharacterControls({boatState,sceneRef,disabled,weapon}) {
         <button disabled={disabled || character.mindfocus} aria-pressed={character.attacking} onClick={()=>sceneRef.current?.toggleAttackStance()}><kbd>Q</kbd>{character.attacking?'Guardar':armed==='staff'?'Sacar':'Preparar'} {weaponLabel}</button>
       </div>
       <div className="character-flight-buttons">
-        <button disabled={disabled} title="Con un objetivo, mantén una dirección y salta para rodar" onPointerDown={e=>e.preventDefault()} onClick={()=>sceneRef.current?.jump()}><kbd>Espacio</kbd>{character.onLand?'Saltar':'Impulso'}</button>
+        <button disabled={disabled} title="Para hacer un mortal, salta en plena carrera con Shift o mantén una dirección al apuntar a un enemigo" onPointerDown={e=>e.preventDefault()} onClick={()=>sceneRef.current?.jump()}><kbd>Espacio</kbd>{character.onLand?'Saltar':'Impulso'}</button>
         {verticalButton('Subir','F',1)}{verticalButton('Bajar','C',-1)}
       </div>
       <small>{character.onLand?(character.grounded?'En tierra':'En el salto'):boatState.y<=.01?'Vuelo rasante':'En vuelo'} · {boatState.y.toFixed(1)} m<br/>Velero anclado a {Math.round(character.distanceToBoat)} m</small>

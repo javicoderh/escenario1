@@ -12,7 +12,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   const characterState=state;
   const character = createCharacterTravel(state);
   let verticalInput = 0, currentLotuses = [];
-  let islandEnabled=false,running=false;
+  let islandEnabled=false,running=false,jumpHeight=1;
   const raycaster = new THREE.Raycaster(), sea = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const hit = new THREE.Vector3(), mouse = new THREE.Vector2(), cameraTarget = new THREE.Vector3(), desiredCamera = new THREE.Vector3();
   let enabled = false, dragging = false, lastX = 0, lastY = 0, idleLook = 10;
@@ -25,6 +25,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   let companion=null;
   const forwardInput = () => Number(keys.has('KeyW')) - Number(keys.has('KeyS')) - helm.y;
   const sidewaysInput = () => Number(keys.has('KeyD')) - Number(keys.has('KeyA')) + helm.x;
+  const sprinting = () => running || keys.has('ShiftLeft') || keys.has('ShiftRight');
   const climbInput = () => verticalInput || Number(keys.has('KeyF')) - Number(keys.has('KeyC'));
   function targetHeading(point) {
     if (!point || !character.active) return null;
@@ -40,7 +41,14 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     if (!enabled || !sailingActive || state.transit) return false;
     if(companion){companion.jump();return true;}
     const bearing=targetHeading(getAimPoint ? getAimPoint() : aimPoint);
-    return character.jump(bearing===null ? null : movementDirection(bearing));
+    // Con objetivo el eje es el enemigo. En sprint libre es la cámara, igual que al correr.
+    let direction=null;
+    if(bearing!==null) direction=movementDirection(bearing);
+    else if(character.grounded && sprinting()){
+      direction=movementDirection(yaw);
+      if(!direction.x && !direction.z && state.destination) direction=state.velocity;
+    }
+    return character.jump(direction,jumpHeight);
   }
   let lookGesture = null, sailingActive = true, preservedMovement = false;
   function startCameraTransfer(displacement) {
@@ -235,7 +243,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     },
     setIslandEnabled(value){islandEnabled=value;},
     setRunning(value){running=enabled&&sailingActive&&!!value;},
-    get running(){return running||keys.has('ShiftLeft')||keys.has('ShiftRight');},
+    get running(){return sprinting();},
     get fastFlight(){return character.flying && this.running && !!(forwardInput() || sidewaysInput() || climbInput());},
     toggleCharacter() {
       if(!enabled || !sailingActive)return {allowed:false,reason:'Reanuda la navegación para desembarcar.'};
@@ -291,7 +299,8 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       preservedMovement = !value && preserveMovement;
       orb.setEnabled(value);
     },
-    update(dt, speed = BOAT_SPEED, playing = true, lotuses = [], activeSeconds = dt, target = getAimPoint?.(), meditating=false, approach=null) {
+    update(dt, speed = BOAT_SPEED, playing = true, lotuses = [], activeSeconds = dt, target = getAimPoint?.(), meditating=false, approach=null, mobility={}) {
+      jumpHeight=mobility.jumpHeightMultiplier??1;
       sailingActive = playing && !(meditating && character.active);
       orb.setEnabled(enabled && !meditating);
       aimPoint = target;
@@ -313,8 +322,8 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       } else if (sailingActive && companion) {
         companion.move(movementDirection(yaw),dt,this.running,lotuses);
       } else if (sailingActive && character.active) {
-        const groundSpeed=(this.running ? SPRINT_SPEED : RUN_SPEED)*inputScale;
-        const flightMultiplier=character.flying && this.running ? 3 : 1;
+        const groundSpeed=(this.running ? SPRINT_SPEED : RUN_SPEED)*inputScale*(mobility.groundSpeedMultiplier??1);
+        const flightMultiplier=character.flying ? (this.running ? 3 : 1)*(mobility.flightSpeedMultiplier??1) : 1;
         const chase=approach && !this.manualMovement && !orb.state.aiming;
         const pace=character.onLand ? groundSpeed : manualSpeed*flightMultiplier;
         const descend=chase && character.flying && islandEnabled &&

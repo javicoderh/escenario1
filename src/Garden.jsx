@@ -35,7 +35,7 @@ import {createIsland} from './island-visual.js';
 import {ISLAND,DOCK,groundHeight} from './island.js';
 import {readTutorial,advanceTutorial,tutorialTarget,TUTORIAL_KEY} from './tutorial.js';
 import {SKILLS, STANDARD_ORB, skillsForClass, readCombat, saveCombat as writeCombat, combatStats, grantCombatXp, upgradeCombatSkill, allocateAttribute, applyDamage, stepCombat, consumeApple, rollAttack} from './combat.js';
-import {toggleFusion,togglePossession} from './shaman.js';
+import {toggleFusion,togglePossession,toggleFireSpirit} from './shaman.js';
 import {createShamanMelee,createStrikeEffects} from './shaman-melee.js';
 import {applyImpulse} from './impact-motion.js';
 import {AUTO_ATTACK_RADIUS,createAutoAttack} from './auto-attack.js';
@@ -49,15 +49,33 @@ import {createDamageNumbers,createHealthBar} from './combat-visuals.js';
 import { createSkeletonCompany } from './skeleton-company.js';
 import { MAX_RAISE_RANK, nearestRemains, recordRemains, raiseSkeleton, skeletonBonuses } from './necromancy.js';
 import {createArchery} from './archery.js';
-import {trainProficiency} from './proficiencies.js';
+import {proficiencyStats,trainProficiency} from './proficiencies.js';
 import {createSoftPointsMaterial} from './soft-points.js';
-import {createSpiritFocus} from './spirit-focus.js';
+import {createSpiritFocus,FOCUS_RADIUS,PERFECT_RADIUS} from './spirit-focus.js';
+import {createSpiritAura} from './spirit-aura.js';
 import {createNecromancerEffects, NECROMANCER_EFFECTS} from './necromancer-effects.js';
 import {createNecromancerVisuals} from './necromancer-visuals.js';
 
+const spiritPercent=new Intl.NumberFormat('es-CL',{style:'percent',maximumFractionDigits:1});
+
+function SpiritProgress({level,points,required}) {
+  const fraction=points/required;
+  return <div className="spirit-progress" role="progressbar" aria-label={'Spirit · Nivel '+level}
+    aria-valuemin={0} aria-valuenow={points} aria-valuemax={required}
+    aria-valuetext={points+' de '+required+' puntos para el nivel '+(level+1)}>
+    <span>Spirit <b>Nv. {level}</b></span>
+    <span>{points} / {required}</span>
+    <strong>{spiritPercent.format(fraction)}</strong>
+    <span className="spirit-gauge">
+      <i key={level} style={{width:(fraction*100)+'%'}}/>
+    </span>
+  </div>;
+}
+
 export function Garden(props) {
   const host = useRef(), options = useRef(props); options.current = props;
-  const focusPanel=useRef(), focusMarker=useRef(), focusMessage=useRef();
+  const focusPanel=useRef(), focusTrack=useRef(), focusMessage=useRef(), focusScore=useRef();
+  const [focusProgress,setFocusProgress]=useState(null);
   const [hover, setHover] = useState(null);
   useEffect(() => {
     const el = host.current; let renderer;
@@ -89,14 +107,7 @@ export function Garden(props) {
     const necromancerVisuals=necromancerEffects ? createNecromancerVisuals() : null;
     if(necromancerVisuals) scene.add(necromancerVisuals.group);
     const skeletons=combat.necromancy ? createSkeletonCompany(combat.necromancy,renderer,hitSkeletonTarget) : null;
-    const auraGeometry=new THREE.RingGeometry(.68,.76,40).rotateX(-Math.PI/2);
-    const auraMaterial=new THREE.MeshBasicMaterial({color:combat.necromancy?0xc196ff:0xa7f8b7,
-      transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
-    const aura=new THREE.InstancedMesh(auraGeometry,auraMaterial,2+skeletonBonuses(MAX_RAISE_RANK).capacity);
-    aura.count=0;
-    aura.frustumCulled=false;
-    scene.add(aura);
-    const auraTransform=new THREE.Object3D(), focusPosition=new THREE.Vector3();
+    const focusPosition=new THREE.Vector3();
     if(skeletons) scene.add(skeletons.group);
     const attackRay=new THREE.Raycaster(), attackPointer=new THREE.Vector2();
     const targetPosition=new THREE.Vector3(), orbSegment=new THREE.Line3(), closestPoint=new THREE.Vector3();
@@ -298,7 +309,10 @@ export function Garden(props) {
     function attemptSpiritFocus() {
       if(!mindfocus || !combatActive()) return;
       const points=spiritFocus.attempt();
-      if(points) practice('spirit',points);
+      if(points){
+        practice('spirit',points);
+        setFocusProgress(proficiencyStats(combat.proficiencies,'spirit'));
+      }
     }
     function focusKey(event) {
       if(!mindfocus || !combatActive() || (event.code!=='ShiftLeft' && event.code!=='ShiftRight') ||
@@ -332,6 +346,8 @@ export function Garden(props) {
     let boat = createSailboat(renderer, currentPalette, { textureCache }); scene.add(boat.group);
     let deckLotus = createBoatLotus(renderer, currentPalette, { textureCache, detail: 'medium' }); boat.lotusMount.add(deckLotus.group);
     const character = createCharacter(renderer,props.classId); boat.group.add(character.group);
+    const spiritAura=createSpiritAura(character,1+skeletonBonuses(MAX_RAISE_RANK).capacity);
+    scene.add(spiritAura.mesh);
     const wingTrail=createWingTrail(props.classId);scene.add(wingTrail.mesh);
     const resonance = createEnergyState(), electricLink = createElectricLink(); scene.add(electricLink.group);
     let energyLayout, waterLotuses = [], fieldLotuses = [], saveElapsed = 0, detailBudget = 3;
@@ -520,6 +536,12 @@ export function Garden(props) {
       },
       useCombatSkill(id) {
         if (inMindfocusPose()||!combatActive()||combat.hp<=0||!(combat.ranks[id]>0)) return false;
+        if(id==='fireSandals'||id==='fireWings'){
+          if(!toggleFireSpirit(combat,id))return false;
+          options.current.onSailingStatus(!combat.fireTarget?'El zorro vuelve al hombro':
+            id==='fireSandals'?'El zorro enciende las sandalias':'El zorro enciende las alas');
+          return true;
+        }
         if(id==='fusion') {
           if(!toggleFusion(combat)) return false;
           options.current.onSailingStatus(combat.fusionRequested?'El guardián se funde contigo':'El guardián vuelve a tu lado');
@@ -597,7 +619,10 @@ export function Garden(props) {
       toggleMindfocus() {
         if(!combatActive() || combat.hp<=0 || (sailing.character.active && !sailing.character.grounded)) return false;
         mindfocus=!mindfocus;
-        if(mindfocus) spiritFocus.reset();
+        if(mindfocus){
+          spiritFocus.reset();
+          setFocusProgress(proficiencyStats(combat.proficiencies,'spirit'));
+        }
         cancelCombatOrder(); pendingDestination=null;
         if(sailing.character.active) sailing.stop();
         renderer.domElement.focus();
@@ -788,7 +813,7 @@ export function Garden(props) {
         }
         approach=autoAttack.approach(attackTarget,targets.get(attackTarget),position,groundCombatStats,sailing.manualMovement);
       }
-      sailing.update(dt,effectiveSpeed,o.playing && !o.suspended && combat.hp>0,waterLotuses,elapsed,selectedAimPoint(),inMindfocusPose(),approach);
+      sailing.update(dt,effectiveSpeed,o.playing && !o.suspended && combat.hp>0,waterLotuses,elapsed,selectedAimPoint(),inMindfocusPose(),approach,groundCombatStats);
       if (!navigating) pendingDestination = null;
       if (pendingDestination && navigating && !o.suspended && o.playing && sailing.navigateTo(pendingDestination)) pendingDestination = null;
       orbVisual.update(sailing.orb.state, t, navigating, sailing.state.position);
@@ -911,7 +936,8 @@ export function Garden(props) {
         attackAim.y+=targets.get(attackTarget)?.centerY??0;
       }
       const pose={mindfocus,seated:!onFoot,grounded:onFoot&&sailing.character.grounded,staffStowed:onFoot&&!attacking,
-        possession:combat.possession,fusion:combat.fusion,weapon:combat.gear.equipped.main ?? null,
+        possession:combat.possession,fusion:combat.fusion,firePhase:combat.firePhase,
+        groundSpeedMultiplier:groundCombatStats.groundSpeedMultiplier,weapon:combat.gear.equipped.main ?? null,
         jumping:onFoot&&!sailing.character.flying&&!sailing.character.grounded,
         attacking:onFoot&&attacking,shooting:archery?.shooting,aimPoint:attackTarget?attackAim:null,tension:archery?.tension,recoil:archery?.recoil,
         velocity:boatState.velocity,speed:boatState.velocity.length(),heading:boatState.heading,
@@ -948,30 +974,24 @@ export function Garden(props) {
         focusPosition.y+=.88;
         camera.updateMatrixWorld();
         focusPosition.project(camera);
-        focusPanel.current.hidden=focusPosition.z>1 || focusPosition.z< -1 || Math.abs(focusPosition.x)>1 || Math.abs(focusPosition.y)>1;
-        focusPanel.current.style.left=(50+focusPosition.x*50)+'%';
-        focusPanel.current.style.top=(50-focusPosition.y*50)+'%';
-        focusPanel.current.dataset.miss=String(spiritFocus.cooldown>0);
-        focusMarker.current.style.left=(spiritFocus.position*100)+'%';
-        const feedback=spiritFocus.cooldown>0 ? 'Fallo · '+Math.ceil(spiritFocus.cooldown)+' s' : spiritFocus.feedback || 'Pulsa Shift en el círculo';
+        const {position,direction,reward,cooldown}=spiritFocus;
+        const result=cooldown?'miss':reward===2?'perfect':reward===1?'near':'ready';
+        const panel=focusPanel.current,track=focusTrack.current;
+        const inFront=focusPosition.z>=-1 && focusPosition.z<=1;
+        panel.style.setProperty('--focus-x',(inFront?50+focusPosition.x*50:50)+'%');
+        panel.style.setProperty('--focus-y',(inFront?50-focusPosition.y*50:0)+'%');
+        if(panel.dataset.result!==result) panel.dataset.result=result;
+        track.style.setProperty('--cursor',(position*100)+'%');
+        track.style.setProperty('--trail',String(-direction));
+        const feedback=cooldown ? 'Fallo · '+Math.ceil(cooldown)+' s'
+          : reward===2?'Perfecto':reward===1?'Semiperfecto':'Pulsa Shift en el círculo';
         if(focusMessage.current.textContent!==feedback) focusMessage.current.textContent=feedback;
+        const score=reward?'+'+reward:'';
+        if(focusScore.current.textContent!==score) focusScore.current.textContent=score;
       }
-      aura.count=0;
-      if(navigating && !boatState.transit && combat.hp>0 && spiritLevel>0) {
-        character.group.getWorldPosition(auraTransform.position);
-        const positions=[auraTransform.position.clone(),...(skeletons?.positions ?? [])];
-        if(pet.alive) positions.push(pet.group.getWorldPosition(focusPosition));
-        auraMaterial.opacity=Math.min(.72,.28+.045*spiritLevel);
-        for(const position of positions) {
-          auraTransform.position.copy(position);
-          auraTransform.position.y+=.055;
-          auraTransform.scale.setScalar(1+.10*Math.sin(actorTime*4+aura.count));
-          auraTransform.updateMatrix();
-          aura.setMatrixAt(aura.count++,auraTransform.matrix);
-        }
-        aura.instanceMatrix.needsUpdate=true;
-      }
-      wingTrail.update(actorTime,character,sailing.character.flying,navigating && onFoot && !boatState.transit && combat.hp>0);
+      spiritAura.update(actorTime,combatActive()?dt:0,spiritLevel,navigating && !boatState.transit && combat.hp>0,skeletons,pet);
+      wingTrail.update(actorTime,character,sailing.character.flying,navigating && onFoot && !boatState.transit && combat.hp>0,
+        THREE.MathUtils.smoothstep(-(combat.firePhase??0),.68,1));
       if(combatActive()&&archery?.shooting)archery.pose(character.getProjectileOrigin(nockPosition));
       if(combatActive())damageNumbers.update(dt);
       heroBar.sprite.visible=navigating;
@@ -1049,7 +1069,6 @@ export function Garden(props) {
     frame = requestAnimationFrame(animate); options.current.onReady(true);
     return () => {
       document.removeEventListener('keydown',focusKey,true);
-      aura.dispose();
       necromancerVisuals?.dispose();
       selectHighlight(null);
       saveEnergy();
@@ -1069,10 +1088,19 @@ export function Garden(props) {
     };
   }, []);
   return <><div ref={host} className="garden-canvas">
-    <button type="button" hidden ref={focusPanel} className="spirit-focus" aria-label="Practicar Spirit"
-      onClick={()=>options.current.sceneRef.current?.attemptSpiritFocus()}>
-      <span className="spirit-track" aria-hidden="true"><i/><b ref={focusMarker}/></span>
-      <span ref={focusMessage} role="status"/>
-    </button>
+    <div hidden ref={focusPanel} className="spirit-focus">
+      <button type="button" className="spirit-attempt" aria-label="Practicar Spirit" aria-keyshortcuts="Shift"
+        onClick={()=>options.current.sceneRef.current?.attemptSpiritFocus()}/>
+      <span className="spirit-track" ref={focusTrack} aria-hidden="true"
+        style={{'--target':(FOCUS_RADIUS*200)+'%','--center':(PERFECT_RADIUS/FOCUS_RADIUS*100)+'%'}}>
+        <span className="spirit-stream"/>
+        <i className="spirit-target"><i/></i>
+        <b className="spirit-marker"/>
+      </span>
+      <span className="spirit-result" role="status" aria-atomic="true">
+        <span ref={focusMessage}/><strong ref={focusScore}/>
+      </span>
+      {focusProgress && <SpiritProgress {...focusProgress}/>}
+    </div>
   </div><LotusTooltip hover={hover}/></>;
 }

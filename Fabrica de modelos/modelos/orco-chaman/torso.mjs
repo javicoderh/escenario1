@@ -16,7 +16,7 @@ function radios(y){
   const a=perfiles[i-1],b=perfiles[i],f=(y-a[0])/(b[0]-a[0]);
   return [THREE.MathUtils.lerp(a[1],b[1],f),THREE.MathUtils.lerp(a[2],b[2],f)];
 }
-function profundidad(x,y,frente){
+export function profundidad(x,y,frente){
   const [w,d]=radios(y), u=Math.abs(x);
   const caida=Math.sqrt(Math.max(0,1-(x/w)**2));
   const musculo=(cx,cy,rx,ry)=>Math.max(0,1-((u-cx)/rx)**2-((y-cy)/ry)**2)**1.45;

@@ -3,6 +3,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {aplicarFase,muestraEnTiempo} from './lib/reproduccion.mjs';
 import {crearEstela,recorridoGesto} from './modelos/orco-chaman/estela.mjs';
 import {ataques} from './modelos/orco-chaman/baston.mjs';
+import {fotogramas} from './modelos/orco-chaman/locomocion.mjs';
 
 const fichas=import.meta.glob('./modelos/*/ficha.json',{import:'default'});
 const modulos=import.meta.glob('./modelos/*/modelo.mjs');
@@ -63,6 +64,8 @@ function mostrarFase(fase,extra=0){
     if(!rutas.has(accion)) rutas.set(accion,recorridoGesto(actual,accion));
     estela.mostrar(rutas.get(accion),fase,1,false);
   }else estela.malla.visible=false;
+  // Al repetir la zancada, el reloj de la órbita y la coleta sigue avanzando.
+  if(actual.foco && Object.hasOwn(fotogramas,accion)) extra=segundos-fase*ficha.poses[accion].duracion;
   aplicarFase(actual,ficha,accion,fase,extra);
 }
 function cambiarLamina(){

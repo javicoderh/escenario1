@@ -17,8 +17,10 @@ export function forma(t,p,color,filas,lados=10){
 }
 
 function brazal(t,fore,s){
-  forma(t,fore,piel,[[-311,39,36],[-260,46,43],[-210,56,54],[-137,70,64],
-    [-82,79,72,4*s,-6],[-45,74,67,3*s,-7],[-6,56,54],[23,40,40]]);
+  const perfil=[[-311,39,36],[-260,46,43],[-210,56,54],[-137,70,64],
+    [-82,79,72,4*s,-6],[-45,74,67,3*s,-7],[-6,56,54],[23,40,40]];
+  forma(t,fore,piel,perfil);
+  if(s<0) tatuar(t,fore,perfil,[[-112,7],[-99,21,16],[-73,8],[-60,5],[-49,19,15],[-26,7]]);
   forma(t,fore,cuero,[[-278,49,47],[-255,54,51],[-203,68,62],[-158,76,71],[-123,80,77]]);
   for(const [y,r,h,c] of [[-279,51,10,oro],[-246,56,4,oro],[-194,73,7,oro],[-155,81,4,linea],[-124,84,8,cuero]]){
     forma(t,fore,c,[[y-h,r-3,r-5],[y-h*.65,r,r-2],[y+h*.65,r+2,r],[y+h,r-2,r-4]],9);
@@ -31,13 +33,14 @@ function brazal(t,fore,s){
 
 // Relieve ajustado a cada corte del brazo. Los triángulos se cierran sobre la
 // circunferencia en vez de proyectarse en una sola cara del deltoides.
-function tatuar(t,p,perfil,bandas){
+function tatuar(t,p,perfil,bandas,sol=false){
   function punto(a,y){
     let i=1;
     while(i<perfil.length-1 && perfil[i][0]<y)i++;
     const [h,x,z,cx=0,cz=0]=perfil[i-1], [k,u,w,dx=0,dz=0]=perfil[i];
     const l=(b,c)=>THREE.MathUtils.lerp(b,c,(y-h)/(k-h));
-    return [(l(cx,dx)+(l(x,u)+1.9)*Math.sin(a))*.001,y*.001,(l(cz,dz)-(l(z,w)+1.9)*Math.cos(a))*.001];
+    const relieve=2.2;
+    return [(l(cx,dx)+(l(x,u)+relieve)*Math.sin(a))*.001,y*.001,(l(cz,dz)-(l(z,w)+relieve)*Math.cos(a))*.001];
   }
   const vertices=[];
   for(const [y,h,n] of bandas){
@@ -45,10 +48,37 @@ function tatuar(t,p,perfil,bandas){
     for(let i=0;i<pasos;i++){
       const a=tau*i/pasos,b=tau*(i+1)/pasos;
       const r=punto(a,y),s=punto(b,y);
-      if(n) vertices.push(...r,...punto((a+b)/2,y+h),...s);
+      if(n){
+        const medio=punto((a+b)/2,y),punta=punto((a+b)/2,y+h);
+        vertices.push(...r,...punta,...medio,...medio,...punta,...s);
+      }
       else{
         const u=punto(a,y+h),w=punto(b,y+h);
         vertices.push(...r,...u,...s,...u,...w,...s);
+      }
+    }
+  }
+  if(sol){
+    // Desplegar el motivo en milímetros de arco alrededor del deltoides.
+    // Tanto el borde interior como el exterior siguen el perfil a su altura.
+    const marca=(u,v)=>punto(-Math.PI/2-u/100,v-18);
+    const polar=(a,r,k=0)=>marca(r*Math.cos(a)-k*Math.sin(a),r*Math.sin(a)+k*Math.cos(a));
+    for(const radio of [48,61]){
+      for(let i=0;i<48;i++){
+        const a=tau*i/48,b=tau*(i+1)/48;
+        const l=polar(a,radio-3.8),r=polar(a,radio+3.8);
+        const m=polar(b,radio-3.8),n=polar(b,radio+3.8);
+        vertices.push(...l,...r,...m,...m,...r,...n);
+      }
+    }
+    for(let i=0;i<8;i++){
+      const a=i*tau/8;
+      let l=polar(a,11),r=l;
+      for(let j=1;j<=4;j++){
+        const t=j/4,m=polar(a,11+33*t,-10*t),n=polar(a,11+26*t,9*t);
+        vertices.push(...l,...m,...n);
+        if(j>1) vertices.push(...l,...n,...r);
+        l=m;r=n;
       }
     }
   }
@@ -106,21 +136,7 @@ export function crearBrazoOrco(rig,t,id,s){
   brazal(t,fore,s);
   if(id==='L'){
     tatuar(t,brazo,filas,[[-220,7],[-204,12],[-185,22,18],[-158,7],[-145,12],[-124,5],
-      [-97,8],[-82,23,22],[-54,12],[-36,6]]);
-    // Sol tribal orientado a la cara exterior del hombro izquierdo.
-    for(const r of [.048,.061]){
-      const aro=new THREE.TorusGeometry(r,.0038,5,24).rotateY(Math.PI/2);
-      t.pieza(brazo,aro.translate(-.101,-.018,0),tinta);
-    }
-    for(let i=0;i<8;i++){
-      const a=i*Math.PI/4;
-      const pts=[[.011,0],[.044,-.01],[.037,.009]].map(([r,k])=>[r*Math.cos(a)-k*Math.sin(a),r*Math.sin(a)+k*Math.cos(a)]);
-      const g=new THREE.ShapeGeometry(new THREE.Shape(pts.map(p=>new THREE.Vector2(...p))));
-      g.rotateY(-Math.PI/2).translate(-.115,-.018,0);
-      t.pieza(brazo,g,tinta);
-    }
-    tatuar(t,fore,[[-137,70,64],[-82,79,72,-4,-6],[-45,74,67,-3,-7],[-6,56,54],[23,40,40]],
-      [[-112,7],[-99,21,16],[-73,8],[-60,5],[-49,19,15],[-26,7]]);
+      [-97,8],[-82,23,22],[-54,12],[-36,6]],true);
   }else{
     // Separación entre las cabezas del deltoides y el bíceps.
     t.hilo(brazo,sombra,.003,[[.093,-.059,-.049],[.063,-.098,-.067],[.013,-.119,-.086]]);

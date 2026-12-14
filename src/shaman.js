@@ -1,5 +1,9 @@
 export const POSSESSION_SECONDS = 1.15;
 export const FUSION_SECONDS = 1.2;
+export const FIRE_SECONDS = 1;
+export const FIRE_MOVE = 2;
+export const FIRE_JUMP = 1.4;
+const speedBonus='+'+Math.round((FIRE_MOVE-1)*100)+' %';
 
 export function ancestralChance(rank) {
   return rank ? 25 + (rank - 1) * 2.5 : 0;
@@ -40,7 +44,32 @@ export const SHAMAN_SKILLS = {
       return '+' + physical + ' físico · +' + magicPercent + ' % mágico';
     },
   },
+  fireSandals: {
+    name:'Paso ígneo', startingRank:0, minLevel:2, maxRank:1, cost:0,
+    description:'El zorro entra en las sandalias. Al completar la posesión corres más rápido y saltas más alto. Pulsa otra vez para devolverlo al hombro.',
+    effect:'Bonificación', power:()=>'+40 % de altura de salto · '+speedBonus+' de velocidad en tierra',
+  },
+  fireWings: {
+    name:'Alas de fuego', startingRank:0, minLevel:4, maxRank:1, cost:0,
+    description:'El zorro se aloja en el ala izquierda. Cuando las dos alas se encienden, vuelas al doble de velocidad. Pulsa otra vez para liberarlo.',
+    effect:'Bonificación',power:()=>speedBonus+' de velocidad de vuelo',
+  },
 };
+
+export function toggleFireSpirit(state,id){
+  if(state.classId!=='shaman' || state.hp<=0 || !['fireSandals','fireWings'].includes(id) ||
+    !state.ranks[id] || state.level<SHAMAN_SKILLS[id].minLevel) return false;
+  state.fireTarget=state.fireTarget===id?null:id;
+  return true;
+}
+
+// Un solo zorro. La fase cero es el hombro, +1 las sandalias y −1 el ala.
+function advanceFireSpirit(state,dt){
+  if(state.hp<=0) state.fireTarget=null;
+  const goal=state.fireTarget==='fireSandals'?1:state.fireTarget==='fireWings'?-1:0;
+  const delta=goal-state.firePhase;
+  state.firePhase=Math.abs(delta)<=dt/FIRE_SECONDS+1e-9 ? goal : state.firePhase+Math.sign(delta)*dt/FIRE_SECONDS;
+}
 
 export function toggleFusion(state) {
   if (state.classId !== 'shaman' || !state.ranks.fusion || state.hp <= 0) return false;
@@ -58,6 +87,7 @@ export function togglePossession(state) {
 }
 
 export function advanceGuardian(state, dt) {
+  advanceFireSpirit(state,dt);
   if (state.hp <= 0) state.fusionRequested = false;
   if (state.hp <= 0 || state.possessedItem !== state.gear.equipped.main) state.possessedItem = null;
   // Una sola trayectoria en segundos. Al pasar del arma al pecho cruza la órbita en cero.

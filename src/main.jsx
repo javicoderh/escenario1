@@ -27,6 +27,7 @@ import './world-map.css';
 import './hero-hud.css';
 import { CharacterMenu, GameMenu } from './CharacterMenu.jsx';
 import { CHARACTER_CLASSES, characterStorage, readCharacters } from './character-profiles.js';
+import { proficiencyStats } from './proficiencies.js';
 
 const palettes = { sakura: ['#f9c4ce','#df708f','#983c67'], ember: ['#ef3d2d','#cb1426','#720b1b'], moon: ['#e3defb','#a39edb','#6963ac'] };
 
@@ -165,9 +166,31 @@ function CharacterSession(){
   const [characters,setCharacters]=useState(readCharacters);
   const [selectedId,setSelectedId]=useState(null);
   const [session,setSession]=useState(null);
+  function enter(character){
+    const storage=characterStorage(character.id);
+    if(import.meta.env.DEV && character.classId==='shaman' &&
+      ['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
+      // Un solo chamán del navegador local. Guardar el valor previo y permitir
+      // que el entrenamiento posterior continúe sin restablecer el nivel.
+      const applied='flamming-lottus-local-shaman-spirit-14';
+      const key='flamming-lottus-combat-v1';
+      try {
+        if(!localStorage.getItem(applied)){
+          const save=JSON.parse(storage.getItem(key)) ?? {};
+          const previous=save.proficiencies?.spirit ?? 0;
+          if(proficiencyStats(save.proficiencies,'spirit').level!==14){
+            save.proficiencies={...save.proficiencies,spirit:15*14**2+10*14};
+            storage.setItem(key,JSON.stringify(save));
+          }
+          localStorage.setItem(applied,JSON.stringify({id:character.id,previous}));
+        }
+      } catch(error){console.warn('No se pudo ajustar Spirit en la partida local.',error);}
+    }
+    setSession({character,storage});
+  }
   if(session) return <App {...session} onExit={()=>setSession(null)}/>;
   return <CharacterMenu characters={characters} selectedId={selectedId} onSelect={setSelectedId}
     onCreate={(next,id)=>{setCharacters(next);setSelectedId(id);}}
-    onPlay={character=>setSession({character,storage:characterStorage(character.id)})}/>;
+    onPlay={enter}/>;
 }
 createRoot(document.getElementById('root')).render(<CharacterSession/>);

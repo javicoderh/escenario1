@@ -120,7 +120,7 @@ class Vista:
         self.escena.render.engine = 'BLENDER_WORKBENCH'
         self.copias = []
         self.cuerpo = bpy.data.collections.new('Cuerpo')
-        self.equipo = bpy.data.collections.new('Alas, bastón y guardián')
+        self.equipo = bpy.data.collections.new('Alas, bastón y espíritus')
         for grupo in (self.cuerpo, self.equipo):
             self.escena.collection.children.link(grupo)
             grupo.hide_select = True
@@ -152,7 +152,7 @@ class Vista:
         def vincular(obj, grupo):
             if 'contacto' in obj:
                 return
-            if obj.name in ('Arma principal', 'Guardián', 'WingArmL', 'WingArmR'):
+            if obj.name in ('Arma principal', 'Guardián', 'Zorro ígneo', 'WingArmL', 'WingArmR'):
                 grupo = self.equipo
             grupo.objects.link(obj)
             for hijo in obj.children:

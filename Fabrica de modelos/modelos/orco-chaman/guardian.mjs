@@ -115,7 +115,7 @@ export function crearAlas(rig,{hoja,hilo,ovalo}) {
       ovalo(nodo,oro,0,0,0,.059,.063,.052);
       ovalo(nodo,jade,0,0,.044,.037,.041,.021,true);
     }
-    const extremos=[];
+    const extremos=[],plumas=[];
     for(let i=0;i<10;i++){
       const nodo=i<5?punta:i<8?codo:base;
       const a=.58-i*.236, l=.68-i*.025, w=.077-i*.002;
@@ -124,9 +124,14 @@ export function crearAlas(rig,{hoja,hilo,ovalo}) {
       const trazo=(u,b)=>[largo*(x+u*l*Math.cos(a))-b*w*Math.sin(a),
         largo*(y+u*l*Math.sin(a)-.09*Math.sin(Math.PI*u))+b*w*Math.cos(a)];
       const curva=x=>.08*x*x/largo;
+      // Las llamas de cada pluma siguen su tramo articulado y la curvatura del raquis.
+      const centro=u=>{
+        const [px,py]=trazo(u,0);
+        return v(s*px,py,z+curva(px));
+      };
+      plumas.push({nodo,base:centro(.44),punta:centro(1)});
       if(i<2){
-        const [px,py]=trazo(i===0?1:.88,0);
-        extremos.push(v(s*px,py,z+curva(px)));
+        extremos.push(centro(i===0?1:.88));
       }
       const pluma=(color,ancho,inicio,fin,prof,emitir=false)=>hoja(nodo,color,borde([
         trazo(inicio,0),trazo(.28,-ancho),trazo(.66,-ancho*.77),trazo(fin,0),
@@ -141,7 +146,7 @@ export function crearAlas(rig,{hoja,hilo,ovalo}) {
     hoja(punta,oro,borde([[-.09,.02],[.06,.10],[.26,.14],[.11,.074],[.04,-.08]]),.078,.024);
     ovalo(punta,0x084a4a,0,0,.092,.063,.073,.026);
     ovalo(punta,hielo,0,0,.114,.03,.043,.013,true);
-    wingEdges.push({joint:punta,outer:extremos[0],inner:extremos[1]});
+    wingEdges.push({joint:punta,outer:extremos[0],inner:extremos[1],plumas});
   }
   return wingEdges;
 }

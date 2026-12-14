@@ -8,6 +8,7 @@ import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {ataques,superficiesDeGolpe} from '../modelos/orco-chaman/baston.mjs';
 import {crearEstela,recorridoGesto} from '../modelos/orco-chaman/estela.mjs';
 import {crearModelo} from '../modelos/orco-chaman/modelo.mjs';
+import {fotogramas} from '../modelos/orco-chaman/locomocion.mjs';
 import {revisarModelo} from '../lib/revision.mjs';
 import {leerEdicion,aplicarEdicion,vinculos} from './geometria.mjs';
 
@@ -59,12 +60,19 @@ function preparar(){
   const arma=modelo.foco.parent;
   const fuego=modelo.foco.getObjectByName('Llamas de posesión').geometry;
   const aura={indices:Array.from(fuego.index.array),color:Array.from(fuego.attributes.color.array),muestras:[]};
-  for(const [i,accion] of ['reposo',...ataques,'posesión','fusión'].entries()){
+  let fin;
+  const acciones=['reposo',...ataques,'posesión','fusión',...Object.keys(fotogramas),
+    'bastón guardado','paso ígneo','alas de fuego'];
+  for(const [i,accion] of acciones.entries()){
     const inicio=1+i*32;
+    const ciclo=fotogramas[accion];
+    const cantidad=ciclo?2*ciclo:31;
+    fin=inicio+cantidad-1;
     marcas.push([inicio,accion]);
     const ruta=ataques.includes(accion)?recorridoGesto(modelo,accion):null;
-    for(let f=0;f<=30;f++){
-      modelo.posar(accion,f/30);
+    for(let f=0;f<cantidad;f++){
+      if(ciclo) modelo.posar(accion,(f%ciclo)/ciclo,{tiempo:f/30});
+      else modelo.posar(accion,f/30);
       if(accion==='posesión' && modelo.foco.getObjectByName('Llamas de posesión').visible){
         aura.muestras.push([inicio+f,Array.from(fuego.attributes.position.array)]);
       }
@@ -85,7 +93,7 @@ function preparar(){
   const zonas=superficiesDeGolpe('staff').map(p=>[p.offset.toArray(),p.radius]);
   const dir=mkdtempSync(join(tmpdir(),'lottus-')),temporal=join(dir,'escena.json');
   try{
-    writeFileSync(temporal,JSON.stringify({piezas,marcas,zonas,estelas,aura}));
+    writeFileSync(temporal,JSON.stringify({piezas,marcas,fin,zonas,estelas,aura}));
     if(modo==='borrador'){
       const base=fileURLToPath(new URL('../../.preview/',import.meta.url));
       mkdirSync(base,{recursive:true});

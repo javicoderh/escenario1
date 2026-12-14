@@ -24,8 +24,13 @@ void main() {
     p.z *= .83;
     p.y += smoothstep(.62,1.34,h)*(.22*cresta*cresta + .055*onda);
     // La parte alta acompaña la inclinación del torso. La primera onda nace en el pecho.
-    p += (pecho-vec3(0.,.517,0.))*smoothstep(-.14,.57,h);
-    p = mix(pecho,p,.34 + .66*expansion + .09*sin(expansion*3.14159));
+    #ifdef AURA_IGNEA
+      p.xz *= .72 + .28*expansion;
+      p.y = -1. + (p.y+1.)*expansion;
+    #else
+      p += (pecho-vec3(0.,.517,0.))*smoothstep(-.14,.57,h);
+      p = mix(pecho,p,.34 + .66*expansion + .09*sin(expansion*3.14159));
+    #endif
   #endif
   vec4 mv = modelViewMatrix * vec4(p,1.);
   planoAro=p.xy;

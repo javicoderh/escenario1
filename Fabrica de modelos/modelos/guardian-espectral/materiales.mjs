@@ -12,8 +12,10 @@ export const esmalteRunico=()=>material('baston');
 export const fuego=()=>material('fuego',{
   side:THREE.BackSide,transparent:true,depthWrite:false,uniforms:{tiempo:{value:0}},
 });
-export const auraJade=(arma=false)=>material('fusion',{
-  defines:arma?{AURA_ARMA:1}:{},
+const aura=defines=>material('fusion',{
+  defines,
   transparent:true,depthWrite:false,
   uniforms:{tiempo:{value:0},expansion:{value:0},pecho:{value:new THREE.Vector3()}},
 });
+export const auraJade=(arma=false)=>aura(arma?{AURA_ARMA:1}:{});
+export const auraIgnea=()=>aura({AURA_IGNEA:1});

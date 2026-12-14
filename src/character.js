@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { createNecromancerRegalia } from './necromancer-regalia.js';
 import { createElfMesh } from './elf-mesh.js';
 import { createLotusPose } from './character-lotus-pose.js';
-import { JUMP_SPEED, SPRINT_SPEED } from './character-motion.js';
+import { JUMP_SPEED, RUN_SPEED, SPRINT_SPEED } from './character-motion.js';
 import { crearModelo as createShaman } from '../Fabrica de modelos/modelos/orco-chaman/modelo.mjs';
+import { fotogramas } from '../Fabrica de modelos/modelos/orco-chaman/locomocion.mjs';
 
 export const CHARACTER_HOVER_CLEARANCE = 1.1;
 const { clamp, damp, lerp, smoothstep } = THREE.MathUtils;
@@ -127,7 +128,7 @@ export function createCharacter(renderer, classId = 'archer') {
     rig.Bow.quaternion.copy(stowedRotation);
   }
   const poseLotus=createLotusPose(rig);
-  let draw=0, lotusProgress=0, staffStow=0;
+  let draw=0, lotusProgress=0, staffStow=0, sprint=0;
   function restHandsOnKnees() {
     const weight=smoothstep(lotusProgress,.12,.93);
     const settle=smoothstep(lotusProgress,.48,.94);
@@ -144,7 +145,8 @@ export function createCharacter(renderer, classId = 'archer') {
     get staffInHand(){return staffStow===0;},
     get inLotusPose() { return lotusProgress>0; },
     update(t,{mindfocus=false,seated=false,speed=0,velocity=null,heading=0,grounded=false,jumping=false,verticalSpeed=0,attacking=false,
-      shooting=false,tension=0,recoil=0,aimPoint=null,fastFlight=false,parkourRoll=null,weapon='staff',staffStowed=false,possession=0,fusion=0,swing=null}={}) {
+      shooting=false,tension=0,recoil=0,aimPoint=null,fastFlight=false,parkourRoll=null,weapon='staff',staffStowed=false,possession=0,fusion=0,
+      firePhase=0,groundSpeedMultiplier=1,swing=null}={}) {
       const first=time===null, dt=first?0:clamp(t-time,0,.1);
       if(!first && dt===0)return;
       time=t;
@@ -169,8 +171,13 @@ export function createCharacter(renderer, classId = 'archer') {
       const compression=Math.sin(Math.PI*landingPhase)*(1-landingPhase)*.14;
       const tuck=jumping ? 1-smoothstep(Math.abs(verticalSpeed),0,JUMP_SPEED) : 0;
       gait=first?gaitTarget:damp(gait,gaitTarget,10,dt);
-      const pace=smoothstep(speed,2.7,SPRINT_SPEED);
-      const cadence=1.06+.77*smoothstep(speed,.12,2.7)+1.30*pace;
+      const stepSpeed=grounded?speed/groundSpeedMultiplier:speed;
+      const sprintTarget=smoothstep(stepSpeed,RUN_SPEED,SPRINT_SPEED);
+      sprint=first?sprintTarget:damp(sprint,sprintTarget,13,dt);
+      const pace=shaman?sprint:smoothstep(speed,2.7,SPRINT_SPEED);
+      const cadence=shaman
+        ? lerp(lerp(.93,30/fotogramas.caminata,smoothstep(stepSpeed,.12,RUN_SPEED)),30/fotogramas.sprint,sprint)*Math.sqrt(groundSpeedMultiplier)
+        : 1.06+.77*smoothstep(speed,.12,2.7)+1.30*pace;
       phase=(phase+dt*cadence*gait)%1;
       const glide=clamp(speed/14,0,1);
       const wingTempo=lerp(2.15+.65*gait+.7*jump,4.4-glide*.8,flight);
@@ -284,7 +291,10 @@ export function createCharacter(renderer, classId = 'archer') {
         if(lotusProgress>0) poseLotus(lotusProgress,breath);
         const stowTarget=Number(weapon==='staff' && staffStowed && !swing);
         staffStow=first || weapon!=='staff' ? stowTarget : clamp(staffStow+(stowTarget?1:-1)*dt*2,0,1);
-        shaman.animar({time:t,flight,ground:groundPose*(1-gait*.91),step:stepSway,stance,lotus:lotusProgress,weapon,staffStow,possession,fusion,swing});
+        const peso=gait*athletic*(1-flight)*(1-jump)*(1-curl)*(1-lotusProgress)*(1-.48*stance);
+        const marcha=peso>.001 && !swing ? {fase:phase,sprint,peso,frente:forward,
+          largo:clamp(speed*.55/(.84*cadence),.26,1)} : null;
+        shaman.animar({time:t,flight,ground:groundPose*(1-gait*.91),step:stepSway,stance,lotus:lotusProgress,weapon,staffStow,possession,fusion,firePhase,swing,marcha});
         return;
       }
       for (const [i,joint] of [rig.BraidBase,rig.BraidMiddle,rig.BraidEnd].entries()) {

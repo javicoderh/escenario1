@@ -3,7 +3,7 @@ import { readCombat, experienceProgress } from './combat.js';
 export const CHARACTER_CLASSES = {
   archer: { name: 'Arquera del loto', weapon: 'arco', description: 'Elfa alada con arco y orbe ilusorio.' },
   necromancer: { name: 'Nigromante', weapon: 'varita', description: 'Elfa oscura con varita y escudo de hueso. Invoca espíritus para atacar a distancia.' },
-  shaman: { name: 'Chamán orco', weapon: 'bastón', description: 'Combate cuerpo a cuerpo con un bastón de jade. Su guardián puede fusionarse con él desde el nivel 6 y poseer el arma desde el nivel 10.' },
+  shaman: { name: 'Chamán orco', weapon: 'bastón', description: 'El zorro de fuego posee las sandalias desde el nivel 2 y las alas desde el 4. El guardián de jade se fusiona con el chamán desde el nivel 6 y posee el bastón desde el 10.' },
 };
 
 const ROSTER_KEY = 'flamming-lottus-characters-v1';

@@ -142,7 +142,7 @@ def actualizar_poses(fuente, archivo, solo_baston=False):
     for frame, nombre in datos['marcas']:
         if not escena.timeline_markers.get(nombre):
             escena.timeline_markers.new(nombre, frame=frame)
-    escena.frame_end = max(escena.frame_end, datos['marcas'][-1][0] + 30)
+    escena.frame_end = max(escena.frame_end, datos['fin'])
     for pieza in datos['piezas']:
         if solo_baston:
             if 'indices' in pieza:
@@ -166,7 +166,7 @@ def crear(fuente, archivo):
     datos = json.loads(archivo.read_text(encoding='utf-8'))
     escena = bpy.context.scene
     escena.render.fps = 30
-    escena.frame_end = datos['marcas'][-1][0] + 30
+    escena.frame_end = datos['fin']
     atlas = bpy.data.images.load(str(fuente.with_name('referencia.png')))
     atlas.pack()
     objetos = []

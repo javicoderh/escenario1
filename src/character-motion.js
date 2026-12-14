@@ -97,11 +97,12 @@ export function createCharacterTravel(state) {
       relocateBoat(state,landing); state.distance=0; state.actor='character'; state.radius=.55;
       return {allowed:true,reason:'Vuelo rasante · Espacio da impulso · F sube · C baja · I vuelve al velero'};
     },
-    jump(direction = null) {
+    jump(direction = null, heightMultiplier=1) {
       if (!vessel || state.transit || roll || boostBase!==null || (!grounded && !flying)) return false;
       cancelReturn();
       if (flying) boostBase=state.position.y;
-      verticalSpeed=flying ? WING_BOOST_SPEED : JUMP_SPEED;
+      // La altura del arco varía con el cuadrado de la velocidad inicial.
+      verticalSpeed=flying ? WING_BOOST_SPEED : JUMP_SPEED*Math.sqrt(heightMultiplier);
       if (direction && Math.hypot(direction.x,direction.z)>0) {
         const travelDirection=new THREE.Vector3(direction.x,0,direction.z).normalize();
         // Finish the turn before the descending feet reach the ground.

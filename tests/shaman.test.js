@@ -95,7 +95,7 @@ test('un chamán empieza con bastón de dos manos y combate exclusivamente de ce
   assert.equal(combatStats(hero).attackSkill,'mace');
   assert.equal(combatStats(hero).range,1.7);
   assert.equal(combatStats(hero,true).range,1.7);
-  assert.deepEqual(Object.keys(slotsForClass('shaman')),['possession','fusion']);
+  assert.deepEqual(Object.keys(slotsForClass('shaman')),['possession','fusion','fireSandals','fireWings']);
   assert.equal(upgradeCombatSkill(hero,'doubleShot'),false);
   assert.equal(changeGear(hero,'off','shield'),true);
   assert.equal(hero.gear.equipped.main,undefined);

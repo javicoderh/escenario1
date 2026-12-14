@@ -6,7 +6,7 @@ import { readRangedRespawns, OBSIDIAN_GOLEM_COUNT } from './shadow-wolves.js';
 import { PROFICIENCIES, proficiencyStats, trainProficiency } from './proficiencies.js';
 import { ITEMS, readGear } from './equipment.js';
 import { NECROMANCER_EFFECTS } from './necromancer-effects.js';
-import { SHAMAN_SKILLS, advanceGuardian, ancestralChance, fusionBonus, possessionBonus } from './shaman.js';
+import { SHAMAN_SKILLS, advanceGuardian, ancestralChance, fusionBonus, possessionBonus, FIRE_MOVE, FIRE_JUMP } from './shaman.js';
 
 export const MAX_SKILL_RANK = 20;
 export const STANDARD_ORB={cost:12,power:int=>18*(1+int/100)};
@@ -38,7 +38,7 @@ const raise = {
   },
 };
 const necromancerSlots={raise,...NECROMANCER_EFFECTS};
-const shamanSlots={possession:SHAMAN_SKILLS.possession,fusion:SHAMAN_SKILLS.fusion};
+const shamanSlots=Object.fromEntries(['possession','fusion','fireSandals','fireWings'].map(id=>[id,SHAMAN_SKILLS[id]]));
 export const skillsForClass=id=>id==='shaman'?SHAMAN_SKILLS:id==='necromancer'?necromancerSlots:SKILLS;
 export const slotsForClass=id=>id==='shaman'?shamanSlots:id==='necromancer'?necromancerSlots:SLOT_SKILLS;
 const BONUS_SKILL_POINTS = 1;
@@ -120,7 +120,7 @@ export function createCombat(save = {}, classId = 'archer') {
   const inventory=readInventory(save.inventory);
   const gear=readGear(save.gear,equipment,dualWield,classId,inventory);
   const state = { classId, xp, level, gear, inventory, dualWield, ranks, points, allocations, attributePoints, skillRules:2, cooldown: 0, tripleShotCooldown:0, attackTimer: 0, engaged: 0 };
-  if (classId === 'shaman') Object.assign(state, { possession: 0, possessedItem: null, fusion: 0, fusionRequested: false });
+  if (classId === 'shaman') Object.assign(state, { possession: 0, possessedItem: null, fusion: 0, fusionRequested: false, fireTarget:null, firePhase:0 });
   state.proficiencies={};
   for(const id of Object.keys(PROFICIENCIES)) trainProficiency(state.proficiencies,id,save.proficiencies?.[id] ?? 0);
   const stats = combatStats(state);
@@ -181,7 +181,12 @@ export function combatStats(state, vessel = false) {
   const skillDamageMultiplier=1+(focus.damage+(fusion?.damage ?? 0))/100;
   const attackMultiplier=auraMultiplier*skillDamageMultiplier;
   const attackDamage=damage*attackMultiplier+(imbuement?.physical ?? 0);
+  const fireActive=state.classId==='shaman' && state.hp>0;
+  const fireStep=fireActive && state.fireTarget==='fireSandals' && state.firePhase===1;
+  const fireFlight=fireActive && state.fireTarget==='fireWings' && state.firePhase===-1;
   return { str, agi, int, primaryAttribute, spiritLevel, auraMultiplier, auraDefense:aura.auraDefense, imbuement,
+    groundSpeedMultiplier:fireStep?FIRE_MOVE:1,flightSpeedMultiplier:fireFlight?FIRE_MOVE:1,
+    jumpHeightMultiplier:fireStep?FIRE_JUMP:1,
     maxHp: 60 + str * 5 + growth * LEVEL_GAIN.hp,
     maxMana: 25 + int * 4 + growth * LEVEL_GAIN.mana,
     armor:Math.floor(agi/3)+bonus('armor'), resistance:bonus('resistance'), magicDamage:magic.magicDamage, melee, attackSkill,

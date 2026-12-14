@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Backpack, ChartNoAxesColumnIncreasing, ChevronsRight, Crosshair, Flame, GitBranch, Leaf, Orbit, PawPrint, Plus, Skull, Sword, Timer } from 'lucide-react';
+import { Backpack, ChartNoAxesColumnIncreasing, ChevronsRight, Crosshair, Feather, Flame, Footprints, GitBranch, Leaf, Orbit, PawPrint, Plus, Skull, Sword, Timer } from 'lucide-react';
 import { ATTRIBUTES, slotsForClass, experienceProgress } from './combat.js';
 import { CharacterSheet } from './CharacterSheet.jsx';
 import { necromancerEffectIcons } from './NecromancerEffectIcon.jsx';
@@ -10,21 +10,23 @@ const STORAGE_KEY = 'flamming-lottus-skill-bar-v3';
 const LEGACY_NECROMANCER_BAR = 'flamming-lottus-necromancer-skill-bar-v2';
 const NECROMANCER_BAR = 'flamming-lottus-necromancer-skill-bar-v3';
 const LEGACY_SHAMAN_BAR = 'flamming-lottus-shaman-skill-bar-v1';
-const barKey = id => id==='shaman' ? 'flamming-lottus-shaman-skill-bar-v2' : id==='necromancer' ? NECROMANCER_BAR : STORAGE_KEY;
+const PREVIOUS_SHAMAN_BAR = 'flamming-lottus-shaman-skill-bar-v2';
+const barKey = id => id==='shaman' ? 'flamming-lottus-shaman-skill-bar-v3' : id==='necromancer' ? NECROMANCER_BAR : STORAGE_KEY;
 const KEYS = '1234567890BGJKLNOPUVXY'.split('');
 const defaults = [
   { key: '1', skill: '' }, { key: '2', skill: '' },
   { key: '3', skill: 'tripleShot' }, { key: '4', skill: '' },
 ];
 const necromancerDefaults=defaults.map((slot,index)=>({...slot,skill:['boneWard','graveCurse','raise','soulEdge'][index]}));
-const shamanDefaults=defaults.map((slot,index)=>({...slot,skill:['possession','fusion'][index] ?? ''}));
+const shamanDefaults=defaults.map((slot,index)=>({...slot,skill:['possession','fusion','fireSandals','fireWings'][index]}));
+const shamanIcons={possession:Flame,fusion:Orbit,fireSandals:Footprints,fireWings:Feather};
 const shortNames = { str: 'FUE', agi: 'AGI', int: 'INT' };
 
 function readSlots(storage, classId) {
   const available=slotsForClass(classId);
   try {
     const current = storage.getItem(barKey(classId));
-    const saved = JSON.parse(current ?? (classId==='shaman' ? storage.getItem(LEGACY_SHAMAN_BAR) :
+    const saved = JSON.parse(current ?? (classId==='shaman' ? storage.getItem(PREVIOUS_SHAMAN_BAR) ?? storage.getItem(LEGACY_SHAMAN_BAR) :
       storage.getItem(classId==='necromancer'?LEGACY_NECROMANCER_BAR:PREVIOUS_BAR) ?? storage.getItem(LEGACY_BAR)));
     // Z now belongs to auto-attack. Preserve the skill and the other bindings.
     if(Array.isArray(saved)){
@@ -36,9 +38,10 @@ function readSlots(storage, classId) {
       saved.every(({key}) => KEYS.includes(key))) {
       const incompatible=saved.filter(slot=>slot.skill && !Object.hasOwn(available,slot.skill));
       for(const slot of incompatible) slot.skill='';
-      if(classId==='shaman' && !current && !saved.some(slot=>slot.skill==='fusion')) {
-        const free=saved.find(slot=>slot.key==='2' && !slot.skill) ?? saved.find(slot=>!slot.skill);
-        if(free) free.skill='fusion';
+      if(classId==='shaman' && !current) for(const {key,skill} of shamanDefaults){
+        if(saved.some(slot=>slot.skill===skill)) continue;
+        const free=saved.find(slot=>slot.key===key && !slot.skill) ?? saved.find(slot=>!slot.skill);
+        if(free) free.skill=skill;
       }
       if(classId==='archer' && !current) {
         const oldHeal=saved.find(slot=>slot.key==='2' && slot.skill==='heal');
@@ -148,9 +151,11 @@ export function CombatBar({ classId, combat, onFoot, sceneRef, sheet, onSheetCha
         {slots.map(({ key, skill }, index) => {
           const label = available[skill]?.name;
           const cooldown = skill === 'heal' ? combat.cooldown : skill==='tripleShot' ? combat.tripleShotCooldown : 0;
-          const EffectIcon=skill==='possession'?Flame:skill==='fusion'?Orbit:necromancerEffectIcons[skill];
-          const bound=skill==='possession' ? !!combat.possessedItem : skill==='fusion' ? combat.fusionRequested : undefined;
-          const activeLabel=skill==='fusion' ? (combat.fusion===1?'Separar alma':'Fusionando…') :
+          const EffectIcon=shamanIcons[skill]??necromancerEffectIcons[skill];
+          const fire=skill==='fireSandals'||skill==='fireWings';
+          const bound=fire ? combat.fireTarget===skill : skill==='possession' ? !!combat.possessedItem : skill==='fusion' ? combat.fusionRequested : undefined;
+          const activeLabel=fire ? (combat.firePhase===(skill==='fireSandals'?1:-1)?'Liberar zorro':'Encendiendo…') :
+            skill==='fusion' ? (combat.fusion===1?'Separar alma':'Fusionando…') :
             (combat.imbuement?'Liberar alma':'Imbuyendo…');
           const locked=skill && !combat.ranks[skill];
           return <button key={index} className={'hero-slot ' + (skill || 'empty')} type="button"

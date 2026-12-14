@@ -4,20 +4,26 @@
   "laminas": {
     "Piel original": "Orco chamán, cabello blanco y cicatriz.png",
     "Guardián espectral": "Seis vistas del guardián espectral.png",
-    "Bastón rúnico": "Seis bastones rúnicos en fila.png"
+    "Bastón rúnico": "Seis bastones rúnicos en fila.png",
+    "Bandolera": "Hoja de orco con bandolera de plumas.png",
+    "Zorro ígneo": "Zorro ígneo de nueve colas.png"
   },
-  "persistentes": ["Mirada ámbar · cicatriz X", "Guardián espectral", "Rostro", "Mirada del guardián · cicatriz X", "Bastón de jade · ornamentos", "Corazón de jade"],
+  "persistentes": ["Mirada ámbar · cicatriz X", "Guardián espectral", "Rostro", "Mirada del guardián · cicatriz X", "Bastón de jade · ornamentos", "Corazón de jade", "Bandolera de plumas · ornamentos", "Anclaje dorsal · ornamentos", "Zorro ígneo", "Máscara de fuego", "Seda carmesí 9"],
   "frente": "-Z",
   "rasgos": [
     "Ojos ámbar, cejas blancas, dos colmillos curvos y barba recogida en oro.",
-    "Faja carmesí baja, seda bordada a la izquierda y bombachos recogidos por debajo de la rodilla."
+    "Faja carmesí baja, seda bordada a la izquierda y bombachos recogidos por debajo de la rodilla.",
+    "Bandolera azul ribeteada en oro sobre el hombro derecho y zorro ígneo de nueve colas sobre el hombro tatuado."
   ],
   "decisiones": [
-    "Hoja de referencia del orco blanco.png aporta los cortes y el bordado. Se preserva la piel oliva de la lámina original, con el tatuaje solo en el brazo izquierdo y el pecho limpio.",
+    "Hoja de referencia del orco blanco.png aporta los cortes y el bordado. Se preserva la piel oliva de la lámina original, con el tatuaje solo en el brazo izquierdo.",
+    "Dos hileras de plumas rodean el torso. Las dos presillas dorsales y el mango del bastón guardado comparten un mismo eje.",
     "La cicatriz en X cruza el ojo izquierdo del orco y el del guardián. Los dedos se cierran en tres articulaciones y el pulgar se opone al agarre.",
+    "El delineado se afina en las puntas de la barba y la coleta. Las hebras siguen la caída de cada mechón y alternan tinta oscura y reflejos de plata. Los trazos finos se atenúan al alejar la cámara.",
     "Cada tramo de las alas y el eje de sus plumas crecen un 15 %. La apertura se eleva 7 grados desde cada hombro. La silueta de reposo recoge la mayor altura y profundidad de las puntas.",
-    "El presupuesto incluye el torso en relieve, las dos miradas, los dedos y los pliegues. El delineado exterior añade 38 pasadas y 30 825 triángulos en reposo reutilizando las geometrías del cuerpo. El borde interior se calcula en cada material.",
-    "La posesión alcanza 80 322 triángulos y 14 materiales con las tres hélices de jade y las dieciséis llamas de la corona.",
+    "Las bandas y el sol de ocho rayos se curvan sobre las mismas secciones de piel del brazo izquierdo, con un relieve radial de 2,2 mm.",
+    "El presupuesto incluye el torso en relieve, las dos miradas, los dedos y los pliegues. El delineado exterior añade 38 pasadas y 30 656 triángulos en reposo reutilizando las geometrías del cuerpo. El borde interior se calcula en cada material.",
+    "El zorro se posa en el hombro izquierdo. Pliega las nueve colas al viajar a las sandalias o al engaste del ala izquierda. Las dos posesiones de fuego comparten la envoltura animada de la fusión de jade.",
     "Seis bastones rúnicos en fila.png define el bastón en todos los estados. Su aro plano con tres cristales sustituye los adornos salientes y reduce el fondo en reposo.",
     "El guardián orbita al 65 % del modelo independiente. Se aloja en el aro en lugar del disco de jade o desaparece dentro del pecho del chamán. El aura sigue al portador."
   ],
@@ -46,7 +52,7 @@
       "duracion": 4.028,
       "fases": [0, 0.25, 0.5, 0.75, 1],
       "estados": [
-        {"fase": 0, "visibles": ["Guardián espectral", "Bastón de jade · ornamentos", "Corazón de jade"], "ocultos": ["Aura de jade", "Aura del bastón"]}
+        {"fase": 0, "visibles": ["Guardián espectral", "Bastón de jade · ornamentos", "Corazón de jade", "Máscara de fuego", "Seda carmesí 9"], "ocultos": ["Aura de jade", "Aura del bastón", "Llama de la sandalia L", "Llama del ala L"]}
       ],
       "controles": [
         {
@@ -54,6 +60,55 @@
           "eje": "x",
           "recorridoMin": 1.75
         }
+      ]
+    },
+    "bastón guardado": {
+      "duracion": 0.5,
+      "mantener": true,
+      "fases": [0, 0.25, 0.5, 0.75, 1],
+      "controles": [
+        {"nodo": "Arma principal", "origen": "Anclaje dorsal", "eje": "x", "fase": 1, "rango": [-0.001, 0.001]},
+        {"nodo": "Arma principal", "origen": "Anclaje dorsal", "eje": "z", "fase": 1, "rango": [-0.001, 0.001]}
+      ]
+    },
+    "paso ígneo": {
+      "duracion": 1,
+      "mantener": true,
+      "fases": [0, 0.25, 0.5, 0.75, 1],
+      "estados": [
+        {"fase": 0, "visibles": ["Zorro ígneo"], "ocultos": ["Llama de la sandalia L", "Llama de la sandalia R"]},
+        {"fase": 1, "visibles": ["Fuego · Sandalia L", "Fuego · Sandalia R", "Llama de la sandalia L", "Llama de la sandalia R", "Llamaradas · FootL", "Llamaradas · FootR"], "ocultos": ["Zorro ígneo", "Llama del ala L", "Llamaradas · WingFingersL"]}
+      ]
+    },
+    "alas de fuego": {
+      "duracion": 1,
+      "mantener": true,
+      "fases": [0, 0.25, 0.5, 0.75, 1],
+      "estados": [
+        {"fase": 1, "visibles": ["Zorro ígneo", "Llama del ala L", "Llama del ala R", "Fuego · WingFingersR · ornamentos", "Llamaradas · WingFingersL", "Llamaradas · WingFingersR"], "ocultos": ["Llama de la sandalia L", "Llamaradas · FootL"]}
+      ],
+      "controles": [
+        {"nodo": "Zorro ígneo", "origen": "Engaste del zorro", "eje": "x", "fase": 1, "rango": [-0.001, 0.001]},
+        {"nodo": "Zorro ígneo", "origen": "Engaste del zorro", "eje": "y", "fase": 1, "rango": [-0.001, 0.001]},
+        {"nodo": "Zorro ígneo", "origen": "Engaste del zorro", "eje": "z", "fase": 1, "rango": [-0.001, 0.001]}
+      ]
+    },
+    "caminata": {
+      "duracion": 0.5333333333333333,
+      "fases": [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1],
+      "controles": [
+        {"nodo": "HandL", "origen": "Chest", "eje": "z", "recorridoMin": 0.35},
+        {"nodo": "HandR", "origen": "Chest", "eje": "z", "recorridoMin": 0.35}
+      ]
+    },
+    "sprint": {
+      "duracion": 0.4666666666666667,
+      "fases": [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1],
+      "controles": [
+        {"nodo": "FootL", "eje": "y", "recorridoMin": 0.42},
+        {"nodo": "FootR", "eje": "y", "recorridoMin": 0.42},
+        {"nodo": "HandL", "origen": "Chest", "eje": "y", "recorridoMin": 0.32},
+        {"nodo": "HandR", "origen": "Chest", "eje": "y", "recorridoMin": 0.32}
       ]
     },
     "vuelo": {
@@ -178,8 +233,8 @@
     }
   },
   "presupuesto": {
-    "triangulos": 81000,
-    "pasadas": 114,
-    "materiales": 14
+    "triangulos": 108000,
+    "pasadas": 145,
+    "materiales": 18
   }
 }

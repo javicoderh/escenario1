@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronsRight, Crosshair, Flame, GitBranch, Leaf, Orbit, PawPrint, Plus, Shield, Skull, X, Zap } from 'lucide-react';
+import { ChevronsRight, Crosshair, Feather, Flame, Footprints, GitBranch, Leaf, Orbit, PawPrint, Plus, Shield, Skull, X, Zap } from 'lucide-react';
 import { ATTRIBUTES, LEVEL_GAIN, SKILLS, skillsForClass, slotsForClass, companionRankBonus } from './combat.js';
 import { EquipmentPanel } from './EquipmentPanel.jsx';
 import { necromancerEffectIcons } from './NecromancerEffectIcon.jsx';
@@ -17,7 +17,7 @@ const attributeEffects = {
 };
 
 const skillIcons = { ancestralStrike: Zap, fusion: Orbit, possession: Flame, raise: Skull, heal: Leaf, companion: PawPrint, doubleShot: ChevronsRight,
-  evasion:Shield, focus:Crosshair, tripleShot:ChevronsRight, ...necromancerEffectIcons };
+  fireSandals:Footprints,fireWings:Feather,evasion:Shield, focus:Crosshair, tripleShot:ChevronsRight, ...necromancerEffectIcons };
 
 function skillEffectAt(skill, rank, intelligence) {
   if (skill === SKILLS.companion) {

@@ -10,7 +10,7 @@ Haz clic en un enemigo o tócalo para elegirlo directamente. Con un arma cuerpo 
 
 En **Crear nuevo personaje**, elige **Chamán orco**. Empieza con un **Bastón de jade** de dos manos y Agilidad como atributo principal. El chamán solo lucha cuerpo a cuerpo. Pulsa **I** para desembarcar y selecciona un enemigo para acercarte automáticamente. El bastón tiene 1,7 m de alcance y entrena la destreza de armas contundentes (*Mace Fighting*).
 
-Al desembarcar llevas el bastón en la espalda. Pulsa **Q** para sacarlo y vuelve a pulsar **Q** para cancelar el ataque y guardarlo. Al ordenar un ataque, el chamán lo saca automáticamente. Si el bastón está poseído, el guardián, el aura y las llamas lo acompañan en ambas posiciones.
+Al desembarcar llevas el bastón sujeto a las dos presillas de la bandolera azul en la espalda. Pulsa **Q** para sacarlo y vuelve a pulsar **Q** para cancelar el ataque y guardarlo. Al ordenar un ataque, el chamán lo saca automáticamente. Si el bastón está poseído, el guardián, el aura y las llamas lo acompañan en ambas posiciones.
 
 El bastón conserva el diseño de [las seis vistas](./Fabrica%20de%20modelos/referencias/Seis%20bastones%20r%C3%BAnicos%20en%20fila.png) en todos los estados. Tiene tres cristales azules sobre el aro dorado, runas turquesas y una empuñadura de cuero rojo trenzado. Mientras el guardián orbita o está fusionado con el chamán, un disco de jade ocupa el aro. Durante la posesión, el disco se retrae, el guardián queda enmarcado en el aro y el aura de jade y esmeralda recorre el bastón hasta el pomo.
 
@@ -26,6 +26,15 @@ El alcance sirve para iniciar el gesto. Para confirmar un impacto, el juego reco
 
 **Golpe ancestral** empieza aprendido. Su probabilidad se suma a las de los críticos comunes y excepcionales. Solo se aplica un multiplicador por golpe.
 
+El **zorro ígneo** descansa sobre el hombro tatuado. Sus dos habilidades tienen un único rango y se aprenden por separado en el árbol. Pulsa de nuevo la tecla activa para llamarlo al hombro. Si cambias de poder, el zorro regresa primero al hombro y luego viaja al otro destino. El guardián de jade puede seguir en su órbita, en el pecho o en el arma.
+
+| Habilidad | Nivel del chamán | Atajo inicial | Efecto al completar la posesión |
+| --- | --- | --- | --- |
+| Paso ígneo | 2 | **3** | Ambas sandalias se encienden. La altura del salto aumenta un 40 % y la velocidad de marcha y sprint se duplica. |
+| Alas de fuego | 4 | **4** | El zorro se aloja en el círculo del ala izquierda. Las plumas arden en rojo y la velocidad de vuelo se duplica, también con Shift. |
+
+Para hacer un mortal sin seleccionar a un enemigo, corre con **Shift** y pulsa **Espacio**. El giro sigue la dirección de carrera. En pantalla táctil, activa **Esprint**, mueve el timón y pulsa **Saltar**.
+
 Desde el **nivel 6** puedes aprender **Fusión espiritual** en el árbol de habilidades. Pulsa **2** o el icono de órbita. El guardián entra en el pecho del chamán y desaparece. Desde allí se expande un aura fluctuante de jade y esmeralda. Al completarse la fusión en 1,2 segundos, aumentan el daño de los golpes y del orbe, la probabilidad de esquivar ataques físicos y mágicos y los ataques por segundo. Funciona incluso sin arma y no consume maná. Pulsa de nuevo para liberar al guardián.
 
 La fusión y la posesión comparten un único guardián. Al cambiar de habilidad, el guardián vuelve a la órbita antes de entrar en el nuevo destino. Solo se guarda el rango aprendido. Morir o salir del personaje termina la fusión.
@@ -36,7 +45,9 @@ Puedes revisar el modelo y sus poses en el [visor de la fábrica](./Fabrica%20de
 
 ### Vista en vivo del chamán en Blender
 
-Ejecuta `npm run blender:vivo` en la raíz. Se abre una ventana independiente con el personaje completo. Pulsa **Solo cuerpo** en la cabecera de la vista 3D para ocultar o recuperar las alas, el bastón y el guardián. Gira con el botón central del ratón, acerca con la rueda y usa la línea de tiempo para revisar las poses.
+Ejecuta `npm run blender:vivo` en la raíz. Se abre una ventana independiente con el personaje completo. Pulsa **Solo cuerpo** en la cabecera de la vista 3D para ocultar o recuperar las alas, el bastón y los dos espíritus. Gira con el botón central del ratón, acerca con la rueda y usa la línea de tiempo para revisar las poses.
+
+Los fotogramas **289–319** muestran cómo se guarda el bastón, **321–351** la entrada del zorro en las sandalias y **353–383** su vuelo al engaste. Los materiales animados de fuego se ven en el juego y en las poses **paso ígneo** y **alas de fuego** del visor de la fábrica.
 
 El visor observa [modelo.blend](./Fabrica%20de%20modelos/modelos/orco-chaman/modelo.blend). Cada vez que se guarda desde otra sesión o un script, actualiza las piezas y las poses conservando el encuadre, el fotograma y la opción **Solo cuerpo**. **Tinta** ajusta el grosor del contorno en esta ventana. El valor 1 usa los anchos del juego. Los fotogramas 48, 80, 112 y 144 muestran las estelas de los cuatro gestos. El 191 muestra la posesión. La ventana de vista previa se puede cerrar sin guardar. El visor no exporta el GLB.
 
@@ -44,7 +55,7 @@ En la Radeon Vega 8, mantén el sombreado **Sólido** con texturas. El visor usa
 
 ### Editar el chamán en Blender y GLSL
 
-1. Abre [modelo.blend](./Fabrica%20de%20modelos/modelos/orco-chaman/modelo.blend) en Blender. La línea de tiempo incluye reposo, los cuatro gestos, posesión y fusión. El archivo contiene las mallas del orco, el guardián y el bastón, el atlas y una jerarquía de articulaciones con poses de referencia.
+1. Abre [modelo.blend](./Fabrica%20de%20modelos/modelos/orco-chaman/modelo.blend) en Blender. La línea de tiempo incluye reposo, los cuatro gestos, posesión y fusión. Para ver dos ciclos con las manos libres, reproduce **225–256** para la caminata o **257–284** para el sprint a 30 fps. Ambas acciones también están en el visor de la fábrica. El archivo contiene las mallas del orco, el guardián y el bastón, el atlas y una jerarquía de articulaciones con poses de referencia.
 2. Modifica las piezas en modo Edición conservando la propiedad `pieza`, los atributos, los UV y la jerarquía. Los objetos `Contacto_00` a `Contacto_14` permiten ajustar las zonas del bastón. Se exportan su posición local y su radio. Si cambias la forma del bastón, ajusta también esos objetos.
 3. Guarda el archivo y ejecuta `npm run blender` en la raíz. Blender trabaja en segundo plano. El taller comprueba la exportación antes de sustituir `modelo.glb`. Para repetirlo al guardar usa `npm run blender:vigilar` en una terminal y `npm run dev` en otra. En Windows puedes indicar la ruta completa de blender.exe mediante `BLENDER_PATH`.
 4. Los [shaders del guardián y del bastón](./Fabrica%20de%20modelos/modelos/guardian-espectral/shaders/) se editan en archivos `.vert.glsl` y `.frag.glsl`. Vite los integra al guardar. Three.js dibuja el rostro, los contornos y las llamas. El material `baston` añade las runas, el trenzado y los reflejos según el atributo `_ACABADO` de Blender. El material `fusion` anima la misma aura sobre el chamán y sobre el bastón.
