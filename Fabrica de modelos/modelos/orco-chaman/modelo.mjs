@@ -8,6 +8,7 @@ import {crearAlas,crearGuardian} from './guardian.mjs';
 import {ataques,crearManejo,girarTorso} from './baston.mjs';
 import {aplicarEdicion,cargarEdicion,vinculos} from '../../blender/geometria.mjs';
 import {crearCoreografia} from './coreografia.mjs';
+import {batirAlas} from './batido.mjs';
 import {crearLocomocion,fotogramas} from './locomocion.mjs';
 import {delinearSilueta} from './delineado.mjs';
 import {crearBandolera} from './bandolera.mjs';
@@ -34,9 +35,11 @@ export function crearModelo({textura=null,original=false}={}) {
   function animar(opts) {
     const {time,flight=0,step=0,swing,possession=0,fusion=0,firePhase=0,weapon='staff',staffStow=0}=opts;
     if(opts.marcha) avanzar(opts.marcha);
+    if(opts.batido) batirAlas(rig,opts.batido);
     const apartar=THREE.MathUtils.smoothstep(staffStow,.45,.85);
     rig.Head.getObjectByName('Coleta').rotation.set(-.11*flight+.042*Math.sin(3*time),.14*step+.39*apartar,.07*Math.sin(time*2)+.20*apartar);
     coreografia(opts);
+    opts.apoyar?.();
     // La base se restablece antes de cada pose tanto en la mesa como en juego.
     const elevacion=elevacionAla;
     rig.WingArmL.rotation.z-=elevacion;
@@ -67,13 +70,18 @@ export function crearModelo({textura=null,original=false}={}) {
       rig['Skirt'+side].rotation.set(0,0,s*.42);
       rig['WingArm'+side].rotation.set(-.09,-s*.25,s*beat*(.085+.57*flight));
       rig['WingWrist'+side].rotation.set(0,0,s*beat*.11);
+      rig['WingFingers'+side].rotation.set(0,0,0);
     }
     hit.set(0,1.12,-1.42);
     const firePhase=accion==='paso ígneo'?fase:accion==='alas de fuego'?-fase:0;
     const lotus=accion==='Mind Focus'?fase:0;
     if(lotus)sentar(lotus,Math.sin(time*2));
-    const staffStow=accion==='bastón guardado'?fase:marcha || accion==='Mind Focus'?1:0;
+    const movimiento=['salto','mortal direccional','aterrizaje','giro'].includes(accion);
+    const staffStow=accion==='bastón guardado'?fase:marcha || movimiento || accion==='Mind Focus'?1:0;
+    const batido=movimiento ? posarMovimiento(rig,accion,fase) :
+      flight?{fase:2*Math.PI*fase,peso:1,potencia:.35}:null;
     animar({time,lotus,flight,possession,fusion,firePhase,marcha,staffStow,step:marcha?beat:0,
+      batido,
       swing:variant<0?null:{variant,phase:fase,aim:hit}});
   }
   posar('reposo',0);
@@ -87,4 +95,33 @@ export function crearModelo({textura=null,original=false}={}) {
   return {grupo,posar,rig,wingEdges,animar,foco:manejo.foco,listo,
     cancelarCarga(){retirado=true;},
     liberar(){retirado=true;disposeMeshes(grupo);}};
+}
+
+// La mesa muestra las fases sobre un plano, sin avanzar la partida ni usar
+// el controlador de navegación. El mortal de referencia es hacia delante.
+function posarMovimiento(rig,accion,f) {
+  const {smoothstep,clamp}=THREE.MathUtils;
+  const giro=accion==='giro', cae=accion==='aterrizaje', mortal=accion==='mortal direccional';
+  const u=mortal ? .825*f : smoothstep(f,.13,1);
+  const carga=accion==='salto'?Math.sin(Math.PI*Math.min(1,f/.13)):0;
+  const recepcion=cae ? Math.sin(Math.PI*smoothstep(f,.2,1))*(1-f) : 0;
+  const cierre=mortal?smoothstep(f,.035,.22)*(1-smoothstep(f,.73,.98)):0;
+  const altura=cae ? .42*(1-smoothstep(f,0,.2)):giro?0:4*1.87*u*(1-u);
+  const descenso=.115*carga+.22*recepcion;
+  const pelvis=rig.Hips;
+  pelvis.position.y=.934+altura-descenso;
+  pelvis.rotation.x=mortal?-2*Math.PI*smoothstep(f,.12,.87):0;
+  pelvis.rotation.y=giro?-.85*smoothstep(f,.1,.9):0;
+  rig.Spine.rotation.x-=.95*cierre+descenso;
+  rig.Chest.rotation.x=-.38*cierre;
+  for(const lado of ['L','R']){
+    const s=lado==='L'?-1:1;
+    const paso=giro ? .10*Math.sin(Math.PI*clamp(2*f-(s<0?1:0),0,1)):0;
+    const flexion=Math.acos(clamp((.934-descenso-.163-paso)/.828,0,1));
+    const recoger=giro||cae?0:Math.sin(Math.PI*u);
+    rig['Thigh'+lado].rotation.set(flexion+recoger*.55+cierre*1.52,0,s*.09);
+    rig['Shin'+lado].rotation.set(-2*flexion-recoger*.8-cierre*1.07,0,0);
+    rig['Foot'+lado].rotation.set(flexion-.6*recoger,0,-s*.09);
+  }
+  return {fase:2*Math.PI*f,peso:0,potencia:0,mortal:mortal?f:null,recepcion,rechazo:carga};
 }

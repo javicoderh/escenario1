@@ -30,6 +30,7 @@ import { planPassage } from './passage-travel.js';
 import { createPassageVisual, createLayerAtmosphere } from './passage-visual.js';
 import { levelName } from './world-levels.js';
 import { createCharacter, CHARACTER_HOVER_CLEARANCE } from './character.js';
+import { createShamanShadow } from './physics/shaman-shadow.js';
 import { createWingTrail } from './wing-trail.js';
 import {createIsland} from './island-visual.js';
 import {ISLAND,DOCK,groundHeight} from './island.js';
@@ -96,7 +97,7 @@ export function Garden(props) {
     controls.maxPolarAngle = Math.PI; controls.enablePan = true;
     const flight = createFreeCamera(camera, renderer.domElement, message => options.current.onFlightStatus(message));
     const sailing = createSailingControls(camera, renderer.domElement, options.current.layout.lotus,
-      message => options.current.onSailingStatus(message), orb => options.current.onBoatState(previous => ({ ...previous, orb })), orderAttack, selectedAimPoint, el.closest('.viewer') ?? renderer.domElement);
+      message => options.current.onSailingStatus(message), orb => options.current.onBoatState(previous => ({ ...previous, orb })), orderAttack, selectedAimPoint, el.closest('.viewer') ?? renderer.domElement, props.classId);
     const storage=props.storage ?? globalThis.localStorage;
     const saveCombat=state=>writeCombat(state,storage);
     const combat=readCombat(storage,props.classId), targets=new Map(), orbHits=new Set();
@@ -348,6 +349,8 @@ export function Garden(props) {
     let boat = createSailboat(renderer, currentPalette, { textureCache }); scene.add(boat.group);
     let deckLotus = createBoatLotus(renderer, currentPalette, { textureCache, detail: 'medium' }); boat.lotusMount.add(deckLotus.group);
     const character = createCharacter(renderer,props.classId); boat.group.add(character.group);
+    const shamanShadow=props.classId==='shaman' ? createShamanShadow(character.group) : null;
+    if(shamanShadow)scene.add(shamanShadow.mesh);
     const spiritAura=createSpiritAura(character,1+skeletonBonuses(MAX_RAISE_RANK).capacity);
     scene.add(spiritAura.mesh);
     const wingTrail=createWingTrail(props.classId);scene.add(wingTrail.mesh);
@@ -929,14 +932,16 @@ export function Garden(props) {
       const targetScale = stats.scale;
       deckLotus.group.scale.setScalar(THREE.MathUtils.damp(deckLotus.group.scale.x, targetScale, 3, dt));
       deckLotus.update(t, charge); boat.setEnergy(charge); boat.update(t, vesselState.velocity.length(), simulationDt,vesselState.position.y,wind,vesselState.velocity);
+      const motion=sailing.character.motion;
       if(onFoot) {
         if(character.group.parent!==scene)scene.add(character.group);
         // Blend wave support out just above the surface, so takeoff is continuous.
-        const waterSupport=oceanHeight(boatState.position.x,boatState.position.z,t)*Math.max(0,1-Math.abs(boatState.position.y)/2);
-        characterLift=THREE.MathUtils.damp(characterLift,sailing.character.flying?CHARACTER_HOVER_CLEARANCE:0,8,dt);
-        character.group.position.set(boatState.position.x,boatState.position.y+(sailing.character.flying?waterSupport:0)+characterLift,boatState.position.z);
-        character.group.rotation.set(0,boatState.heading,0);
-        sailing.setSurfaceHeight(character.group.position.y);
+        const origin=motion?.position ?? boatState.position;
+        const waterSupport=oceanHeight(origin.x,origin.z,t)*Math.max(0,1-Math.abs(origin.y)/2);
+        characterLift=motion?.offset ?? THREE.MathUtils.damp(characterLift,sailing.character.flying?CHARACTER_HOVER_CLEARANCE:0,8,dt);
+        character.group.position.set(origin.x,origin.y+(sailing.character.flying?waterSupport:0)+characterLift,origin.z);
+        character.group.rotation.set(0,motion?.heading??boatState.heading,0);
+        sailing.setSurfaceHeight(character.group.position.y-(motion?.heave??0));
       } else {
         if(character.group.parent!==boat.group)boat.group.add(character.group);
         character.group.position.set(-.27,.37,1.40);character.group.rotation.set(0,0,0);
@@ -946,14 +951,14 @@ export function Garden(props) {
         attackTarget.getWorldPosition(attackAim);
         attackAim.y+=targets.get(attackTarget)?.centerY??0;
       }
-      const pose={mindfocus,seated:!onFoot,grounded:onFoot&&sailing.character.grounded,staffStowed:onFoot&&!attacking,
+      const pose={motion,mindfocus,seated:!onFoot,grounded:onFoot&&sailing.character.grounded,staffStowed:onFoot&&!attacking,
         possession:combat.possession,fusion:combat.fusion,firePhase:combat.firePhase,
         groundSpeedMultiplier:groundCombatStats.groundSpeedMultiplier,weapon:combat.gear.equipped.main ?? null,
         jumping:onFoot&&!sailing.character.flying&&!sailing.character.grounded,
         attacking:onFoot&&attacking,shooting:archery?.shooting,secondShot:archery?.secondShot,castVariant:archery?.castVariant,
         focusPower:(combat.ranks.focus??0)/SKILLS.focus.maxRank,
         aimPoint:attackTarget?attackAim:null,tension:archery?.tension,recoil:archery?.recoil,
-        velocity:boatState.velocity,speed:boatState.velocity.length(),heading:boatState.heading,
+        velocity:boatState.velocity,speed:boatState.velocity.length(),heading:motion?.heading??boatState.heading,
         verticalSpeed:sailing.character.verticalSpeed,fastFlight:sailing.fastFlight || sailing.character.returning,
         parkourRoll:boatState.transit ? null : sailing.character.roll};
       let impact=null;
@@ -974,6 +979,7 @@ export function Garden(props) {
         if(!navigating || !onFoot || pose.parkourRoll || combat.hp<=0) melee?.cancel();
         character.update(actorTime,{...pose,swing:melee?.swing});
       }
+      shamanShadow?.update(navigating && islandRevealed && !!motion && !mindfocus);
       if(strikes){
         strikes.group.visible=navigating && onFoot && combat.hp>0;
         if(combatActive()) strikes.update(dt,melee.swing,groundCombatStats.imbuement || combat.fusion===1,camera,impact);

@@ -41,6 +41,11 @@ function tobillo(salida,fase,curva,apoyo){
   return salida;
 }
 
+// Solo la fase libre de la zancada. El juego resuelve el apoyo sobre el terreno.
+export function recobroSprint(salida,fraccion){
+  return tobillo(salida,.25+.75*fraccion,correr,.25);
+}
+
 // Los radios y distancias se expresan en metros del rig de referencia.
 // La altura del tobillo, la punta y el talón pertenecen al calzado del diseño.
 export function crearLocomocion(rig,{escala=1,tobillera=.163,punta=.212,talon=.071}={}){

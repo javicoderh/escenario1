@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import {ISLAND,HUNTING_ZONES,terrainHeight} from './island.js';
+import {ISLAND,ISLAND_GRID,HUNTING_ZONES,terrainHeight} from './island.js';
 export function createIsland() {
   const group=new THREE.Group();group.name='Isla del Alba · ocho zonas de caza';group.visible=false;
-  const geometry=new THREE.PlaneGeometry(190,190,100,100);geometry.rotateX(-Math.PI/2);
+  const {size,segments}=ISLAND_GRID;
+  const geometry=new THREE.PlaneGeometry(size,size,segments,segments);geometry.rotateX(-Math.PI/2);
   const p=geometry.attributes.position,colors=[];
   const sand=new THREE.Color('#c5b38c'),grass=new THREE.Color('#668b77'),rock=new THREE.Color('#516479');
   for(let i=0;i<p.count;i++){

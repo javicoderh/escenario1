@@ -6,6 +6,7 @@ import { createLotusPose } from './character-lotus-pose.js';
 import { JUMP_SPEED, RUN_SPEED, SPRINT_SPEED } from './character-motion.js';
 import { crearModelo as createShaman } from '../Fabrica de modelos/modelos/orco-chaman/modelo.mjs';
 import { fotogramas } from '../Fabrica de modelos/modelos/orco-chaman/locomocion.mjs';
+import { createShamanFeet } from './physics/shaman-feet.js';
 
 export const CHARACTER_HOVER_CLEARANCE = 1.1;
 const { clamp, damp, lerp, smoothstep } = THREE.MathUtils;
@@ -61,6 +62,7 @@ export function createCharacter(renderer, classId = 'archer') {
   const actor=shaman??elf;
   actor.listo.catch(error=>console.warn('Se mantiene la geometría de origen.',error));
   const {mesh,rig,wingEdges,grupo:group}=actor;
+  const feet=shaman ? createShamanFeet(rig) : null;
   rig.ThighL.rotation.order=rig.ThighR.rotation.order='ZXY';
   group.userData={entityId:'player',entityType:'character'};
   const restY=shaman?rig.Hips.position.y:1;
@@ -82,7 +84,7 @@ export function createCharacter(renderer, classId = 'archer') {
     get inLotusPose() { return lotusProgress>0; },
     update(t,{mindfocus=false,seated=false,speed=0,velocity=null,heading=0,grounded=false,jumping=false,verticalSpeed=0,attacking=false,
       shooting=false,secondShot=false,castVariant=0,tension=0,recoil=0,aimPoint=null,fastFlight=false,parkourRoll=null,weapon='staff',staffStowed=false,possession=0,fusion=0,
-      firePhase=0,groundSpeedMultiplier=1,swing=null,focusPower=0}={}) {
+      firePhase=0,groundSpeedMultiplier=1,swing=null,focusPower=0,motion=null}={}) {
       const first=time===null, dt=first?0:clamp(t-time,0,.1);
       if(!first && dt===0)return;
       time=t;
@@ -90,7 +92,8 @@ export function createCharacter(renderer, classId = 'archer') {
       const drawTarget=Number((attacking&&!seated)||shooting);
       draw=first?drawTarget:clamp(draw+Math.sign(drawTarget-draw)*Math.min(Math.abs(drawTarget-draw),dt*3),0,1);
       const progress=parkourRoll?.progress ?? 0;
-      const curl=smoothstep(progress,0,.15)*(1-smoothstep(progress,.84,1));
+      const curl=motion ? smoothstep(progress,.035,.22)*(1-smoothstep(progress,.73,.98)) :
+        smoothstep(progress,0,.15)*(1-smoothstep(progress,.84,1));
       const stance=smoothstep(draw,0,1)*(1-curl);
       const airborne=!(grounded||seated||jumping);
       const fast=Number(airborne && fastFlight && !parkourRoll);
@@ -104,26 +107,26 @@ export function createCharacter(renderer, classId = 'archer') {
       landingTime=grounded&&wasJumping ? 0 : landingTime+dt;
       wasJumping=jumping;
       const landingPhase=Math.min(1,landingTime/.29);
-      const compression=Math.sin(Math.PI*landingPhase)*(1-landingPhase)*.14;
+      const compression=motion?.compression ?? Math.sin(Math.PI*landingPhase)*(1-landingPhase)*.14;
       const tuck=jumping ? 1-smoothstep(Math.abs(verticalSpeed),0,JUMP_SPEED) : 0;
       gait=first?gaitTarget:damp(gait,gaitTarget,10,dt);
       const stepSpeed=grounded?speed/groundSpeedMultiplier:speed;
       const sprintTarget=smoothstep(stepSpeed,RUN_SPEED,SPRINT_SPEED);
       sprint=first?sprintTarget:damp(sprint,sprintTarget,13,dt);
       const pace=sprint;
-      const cadence=lerp(lerp(.93,30/fotogramas.caminata,smoothstep(stepSpeed,.12,RUN_SPEED)),
+      const cadence=motion?.cadence ?? lerp(lerp(.93,30/fotogramas.caminata,smoothstep(stepSpeed,.12,RUN_SPEED)),
         30/fotogramas.sprint,sprint)*Math.sqrt(groundSpeedMultiplier);
-      phase=(phase+dt*cadence*gait)%1;
+      phase=motion?.phase ?? (phase+dt*cadence*gait)%1;
       const glide=clamp(speed/14,0,1);
       const wingTempo=lerp(2.15+.65*gait+.7*jump,4.4-glide*.8,flight);
-      beat+=dt*(wingTempo+.29*Math.sin(.85*t)+.16*Math.sin(1.41*t));
+      beat=motion?.beat ?? beat+dt*(wingTempo+.29*Math.sin(.85*t)+.16*Math.sin(1.41*t));
       const wingStroke=lerp(.26+.085*gait+.16*jump,.64-.055*glide,flight)*(1-curl);
       const downstroke=Math.sin(beat)+.10*Math.sin(2*beat-.3);
       const wristBeat=Math.sin(beat-.68), tipBeat=Math.sin(beat-1.22);
       const turn=lastHeading===null?0:Math.atan2(Math.sin(heading-lastHeading),Math.cos(heading-lastHeading));
       bank=damp(bank,dt?clamp(turn/dt*.1,-.26,.26):0,5,dt);
       lastHeading=heading;
-      const support=lerp(.55,.44,pace);
+      const support=motion?.support ?? lerp(.55,.44,pace);
       const stride=Math.min(.408+.045*pace,speed*support/(2*cadence))*gait;
       // Express actual travel in the archer's frame, including sideways and reverse steps.
       const sin=Math.sin(heading), cos=Math.cos(heading);
@@ -150,7 +153,7 @@ export function createCharacter(renderer, classId = 'archer') {
       const drift=.052*Math.sin(1.19*t+.57*Math.sin(.39*t))+.019*Math.sin(.71*t+1.2);
       rig.Hips.position.x=shift;
       rig.Hips.position.z=0;
-      rig.Hips.position.y=restY-pelvisDrop+flight*(lift+drift)*(1-.30*glide);
+      rig.Hips.position.y=restY-pelvisDrop+(motion?0:flight*(lift+drift)*(1-.30*glide));
       const pelvisTurn=Math.cos(TAU*phase-.22)*gait;
       rig.Hips.rotation.set(-flight*(.19+.11*glide+.55*streamlining)-.024*gait,hipYaw+pelvisTurn*.082-.24*staffGuard,roll+bank*flight);
       rig.Spine.rotation.set(-.018*breath-athletic*.06-.083*staffGuard-gait*(.045+.085*pace)*forward-compression*.65-.95*curl,
@@ -173,7 +176,8 @@ export function createCharacter(renderer, classId = 'archer') {
         rollAxis.set(z*cos+x*sin,0,z*sin-x*cos);
         rig.Hips.quaternion.premultiply(rollRotation.setFromAxisAngle(rollAxis,TAU*rollPhase));
       }
-      const legs={stride,gait,flight,jump,pelvisDrop,shift,roll,beat,support,tuck,pace,
+      const extension=motion ? Math.max(motion.reach,motion.push)*(1-curl) : 0;
+      const legs={stride,gait:gait*(1-extension),flight:flight*(1-extension),jump,pelvisDrop,shift,roll,beat,support,tuck,pace,
         forward:Math.cos(hipYaw)*forward-Math.sin(hipYaw)*lateral,
         lateral:Math.cos(hipYaw)*lateral+Math.sin(hipYaw)*forward,
         width:necromancer ? athletic*.05+guard*.23*(1-.67*gait) : athletic*(.043+.040*stance)+.035*staffGuard,
@@ -182,6 +186,13 @@ export function createCharacter(renderer, classId = 'archer') {
       for(const [side,sign] of [['R',1],['L',-1]]) {
         const legPhase=(phase+(side==='L'?.5:0))%1;
         animateLeg(rig,side,legPhase,legs);
+        if(extension>0) {
+          const thigh=rig['Thigh'+side], shin=rig['Shin'+side], ankle=rig['Foot'+side];
+          thigh.rotation.x=lerp(thigh.rotation.x,.15-rig.Hips.rotation.x,extension);
+          thigh.rotation.z=lerp(thigh.rotation.z,sign*.075,extension);
+          shin.rotation.x=lerp(shin.rotation.x,-.28,extension);
+          ankle.rotation.x=lerp(ankle.rotation.x,.13-.31*motion.push-.12*motion.reach,extension);
+        }
         rig['Thigh'+side].rotation.x=lerp(rig['Thigh'+side].rotation.x-.15*streamlining,2.54+sign*.06,curl);
         rig['Thigh'+side].rotation.z=lerp(rig['Thigh'+side].rotation.z,sign*.25,curl);
         rig['Shin'+side].rotation.x=lerp(rig['Shin'+side].rotation.x,-2.69,curl);
@@ -229,7 +240,25 @@ export function createCharacter(renderer, classId = 'archer') {
         const peso=gait*athletic*(1-flight)*(1-jump)*(1-curl)*(1-lotusProgress)*(1-.48*stance);
         const marcha=peso>.001 && !swing ? {fase:phase,sprint,peso,frente:forward,
           largo:clamp(speed*.55/(.84*cadence),.26,1)} : null;
-        shaman.animar({time:t,flight,ground:groundPose*(1-gait*.91),step:stepSway,stance,lotus:lotusProgress,weapon,staffStow,possession,fusion,firePhase,swing,marcha});
+        const plant=motion && grounded && !seated && !parkourRoll && lotusProgress===0;
+        if(!plant) feet.clear();
+        const batido=motion ? {
+          fase:beat,peso:flight*(1-curl),potencia:motion.flightPower,freno:Math.max(motion.flare,motion.reach),
+          avance:glide,giro:bank,inclinacion:-rig.Hips.rotation.x,
+          mortal:parkourRoll ? progress : null,
+          lateral:parkourRoll ? cos*parkourRoll.direction.x-sin*parkourRoll.direction.z : 0,
+          rechazo:motion.push,recepcion:motion.landing,
+        } : null;
+        // La fábrica mezcla la marcha y la coreografía antes de resolver el
+        // contacto. Ajustar la pelvis antes del agarre del bastón y del zorro.
+        const apoyar=plant ? ()=>{
+          const blend=(marcha?.peso??0)*smoothstep(forward,.48,.98);
+          rig.Hips.position.y-=compression*blend;
+          rig.Spine.rotation.x-=motion.lean*forward+compression*blend*.65;
+          rig.Spine.rotation.z-=motion.lean*lateral;
+          feet.plant(group,motion,speed,forward,lateral,stance,sprint,swing,dt);
+        } : null;
+        shaman.animar({time:t,flight,ground:groundPose*(1-gait*.91),step:stepSway,stance,lotus:lotusProgress,weapon,staffStow,possession,fusion,firePhase,swing,marcha,batido,apoyar});
         return;
       }
       if(necromancer){

@@ -100,7 +100,7 @@ export function moveBoatWithCollisions(state, delta, lotuses = []) {
 }
 
 export function stepBoat(state, input, dt, speed = BOAT_SPEED, lotuses = [],
-  { velocityResponse = 6, turnResponse = 5, facing = null } = {}) {
+  { velocityResponse = 6, turnResponse = 5, facing = null, drive = null } = {}) {
   if (!(dt > 0)) return;
   state.blocked = false;
   const direction = new THREE.Vector3(input.x, 0, input.z);
@@ -113,7 +113,8 @@ export function stepBoat(state, input, dt, speed = BOAT_SPEED, lotuses = [],
   let desiredSpeed = speed;
   if (state.destination) desiredSpeed = Math.min(speed, state.position.distanceTo(state.destination) * 2.5);
   const targetVelocity = direction.multiplyScalar(desiredSpeed);
-  state.velocity.lerp(targetVelocity, 1 - Math.exp(-velocityResponse * dt));
+  if (drive) drive(state.velocity, targetVelocity);
+  else state.velocity.lerp(targetVelocity, 1 - Math.exp(-velocityResponse * dt));
   const previous = state.position.clone();
   const delta = state.velocity.clone().multiplyScalar(dt);
   const arriving = state.destination && (delta.length() > state.position.distanceTo(state.destination)

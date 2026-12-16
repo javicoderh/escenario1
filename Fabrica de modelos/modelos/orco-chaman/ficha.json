@@ -12,8 +12,12 @@
     },
     "criterios": ["forma","rostro","ropa","pelo","marcas","marcha","manos","ataque","alas","espiritu","efectos","integracion"],
     "estudios": {
-      "caminata": {"tipo":"desplazamiento","fuente":"modelos/orco-chaman/modelo.blend","tramo":"225–256 · dos ciclos de 16 cuadros","observacion":"Hay doble apoyo. El hombro contrario acompaña al pie, el codo y la muñeca cambian de dirección después.","adaptacion":"Liberar las manos guardando el bastón. Compensar la pelvis con el tórax y conservar estable la mirada.","hitos":[[0,"Contacto derecho"],[0.25,"Paso sobre el apoyo"],[0.5,"Contacto izquierdo"],[0.55,"Despegue derecho"],[0.8,"Recobro"],[1,"Relevo"]]},
-      "sprint": {"tipo":"desplazamiento","fuente":"modelos/orco-chaman/modelo.blend","tramo":"257–284 · dos ciclos de 14 cuadros","observacion":"El pie apoya un cuarto de ciclo. Hay suspensión, talón alto y un recobro amplio de la rodilla.","adaptacion":"Inclinar el torso, flexionar los codos y aumentar el bombeo. Recoger las manos y separar la seda de las piernas.","hitos":[[0,"Recepción"],[0.25,"Impulso"],[0.375,"Vuelo"],[0.5,"Apoyo opuesto"],[0.59,"Talón alto"],[0.875,"Segunda suspensión"],[1,"Recepción"]]},
+      "mortal direccional": {"tipo":"desplazamiento","fuente":"src/character.js · parkourRoll y articulaciones de modelos/orco-chaman/modelo.blend","tramo":"Esquema de perfil del eje de giro en 15 fases de 0 a 1, a partir del cuadro 228","observacion":"El giro existente comienza después de la recogida y termina antes de la extensión. El eje es perpendicular al desplazamiento aunque la mirada siga hacia otro punto.","adaptacion":"Hacer la carga sobre las sandalias antes de girar. Recoger las alas en cadena con retraso de muñeca y plumas. Abrirlas al desenrollar, extender las piernas y absorber el peso después del contacto.","hitos":[[0,"Rechazo"],[0.15,"Recogida"],[0.5,"Inversión"],[0.82,"Apertura"],[1,"Preparar recepción"]]},
+      "caminata": {"tipo":"desplazamiento","fuente":"modelos/orco-chaman/modelo.blend","tramo":"225–256 · dos ciclos de 16 cuadros, articulaciones de frente y perfil","observacion":"El tobillo derecho pasa de delante de la cadera a detrás mientras la mano izquierda retrocede. Hay doble apoyo y la pelvis se traslada hacia el pie que carga el peso.","adaptacion":"Conservar el braceo y el relevo. Fijar la sandalia en el terreno mientras el cuerpo avanza y reducir el tiempo de apoyo al ganar velocidad.","hitos":[[0,"Contacto derecho"],[0.25,"Paso sobre el apoyo"],[0.5,"Contacto izquierdo"],[0.55,"Despegue derecho"],[0.8,"Recobro"],[1,"Relevo"]]},
+      "sprint": {"tipo":"desplazamiento","fuente":"modelos/orco-chaman/modelo.blend","tramo":"257–284 · dos ciclos de 14 cuadros, articulaciones de frente y perfil","observacion":"En 262 el tobillo derecho sigue 59 cm detrás de la pelvis mientras el izquierdo alcanza 43 cm delante. En 269 se invierte la separación. El talón se recoge después de extender la pierna atrás y el pie adelantado ya vuelve hacia el cuerpo al tocar tierra. Los codos acompañan la pierna contraria.","adaptacion":"Recuperar en el juego el recorrido longitudinal del taller. Prolongar el empuje atrás, bajar el recobro del talón y extender la pierna al frente antes de barrer hacia atrás. Suavizar el rebote de la pelvis y espaciar los apoyos a la misma velocidad.","hitos":[[0,"Recepción"],[0.25,"Impulso"],[0.357,"Extensión posterior"],[0.5,"Apoyo opuesto"],[0.59,"Recobro"],[0.857,"Extensión frontal"],[1,"Recepción"]]},
+      "giro": {"tipo":"desplazamiento","fuente":"https://assets.st-note.com/img/1701680567106-yaYHVQnpcJ.png","tramo":"Diagrama de huellas y fotos A y B","observacion":"En B la pisada se abre en la dirección nueva y el pie de atrás pivota sobre la punta. En A se cruzan las piernas.","adaptacion":"Usar la base ancha de B. Al cambiar el rumbo, relevar el pie antes de forzar la rodilla del orco.","hitos":[[0,"Apoyo"],[0.35,"Cambio de carga"],[0.7,"Apertura"],[1,"Apoyo nuevo"]]},
+      "salto": {"tipo":"desplazamiento","fuente":"https://3.bp.blogspot.com/-214sXwO_F8M/UMauWd9DZjI/AAAAAAAAAE8/Hnfo91R9QsQ/s1600/2-1.jpg","tramo":"Poses 1 a 4","observacion":"La cadera baja, después se extiende la cadena hasta la punta y las rodillas se recogen en el aire.","adaptacion":"Cargar las piernas brevemente, extender al perder el apoyo y conservar la recogida en la cima y la voltereta existente.","hitos":[[0,"Carga"],[0.13,"Despegue"],[0.5,"Recogida"],[1,"Extensión"]]},
+      "aterrizaje": {"tipo":"transición","fuente":"https://3.bp.blogspot.com/-214sXwO_F8M/UMauWd9DZjI/AAAAAAAAAE8/Hnfo91R9QsQ/s1600/2-1.jpg","tramo":"Poses 4 a 7","observacion":"Las piernas se alargan antes de tocar el suelo. La pelvis llega al mínimo después del contacto y vuelve a subir.","adaptacion":"Flexionar después del contacto en función del impulso vertical absorbido. Conservar el avance y liberar el pie de recobro.","hitos":[[0,"Extensión"],[0.2,"Contacto"],[0.45,"Compresión"],[1,"Recuperación"]]},
       "barrido": {"tipo":"ataque","fuente":"modelos/orco-chaman/modelo.blend","tramo":"33–63 · coreografia.mjs","observacion":"El torso anticipa un arco lateral que continúa después del acento.","adaptacion":"Separar los brazos del torso y dejar que el peso acompañe el giro.","hitos":[[0,"Guardia"],[0.3,"Apertura lateral"],[0.5,"Acento"],[0.7,"Salida del arco"],[1,"Regreso"]]},
       "martillo": {"tipo":"ataque","fuente":"modelos/orco-chaman/modelo.blend","tramo":"65–95 · coreografia.mjs","observacion":"El gesto se lee por el cambio de altura y la compresión del cuerpo.","adaptacion":"Coordinar ambas manos y dar espacio a la coleta durante la recuperación.","hitos":[[0,"Guardia"],[0.3,"Punto alto"],[0.5,"Acento"],[0.7,"Amortiguación"],[1,"Regreso"]]},
       "ascendente": {"tipo":"ataque","fuente":"modelos/orco-chaman/modelo.blend","tramo":"97–127 · coreografia.mjs","observacion":"La preparación baja contrasta con la extensión del cuerpo.","adaptacion":"Graduar la flexión de piernas y el giro del pecho para que se vea el ascenso de perfil.","hitos":[[0,"Guardia"],[0.3,"Compresión"],[0.5,"Acento"],[0.7,"Extensión"],[1,"Regreso"]]},
@@ -23,7 +27,7 @@
       "bastón guardado": {"tipo":"transición","fuente":"modelos/orco-chaman/modelo.blend","tramo":"289–319","observacion":"La pieza rodea el hombro antes de deslizarse por las presillas.","adaptacion":"Apartar la coleta y alinear las dos sujeciones con un solo eje.","hitos":[[0,"En mano"],[0.4,"Paso lateral"],[0.59,"Guía dorsal"],[1,"Sujeción"]]},
       "paso ígneo": {"tipo":"transición","fuente":"modelos/orco-chaman/modelo.blend","tramo":"321–351","observacion":"Las nueve colas se recogen antes de viajar. La luz aparece al acercarse al destino.","adaptacion":"Desviar el vuelo por fuera de la pierna, ocultar al zorro y encender ambas sandalias.","hitos":[[0,"Hombro tatuado"],[0.23,"Colas recogidas"],[0.69,"Ignición"],[0.81,"Entrada en el calzado"],[1,"Posesión"]]},
       "alas de fuego": {"tipo":"transición","fuente":"modelos/orco-chaman/modelo.blend","tramo":"353–383","observacion":"Las nueve colas se recogen antes de viajar. La luz aparece al acercarse al destino.","adaptacion":"Sobrevolar el borde, orientar la cara hacia el dorso y desplegar las colas en el engaste izquierdo.","hitos":[[0,"Hombro tatuado"],[0.23,"Colas recogidas"],[0.69,"Ignición"],[0.81,"Encaje en el ala"],[1,"Posesión"]]},
-      "vuelo": {"tipo":"desplazamiento","fuente":"modelos/orco-chaman/modelo.mjs","tramo":"posar · vuelo · ciclo completo","observacion":"Los dos lados baten en espejo. Las puntas tienen mayor recorrido que la raíz.","adaptacion":"Distribuir el giro entre hombros y muñecas. Inclinar la coleta conservando la lectura de las alas.","hitos":[[0,"Centro"],[0.25,"Apertura alta"],[0.5,"Cruce"],[0.75,"Apertura baja"],[1,"Centro"]]},
+      "vuelo": {"tipo":"desplazamiento","fuente":"https://www.seedzbox.co.uk/cdn/shop/articles/how-do-birds-fly-385819.jpg?v=1743571983","tramo":"Secuencia 1–7 de perfil y cadena del ala de modelos/orco-chaman/guardian.mjs","observacion":"De 1 a 3 las alas pasan de altas a extendidas hacia abajo. En 4 la raíz empieza a subir con las puntas aún bajas. De 5 a 7 recuperan altura.","adaptacion":"Compensar el ángulo ascendente del ala del orco solo en vuelo. Bajar la muñeca por debajo del hombro, retrasar las puntas al recoger y concentrar el empuje durante el descenso.","hitos":[[0,"Centro en subida"],[0.25,"Apertura alta"],[0.5,"Empuje máximo"],[0.75,"Extremo bajo"],[1,"Recuperación"]]},
       "Mind Focus": {"tipo":"transición","fuente":"src/character-lotus-pose.js","tramo":"poseLotus · entrada y asentamiento","observacion":"Primero baja el peso y después se cruzan los tobillos en dos tiempos.","adaptacion":"Deslizar el bastón por las presillas y separar la tela de las rodillas. Mantener la respiración.","hitos":[[0,"De pie"],[0.25,"Pliegue izquierdo"],[0.48,"Pliegue derecho"],[0.92,"Piernas cruzadas"],[1,"Meditación"]]}
     },
     "planos": {
@@ -165,8 +169,28 @@
       "fases": [0, 0.25, 0.48, 0.72, 0.92, 1],
       "controles": [{"nodo":"Hips","eje":"y","fase":1,"rango":[0.30,0.32]}]
     },
+    "giro": {
+      "duracion": 0.58,
+      "fases": [0, 0.35, 0.7, 1],
+      "controles": [{"nodo":"FootR","eje":"y","recorridoMin":0.05}]
+    },
+    "salto": {
+      "duracion": 1.04,
+      "fases": [0, 0.07, 0.13, 0.5, 0.9, 1],
+      "controles": [{"nodo":"Hips","eje":"y","recorridoMin":1.8}]
+    },
+    "mortal direccional": {
+      "duracion": 0.76,
+      "fases": [0, 0.15, 0.5, 0.82, 1],
+      "controles": [{"nodo":"Hips","eje":"y","recorridoMin":1.65}]
+    },
+    "aterrizaje": {
+      "duracion": 0.43,
+      "fases": [0, 0.2, 0.45, 1],
+      "controles": [{"nodo":"Hips","eje":"y","recorridoMin":0.24}]
+    },
     "vuelo": {
-      "duracion": 4.028,
+      "duracion": 0.75,
       "fases": [0, 0.25, 0.5, 0.75, 1],
       "controles": [
         {

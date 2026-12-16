@@ -1,12 +1,12 @@
 import { stepBoat, relocateBoat } from './boat-motion.js';
 import { orbLanding } from './illusory-orb.js';
 import * as THREE from 'three';
+import { createShamanBody, GRAVITY, SHAMAN } from './physics/shaman-body.js';
 
 export const CHARACTER_MAX_HEIGHT = 60;
 export const BOARDING_DISTANCE = .65;
 export const RUN_SPEED = 4.6;
 export const SPRINT_SPEED = 6.2;
-const GRAVITY = 18;
 export const JUMP_SPEED = 8.2;
 const WING_BOOST_SPEED = 7.4;
 const RETURN_SPEED = 12;
@@ -32,14 +32,21 @@ function planReturn(start, anchor, lotuses, groundAt) {
   return {approach:end,altitude:Math.min(CHARACTER_MAX_HEIGHT,altitude),final:false};
 }
 
-export function createCharacterTravel(state) {
+export function createCharacterTravel(state, classId) {
+  const body = classId === 'shaman' ? createShamanBody(state) : null;
+  let pendingJump = null;
   let vessel = null, verticalSpeed = 0, flying = false, seaFloor = 0, boostBase = null, grounded=false;
   let roll = null, returning = false, returnRoute = null;
   function cancelReturn() {
-    if(returning) state.destination=null;
+    if(returning) {
+      state.destination=null;
+      pendingJump=null;
+      body?.cancel();
+    }
     returning=false; returnRoute=null;
   }
-  return {
+  const travel = {
+    get motion() { return vessel && !state.transit ? body?.view : null; },
     get active() { return !!vessel; },
     get flying() { return flying; },
     get grounded(){return grounded;},
@@ -48,6 +55,7 @@ export function createCharacterTravel(state) {
     get roll(){return roll;},
     get returning(){return returning;},
     cancelReturn,
+    cancelCharge() { pendingJump=null; body?.cancel(); },
     saveLocation() {
       const snapshot = actor => ({
         position: (actor.transit?.from ?? actor.position).toArray(),
@@ -76,15 +84,29 @@ export function createCharacterTravel(state) {
       flying = saved.flying === true;
       grounded = !flying && saved.grounded === true;
       seaFloor = Number.isFinite(saved.seaFloor) ? Math.min(0, saved.seaFloor) : Math.min(0, vessel.position.y);
+      body?.reset(flying && state.position.y === seaFloor);
     },
     get vessel() { return vessel || state; },
     get distanceToBoat() { return vessel ? state.position.distanceTo(vessel.position) : 0; },
-    arrive(y) { if(vessel){cancelReturn();seaFloor=Math.min(0,y);verticalSpeed=0;boostBase=null;roll=null;grounded=false;flying=true;} },
+    arrive(y) {
+      if (!vessel) return;
+      cancelReturn();
+      seaFloor=Math.min(0,y);verticalSpeed=0;boostBase=null;roll=null;grounded=false;flying=true;
+      pendingJump=null;
+      body?.reset(y === seaFloor);
+    },
     toggle(lotuses = []) {
       if (state.transit) return { allowed:false, reason:'Espera a que termine el traslado.' };
       if (vessel) {
         if(returning){cancelReturn();return {allowed:true,reason:'Regreso cancelado · vuelo libre'};}
+        const wasGrounded=grounded;
         this.arrive(Math.min(state.position.y,vessel.position.y));
+        if(body && wasGrounded) {
+          body.reset();
+          grounded=true;flying=false;
+          pendingJump={flight:true};
+          body.prepare();
+        }
         returning=true;
         state.destination=vessel.position.clone();
         return {allowed:true,reason:'Volando al velero · usa una dirección o pulsa I para retomar el control'};
@@ -95,11 +117,36 @@ export function createCharacterTravel(state) {
       vessel={position:state.position.clone(),heading:state.heading,velocity:new THREE.Vector3(),destination:null,distance:state.distance,transit:null};
       seaFloor=Math.min(0,state.position.y); flying=true; boostBase=null;
       relocateBoat(state,landing); state.distance=0; state.actor='character'; state.radius=.55;
+      body?.reset(true);
       return {allowed:true,reason:'Vuelo rasante · Espacio da impulso · F sube · C baja · I vuelve al velero'};
     },
     jump(direction = null, heightMultiplier=1) {
-      if (!vessel || state.transit || roll || boostBase!==null || (!grounded && !flying)) return false;
+      if (!vessel || state.transit || roll || pendingJump || boostBase!==null || (!grounded && !flying)) return false;
       cancelReturn();
+      if (body && grounded) {
+        pendingJump={direction:direction && {x:direction.x,z:direction.z},heightMultiplier};
+        body.prepare();
+        return true;
+      }
+      launch(direction,heightMultiplier);
+      return true;
+    },
+    step(input, dt, speed, lotuses, vertical=0, groundAt=()=>null, facing=null, mobility={}) {
+      if (!vessel || !(dt>0)) return;
+      if (!body) return move(input,dt,speed,lotuses,vertical,groundAt,facing,mobility);
+      body.advance(dt, step => {
+        move(input,step,speed,lotuses,vertical,groundAt,facing,mobility);
+        return !!vessel;
+      });
+    },
+    reset() {
+      cancelReturn();vessel=null; verticalSpeed=0; flying=false;grounded=false;boostBase=null;roll=null;
+      pendingJump=null;body?.reset();delete state.actor;delete state.radius;
+    },
+  };
+  return travel;
+
+  function launch(direction,heightMultiplier) {
       if (flying) boostBase=state.position.y;
       // La altura del arco varía con el cuadrado de la velocidad inicial.
       verticalSpeed=flying ? WING_BOOST_SPEED : JUMP_SPEED*Math.sqrt(heightMultiplier);
@@ -109,11 +156,34 @@ export function createCharacterTravel(state) {
         roll={direction:travelDirection, progress:0, duration:1.65*verticalSpeed/GRAVITY};
       }
       grounded=false;
-      return true;
-    },
-    step(input, dt, speed, lotuses, vertical=0, groundAt=()=>null, facing=null) {
-      if (!vessel || !(dt>0)) return;
+  }
+
+  function move(input, dt, speed, lotuses, vertical, groundAt, facing, mobility) {
+      if (body && grounded && vertical>0 && !pendingJump) {
+        pendingJump={flight:true};
+        body.prepare();
+      }
       if(returning && (input.x || input.z || vertical || facing!==null)) cancelReturn();
+      if (pendingJump) {
+        if (body.release()) {
+          if (grounded) body.pushOff();
+          if (grounded && pendingJump.flight) vertical=Math.max(vertical,1);
+          else if (grounded) {
+            vertical=0;
+            launch(pendingJump.direction,pendingJump.heightMultiplier);
+          }
+          pendingJump=null;
+        } else {
+          vertical=0;
+          if(returning) {
+            state.velocity.set(0,0,0);
+            state.destination=null;
+            body.wings(false,true,0,0,false,mobility);
+            body.moved(groundAt(state.position.x,state.position.z),true,false);
+            return;
+          }
+        }
+      }
       if(returning) {
         const anchor=vessel.position;
         returnRoute ??= planReturn(state.position,anchor,lotuses,groundAt);
@@ -121,8 +191,8 @@ export function createCharacterTravel(state) {
         if(remaining<=.4 && Math.abs(state.position.y-anchor.y)<.15) returnRoute.final=true;
         const target=returnRoute.final ? anchor : returnRoute.approach;
         const targetY=returnRoute.final || remaining<=.4 ? anchor.y : returnRoute.altitude;
-        const climb=THREE.MathUtils.clamp(targetY-state.position.y,-8*dt,8*dt);
-        state.position.y+=climb;
+        if (body) vertical=THREE.MathUtils.clamp((targetY-state.position.y)*1.6,-1.6,1.6);
+        else state.position.y+=THREE.MathUtils.clamp(targetY-state.position.y,-8*dt,8*dt);
         const destination=state.destination ?? new THREE.Vector3();
         state.destination=destination.set(target.x,state.position.y,target.z);
         speed=RETURN_SPEED;
@@ -134,7 +204,22 @@ export function createCharacterTravel(state) {
         vertical=0;
         roll.progress=Math.min(1,roll.progress+dt/roll.duration);
       }
-      if (vertical) { flying=true;verticalSpeed=0;boostBase=null;state.position.y+=vertical*5*dt; }
+      if (body) {
+        if (grounded && vertical<0) vertical=0;
+        if (vertical) {
+          if (grounded) verticalSpeed=2.4;
+          flying=true;grounded=false;boostBase=null;
+        }
+        const floor=groundAt(state.position.x,state.position.z);
+        const height=Math.max(0,state.position.y-(floor??seaFloor));
+        body.wings(flying,grounded,vertical,height,boostBase!==null,mobility);
+        if(flying && boostBase===null) {
+          verticalSpeed=body.climb(verticalSpeed,vertical,returning?Infinity:height);
+          state.position.y+=verticalSpeed*dt;
+          if(state.position.y>=CHARACTER_MAX_HEIGHT && verticalSpeed>0)verticalSpeed=0;
+        }
+      }
+      if (vertical && !body) { flying=true;verticalSpeed=0;boostBase=null;state.position.y+=vertical*5*dt; }
       else if ((!flying && !grounded) || boostBase!==null) {
         state.position.y+=verticalSpeed*dt-.5*GRAVITY*dt*dt;
         verticalSpeed-=GRAVITY*dt;
@@ -145,24 +230,37 @@ export function createCharacterTravel(state) {
       const obstacles=lotuses.filter(l=>state.position.y>=l.y-1 && state.position.y<l.y+Math.max(.6,l.diameter*.5))
         .map(l=>({...l,y:state.position.y}));
       stepBoat(state,input,dt,speed,obstacles,{
-        velocityResponse:flying ? 6 : 18, turnResponse:facing!==null || !flying ? 16 : 5, facing,
+        velocityResponse:flying ? 6 : 18, turnResponse:facing!==null || !flying ? 16 : 5, facing, drive:body?.drive,
       });
       if(returning){
         if(state.position.distanceTo(vessel.position)<BOARDING_DISTANCE){
           relocateBoat(state,vessel.position); state.heading=vessel.heading; state.distance=vessel.distance;
-          this.reset();
-        }
+          travel.reset();
+        } else if(body)body.moved(groundAt(state.position.x,state.position.z),false,true);
         return;
       }
       const ground=groundAt(state.position.x,state.position.z);
-      grounded=ground!==null && vertical<=0 && (wasGrounded || state.position.y<=ground);
+      // Convertir el margen sobre las olas en una caída corta al llegar a la playa.
+      if (body && flying && ground!==null && vertical<=0 && state.position.y<=ground &&
+          state.position.y+body.offset>ground+.06) {
+        state.position.y+=body.offset;
+        flying=false;boostBase=null;verticalSpeed=Math.min(0,verticalSpeed);
+      }
+      const ledge=body && wasGrounded && ground!==null && state.position.y-ground>.28;
+      grounded=ground!==null && vertical<=0 && ((wasGrounded && !ledge) || state.position.y<=ground);
       if (grounded) {
-        state.position.y=ground; flying=false; boostBase=null; verticalSpeed=0;
+        state.position.y=ground;
+        if (!wasGrounded) body?.land(verticalSpeed);
+        flying=false; boostBase=null; verticalSpeed=0;
+      } else if (body && ground===null && !flying && verticalSpeed<=0 &&
+          state.position.y<=seaFloor+SHAMAN.hover) {
+        body.skim(state.position.y-seaFloor);
+        state.position.y=seaFloor; flying=true; boostBase=null; verticalSpeed=0;
       } else if (ground===null && state.position.y<=seaFloor) {
         state.position.y=seaFloor; flying=true; boostBase=null; verticalSpeed=0;
-      } else if (wasGrounded && ground===null) flying=true;
+      } else if (!body && wasGrounded && ground===null) flying=true;
+      else if (body && flying && ground!==null && vertical>0) state.position.y=Math.max(ground,state.position.y);
       if (grounded || roll?.progress===1) roll=null;
-    },
-    reset() { cancelReturn();vessel=null; verticalSpeed=0; flying=false;grounded=false;boostBase=null;roll=null; delete state.actor; delete state.radius; },
-  };
+      body?.moved(ground,grounded,flying,verticalSpeed);
+  }
 }

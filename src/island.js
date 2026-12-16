@@ -1,4 +1,5 @@
 export const ISLAND = {x:170,z:-410,radius:84,name:'Isla del Alba'};
+export const ISLAND_GRID = {size:190, segments:100};
 export const DOCK = {x:170,y:0,z:-307};
 const names=['Pradera del Despertar','Bosque de Seda','Claro de las Luciérnagas','Terrazas de Ámbar','Jardín de Bruma','Lomas del Viento','Santuario Lunar','Mirador del Alba'];
 export const HUNTING_ZONES=names.map((name,i)=>{
@@ -14,10 +15,12 @@ export function terrainHeight(x,z) {
   // Broad, gentle hills; the radial approaches and coastal ring remain walkable.
   return .15+smooth*(2.5+1.1*Math.sin(dx*.045)*Math.cos(dz*.045)+1.2*Math.exp(-(dx*dx+dz*dz)/1100));
 }
+export function onPier(x,z) {
+  return Math.abs(x-DOCK.x)<=3.5 && z>=-340 && z<=DOCK.z+3;
+}
 export function groundHeight(x,z) {
   const terrain=terrainHeight(x,z);
-  const pier=Math.abs(x-DOCK.x)<=3.5 && z>=-340 && z<=DOCK.z+3;
-  return pier?Math.max(terrain??0,1.25):terrain;
+  return onPier(x,z)?Math.max(terrain??0,1.25):terrain;
 }
 export function islandObstacles(enabled) {
   return enabled?[{id:'island-shore',x:ISLAND.x,y:0,z:ISLAND.z,diameter:ISLAND.radius*2,visible:true},
