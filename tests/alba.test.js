@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {Vector3} from 'three';
 import {ALBA,ALBA_ENDINGS,xpAtLevel} from '../src/alba.js';
 import {HUNTING_ZONES,terrainHeight} from '../src/island.js';
 import {VESTIGES,storyKill,storyTarget,huntXp,resolveChapter,readStory} from '../src/island-story.js';
@@ -9,7 +10,7 @@ import {proficiencyStats,spiritPointsForLevel} from '../src/proficiencies.js';
 import {createEcho} from '../src/sandstone-dragons.js';
 
 for(const ending of Object.keys(ALBA_ENDINGS)){
-  test('44 bajas y ocho recuerdos llevan al nivel 25 con final '+ending,()=>{
+  test('44 bajas y ocho recuerdos llevan al nivel 30 con final '+ending,()=>{
     const db=new Map(),storage={getItem:key=>db.get(key),setItem:(key,value)=>db.set(key,value)};
     let hero=createCombat({},'dragon'),kills=0;
     for(const [i,stage] of ALBA.entries()){
@@ -35,13 +36,14 @@ for(const ending of Object.keys(ALBA_ENDINGS)){
       const reward=resolveChapter(hero.story,site,true,true,ending);
       assert.equal(resolveChapter(hero.story,site,true,true,ending),0);
       grantCombatXp(hero,reward,storage);
-      assert.equal(hero.xp,xpAtLevel(4+3*i));
+      if(stage.id==='echo')assert.equal(reward,8700);
+      else assert.equal(hero.xp,xpAtLevel(4+3*i));
     }
     assert.equal(kills,44);
-    assert.equal(hero.xp,57600);
-    assert.equal(hero.level,25);
-    assert.equal(hero.points,35);
-    assert.equal(hero.attributePoints,120);
+    assert.equal(hero.xp,86400);
+    assert.equal(hero.level,30);
+    assert.equal(hero.points,42);
+    assert.equal(hero.attributePoints,145);
     assert.equal(readCombat(storage,'dragon').story.ending,ending);
     assert.equal(storyTarget(hero.story,null,null),null);
   });
@@ -92,7 +94,9 @@ test('Baphomet reaparece con toda su vida en el Mirador diez segundos después d
     assert.equal(boss.species,'echo');
     assert.equal(boss.maxHp,58400);
     assert.equal(boss.hp,58400);
-    assert.equal(boss.attackInterval,1.24/2.5);
+    assert.equal(boss.attackInterval,1.24/5);
+    assert.equal(huntXp(boss,22,0),33600);
+    assert.equal(huntXp(boss,25,10),36960);
     assert.equal(boss.x,HUNTING_ZONES[7].x);
     assert.equal(boss.z,HUNTING_ZONES[7].z);
     const {x,y,z}=boss;
@@ -110,9 +114,29 @@ test('Baphomet reaparece con toda su vida en el Mirador diez segundos después d
       assert.equal(targets.size,1);
       assert.equal(hero.baphometRespawnAt,0);
       assert.deepEqual([boss.x,boss.y,boss.z,boss.hp],[x,y,z,58400]);
+      assert.equal(boss.xp,33600);
       assert.deepEqual(body.scale.toArray(),[2,2,2]);
       assert.equal(boss.motion,null);
     }
+  }finally{echo.dispose();}
+});
+
+test('la guadaña acelerada mantiene tres contactos y una media luna a 20 FPS',async()=>{
+  let body,enemy;
+  const hits=[];
+  const echo=createEcho(createCombat(),(model,boss)=>{
+    body=model;enemy=boss;
+    return ()=>{};
+  },(damage,type)=>hits.push([damage,type]),()=>{});
+  try{
+    await echo.ready;
+    echo.update(true,true,0,null);
+    const x=enemy.x-Math.sin(body.rotation.y)*6.1,z=enemy.z-Math.cos(body.rotation.y)*6.1;
+    const hero=new Vector3(x,terrainHeight(x,z),z);
+    for(let i=0;i<16;i++)echo.update(true,true,.05,hero);
+    assert.deepEqual(hits,[[115,'physical'],[99,'physical'],[178,'physical']]);
+    for(let i=0;i<24;i++)echo.update(true,true,.05,hero);
+    assert.deepEqual(hits.slice(3),[[173,'magic']]);
   }finally{echo.dispose();}
 });
 

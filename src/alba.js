@@ -37,7 +37,8 @@ export const ALBA = [
     task:'Rompe los reflejos lunares',site:[-13,0],focus:true,action:'Oír la última guardia',
     memory:'El sakura devuelve el recuerdo que le confió Sira. El verdadero Úmbar duerme entre sus raíces. Oyes raspar una guadaña contra la piedra del Mirador. La voz de Sira susurra «Baphomet».'},
   {id:'echo',place:'Mirador del Alba',x:-33,z:40,radius:14,ground:'#b08078',light:'#ffd483',
-    name:'Baphomet',count:1,scale:2,hp:58400,damage:115,attackRate:2.5,respawnSeconds:10,armor:20,resistance:16,xp:4800,quota:1,
+    name:'Baphomet',count:1,scale:2,hp:58400,damage:115,attackRate:5,respawnSeconds:10,armor:20,resistance:16,xp:33600,quota:1,
+    memoryXp:8700,
     title:'La octava campanada',clue:'Baphomet alza la guadaña y te llama con tu propia voz. Cuando ardan las dos estrellas, sal del camino de la media luna.',
     task:'Vence a Baphomet',site:[-33,40],focus:true,action:'Decidir el destino de la campana',
     memory:'Al caer la guadaña, la bruma pierde sus voces. Puedes hacer sonar una alarma que aleje a los barcos o guardar silencio y guiarlos con las luces del sakura.'},
@@ -50,9 +51,11 @@ export const ALBA_ENDINGS = {
 
 export const xpAtLevel=level=>100*(level-1)**2;
 export const albaLevel=index=>1+3*index;
-// Una ruta exacta, sin bajas adicionales ni entrenamiento, cubre tres niveles.
+// Los siete primeros recuerdos completan tres niveles por tramo. El premio
+// único del faro es independiente de la XP por cada baja de Baphomet.
 export function chapterReward(index){
   const chapter=ALBA[index];
+  if(chapter.memoryXp!==undefined)return chapter.memoryXp;
   return xpAtLevel(albaLevel(index+1))-xpAtLevel(albaLevel(index))-chapter.xp*chapter.quota;
 }
 export const ALBA_ENEMIES=Object.fromEntries(ALBA.map((entry,i)=>[entry.id,{...entry,level:albaLevel(i)}]));

@@ -131,11 +131,11 @@ Una semiperfecta o un fallo reinician la racha. El fallo mantiene la pausa de 10
 
 ## Isla del Alba y tutorial inicial
 
-Al desembarcar empieza **La octava campanada**, una investigación de ocho capítulos en la isla. Sigue las luces, recupera los recuerdos de Sira y decide el destino del faro con Mind Focus. El [bestiario y la guía de balance](./MONSTRUOS_Y_BALANCE_ALBA.md) explican la historia, los monstruos propuestos, las habilidades y las recompensas hasta el nivel 25. `node balance-alba.mjs` calcula la progresión y los golpes equivalentes de cada clase.
+Al desembarcar empieza **La octava campanada**, una investigación de ocho capítulos en la isla. Sigue las luces, recupera los recuerdos de Sira y decide el destino del faro con Mind Focus. El [bestiario y la guía de balance](./MONSTRUOS_Y_BALANCE_ALBA.md) explican la historia, los monstruos propuestos, las habilidades y las recompensas hasta el nivel 30. `node balance-alba.mjs` calcula la progresión y los golpes equivalentes de cada clase.
 
 Al cargar un personaje existente, el juego calcula las estadísticas con las fórmulas actuales a partir de su XP, atributos, equipo, habilidades y entrenamiento. Los bonos de Spirit y destreza se aplican a las próximas bajas. Si la partida es anterior a la historia, el diario comienza con el primer recuerdo.
 
-**Baphomet** custodia el Mirador del Alba con 58.400 HP. Tras recuperar el séptimo recuerdo, esquiva sus dos barridos y aprovecha la breve pausa después del golpe vertical. Cuando ardan las dos estrellas, sal por el costado para evitar la media luna. Reaparece con la vida completa en el mismo lugar 10 segundos después de cada derrota, incluso si ya elegiste el final del faro.
+**Baphomet** custodia el Mirador del Alba con 58.400 HP y otorga 33.600 XP base por derrota. Sus dos barridos y el golpe vertical duran en total 0,754 s. Cuando ardan las dos estrellas, sal por el costado para evitar la media luna. Reaparece con la vida completa en el mismo lugar 10 segundos después de cada derrota, incluso si ya elegiste el final del faro.
 
 En la [mesa de la Fábrica](./Fabrica%20de%20modelos/visor.html), selecciona **Baphomet** y elige **combo de guadaña** o **media luna**. El [archivo de Blender](./Fabrica%20de%20modelos/modelos/baphomet/modelo.blend) contiene la armadura de pose, las dos láminas y marcadores de animación. La [ficha](./Fabrica%20de%20modelos/modelos/baphomet/ficha.json) registra las referencias y los hitos de cada acción.
 

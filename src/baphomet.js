@@ -237,7 +237,7 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
     if(model.rig)pose('reposo',0,0);
   }
 
-  return {group,
+  return {group,ready:model.listo,
     update(visible,active,dt,hero,chooseTarget,pet=null,allies=[],camera=null){
       if(visible&&active&&enemy.hp<=0&&now()>=combat.baphometRespawnAt)respawn();
       group.visible=visible&&enemy.hp>0;

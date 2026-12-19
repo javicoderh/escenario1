@@ -1,6 +1,6 @@
 # La octava campanada
 
-Primera subtrama de *Flamming Lottus* · Cuna del Alba · niveles 1 a 25 · rama `trama-balance-test-1`
+Primera subtrama de *Flamming Lottus* · Cuna del Alba · niveles 1 a 30 · rama `trama-balance-test-1`
 
 > El gran loto está encendido. Entonces, ¿por qué sigue sonando la señal de auxilio?
 
@@ -21,7 +21,7 @@ El tutorial del velero termina al pisar la isla. El diario muestra la pista, las
 | 13–16 | Jardín de Bruma · norte | 12 jades | Abrir el cuaderno de Sira. Elegir entre atraer grupos para daño de área y aislarlos. |
 | 16–19 | Lomas del Viento · noroeste | 6 gólems de obsidiana | Leer la orden tallada en el cristal. Separar ángulos de tiro y controlar la cadencia. |
 | 19–22 | Santuario Lunar · oeste | 4 reflejos | Volver al sakura para distinguir al guardián de sus copias. Evitar ondas superpuestas. |
-| 22–25 | Mirador del Alba · suroeste | 1 Baphomet | Vencer al cabrío, meditar en el círculo y elegir la señal del faro. |
+| 22–30 | Mirador del Alba · suroeste | 1 Baphomet | Vencer al cabrío, meditar en el círculo y elegir la señal del faro. |
 
 El muelle y el muñeco central conservan sus posiciones. Los caminos unen los claros por el perímetro y cruzan hacia el sakura. Los puntos de interés conservan los identificadores del atlas. La silueta del árbol domina la isla. El escenario comparte su dirección de luz, sus tres tonos de sombra y la tinta ciruela. La bruma, los ecos y los mensajes de Sira se narran en el diario. Los dos finales modifican el color de las luces y el estado de la campana.
 
@@ -38,7 +38,7 @@ Baphomet aparece al cerrar el séptimo recuerdo. Tras cada derrota vuelve al mis
 | Slime de jade | 20 | 720 | 35 físico | 2,20 s | 5 | 14 | 375 |
 | Gólem de obsidiana | 6 | 2.200 | 55 mágico | 2,25 s | 18 | 9 | 900 |
 | Dragón lunar | 4 | 4.300 | 82 físico | 1,21 s | 15 | 18 | 1.600 |
-| Baphomet | 1 | 58.400 | 115 físico de base | 1,508 s por combo | 20 | 16 | 4.800 |
+| Baphomet | 1 | 58.400 | 115 físico de base | 0,754 s por combo | 20 | 16 | 33.600 |
 
 Los dragones alternan tres rocas físicas y una onda mágica con el 150 % del golpe. La onda recorre 15 m y se puede saltar. El tiempo real entre impactos depende del vuelo del proyectil y del movimiento del objetivo. Los enemigos de proyectil pueden responder hasta 22 m al recibir un ataque. El muñeco de práctica queda fuera de los objetivos y de la XP de caza.
 
@@ -48,12 +48,12 @@ Guarda el centro del promontorio. Baphomet y su guadaña miden el doble que en e
 
 | Ataque | Duración | Potencia | Qué observar |
 |---|---:|---:|---|
-| Siega | 0,496 s | 115 físico | Inclina los hombros y barre a la altura de la cintura. |
-| Retorno | 0,380 s | 99 físico | La mano inferior recoge el asta y la hoja vuelve en diagonal. |
-| Verdugo | 0,632 s | 178 físico | Levanta la guadaña y la clava. Hay 0,264 s más de recuperación después del combo. |
-| Media luna | 0,840 s | 173 mágico | Arde la estrella del arma. El rumbo queda fijado al 48 % de la animación y el filo libera la onda al 62 %. |
+| Siega | 0,248 s | 115 físico | Inclina los hombros y barre a la altura de la cintura. |
+| Retorno | 0,190 s | 99 físico | La mano inferior recoge el asta y la hoja vuelve en diagonal. |
+| Verdugo | 0,316 s | 178 físico | Levanta la guadaña y la clava. Hay 0,132 s más de recuperación después del combo. |
+| Media luna | 0,420 s | 173 mágico | Arde la estrella del arma. El rumbo queda fijado al 48 % de la animación y el filo libera la onda al 62 %. |
 
-En partida, los ataques y sus recuperaciones se reproducen a 2,5 veces el ritmo del taller. La media luna sigue al combo y también permite responder a distancia o en altura. Avanza a 13,5 m/s y alcanza 5,36 m de ancho entre puntas. Sal por un costado durante la carga. La hoja y su onda comparten un único impacto por víctima. Al volver a guardia hay 0,336 s de descanso. Pueden coincidir dos ondas en vuelo.
+En partida, los ataques y sus recuperaciones se reproducen a 5 veces el ritmo del taller. La media luna sigue al combo y también permite responder a distancia o en altura. Avanza a 13,5 m/s y alcanza 5,36 m de ancho entre puntas. Sal por un costado durante la carga. La hoja y su onda comparten un único impacto por víctima. Al volver a guardia hay 0,168 s de descanso. Pueden coincidir varias ondas en vuelo.
 
 ## Monstruos sugeridos para otra iteración
 
@@ -71,7 +71,7 @@ Mantendría al dragón real fuera del bestiario hostil. Convertirlo en otra baja
 
 ## Presupuesto de experiencia
 
-Se conserva la curva de los personajes existentes. El nivel N empieza en `100 × (N − 1)²` XP. Cada tramo cubre tres niveles al sumar su cuota y un recuerdo irrepetible. El nivel 25 cierra el relato y la progresión continúa.
+Se conserva la curva de los personajes existentes. El nivel N empieza en `100 × (N − 1)²` XP. Cada uno de los siete primeros tramos cubre tres niveles. Si llegas al Mirador con 44.100 XP, la primera victoria sobre Baphomet te lleva al nivel 28 y el recuerdo del faro al nivel 30. La progresión continúa después del final.
 
 | Nivel al salir | XP por bajas de la cuota | XP del recuerdo | XP acumulada base |
 |---:|---:|---:|---:|
@@ -82,13 +82,13 @@ Se conserva la curva de los personajes existentes. El nivel N empieza en `100 ×
 | 16 | 4.500 | 3.600 | 22.500 |
 | 19 | 5.400 | 4.500 | 32.400 |
 | 22 | 6.400 | 5.300 | 44.100 |
-| 25 | 4.800 | 8.700 | 57.600 |
+| 30 | 33.600 | 8.700 | 86.400 |
 
-**44 bajas** aportan 29.000 XP y **8 recuerdos** aportan 28.600 XP. La ruta cabe en una población inicial por claro. Las bajas extra, los bonos de entrenamiento o una partida avanzada cambian el resultado. Solo cuenta para la cuota la especie del capítulo actual. Un compañero aprendido recibe también las recompensas de XP.
+**44 bajas** aportan 57.800 XP y **8 recuerdos** aportan 28.600 XP. La ruta cabe en una población inicial por claro. Las bajas extra, los bonos de entrenamiento o una partida avanzada cambian el resultado. Solo cuenta para la cuota la especie del capítulo actual. Un compañero aprendido recibe también las recompensas de XP.
 
 - **Spirit y destreza del arma activa** aportan 0,5 puntos porcentuales de XP por rango cada una, hasta 5 % por fuente. Se redondea cada baja al entero más cercano. Los recuerdos conservan su valor fijo.
 - **Diferencia de niveles.** La recompensa base completa rige desde dos niveles antes de la entrada hasta cuatro después. Por cada nivel fuera de ese margen, el divisor suma 0,55 a partir de 1. La recompensa mínima es 1 XP.
-- **Puntos.** Cada nivel aporta 2 FUE, 3 AGI, 2 INT, 5 puntos libres y 1 de habilidad. Cada múltiplo de cinco suma 2 de habilidad extra. Hay 1 punto inicial. Al llegar a 25 se han recibido 120 puntos libres y 35 de habilidad, además de los rangos gratuitos de clase.
+- **Puntos.** Cada nivel aporta 2 FUE, 3 AGI, 2 INT, 5 puntos libres y 1 de habilidad. Cada múltiplo de cinco suma 2 de habilidad extra. Hay 1 punto inicial. Al llegar a 30 se han recibido 145 puntos libres y 42 de habilidad, además de los rangos gratuitos de clase.
 
 ## Vida, defensa y destrezas
 
