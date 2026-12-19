@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { groundHeight } from './island.js';
+import { sakuraBlocks } from './sakura-lobo.js';
 import { createWarriorModels } from './skeleton-warrior.js';
 import { createHealthBar } from './combat-visuals.js';
 import { skeletonStats } from './necromancy.js';
@@ -41,7 +42,7 @@ export function createSkeletonCompany(state, renderer, strike) {
   function chooseEnemy(unit,targets,selected,leader) {
     let closest=null, best=14**2;
     for(const [object,enemy] of targets) {
-      if(enemy.hp<=0 || !object.visible) continue;
+      if(enemy.hp<=0 || !object.visible || (enemy.training && object!==selected)) continue;
       object.getWorldPosition(enemyPosition);
       if(Math.hypot(enemyPosition.x-leader.x,enemyPosition.z-leader.z)>24) continue;
       const distance=enemyPosition.distanceToSquared(unit.position);
@@ -60,7 +61,7 @@ export function createSkeletonCompany(state, renderer, strike) {
       const x=unit.position.x+(dx*cos-dz*sin)*fraction;
       const z=unit.position.z+(dz*cos+dx*sin)*fraction;
       const height=groundHeight(x,z);
-      if(height===null) continue;
+      if(height===null || sakuraBlocks(x,height,z)) continue;
       unit.position.set(x,height,z);
       return true;
     }

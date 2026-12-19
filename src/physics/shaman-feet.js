@@ -1,10 +1,12 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 import { onPier, terrainHeight, ISLAND, ISLAND_GRID } from '../island.js';
 import { recobroSprint } from '../../Fabrica de modelos/lib/locomocion.mjs';
+import { giroRemate } from '../../Fabrica de modelos/modelos/orco-chaman/coreografia.mjs';
 
 const { clamp, lerp, smoothstep } = MathUtils;
 const UP = new Vector3(0,1,0), DOWN = new Vector3(0,-1,0), X = new Vector3(1,0,0);
-const HEEL = .071, TOE = .212, ANKLE = .163, HALF_WIDTH = .078;
+const sandal = {heel:.071,toe:.212,ankle:.163,halfWidth:.078,width:.184,yaw:.075};
+export const dragonFoot = {heel:.079,toe:.24,ankle:.163,halfWidth:.115,width:.254,yaw:.17};
 
 // El suelo visible interpola los triángulos de la cuadrícula de island-visual.
 // Conservar la plataforma continua del muelle, incluidos los huecos entre tablas.
@@ -39,7 +41,8 @@ function makeLeg(rig, side, sign) {
 
 // Orientación y centro del plano bajo cada suela, independientemente de la
 // inclinación del cuerpo. Limitar la pendiente si una sonda sale del muelle.
-function surface(leg, x, z, yaw, fallback) {
+function surface(leg, x, z, yaw, fallback, sole) {
+  const {heel:HEEL,toe:TOE,halfWidth:HALF_WIDTH}=sole;
   const cx = Math.cos(yaw), sz = Math.sin(yaw);
   const h = supportHeight(x,z) ?? fallback;
   const sample = (dx,dz) => {
@@ -50,10 +53,14 @@ function surface(leg, x, z, yaw, fallback) {
   const dx=(sample(HALF_WIDTH,0)-sample(-HALF_WIDTH,0))/(2*HALF_WIDTH);
   const dz=(back-front)/(HEEL+TOE);
   leg.normal.set(-cx*dx-sz*dz,1,sz*dx-cx*dz).normalize();
-  return Math.max(h,front+TOE*dz);
+  const middle=Math.max(h,front+TOE*dz);
+  if(sole!==dragonFoot)return middle;
+  // Los dedos exteriores se abren más que el talón, sobre todo en pendientes diagonales.
+  return Math.max(middle,sample(.105,-.144)-.105*dx+.144*dz,sample(-.105,-.144)+.105*dx+.144*dz);
 }
 
-export function createShamanFeet(rig) {
+export function createShamanFeet(rig,sole=sandal) {
+  const {heel:HEEL,toe:TOE,ankle:ANKLE}=sole;
   const legs = [makeLeg(rig,'R',1), makeLeg(rig,'L',-1)];
   const hips = rig.Hips;
   const yawQ = new Quaternion(), rootInv = new Quaternion(), hipInv = new Quaternion();
@@ -68,13 +75,13 @@ export function createShamanFeet(rig) {
     for (const leg of legs) leg.planted = leg.lifting = false;
   }
 
-  function solve(leg) {
+  function solve(leg,turn) {
     const { goal, thigh, shin, foot, sign, upper:a, lower:b } = leg;
     line.subVectors(goal,hips.position).applyQuaternion(hipInv).sub(thigh.position);
     const length = clamp(line.length(), Math.abs(a-b)+.001, a+b-.001);
     line.normalize();
     // Mantener la rodilla hacia delante incluso al caminar hacia atrás.
-    pole.set(sign*.29,0,-1).applyQuaternion(hipInv);
+    pole.set(sign*.29,0,-1).applyAxisAngle(UP,turn).applyQuaternion(hipInv);
     pole.addScaledVector(line,-pole.dot(line)).normalize();
     const along = (a*a+length*length-b*b)/(2*length);
     knee.copy(line).multiplyScalar(along).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-along*along)));
@@ -85,24 +92,25 @@ export function createShamanFeet(rig) {
     foot.quaternion.copy(shin.quaternion).invert().multiply(q).multiply(hipInv).multiply(leg.orientation);
   }
 
-  function plant(group, motion, speed, forward, lateral, stance, sprint, swing, dt) {
+  function plant(group, motion, speed, forward, lateral, stance, sprint, swing, dt, footwork=null) {
     if (motion.generation!==generation) { clear(); generation=motion.generation; }
     const root=group.position;
     // El muestreo del bastón interpola cuaterniones y puede cambiar la
     // representación Euler del mismo rumbo al pasar de 90 grados.
-    const heading=swing ? 2*Math.atan2(group.quaternion.y,group.quaternion.w) : motion.heading;
+    const heading=swing || sole===dragonFoot ? 2*Math.atan2(group.quaternion.y,group.quaternion.w) : motion.heading;
     yawQ.setFromAxisAngle(UP,heading);
     rootInv.copy(yawQ).invert();
     const gait=smoothstep(speed,.04,1.1);
     const stride=Math.min(.395,speed*motion.support/(2*motion.cadence));
     const guard=stance*(1-gait);
-    const stationary=gait<.04 && !swing && !motion.push;
+    const stationary=gait<.04 && !swing && !motion.push && !footwork;
     if (!stationary) stepping=null;
     let maxHeight=Infinity;
     // Los gestos del bastón ya calculan el paso de ataque. Conservar la
     // trayectoria local del pie móvil y corregir solo su plano de apoyo.
     const attack=swing ? swing.bodyPhase ?? swing.phase : 0;
-    const action=smoothstep(attack,0,.15)*(1-smoothstep(attack,.79,1));
+    const turn=giroRemate(swing);
+    const action=smoothstep(attack,0,turn ? .09 : .15)*(1-smoothstep(attack,.79,1));
     const run=sprint*gait*smoothstep(forward,.55,.98)*(1-action)*(1-motion.push);
     // Amortiguar el rebote del ciclo de la fábrica sin quitar la suspensión.
     hips.position.y+=.022*run*Math.sin(4*Math.PI*motion.phase);
@@ -112,7 +120,7 @@ export function createShamanFeet(rig) {
       const support=motion.support;
       const contact=phase<support || gait<.04;
       const f=contact ? Math.min(1,phase/support) : (phase-support)/(1-support);
-      const width=lerp(.184,.146,sprint*gait)+.037*guard;
+      const width=lerp(sole.width,sole===dragonFoot ? .167 : .146,sprint*gait)+.037*guard;
       const swingPhase=contact?0:Math.sin(Math.PI*f);
       const reach=contact?1-2*f:-Math.cos(Math.PI*f);
       const across=Math.min(stride,.29);
@@ -120,7 +128,7 @@ export function createShamanFeet(rig) {
         lerp(-.48,.14,smoothstep(f,.16,.91))-.52*sprint*swingPhase;
       let pitch=gait*toeAngle*forward-.40*motion.push;
       let lift=gait*swingPhase*(.098+sprint*.29)*(1+.25*Math.cos(Math.PI*f));
-      let yaw=heading-s*.075;
+      let yaw=heading-s*sole.yaw;
       goal.set(s*width+across*lateral*reach,0,s*(.024+.14*guard)-stride*forward*reach);
       if(run>0) {
         // El apoyo empieza cerca de la cadera y termina detrás. En el aire
@@ -152,10 +160,19 @@ export function createShamanFeet(rig) {
         goal.lerp(offset,action);
         goal.y=0;
         pitch*=1-action;
-        yaw-=s*.10*action;
+        // La segunda resolución sobre terreno no debe deshacer la vuelta
+        // de la rodilla y la sandalia que sostienen al chamán.
+        yaw+=turn-s*.10*action;
+      }
+      if(footwork){
+        const step=footwork[s>0?'R':'L'];
+        goal.set(step.x,0,step.z);
+        yaw=heading+step.yaw;
+        lift=step.height;
+        pitch=step.pitch;
       }
       goal.applyQuaternion(yawQ).add(root);
-      const allowPin=contact && !swing;
+      const allowPin=contact && !swing && !footwork;
       if(allowPin) {
         const angle=yaw-leg.yaw;
         const drift=Math.hypot(pin.x-goal.x,pin.z-goal.z);
@@ -198,7 +215,7 @@ export function createShamanFeet(rig) {
         else leg.lifting=false;
         leg.planted=false;
       }
-      const ground=surface(leg,goal.x,goal.z,yaw,root.y);
+      const ground=surface(leg,goal.x,goal.z,yaw,root.y,sole);
       goal.y=clamp(ground,root.y-.22,root.y+.22)+lift;
       plane.setFromUnitVectors(UP,leg.normal).multiply(q.setFromAxisAngle(UP,yaw));
       orientation.copy(plane).multiply(pitchQ.setFromAxisAngle(X,pitch));
@@ -216,7 +233,7 @@ export function createShamanFeet(rig) {
     }
     hips.position.y=Math.max(hips.position.y-.15,Math.min(hips.position.y,maxHeight));
     hipInv.copy(hips.quaternion).invert();
-    for(const leg of legs)solve(leg);
+    for(const leg of legs)solve(leg,turn);
   }
   return {plant,clear};
 }

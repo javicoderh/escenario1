@@ -1,6 +1,11 @@
 import * as THREE from 'three';
-import {aplicarFase} from './reproduccion.mjs';
+import {aplicarFase,fasesDePose} from './reproduccion.mjs';
 import {revisarEstandar} from './estandar.mjs';
+import {indexarPiezas,medir,triangulosSinArea} from './medidas.mjs';
+import {validarPresupuesto,revisarRecorrido} from './recorrido.mjs';
+import {medirNiveles} from './detalle.mjs';
+
+export {medir};
 
 const dimensiones=['ancho','alto','fondo'];
 const texto=s=>typeof s==='string' && s.trim().length>0;
@@ -34,7 +39,8 @@ export function revisarFicha(f,etapa='todo') {
   }
   if(['ficha','acabado','todo'].includes(etapa) && !texto(f.acabado))
     errores.push('ficha.acabado · indica material, motivo o detalle tomado de la lámina');
-  if(!['ficha','poses','todo'].includes(etapa))return errores;
+  if(['ficha','acabado','recorrido','todo'].includes(etapa))errores.push(...validarPresupuesto(f.presupuesto));
+  if(!['ficha','poses','recorrido','todo'].includes(etapa))return errores;
   if(f.estandar!==undefined)errores.push(...revisarEstandar(f,etapa));
   if(!f.poses || typeof f.poses!=='object' || Array.isArray(f.poses) || !Object.hasOwn(f.poses,'reposo'))
     errores.push('ficha.poses · incluye reposo');
@@ -80,38 +86,7 @@ export function revisarFicha(f,etapa='todo') {
   return errores;
 }
 
-// Unique resource counts describe memory reuse. Triangles and calls describe
-// one pass over visible mesh instances, not GPU timings.
-export function medir(grupo) {
-  grupo.updateMatrixWorld(true);
-  const caja=new THREE.Box3(), punto=new THREE.Vector3(), materiales=new Set(),geometrias=new Set();
-  let triangulos=0,mallas=0,pasadas=0;
-  grupo.traverseVisible(obj=>{
-    if(!obj.isMesh)return;
-    const g=obj.geometry, p=g.getAttribute('position');
-    if(!p)return;
-    const indice=g.index?.count ?? p.count;
-    const mats=Array.isArray(obj.material)?obj.material:[obj.material];
-    for(const m of mats)materiales.add(m);
-    geometrias.add(g);mallas++;
-    const rangos=Array.isArray(obj.material)?g.groups:[{start:0,count:indice,materialIndex:0}];
-    for(const r of rangos){
-      if(!mats[r.materialIndex]?.visible)continue;
-      const inicio=Math.max(r.start,g.drawRange.start);
-      const fin=Math.min(r.start+r.count,g.drawRange.start+g.drawRange.count,indice);
-      if(fin>inicio){pasadas++;triangulos+=Math.floor((fin-inicio)/3)*(obj.isInstancedMesh?obj.count:1);}
-    }
-    if(obj.isInstancedMesh){
-      obj.computeBoundingBox();caja.union(obj.boundingBox.clone().applyMatrix4(obj.matrixWorld));
-    }else{
-      for(let i=0;i<p.count;i++)caja.expandByPoint(obj.getVertexPosition(i,punto).applyMatrix4(obj.matrixWorld));
-    }
-  });
-  const size=caja.getSize(new THREE.Vector3());
-  return {ancho:size.x,alto:size.y,fondo:size.z,triangulos,mallas,pasadas,geometrias:geometrias.size,materiales:materiales.size};
-}
-
-function revisarMallas(grupo,acabado,avisar) {
+function revisarMallas(grupo,acabado,avisar,avisos) {
   const vistos=new Set();
   grupo.traverseVisible(obj=>{
     if(!obj.isMesh)return;
@@ -158,13 +133,11 @@ function revisarMallas(grupo,acabado,avisar) {
       const v=indices.getX(i);
       if(!Number.isInteger(v) || v<0 || v>=p.count){avisar(ruta+' · índice inválido en '+i);break;}
     }
+    if(acabado&&avisos&&!ruta.startsWith('Tinta · ')){
+      const cantidad=triangulosSinArea(obj);
+      if(cantidad)avisos.push({accion:'reposo',fase:0,motivo:ruta,detalle:cantidad+' triángulos sin área'});
+    }
   });
-}
-
-function indexarPiezas(grupo) {
-  const nombres=new Map();
-  grupo.traverse(o=>{if(o.name)nombres.set(o.name,nombres.has(o.name)?null:o);});
-  return nombres;
 }
 
 // Comparar en fase normalizada quita del cálculo la duración del clip.
@@ -197,9 +170,7 @@ function revisarPoses(modelo,ficha,avisar) {
   compararMarchas(modelo,ficha,iniciales,avisar);
   for(const [nombre,pose] of Object.entries(ficha.poses)){
     const {controles=[],estados=[],anclajes=[]}=pose;
-    const hitos=ficha.estandar?.estudios?.[nombre]?.hitos??[];
-    const muestras=[...new Set([...pose.fases,...controles.filter(c=>c.rango).map(c=>c.fase),
-      ...estados.map(e=>e.fase),...anclajes.map(a=>a.fase),...hitos.map(h=>h[0]),...(pose.ciclo?[0,1]:[])])].sort((a,b)=>a-b);
+    const muestras=fasesDePose(ficha,nombre);
     const valores=controles.map(()=>[]);
     const primeraPose=new Map();
     for(const fase of muestras){
@@ -301,13 +272,14 @@ function revisarCorte(grupo,corte,avisar) {
 }
 
 export function revisarModelo(modelo,ficha,etapa) {
-  const errores=new Set(),avisar=e=>errores.add(e);
+  const errores=new Set(),avisos=[],avisar=e=>errores.add(e);
   if(!modelo?.grupo?.isGroup || typeof modelo.posar!=='function' || typeof modelo.liberar!=='function')
     throw Error('modelo.mjs debe entregar {grupo, posar(acción,fase), liberar()}');
   modelo.posar('reposo',0);modelo.grupo.updateMatrixWorld(true);
-  revisarMallas(modelo.grupo,etapa==='acabado' || etapa==='todo',avisar);
+  revisarMallas(modelo.grupo,etapa==='acabado' || etapa==='todo',avisar,ficha.estandar?avisos:null);
   if(errores.size)return {errores:[...errores]};
   const medidas=medir(modelo.grupo);
+  const niveles=['todo','acabado','recorrido'].includes(etapa)?medirNiveles(modelo):undefined;
   if(!medidas.triangulos)avisar('silueta · agrega geometría visible con triángulos');
   if(etapa==='silueta' || etapa==='todo'){
     for(const eje of dimensiones){
@@ -317,9 +289,17 @@ export function revisarModelo(modelo,ficha,etapa) {
     for(const corte of ficha.cortes??[])revisarCorte(modelo.grupo,corte,avisar);
   }
   if(etapa==='poses' || etapa==='todo')revisarPoses(modelo,ficha,avisar);
-  if(etapa==='acabado' || etapa==='todo')for(const [clave,max] of Object.entries(ficha.presupuesto??{})){
-    if(!['triangulos','pasadas','materiales','geometrias'].includes(clave) || !Number.isFinite(max) || max<=0)avisar('presupuesto inválido · '+clave);
-    else if(medidas[clave]>max)avisar('acabado · '+clave+' = '+medidas[clave]+'; máximo '+max);
+  if(['acabado','recorrido','todo'].includes(etapa)){
+    const problemas=validarPresupuesto(ficha.presupuesto);
+    for(const e of problemas)avisar(e);
+    if(!problemas.length)for(const [clave,max] of Object.entries(ficha.presupuesto??{})){
+      if(medidas[clave]>max)avisar('acabado · '+clave+' = '+medidas[clave]+'; máximo '+max);
+    }
   }
-  return {errores:[...errores],medidas};
+  if(etapa==='recorrido'||etapa==='todo'&&ficha.estandar){
+    const recorrido=revisarRecorrido(modelo,ficha);
+    for(const e of recorrido.errores)avisar(e);
+    return {...recorrido,avisos:[...avisos,...recorrido.avisos],errores:[...errores],medidas,niveles};
+  }
+  return {errores:[...errores],avisos,medidas,niveles};
 }

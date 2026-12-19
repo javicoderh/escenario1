@@ -26,6 +26,20 @@
     section{padding:1rem 0;border-bottom:1px solid var(--linea)}.tiempo{flex:1;flex-wrap:nowrap;min-width:12rem}
     #fase{width:100%}#porcentaje{min-width:3.5rem;text-align:right}
     #hitos{gap:.45rem;margin:1rem 0}#hitos:empty{display:none}#hitos button{font-size:.85rem}
+    #diagnostico{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-size:.88rem}
+    #diagnostico:empty{display:none}#diagnostico span{flex-basis:100%;color:var(--suave)}
+    #diagnostico button{color:var(--oro);text-align:left}
+    #ajustes{padding:1rem;display:grid;gap:.85rem;align-content:start}
+    #ajustes fieldset{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;border:1px solid var(--linea);min-width:0;padding:.7rem 1rem;border-radius:.45rem}
+    #ajustes legend{color:var(--oro);padding:0 .4rem}
+    #ajustes output{font-size:.84rem;color:var(--suave)}
+    #ajustes input[type=range]{width:7rem}
+    #dedos{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.6rem;width:100%}
+    #dedos label{justify-content:space-between;flex-wrap:nowrap}
+    #dedos input{min-width:3rem;flex:1}
+    #ajustes p{font-size:.85rem;margin:0;color:var(--suave)}
+    #caja-ajustes{background:#1a2725;margin-top:1rem;border-radius:.55rem}
+    #caja-ajustes:empty{display:none}
     .notas{margin-top:1.3rem;gap:2rem}p,dd{color:#d3e0d9;margin:.45rem 0 .9rem;overflow-wrap:anywhere}
     #fuente{font-size:.86rem;color:var(--suave)}dl{margin:0}
     summary{color:var(--oro);cursor:pointer}details{border-top:1px solid var(--linea);padding-top:.8rem}
@@ -41,21 +55,51 @@
   <nav hidden id="controles" aria-label="Controles de revisión">
     <label id="laminas" hidden>Lámina <select id="lamina"></select></label>
     <label>Pose <select id="pose"></select></label>
+    <label id="variantes" hidden>Estado <select id="combinacion"></select></label>
     <label>Detalle <select id="plano"></select></label>
     <label>Vista <select id="vista"></select></label>
     <label id="luz" hidden>Spirit <input id="spirit" type="range" min="0" max="28" step="1" value="0"><output id="nivel" for="spirit">0</output></label>
   </nav>
   <main id="mesa" hidden>
-    <figure><figcaption><span>Referencia</span><strong id="titulo-hoja"></strong></figcaption><img id="hoja" alt="Lámina de referencia"></figure>
+    <figure id="referencia"><figcaption><span>Referencia</span><strong id="titulo-hoja"></strong></figcaption><img id="hoja" alt="Lámina de referencia"></figure>
+    <figure id="plantilla" hidden><figcaption><span>Plantilla de personaje</span>Controles locales</figcaption></figure>
     <figure><figcaption><span>Modelo 3D</span>Arrastra para girar · Rueda para acercar</figcaption><div id="escena"></div></figure>
   </main>
   <section id="reloj" hidden aria-label="Reproducción">
     <button id="reproducir" type="button">Reproducir</button>
     <button id="reiniciar" type="button">Reiniciar</button>
+    <label id="bucle"><input type="checkbox" id="repetir"> Repetir</label>
     <label class="tiempo">Fase <input id="fase" type="range" min="0" max="1" step=".001" value="0"><output id="porcentaje" for="fase">0 %</output></label>
     <label>Velocidad <select id="velocidad"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option></select></label>
+    <button id="inspeccionar" type="button" aria-controls="diagnostico">Revisar recorrido</button>
   </section>
   <div id="hitos" aria-label="Momentos del gesto"></div>
+  <div id="diagnostico" role="status" aria-live="polite"></div>
+  <div id="caja-ajustes"><div id="ajustes" hidden>
+    <fieldset id="cara">
+      <legend>Rostro</legend>
+      <label>Expresión <select id="expresion"></select></label>
+      <label>Ojos <select id="ojos"><option value="auto">Parpadeo natural</option><option value="abiertos">Abiertos</option><option value="cerrados">Cerrados</option><option value="L">Guiño izquierdo</option><option value="R">Guiño derecho</option></select></label>
+    </fieldset>
+    <fieldset id="agarre">
+      <legend>Flexión de los dedos</legend>
+      <label>Mano <select id="mano"><option value="L">Izquierda</option><option value="R">Derecha</option></select></label>
+      <button id="soltar" type="button">Volver al gesto de la pose</button>
+      <div id="dedos"></div>
+    </fieldset>
+    <fieldset id="respuesta">
+      <legend>Peso e inercia</legend>
+      <label id="peso">Masa <input id="masa" type="range" min="30" max="200" step="1"><output id="kg" for="masa"></output></label>
+      <button type="button" id="impulso">Impulso vertical</button>
+      <label id="aire">Viento lateral <input id="viento" type="range" min="-24" max="24" step="1" value="0"><output id="fuerza" for="viento"></output></label>
+    </fieldset>
+    <fieldset id="distancias">
+      <legend>Detalle por distancia</legend>
+      <label>Nivel <select id="lod"><option value="auto">Automático</option><option value="cerca">Cerca</option><option value="media">Media</option><option value="lejana">Lejana</option></select></label>
+      <output id="coste"></output>
+    </fieldset>
+    <p>Los ajustes duran hasta cambiar de modelo. La revisión mide el detalle completo y excluye el impulso manual.</p>
+  </div></div>
   <div class="notas" id="notas" hidden>
     <article><h2>Identidad</h2><dl id="identidad"></dl><details><summary>Criterios de acabado</summary><dl id="criterios"></dl></details></article>
     <article><h2 id="accion"></h2><p id="fuente"></p><dl id="estudio"></dl></article>

@@ -5,7 +5,7 @@ import {createLotusPose} from '../../../src/character-lotus-pose.js';
 import {taller} from './piezas.mjs';
 import {crearCuerpo} from './orco.mjs';
 import {crearAlas,crearGuardian} from './guardian.mjs';
-import {ataques,crearManejo,girarTorso} from './baston.mjs';
+import {combo,gestoDeMesa,crearManejo,girarTorso,guardiaDeEnlace} from './baston.mjs';
 import {aplicarEdicion,cargarEdicion,vinculos} from '../../blender/geometria.mjs';
 import {crearCoreografia} from './coreografia.mjs';
 import {batirAlas} from './batido.mjs';
@@ -44,17 +44,29 @@ export function crearModelo({textura=null,original=false}={}) {
     const elevacion=elevacionAla;
     rig.WingArmL.rotation.z-=elevacion;
     rig.WingArmR.rotation.z+=elevacion;
-    girarTorso(rig,swing);
-    manejo.animar(opts);
+    const enlace=guardiaDeEnlace(swing,opts.enlace);
+    girarTorso(rig,swing,enlace);
+    manejo.animar(opts,enlace);
     guardian(time,possession,fusion,weapon);
     zorro(time,firePhase,staffStow);
     incendiar(time,firePhase);
   }
-  function posar(accion,fase,{tiempo:time=fase*2*Math.PI/1.56}={}) {
-    const variant=ataques.indexOf(accion);
+  // Estados simultáneos de la mesa. El juego entrega sus propios valores a animar.
+  const combinaciones={
+    [combo]:{
+      'Alas de fuego + posesión completa':{firePhase:-1,possession:1},
+      'Fusión espiritual':{fusion:1},
+    },
+    barrido:{
+      'Alas de fuego + posesión al 50 %':{firePhase:-1,possession:.5},
+      'Alas de fuego + posesión completa':{firePhase:-1,possession:1},
+    },
+  };
+  function posar(accion,fase,{tiempo:time=fase*2*Math.PI/1.56,estado}={}) {
+    const swing=gestoDeMesa(accion,fase);
     const flight=Number(accion==='vuelo');
-    const possession=accion==='posesión'?fase:0;
-    const fusion=accion==='fusión'?fase:0;
+    const possession=estado?.possession??(accion==='posesión'?fase:0);
+    const fusion=estado?.fusion??(accion==='fusión'?fase:0);
     const marcha=Object.hasOwn(fotogramas,accion)
       ? {fase:fase%1,sprint:Number(accion==='sprint'),peso:1,frente:1,largo:1} : null;
     const beat=Math.sin(Math.PI*2*fase);
@@ -73,7 +85,8 @@ export function crearModelo({textura=null,original=false}={}) {
       rig['WingFingers'+side].rotation.set(0,0,0);
     }
     hit.set(0,1.12,-1.42);
-    const firePhase=accion==='paso ígneo'?fase:accion==='alas de fuego'?-fase:0;
+    if(swing)swing.aim=grupo.localToWorld(hit);
+    const firePhase=estado?.firePhase??(accion==='paso ígneo'?fase:accion==='alas de fuego'?-fase:0);
     const lotus=accion==='Mind Focus'?fase:0;
     if(lotus)sentar(lotus,Math.sin(time*2));
     const movimiento=['salto','mortal direccional','aterrizaje','giro'].includes(accion);
@@ -81,8 +94,7 @@ export function crearModelo({textura=null,original=false}={}) {
     const batido=movimiento ? posarMovimiento(rig,accion,fase) :
       flight?{fase:2*Math.PI*fase,peso:1,potencia:.35}:null;
     animar({time,lotus,flight,possession,fusion,firePhase,marcha,staffStow,step:marcha?beat:0,
-      batido,
-      swing:variant<0?null:{variant,phase:fase,aim:hit}});
+      stance:Number(!!swing),batido,swing});
   }
   posar('reposo',0);
   delinearSilueta(grupo);
@@ -92,7 +104,7 @@ export function crearModelo({textura=null,original=false}={}) {
   const listo=original?Promise.resolve():cargarEdicion().then(edicion=>{
     if(!retirado) aplicarEdicion(piezas,manejo.foco,edicion);
   });
-  return {grupo,posar,rig,wingEdges,animar,foco:manejo.foco,listo,
+  return {grupo,posar,combinaciones,rig,wingEdges,animar,foco:manejo.foco,listo,
     cancelarCarga(){retirado=true;},
     liberar(){retirado=true;disposeMeshes(grupo);}};
 }

@@ -5,11 +5,13 @@ import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import * as THREE from 'three';
 import {medir,revisarFicha,revisarModelo} from './lib/revision.mjs';
+import {describirAviso} from './lib/recorrido.mjs';
+import {aplicarFase} from './lib/reproduccion.mjs';
 import {crearEstandar,estudio,revisarEstandar,referente,criterios} from './lib/estandar.mjs';
 import {fotogramas} from './lib/locomocion.mjs';
 
 const base=path.dirname(fileURLToPath(import.meta.url)), modelos=path.join(base,'modelos');
-const etapas=['ficha','silueta','poses','acabado','todo'];
+const etapas=['ficha','silueta','poses','recorrido','acabado','todo'];
 const ayuda=`Desde la raíz del proyecto:
   node "Fabrica de modelos/fabrica.mjs" patrones
   node "Fabrica de modelos/fabrica.mjs" iniciar <id> "ruta/a/la referencia.png" [personaje|criatura|espiritu|equipo]
@@ -18,7 +20,7 @@ const ayuda=`Desde la raíz del proyecto:
   node "Fabrica de modelos/fabrica.mjs" registrar <id> "nombre de la acción"
   node "Fabrica de modelos/fabrica.mjs" preparar <id> <desplazamiento|ataque|transición|gesto> "nombre de la acción"
   node "Fabrica de modelos/fabrica.mjs" plan <id>
-  node "Fabrica de modelos/fabrica.mjs" revisar <id> [ficha|silueta|poses|acabado|todo]`;
+  node "Fabrica de modelos/fabrica.mjs" revisar <id> [${etapas.join('|')}]`;
 
 function expediente(carpeta,id) {
   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id??'') || /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/.test(id))
@@ -41,6 +43,8 @@ export async function iniciar(carpeta,id,origen,perfil='personaje') {
     rasgos:[],decisiones:[],medidas:{ancho:[],alto:[],fondo:[]},cortes:[],acabado:'',
     persistentes:[],poses:{reposo:{duracion:1,fases:[0,.25,.5,.75,1],controles:[],estados:[]}},presupuesto:{}};
   if(perfil==='personaje'){
+    const patron=JSON.parse(await readFile(path.join(modelos,referente,'ficha.json'),'utf8'));
+    ficha.presupuesto={...patron.presupuesto};
     ficha.persistentes=['Chest','Head','HandL','HandR','FootL','FootR'];
     ficha.poses.reposo.duracion=4;
     ficha.poses.reposo.estados=[{fase:0,visibles:[...ficha.persistentes]}];
@@ -130,6 +134,18 @@ async function plan(id){
   console.log(ficha.nombre+' · '+e.perfil+' · referente '+referente);
   for(const [campo,valor] of Object.entries(e.identidad??{}))if(valor)console.log(campo+' · '+valor);
   for(const clave of e.criterios??[])if(Object.hasOwn(criterios,clave))console.log(criterios[clave].join(' · '));
+  const r=e.recorrido;
+  if(e.dinamica){
+    const {cuerpo,inercia,volumenes}=e.dinamica;
+    if(cuerpo)console.log('Cuerpo · '+cuerpo.masa+' kg · '+cuerpo.apoyos?.length+' apoyos');
+    console.log('Dinámica · '+volumenes?.length+' volúmenes · '+inercia?.length+' segmentos secundarios');
+  }
+  if(e.detalle)console.log('Distancias de detalle · '+e.detalle.media+' m y '+e.detalle.lejana+' m');
+  if(r){
+    console.log('Recorrido · '+(r.divisiones??30)+' divisiones por acción más los hitos');
+    for(const clave of ['ejes','suelo','alcance'])console.log('  '+clave+' · '+(r[clave]?.length??0)+' reglas');
+    if(!Object.keys(ficha.presupuesto??{}).length)console.log('  Sin límites de coste declarados');
+  }
   for(const [nombre,s] of Object.entries(e.estudios??{})){
     if(!s)continue;
     console.log('\n'+nombre+' · '+s.tipo+' · '+(s.fuente||'fuente pendiente')+' · '+(s.tramo||'tramo pendiente'));
@@ -176,8 +192,10 @@ export async function patrones(){
     for(const accion of Object.keys(ficha.poses)){
       const tipo=ficha.estandar.estudios[accion]?.tipo;
       const fase=accion==='reposo'?0:tipo==='ataque'?.5:tipo==='desplazamiento'?.375:1;
-      modelo.posar(accion,fase);
-      tabla[ficha.nombre+' · '+accion]=medir(modelo.grupo);
+      for(const combinacion of ['',...Object.keys(modelo.combinaciones?.[accion]??{})]){
+        aplicarFase(modelo,ficha,accion,fase,0,combinacion);
+        tabla[[ficha.nombre,accion,combinacion].filter(Boolean).join(' · ')]=medir(modelo.grupo);
+      }
     }
     return tabla;
   }finally{modelo.liberar();}
@@ -211,11 +229,24 @@ async function main([comando,id,argumento,...extras]){
     const metricas=Object.fromEntries(Object.entries(resultado.medidas).map(([k,v])=>[k,Number(v.toFixed(3))]));
     console.log(JSON.stringify(metricas));
   }
+  if(resultado.niveles){
+    console.log('Coste en reposo por nivel de detalle');
+    console.table(resultado.niveles);
+  }
+  if(resultado.muestras){
+    console.log('Máximos en '+resultado.muestras+' muestras del visor');
+    if(!resultado.reglasActivas)console.log('Solo costes · sin reglas de contacto, suelo o alcance');
+    console.table(resultado.picos);
+  }
+  for(const aviso of resultado.avisos??[]){
+    console.warn('• '+[aviso.accion,aviso.combinacion,describirAviso(aviso)].filter(Boolean).join(' · '));
+  }
   if(resultado.errores.length){
     for(const e of resultado.errores.slice(0,12))console.error('• '+e);
     if(resultado.errores.length>12)console.error('Otros '+(resultado.errores.length-12)+' hallazgos. Repite después de la corrección.');
     process.exitCode=1;
-  }else console.log('OK técnico · '+id+' · '+etapa);
+  }else if(resultado.avisos?.length)console.log('Revisión con '+resultado.avisos.length+' avisos · '+id+' · '+etapa);
+  else console.log('OK técnico · '+id+' · '+etapa);
 }
 
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){

@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {disposeMeshes} from '../../../src/world-guides.js';
-import {delinearSilueta} from '../../lib/acabado.mjs';
+import {montarControles} from '../../lib/montaje.mjs';
 import {materialesGLSL} from '../../lib/glsl.mjs';
 import {delinear} from '../../lib/taller.mjs';
 import {construir,prepararPose} from './cuerpo.mjs';
+import ficha from './ficha.json' with {type:'json'};
 
 const fuentes=import.meta.env
   ? import.meta.glob('./shaders/*.glsl',{eager:true,query:'?raw',import:'default'})
@@ -30,9 +31,9 @@ function leerGLB(){
 // El proyecto de Blender aporta las mallas, colores y pivotes. Los shaders,
 // animaciones y la textura prestada por el visor permanecen en Three.js.
 export function crearModelo({textura=null,original=false}={}){
-  const grupo=new THREE.Group(),rig=Object.create(null);
+  const grupo=new THREE.Group();
   grupo.name='Modelo';
-  let animar,retirado=false;
+  let rig,dinamica,detalle,retirado=false;
   function montar(gltf){
     if(retirado){if(gltf)disposeMeshes(gltf.scene);return;}
     if(!gltf)construir(grupo,textura);
@@ -58,18 +59,18 @@ export function crearModelo({textura=null,original=false}={}){
       for(const m of anteriores)m.dispose();
       for(const hijo of gltf.scene.children.slice())grupo.add(hijo);
     }
-    grupo.traverse(o=>{if(o.name)rig[o.name]=o;});
-    animar=prepararPose(rig);
-    animar('reposo',0);
-    delinearSilueta(grupo,{materiales,
-      ancho:(nombre,malla)=>malla.material.isMeshBasicMaterial?0:
-        malla.userData.grosor??(/^(Nudillos|Falanges|Yemas|Pulgar|YemaPulgar)/.test(nombre)?.0026:.004),
+    ({rig,dinamica,detalle}=montarControles(grupo,ficha,prepararPose,{original,materiales,
       cabello:new Map(), // Nombre de malla → {inicio,fin} según la caída del mechón.
-    });
+    }));
   }
   const carga=original?null:leerGLB();
   if(!carga)montar(null);
-  return {grupo,rig,listo:carga?carga.then(montar):Promise.resolve(),
-    posar(...args){animar?.(...args);},
-    liberar(){retirado=true;disposeMeshes(grupo);}};
+  return {grupo,listo:carga?carga.then(montar):Promise.resolve(),
+    // Por acción, asocia cada nombre de variante con el estado que leerá prepararPose.
+    combinaciones:{},
+    get rig(){return rig;},
+    get dinamica(){return dinamica;},
+    get detalle(){return detalle;},
+    posar(...args){dinamica?.posar(...args);},
+    liberar(){retirado=true;detalle?.restaurar();disposeMeshes(grupo);}};
 }

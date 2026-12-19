@@ -67,6 +67,10 @@ export function EquipmentPanel({combat,sceneRef}) {
         <h3>Equipo</h3>
         <div className="equipment-grid">
           {Object.entries(EQUIPMENT_SLOTS).map(([slot,label])=>{
+            if(combat.classId==='dragon' && (slot==='main'||slot==='off'))
+              return <button key={slot} type="button" disabled data-equipped="true" title="Garras naturales">
+                <Hand size={20}/><small>Garras</small>
+              </button>;
             const id=equipped[slot], item=ITEMS[id], Icon=iconFor(item,slot,id);
             const twoHands=slot==='off'&&ITEMS[equipped.main]?.twoHanded;
             const title=item?describe(item):twoHands?'Ocupada por el arma de dos manos':label;

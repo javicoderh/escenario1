@@ -3,6 +3,7 @@ import { ChevronsRight, Crosshair, Feather, Flame, Footprints, GitBranch, Leaf, 
 import { ATTRIBUTES, LEVEL_GAIN, SKILLS, skillsForClass, slotsForClass, companionRankBonus } from './combat.js';
 import { EquipmentPanel } from './EquipmentPanel.jsx';
 import { necromancerEffectIcons } from './NecromancerEffectIcon.jsx';
+import { dragonIcons } from './dragon-icons.js';
 
 import {PROFICIENCIES, proficiencyStats} from './proficiencies.js';
 
@@ -17,7 +18,7 @@ const attributeEffects = {
 };
 
 const skillIcons = { ancestralStrike: Zap, fusion: Orbit, possession: Flame, raise: Skull, heal: Leaf, companion: PawPrint, doubleShot: ChevronsRight,
-  fireSandals:Footprints,fireWings:Feather,evasion:Shield, focus:Crosshair, tripleShot:ChevronsRight, ...necromancerEffectIcons };
+  fireSandals:Footprints,fireWings:Feather,evasion:Shield, focus:Crosshair, tripleShot:ChevronsRight, ...necromancerEffectIcons, ...dragonIcons };
 
 function skillEffectAt(skill, rank, intelligence) {
   if (skill === SKILLS.companion) {
@@ -138,8 +139,9 @@ export function CharacterSheet({ combat, slots, sceneRef, keys, assign, changeKe
       </div>}
       {page === 'training' && <div className="sheet-body">
         <div className="loot-grid">{Object.entries(PROFICIENCIES).map(([id,{name}])=>{
+          if(id==='claws' && combat.classId!=='dragon')return null;
           const {level,points,required,bonuses}=proficiencyStats(combat.proficiencies,id);
-          return <div key={id}><strong>{name}</strong><p>Nivel {level}</p>
+          return <div key={id} className={id==='claws'?'claws-progress':undefined}><strong>{name}</strong><p>Nivel {level}</p>
             <progress aria-label={name} value={points} max={required}/><small> {points} / {required}</small>
             {level>0 && <small>{Object.entries(bonuses).map(([stat,value])=>
               `+${trainingNumber.format(value)} ${trainingLabels[stat]}`).join(' · ')}</small>}

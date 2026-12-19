@@ -33,11 +33,13 @@ import { createCharacter, CHARACTER_HOVER_CLEARANCE } from './character.js';
 import { createShamanShadow } from './physics/shaman-shadow.js';
 import { createWingTrail } from './wing-trail.js';
 import {createIsland} from './island-visual.js';
+import {createTrainingDummy} from './training-dummy.js';
 import {ISLAND,DOCK,groundHeight} from './island.js';
 import {readTutorial,advanceTutorial,tutorialTarget,TUTORIAL_KEY} from './tutorial.js';
 import {SKILLS, STANDARD_ORB, skillsForClass, readCombat, saveCombat as writeCombat, combatStats, grantCombatXp, upgradeCombatSkill, allocateAttribute, applyDamage, stepCombat, consumeApple, rollAttack} from './combat.js';
 import {toggleFusion,togglePossession,toggleFireSpirit} from './shaman.js';
 import {createShamanMelee,createStrikeEffects} from './shaman-melee.js';
+import {createDragonCombat} from './dragon-combat.js';
 import {applyImpulse} from './impact-motion.js';
 import {AUTO_ATTACK_RADIUS,createAutoAttack} from './auto-attack.js';
 import { changeGear } from './equipment.js';
@@ -113,11 +115,14 @@ export function Garden(props) {
     const attackRay=new THREE.Raycaster(), attackPointer=new THREE.Vector2();
     const targetPosition=new THREE.Vector3(), orbSegment=new THREE.Line3(), closestPoint=new THREE.Vector3();
     const attackAim=new THREE.Vector3();
-    const melee=combat.classId==='shaman' ? createShamanMelee() : null;
-    const strikes=melee ? createStrikeEffects() : null;
+    const dragon=combat.classId==='dragon'?createDragonCombat(combat,targets,{
+      hit:hitTarget,practice,message:text=>options.current.onSailingStatus(text),
+    }):null;
+    const melee=combat.classId==='shaman' ? createShamanMelee() : dragon;
+    const strikes=combat.classId==='shaman' ? createStrikeEffects() : null;
     if(strikes) scene.add(strikes.group);
     const archery=melee ? null : createArchery((...hit)=>{
-      if(hitTarget(...hit)) practice('distance');
+      if(hitTarget(...hit) && !targets.get(hit[0])?.training) practice('distance');
     },Math.random,props.classId), damageNumbers=createDamageNumbers(), heroBar=createHealthBar(true);
     const nockPosition=new THREE.Vector3(), aimPosition=new THREE.Vector3();
     if(archery) scene.add(archery.group);
@@ -175,6 +180,13 @@ export function Garden(props) {
         if(event.button===2 || event.pointerType==='touch') cancelCombatOrder();
         return false;
       }
+      if(dragon && combat.aimingTongue){
+        if(!sailing.character.active||!dragon.cast('languetazo',selected,sailing.state.position))return true;
+        attackTarget=selected;
+        attacking=true;
+        autoAttack.order(selected,false);
+        return true;
+      }
       attackTarget=selected;
       pendingDestination=null;
       if (sailing.character.active) {
@@ -200,24 +212,24 @@ export function Garden(props) {
       combat.mana-=amount;
       practice('magic',amount);
     }
-    function hitSummonTarget(object,damage,type,critical,point) {
-      return hitTarget(object,damage*combatStatsNow().auraMultiplier,type,critical,point);
+    function hitSummonTarget(object,damage,type,critical,point,secondary=false) {
+      return hitTarget(object,damage*combatStatsNow().auraMultiplier,type,critical,point,null,secondary);
     }
     function hitSkeletonTarget(object,damage,type,critical,point) {
       const dealt=hitSummonTarget(object,damage+necromancerEffects.damage,type,critical,point);
-      if(dealt && necromancerEffects.magic>0 && hitSummonTarget(object,necromancerEffects.magic,'magic',null,point)) {
+      if(dealt && necromancerEffects.magic>0 && hitSummonTarget(object,necromancerEffects.magic,'magic',null,point,true)) {
         necromancerEffects.markHit(targets.get(object));
       }
       return dealt;
     }
-    function hitTarget(object, damage, type, critical=null, point=null) {
+    function hitTarget(object, damage, type, critical=null, point=null, impact=null, secondary=false) {
       const target=targets.get(object);
       const dealt=applyDamage(target,damage,type);
       if (!dealt) return;
-      combat.engaged=5;
+      if(!target.training)combat.engaged=5;
       damageNumbers.show(object,dealt,type,camera,{critical,point,aura:combatStatsNow().spiritLevel>0});
       if(skeletons && target.hp===0) recordRemains(combat.necromancy,target,object.name,Date.now()/1000);
-      target.onHit?.(dealt,target.hp);
+      target.onHit?.(dealt,target.hp,impact,secondary);
       if (target.hp===0){
         if(combat.ranks.companion && Number.isSafeInteger(target.xp) && target.xp>0)combat.petXp+=target.xp;
         grantCombatXp(combat,target.xp,storage);
@@ -252,9 +264,11 @@ export function Garden(props) {
     let exploration = readWorldProgress(storage), worldContent = [], migratedExploration = false, pendingDestination = null;
     let tutorial=readTutorial(exploration,storage),islandRevealed=tutorial.step>=5;
     const island=createIsland();scene.add(island.group);
+    const dummy=createTrainingDummy(registerCombatTarget);
+    scene.add(dummy.group);
     function registerCombatTarget(object, target) {
       targets.set(object,target);
-      return () => { necromancerEffects?.forget(target); targets.delete(object); archery?.forget(object); if(attackTarget===object) attackTarget=null; };
+      return () => { necromancerEffects?.forget(target); dragon?.forget(target); targets.delete(object); archery?.forget(object); if(attackTarget===object) attackTarget=null; };
     }
     function chooseVictim(enemy,hero){
       if(!hero)return null;
@@ -349,7 +363,7 @@ export function Garden(props) {
     let boat = createSailboat(renderer, currentPalette, { textureCache }); scene.add(boat.group);
     let deckLotus = createBoatLotus(renderer, currentPalette, { textureCache, detail: 'medium' }); boat.lotusMount.add(deckLotus.group);
     const character = createCharacter(renderer,props.classId); boat.group.add(character.group);
-    const shamanShadow=props.classId==='shaman' ? createShamanShadow(character.group) : null;
+    const shamanShadow=sailing.character.usesBodyPhysics ? createShamanShadow(character.group) : null;
     if(shamanShadow)scene.add(shamanShadow.mesh);
     const spiritAura=createSpiritAura(character,1+skeletonBonuses(MAX_RAISE_RANK).capacity);
     scene.add(spiritAura.mesh);
@@ -405,10 +419,10 @@ export function Garden(props) {
       if (creature) {
         const stats=creatures.get(creature), hp=Math.ceil(stats.hp), maxHp=stats.maxHp;
         const x=Math.max(8,Math.min(rect.width-248,pointer.x-rect.left+16));
-        const effects=stats.effects ?? necromancerEffects?.targetBadges(stats) ?? [];
+        const effects=stats.effects ?? necromancerEffects?.targetBadges(stats) ?? dragon?.targetBadges(stats) ?? [];
         const y=Math.max(8,Math.min(rect.height-(effects.length?150:110),pointer.y-rect.top+16));
         const key=[creature.uuid,hp,maxHp,x,y,...effects.map(({id,rank,seconds})=>[id,rank,seconds].join(':'))].join('/');
-        if (key!==hoverKey) { hoverKey=key; setHover({name:creature.name,hp,maxHp,x,y,effects,friendly:!!stats.effects}); }
+        if (key!==hoverKey) { hoverKey=key; setHover({name:creature.name,hp,maxHp,x,y,effects,training:stats.training,friendly:!!stats.effects}); }
         return;
       }
       const item = showLotuses ? pickWaterLotus(hoverRay.ray, waterLotuses, t) : null;
@@ -541,6 +555,19 @@ export function Garden(props) {
       },
       useCombatSkill(id) {
         if (inMindfocusPose()||!combatActive()||combat.hp<=0||!(combat.ranks[id]>0)) return false;
+        if(dragon){
+          if(!sailing.character.active||sailing.character.roll||!character.loaded)return false;
+          if(id==='stomp'&&(!sailing.character.grounded||sailing.state.transit)){
+            options.current.onSailingStatus('Stomp · aterriza antes de golpear el suelo');
+            return false;
+          }
+          const cast=dragon.cast(id,attackTarget,sailing.state.position,sailing.character.grounded);
+          if(cast&&id==='stomp'){
+            pendingDestination=null;
+            sailing.holdGround();
+          }
+          return cast;
+        }
         if(id==='fireSandals'||id==='fireWings'){
           if(!toggleFireSpirit(combat,id))return false;
           options.current.onSailingStatus(!combat.fireTarget?'El zorro vuelve al hombro':
@@ -813,6 +840,7 @@ export function Garden(props) {
       const effectiveSpeed = chargedBoatSpeed(o.boatSpeed, resonance.energy / boatStats(resonance).capacity);
       sailing.setIslandEnabled(islandRevealed);
       sailing.controlCompanion(pet.selected && pet.deployed && sailing.character.active && !sailing.state.transit?pet:null);
+      dummy.update(islandRevealed && navigating,combatActive()?dt:0);
       let approach=null;
       const groundCombatStats=combatStats(combat);
       if(!navigating && autoAttack.enabled) cancelCombatOrder();
@@ -825,9 +853,11 @@ export function Garden(props) {
             o.onSailingStatus('Saliste del área · autoataque desactivado');
           }
         }
-        approach=autoAttack.approach(attackTarget,targets.get(attackTarget),position,groundCombatStats,sailing.manualMovement);
+        if(!dragon?.casting&&!combat.aimingTongue)
+          approach=autoAttack.approach(attackTarget,targets.get(attackTarget),position,groundCombatStats,sailing.manualMovement);
       }
-      sailing.update(dt,effectiveSpeed,o.playing && !o.suspended && combat.hp>0,waterLotuses,elapsed,selectedAimPoint(),inMindfocusPose(),approach,groundCombatStats);
+      const holdPosition=inMindfocusPose()||dragon?.swing?.id==='stomp';
+      sailing.update(dt,effectiveSpeed,o.playing && !o.suspended && combat.hp>0,waterLotuses,elapsed,selectedAimPoint(),holdPosition,approach,groundCombatStats,melee?.framing);
       if (!navigating) pendingDestination = null;
       if (pendingDestination && navigating && !o.suspended && o.playing && sailing.navigateTo(pendingDestination)) pendingDestination = null;
       orbVisual.update(sailing.orb.state, t, navigating, sailing.state.position);
@@ -835,11 +865,12 @@ export function Garden(props) {
       const vesselState = sailing.character.vessel, onFoot=sailing.character.active;
       const hero=onFoot&&combat.hp>0?boatState.position:null;
       if(combatActive()) necromancerEffects?.update(dt);
+      if(combatActive()) dragon?.advance(dt);
       let petTarget=targets.get(attackTarget)?.hp>0?attackTarget:null;
       if(!petTarget && combat.petAuto && pet.deployed && hero && combatActive()){
         let closest=groundCombatStats.range**2;
         for(const [object,enemy] of targets){
-          if(enemy.hp<=0)continue;
+          if(enemy.hp<=0 || enemy.training)continue;
           const distance=object.getWorldPosition(targetPosition).distanceToSquared(pet.state.position);
           if(distance<=closest){closest=distance;petTarget=object;}
         }
@@ -884,7 +915,7 @@ export function Garden(props) {
         } else if(stats.melee) {
           if(canAim && combat.attackTimer===0) {
             const {damage,critical}=rollAttack(stats.damage,stats);
-            if(hitTarget(attackTarget,damage,'physical',critical)) practice(stats.attackSkill);
+            if(hitTarget(attackTarget,damage,'physical',critical) && !targets.get(attackTarget)?.training) practice(stats.attackSkill);
             combat.attackTimer=stats.interval;
           }
         } else if(archery.prepare(dt,canAim?attackTarget:null,stats,combat.attackTimer===0 && character.wandReady,targets.get(attackTarget)?.centerY??0))
@@ -911,7 +942,7 @@ export function Garden(props) {
           if (result.unlocked.length) { saveEnergy(); o.onZoneUnlocked?.(result.unlocked); }
         }
       }
-      island.update(islandRevealed||editing);
+      island.update(islandRevealed||editing,actorTime);
       const guideTarget=tutorialTarget(tutorial,waterLotuses,{...boatState.position,onFoot,charge:resonance.energy/boatStats(resonance).capacity});
       route.visible=navigating&&!tutorial.dismissed&&tutorial.step<7&&!!guideTarget;
       if(guideTarget){const distance=Math.hypot(guideTarget.x-boatState.position.x,guideTarget.z-boatState.position.z),count=Math.min(18,Math.floor(distance/6));route.children.forEach((dot,i)=>{dot.visible=i<count;const u=(i+1)/(count+1);dot.position.copy(boatState.position).lerp(new THREE.Vector3(guideTarget.x,guideTarget.y??0,guideTarget.z),u);dot.position.y=(sailing.character.onLand?(groundHeight(dot.position.x,dot.position.z)??0):oceanHeight(dot.position.x,dot.position.z,t))+.6;dot.scale.setScalar(.7+.3*Math.sin(t*3-i*.5));});}
@@ -951,7 +982,7 @@ export function Garden(props) {
         attackTarget.getWorldPosition(attackAim);
         attackAim.y+=targets.get(attackTarget)?.centerY??0;
       }
-      const pose={motion,mindfocus,seated:!onFoot,grounded:onFoot&&sailing.character.grounded,staffStowed:onFoot&&!attacking,
+      const pose={motion,camera,mindfocus,seated:!onFoot,grounded:onFoot&&sailing.character.grounded,staffStowed:onFoot&&!attacking,
         possession:combat.possession,fusion:combat.fusion,firePhase:combat.firePhase,
         groundSpeedMultiplier:groundCombatStats.groundSpeedMultiplier,weapon:combat.gear.equipped.main ?? null,
         jumping:onFoot&&!sailing.character.flying&&!sailing.character.grounded,
@@ -965,21 +996,21 @@ export function Garden(props) {
       if(melee && combatActive() && onFoot && !pose.parkourRoll && combat.hp>0){
         const target=attackTarget, enemy=targets.get(target), stats=combatStatsNow();
         const result=melee.update(dt,actorTime,character,pose,target,enemy,stats,startSwing);
-        if(result?.started) combat.attackTimer=stats.interval;
+        if(result?.started) combat.attackTimer=result.interval??stats.interval;
         if(result?.point) {
-          applyImpulse(enemy,result);
+          if(!enemy.training)applyImpulse(enemy,result);
           const {damage,critical,magic}=rollAttack(stats.damage,stats);
-          impact=result.point;
-          if(hitTarget(target,damage*result.damageFactor,'physical',critical,impact)){
-            if(magic) hitTarget(target,magic,'magic',null,impact);
-            practice(stats.attackSkill);
+          impact=result;
+          if(hitTarget(target,damage*result.damageFactor,'physical',critical,impact.point,impact)){
+            if(magic) hitTarget(target,magic,'magic',null,impact.point,null,true);
+            if(!enemy.training)practice(stats.attackSkill);
           }
         }
       }else{
         if(!navigating || !onFoot || pose.parkourRoll || combat.hp<=0) melee?.cancel();
         character.update(actorTime,{...pose,swing:melee?.swing});
       }
-      shamanShadow?.update(navigating && islandRevealed && !!motion && !mindfocus);
+      shamanShadow?.update(navigating && islandRevealed && !!motion && (!mindfocus||!!dragon));
       if(strikes){
         strikes.group.visible=navigating && onFoot && combat.hp>0;
         if(combatActive()) strikes.update(dt,melee.swing,groundCombatStats.imbuement || combat.fusion===1,camera,impact);
@@ -1056,11 +1087,13 @@ export function Garden(props) {
           tutorial,
           character:{active:onFoot,mindfocus,autoAttack:autoAttack.enabled,attacking:onFoot&&attacking,flying:sailing.character.flying,grounded:sailing.character.grounded,running:sailing.running,returning:sailing.character.returning,onLand:sailing.character.onLand,distanceToBoat:sailing.character.distanceToBoat,boat:{x:vesselState.position.x,y:vesselState.position.y,z:vesselState.position.z}},
           combat:{...combat,hunt:undefined,jadeHunt:undefined,necromancy:undefined,
+            dragonCooldowns:dragon?{...combat.dragonCooldowns}:undefined,dragonEffects:dragon?.targetBadges(targets.get(attackTarget)),
             summons:skeletons?{count:combat.necromancy.warriors.length,cap:skeletonBonuses(combat.ranks.raise).capacity,
               body:skeletons.group.visible?nearestRemains(combat.necromancy,hero,Date.now()/1000)?.name:null}:null,...combatStatsNow(),ranks:{...combat.ranks},allocations:{...combat.allocations},inventory:{...combat.inventory},proficiencies:{...combat.proficiencies},gear:{bag:{...combat.gear.bag},equipped:{...combat.gear.equipped}},
             nearbyCorpse:!!encounter.nearest&&onFoot,
             pet:combat.ranks.companion?pet.snapshot:null,
-            target:attackTarget?{name:attackTarget.name,hp:targets.get(attackTarget)?.hp,maxHp:targets.get(attackTarget)?.maxHp}:null},
+            target:attackTarget===dummy.group?{name:dummy.group.name,training:dummy.summary}:
+              attackTarget?{name:attackTarget.name,hp:targets.get(attackTarget)?.hp,maxHp:targets.get(attackTarget)?.maxHp}:null},
           transition:boatState.transit?{from:boatState.transit.from.y,to:boatState.transit.to.y,progress:boatState.transit.elapsed/boatState.transit.duration}:null,
           passages:boatState.transit?[]:nearbyPassages(worldContent,boatState.position),
           speed: o.playing && navigating ? boatState.velocity.length() : 0, distance: boatState.distance, maxSpeed: effectiveSpeed,
@@ -1092,7 +1125,7 @@ export function Garden(props) {
       selectHighlight(null);
       saveEnergy();
       saveCombat(combat);
-      persistTutorial();island.dispose();encounter.dispose();wolves.dispose();golems.dispose();obsidianGolems.dispose();dragons.dispose();lunarDragons.dispose();pet.dispose();skeletons?.dispose();
+      persistTutorial();dummy.dispose();island.dispose();encounter.dispose();wolves.dispose();golems.dispose();obsidianGolems.dispose();dragons.dispose();lunarDragons.dispose();pet.dispose();skeletons?.dispose();
       window.removeEventListener('pagehide', saveEnergy);
       document.removeEventListener('visibilitychange', saveWhenHidden);
       field.dispose(); scene.remove(field.group);passageVisual.dispose();scene.remove(passageVisual.group);

@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Texture} from 'three';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
-import {ataques,superficiesDeGolpe} from '../modelos/orco-chaman/baston.mjs';
+import {ataquesBase,combo,superficiesDeGolpe} from '../modelos/orco-chaman/baston.mjs';
 import {crearModelo} from '../modelos/orco-chaman/modelo.mjs';
 import {fotogramas} from '../modelos/orco-chaman/locomocion.mjs';
 import {revisarModelo} from '../lib/revision.mjs';
@@ -47,16 +47,18 @@ function preparar(){
   const fuego=modelo.foco.getObjectByName('Llamas de posesión').geometry;
   const aura={indices:Array.from(fuego.index.array),color:Array.from(fuego.attributes.color.array),muestras:[]};
   let fin;
-  const acciones=['reposo',...ataques,'posesión','fusión',...Object.keys(fotogramas),
-    'bastón guardado','paso ígneo','alas de fuego'];
+  // Añadir al final para conservar los marcadores y pistas del archivo original.
+  const acciones=['reposo',...ataquesBase,'posesión','fusión',...Object.keys(fotogramas),
+    'bastón guardado','paso ígneo','alas de fuego','remate',combo];
   for(const [i,accion] of acciones.entries()){
     const inicio=1+i*32;
     const ciclo=fotogramas[accion];
-    const cantidad=ciclo?2*ciclo:31;
+    const cantidad=ciclo?2*ciclo:accion===combo?121:31;
     fin=inicio+cantidad-1;
     marcas.push([inicio,accion]);
     for(let f=0;f<cantidad;f++){
-      if(ciclo) modelo.posar(accion,(f%ciclo)/ciclo,{tiempo:f/30});
+      if(accion===combo)modelo.posar(accion,f/(cantidad-1),{tiempo:f/30});
+      else if(ciclo) modelo.posar(accion,(f%ciclo)/ciclo,{tiempo:f/30});
       else modelo.posar(accion,f/30);
       if(accion==='posesión' && modelo.foco.getObjectByName('Llamas de posesión').visible){
         aura.muestras.push([inicio+f,Array.from(fuego.attributes.position.array)]);
@@ -70,7 +72,17 @@ function preparar(){
   const dir=mkdtempSync(join(tmpdir(),'lottus-')),temporal=join(dir,'escena.json');
   try{
     writeFileSync(temporal,JSON.stringify({piezas,marcas,fin,zonas,aura}));
-    if(modo==='borrador'){
+    if(modo==='combate'){
+      // Producir una toma editable de los ataques conservando el original,
+      // sus mallas esculpidas y las claves manuales de las demás acciones.
+      const base=fileURLToPath(new URL('../../.preview/',import.meta.url));
+      mkdirSync(base,{recursive:true});
+      const dir=mkdtempSync(join(base,'combate-'));
+      const copia=join(dir,'chaman-combate.blend');
+      copyFileSync(fuente,copia);
+      ejecutar('combate',copia,temporal);
+      console.log('Secuencia de combate · '+copia);
+    }else if(modo==='borrador'){
       const base=fileURLToPath(new URL('../../.preview/',import.meta.url));
       mkdirSync(base,{recursive:true});
       const dir=mkdtempSync(join(base,'chaman-'));
@@ -94,14 +106,15 @@ async function exportar(){
     const edicion=await leerEdicion(readFileSync(temporal));
     aplicarEdicion(vinculos(modelo.grupo),modelo.foco,edicion);
     const ficha=JSON.parse(readFileSync(join(carpeta,'ficha.json'),'utf8'));
-    const {errores,medidas}=revisarModelo(modelo,ficha,'todo');
+    const {errores,medidas,avisos}=revisarModelo(modelo,ficha,'todo');
     if(errores.length) throw Error(errores.join('\n'));
+    if(avisos.length)console.warn(avisos.length+' avisos del taller · consulta revisar orco-chaman todo');
     renameSync(temporal,destino);
     console.log('GLB actualizado ·',medidas.triangulos,'triángulos ·',destino);
   }finally{modelo.liberar();}
 }
 
-if(['crear','poses','baston','borrador'].includes(modo)) preparar();
+if(['crear','poses','baston','borrador','combate'].includes(modo)) preparar();
 else if(modo==='slash') ejecutar('slash',fuente);
 else if(modo==='comprobar') ejecutar('comprobar');
 else if(modo==='vivo'){
@@ -123,4 +136,4 @@ else if(modo==='vigilar'){
   watchFile(fuente,{interval:500},programar);
   console.log('Observando',fuente,'· Ctrl+C para salir');
   await guardar();
-}else throw Error('Usa crear, poses, baston, slash, comprobar, vivo, exportar o vigilar.');
+}else throw Error('Usa crear, poses, combate, baston, slash, comprobar, vivo, exportar o vigilar.');

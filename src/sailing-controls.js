@@ -12,7 +12,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   const state = createBoatState(lotus), keys = new Set();
   const characterState=state;
   const character = createCharacterTravel(state, classId);
-  const surfaceAt = classId === 'shaman' ? supportHeight : groundHeight;
+  const surfaceAt = character.usesBodyPhysics ? supportHeight : groundHeight;
   let verticalInput = 0, currentLotuses = [];
   let islandEnabled=false,running=false,jumpHeight=1;
   const raycaster = new THREE.Raycaster(), sea = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -20,6 +20,8 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   let enabled = false, dragging = false, lastX = 0, lastY = 0, idleLook = 10;
   let yaw = state.heading + .25, pitch = .32, distance = 12, desiredDistance = 12;
   let surfaceHeight = 0, cameraHeight = 0, cameraTransfer = null;
+  let shoulder=0;
+  const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   const followTarget = new THREE.Vector3();
   const headOffset = new THREE.Vector3(0, 1.65, 0);
   const helm = new THREE.Vector2();
@@ -46,7 +48,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     // Con objetivo el eje es el enemigo. En sprint libre es la cámara, igual que al correr.
     let direction=null;
     if(bearing!==null) direction=movementDirection(bearing);
-    else if((character.grounded || (classId==='shaman' && character.flying)) && sprinting()){
+    else if((character.grounded || (character.usesBodyPhysics && character.flying)) && sprinting()){
       direction=movementDirection(yaw);
       if(!direction.x && !direction.z && state.destination) direction=state.velocity;
     }
@@ -96,9 +98,13 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     if (event.code === 'Escape') { gameHasKeyboard=false; stop(); canvas.blur(); }
   };
   const keyup = event => keys.delete(event.code);
-  function stop() {
+  function holdGround() {
     character.cancelCharge();
-    clear(); character.cancelReturn(); state.destination = null; state.velocity.set(0, 0, 0);
+    character.cancelReturn(); state.destination = null; state.velocity.set(0, 0, 0);
+  }
+  function stop() {
+    holdGround();
+    clear();
     companion?.clear();
     onStatus('Velero detenido · marca un destino o usa el timón');
   }
@@ -186,7 +192,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   document.addEventListener('pointerdown',trackGameClick,true);
   document.addEventListener('keydown', keydown); document.addEventListener('keyup', keyup);
   document.addEventListener('visibilitychange', visibility); window.addEventListener('blur', stop);
-  function updateCamera(dt, snap = false, aimHeading = null) {
+  function updateCamera(dt, snap = false, aimHeading = null, framing = 0) {
     const state=companion?.state??characterState;
     idleLook += dt;
     // Keep the camera-relative input basis stable while a key is held;
@@ -205,9 +211,19 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     const closeUp = followingHero ? 1 - THREE.MathUtils.smoothstep(distance, CHARACTER_MIN_DISTANCE, 3.2) : 0;
     const pivot = followingHero ? character.motion?.position : null;
     followTarget.set(0, eyeHeight + cameraHeight, 0).lerp(headOffset, closeUp).add(pivot ?? state.position);
+    // Al encadenar golpes en reposo, dejar el blanco a la vista junto al
+    // hombro. La órbita manual, el zoom y el rumbo del timón siguen intactos.
+    const automatic=followingHero && !dragging && idleLook>2.5 && !cameraTransfer &&
+      !reducedMotion?.matches && !orb.state.aiming && !keys.size && !helm.lengthSq() && state.velocity.lengthSq()<.25;
+    if(snap || !followingHero || cameraTransfer)shoulder=0;
+    else if(sailingActive)shoulder=THREE.MathUtils.damp(shoulder,automatic?framing:0,7,dt);
+    const frame=shoulder*THREE.MathUtils.smoothstep(distance,3.2,6);
     const angle = pitch - .2 * closeUp;
-    desiredCamera.set(Math.sin(yaw) * Math.cos(angle), Math.sin(angle), Math.cos(yaw) * Math.cos(angle))
-      .multiplyScalar(distance).add(followTarget);
+    const orbit=yaw+.32*frame;
+    followTarget.x-=Math.sin(yaw)*.55*frame;
+    followTarget.z-=Math.cos(yaw)*.55*frame;
+    desiredCamera.set(Math.sin(orbit) * Math.cos(angle), Math.sin(angle), Math.cos(orbit) * Math.cos(angle))
+      .multiplyScalar(distance*(1-.14*frame)).add(followTarget);
     // At short range, world-space lag can put the camera inside a retreating character.
     const lag = followingHero ? THREE.MathUtils.smoothstep(distance, 2, BOAT_MIN_DISTANCE) : 1;
     const follow = 1 - lag * Math.exp(-7 * dt);
@@ -238,7 +254,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     camera.lookAt(cameraTarget); camera.updateMatrixWorld();
   }
   return {
-    state, stop, orb, navigateTo, character,
+    state, stop, holdGround, orb, navigateTo, character,
     get manualMovement(){return !!(forwardInput() || sidewaysInput() || climbInput() || state.destination || character.returning || character.roll);},
     controlCompanion(value){
       if(companion===value)return;
@@ -306,7 +322,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       preservedMovement = !value && preserveMovement;
       orb.setEnabled(value);
     },
-    update(dt, speed = BOAT_SPEED, playing = true, lotuses = [], activeSeconds = dt, target = getAimPoint?.(), meditating=false, approach=null, mobility={}) {
+    update(dt, speed = BOAT_SPEED, playing = true, lotuses = [], activeSeconds = dt, target = getAimPoint?.(), meditating=false, approach=null, mobility={},framing=0) {
       jumpHeight=mobility.jumpHeightMultiplier??1;
       sailingActive = playing && !(meditating && character.active);
       orb.setEnabled(enabled && !meditating);
@@ -337,14 +353,14 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
           (groundHeight(state.position.x,state.position.z)!==null || state.position.y>approach.groundY+.1);
         character.step(chase ? approach : input,dt,chase ? Math.min(pace,approach.speed) : pace,lotuses,
           descend ? -1 : climbInput()*flightMultiplier,
-          (x,z)=>islandEnabled?surfaceAt(x,z):null,aimHeading,mobility);
+          (x,z)=>islandEnabled?surfaceAt(x,z):null,aimHeading,mobility,islandEnabled);
       }
       else if (sailingActive) stepBoat(state, input, dt, manualSpeed, navigationObstacles);
       if(wasReturning && !character.active) onStatus('A bordo · I para anclar y desembarcar');
       else if (!wasReturning && hadDestination && !state.destination && !input.x && !input.z) onStatus(state.blocked
         ? 'Un loto bloquea el rumbo · marca otro destino o usa el timón para rodearlo'
         : 'Destino alcanzado · el mar espera tu siguiente rumbo');
-      updateCamera(dt,false,aimHeading);
+      updateCamera(dt,false,aimHeading,framing);
     },
     dispose() {
       stop();

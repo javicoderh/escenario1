@@ -1,7 +1,9 @@
 import { stepBoat, relocateBoat } from './boat-motion.js';
 import { orbLanding } from './illusory-orb.js';
+import {SAKURA,nearSakura,sakuraObstacles} from './sakura-lobo.js';
 import * as THREE from 'three';
 import { createShamanBody, GRAVITY, SHAMAN } from './physics/shaman-body.js';
+import dragonProfile from '../Fabrica de modelos/modelos/iguana-dragon/ficha.json' with {type:'json'};
 
 export const CHARACTER_MAX_HEIGHT = 60;
 export const BOARDING_DISTANCE = .65;
@@ -11,7 +13,7 @@ export const JUMP_SPEED = 8.2;
 const WING_BOOST_SPEED = 7.4;
 const RETURN_SPEED = 12;
 
-function planReturn(start, anchor, lotuses, groundAt) {
+function planReturn(start, anchor, lotuses, groundAt, island) {
   // A vessel below a flower needs a clear column for the descent. Finish the
   // last few metres at the hull's level after passing beneath the canopy.
   const overhead=lotuses.filter(l=>l.visible!==false && l.y-1>anchor.y && l.y-1<=start.y+2);
@@ -20,6 +22,8 @@ function planReturn(start, anchor, lotuses, groundAt) {
   let altitude=Math.max(start.y,end.y)+Math.min(1.5,length*.15);
   const samples=Math.max(1,Math.ceil(length/4));
   for(let i=0;i<=samples;i++){
+    if(island && nearSakura({x:start.x+dx*i/samples,y:start.y,z:start.z+dz*i/samples},2))
+      altitude=Math.max(altitude,SAKURA.top+2);
     const ground=groundAt(start.x+dx*i/samples,start.z+dz*i/samples);
     if(ground!==null && Math.max(start.y,end.y)>=0) altitude=Math.max(altitude,ground+1);
   }
@@ -33,7 +37,8 @@ function planReturn(start, anchor, lotuses, groundAt) {
 }
 
 export function createCharacterTravel(state, classId) {
-  const body = classId === 'shaman' ? createShamanBody(state) : null;
+  const body = classId === 'dragon' ? createShamanBody(state,dragonProfile.estandar.dinamica.cuerpo.masa)
+    : classId === 'shaman' ? createShamanBody(state) : null;
   let pendingJump = null;
   let vessel = null, verticalSpeed = 0, flying = false, seaFloor = 0, boostBase = null, grounded=false;
   let roll = null, returning = false, returnRoute = null;
@@ -46,6 +51,7 @@ export function createCharacterTravel(state, classId) {
     returning=false; returnRoute=null;
   }
   const travel = {
+    usesBodyPhysics: !!body,
     get motion() { return vessel && !state.transit ? body?.view : null; },
     get active() { return !!vessel; },
     get flying() { return flying; },
@@ -131,11 +137,11 @@ export function createCharacterTravel(state, classId) {
       launch(direction,heightMultiplier);
       return true;
     },
-    step(input, dt, speed, lotuses, vertical=0, groundAt=()=>null, facing=null, mobility={}) {
+    step(input, dt, speed, lotuses, vertical=0, groundAt=()=>null, facing=null, mobility={},island=false) {
       if (!vessel || !(dt>0)) return;
-      if (!body) return move(input,dt,speed,lotuses,vertical,groundAt,facing,mobility);
+      if (!body) return move(input,dt,speed,lotuses,vertical,groundAt,facing,mobility,island);
       body.advance(dt, step => {
-        move(input,step,speed,lotuses,vertical,groundAt,facing,mobility);
+        move(input,step,speed,lotuses,vertical,groundAt,facing,mobility,island);
         return !!vessel;
       });
     },
@@ -158,7 +164,8 @@ export function createCharacterTravel(state, classId) {
       grounded=false;
   }
 
-  function move(input, dt, speed, lotuses, vertical, groundAt, facing, mobility) {
+  function move(input, dt, speed, lotuses, vertical, groundAt, facing, mobility,island) {
+      const previousY=state.position.y;
       if (body && grounded && vertical>0 && !pendingJump) {
         pendingJump={flight:true};
         body.prepare();
@@ -186,7 +193,7 @@ export function createCharacterTravel(state, classId) {
       }
       if(returning) {
         const anchor=vessel.position;
-        returnRoute ??= planReturn(state.position,anchor,lotuses,groundAt);
+        returnRoute ??= planReturn(state.position,anchor,lotuses,groundAt,island);
         const remaining=Math.hypot(returnRoute.approach.x-state.position.x,returnRoute.approach.z-state.position.z);
         if(remaining<=.4 && Math.abs(state.position.y-anchor.y)<.15) returnRoute.final=true;
         const target=returnRoute.final ? anchor : returnRoute.approach;
@@ -226,10 +233,17 @@ export function createCharacterTravel(state, classId) {
         if(boostBase!==null && state.position.y<=boostBase){state.position.y=boostBase;verticalSpeed=0;boostBase=null;}
       }
       state.position.y=Math.min(CHARACTER_MAX_HEIGHT,state.position.y);
+      const beforeTree=state.position.y;
+      const tree=island?sakuraObstacles(state.position,previousY,state.radius,2.15,
+        dt*Math.max(speed,state.velocity.length())+.3):[];
+      if(beforeTree!==state.position.y){
+        if(beforeTree>state.position.y && returning)cancelReturn();
+        verticalSpeed=0;
+      }
       if (state.destination) state.destination.y=state.position.y;
       const obstacles=lotuses.filter(l=>state.position.y>=l.y-1 && state.position.y<l.y+Math.max(.6,l.diameter*.5))
         .map(l=>({...l,y:state.position.y}));
-      stepBoat(state,input,dt,speed,obstacles,{
+      stepBoat(state,input,dt,speed,obstacles.concat(tree),{
         velocityResponse:flying ? 6 : 18, turnResponse:facing!==null || !flying ? 16 : 5, facing, drive:body?.drive,
       });
       if(returning){

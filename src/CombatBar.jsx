@@ -3,6 +3,7 @@ import { Backpack, ChartNoAxesColumnIncreasing, ChevronsRight, Crosshair, Feathe
 import { ATTRIBUTES, slotsForClass, experienceProgress } from './combat.js';
 import { CharacterSheet } from './CharacterSheet.jsx';
 import { necromancerEffectIcons } from './NecromancerEffectIcon.jsx';
+import { dragonIcons } from './dragon-icons.js';
 
 const LEGACY_BAR = 'flamming-lottus-skill-bar-v1';
 const PREVIOUS_BAR = 'flamming-lottus-skill-bar-v2';
@@ -11,7 +12,8 @@ const LEGACY_NECROMANCER_BAR = 'flamming-lottus-necromancer-skill-bar-v2';
 const NECROMANCER_BAR = 'flamming-lottus-necromancer-skill-bar-v3';
 const LEGACY_SHAMAN_BAR = 'flamming-lottus-shaman-skill-bar-v1';
 const PREVIOUS_SHAMAN_BAR = 'flamming-lottus-shaman-skill-bar-v2';
-const barKey = id => id==='shaman' ? 'flamming-lottus-shaman-skill-bar-v3' : id==='necromancer' ? NECROMANCER_BAR : STORAGE_KEY;
+const previousDragonBar='flamming-lottus-dragon-skill-bar-v1';
+const barKey = id => id==='dragon' ? 'flamming-lottus-dragon-skill-bar-v2' : id==='shaman' ? 'flamming-lottus-shaman-skill-bar-v3' : id==='necromancer' ? NECROMANCER_BAR : STORAGE_KEY;
 const KEYS = '1234567890BGJKLNOPUVXY'.split('');
 const defaults = [
   { key: '1', skill: '' }, { key: '2', skill: '' },
@@ -20,13 +22,14 @@ const defaults = [
 const necromancerDefaults=defaults.map((slot,index)=>({...slot,skill:['boneWard','graveCurse','raise','soulEdge'][index]}));
 const shamanDefaults=defaults.map((slot,index)=>({...slot,skill:['possession','fusion','fireSandals','fireWings'][index]}));
 const shamanIcons={possession:Flame,fusion:Orbit,fireSandals:Footprints,fireWings:Feather};
+const dragonDefaults=defaults.map((slot,index)=>({...slot,skill:['languetazo','aliento','tormenta','stomp'][index]}));
 const shortNames = { str: 'FUE', agi: 'AGI', int: 'INT' };
 
 function readSlots(storage, classId) {
   const available=slotsForClass(classId);
   try {
     const current = storage.getItem(barKey(classId));
-    const saved = JSON.parse(current ?? (classId==='shaman' ? storage.getItem(PREVIOUS_SHAMAN_BAR) ?? storage.getItem(LEGACY_SHAMAN_BAR) :
+    const saved = JSON.parse(current ?? (classId==='dragon'?storage.getItem(previousDragonBar):classId==='shaman' ? storage.getItem(PREVIOUS_SHAMAN_BAR) ?? storage.getItem(LEGACY_SHAMAN_BAR) :
       storage.getItem(classId==='necromancer'?LEGACY_NECROMANCER_BAR:PREVIOUS_BAR) ?? storage.getItem(LEGACY_BAR)));
     // Z now belongs to auto-attack. Preserve the skill and the other bindings.
     if(Array.isArray(saved)){
@@ -38,6 +41,10 @@ function readSlots(storage, classId) {
       saved.every(({key}) => KEYS.includes(key))) {
       const incompatible=saved.filter(slot=>slot.skill && !Object.hasOwn(available,slot.skill));
       for(const slot of incompatible) slot.skill='';
+      if(classId==='dragon'&&!current&&!saved.some(slot=>slot.skill==='stomp')){
+        const free=saved.find(slot=>slot.key==='4'&&!slot.skill)??saved.find(slot=>!slot.skill);
+        if(free)free.skill='stomp';
+      }
       if(classId==='shaman' && !current) for(const {key,skill} of shamanDefaults){
         if(saved.some(slot=>slot.skill===skill)) continue;
         const free=saved.find(slot=>slot.key===key && !slot.skill) ?? saved.find(slot=>!slot.skill);
@@ -63,7 +70,7 @@ function readSlots(storage, classId) {
       return saved;
     }
   } catch {}
-  return classId==='shaman' ? shamanDefaults : classId==='necromancer' ? necromancerDefaults : defaults;
+  return classId==='dragon'?dragonDefaults:classId==='shaman' ? shamanDefaults : classId==='necromancer' ? necromancerDefaults : defaults;
 }
 
 function VitalBar({ name, value, max, regen, kind }) {
@@ -111,7 +118,13 @@ export function CombatBar({ classId, combat, onFoot, sceneRef, sheet, onSheetCha
   const contextActions = combat.summons?.body || !alive || combat.nearbyCorpse || combat.inventory.apples > 0 || combat.target;
   return <section className="hero-hud" aria-label={"Panel de " + characterName}>
     {contextActions && !sheet && !blocked && <div className="hero-context">
-      {combat.target && <span>{combat.target.name} · {Math.ceil(combat.target.hp)} / {combat.target.maxHp} HP</span>}
+      {combat.target?.training ? <span>{combat.target.name} · ∞ HP
+        {combat.target.training.lastGesture && <> · <strong>{combat.target.training.lastGesture}</strong></>}
+        {combat.target.training.hits>0 && <> · {combat.target.training.hits} {combat.target.training.hits===1?'golpe':'golpes'} · {combat.target.training.damage} de daño</>}
+      </span> : combat.target && <span>{combat.target.name} · {Math.ceil(combat.target.hp)} / {combat.target.maxHp} HP</span>}
+      {combat.dragonEffects?.map(({id,rank,seconds})=><span key={id}>
+        {id==='garras'?'Aturdido':'Lentitud −'+rank+' %'} · {seconds} s
+      </span>)}
       {!alive && <button disabled={disabled} onClick={() => sceneRef.current?.recoverPlayer()}>Regresar al loto</button>}
       {alive && combat.summons?.body && <button disabled={disabled || combat.mana<available.raise.cost}
         onClick={()=>sceneRef.current?.useCombatSkill('raise')}>Alzar · {combat.summons.body}</button>}
@@ -150,11 +163,13 @@ export function CombatBar({ classId, combat, onFoot, sceneRef, sheet, onSheetCha
       <div className="hero-slots" aria-label="Atajos de habilidades">
         {slots.map(({ key, skill }, index) => {
           const label = available[skill]?.name;
-          const cooldown = skill === 'heal' ? combat.cooldown : skill==='tripleShot' ? combat.tripleShotCooldown : 0;
-          const EffectIcon=shamanIcons[skill]??necromancerEffectIcons[skill];
+          const cooldown = skill === 'heal' ? combat.cooldown : skill==='tripleShot' ? combat.tripleShotCooldown : combat.dragonCooldowns?.[skill]??0;
+          const EffectIcon=dragonIcons[skill]??shamanIcons[skill]??necromancerEffectIcons[skill];
           const fire=skill==='fireSandals'||skill==='fireWings';
-          const bound=fire ? combat.fireTarget===skill : skill==='possession' ? !!combat.possessedItem : skill==='fusion' ? combat.fusionRequested : undefined;
-          const activeLabel=fire ? (combat.firePhase===(skill==='fireSandals'?1:-1)?'Liberar zorro':'Encendiendo…') :
+          const bound=skill==='languetazo'?combat.aimingTongue:skill==='tormenta'?combat.stormTime>0:
+            fire ? combat.fireTarget===skill : skill==='possession' ? !!combat.possessedItem : skill==='fusion' ? combat.fusionRequested : undefined;
+          const activeLabel=skill==='languetazo'?'Elige objetivo':skill==='tormenta'?'Carga · '+Math.ceil(combat.stormTime)+' s':
+            fire ? (combat.firePhase===(skill==='fireSandals'?1:-1)?'Liberar zorro':'Encendiendo…') :
             skill==='fusion' ? (combat.fusion===1?'Separar alma':'Fusionando…') :
             (combat.imbuement?'Liberar alma':'Imbuyendo…');
           const locked=skill && !combat.ranks[skill];
@@ -162,7 +177,7 @@ export function CombatBar({ classId, combat, onFoot, sceneRef, sheet, onSheetCha
             aria-pressed={bound}
             aria-label={label ? key + ' · ' + label : 'Configurar ranura ' + (index + 1)}
             title={locked ? label+' · Aprende la habilidad al nivel '+(available[skill].minLevel??1) : label ? label + ' · ' + key + ' · Rango ' + combat.ranks[skill] : 'Asignar habilidad'}
-            disabled={skill ? disabled || !alive || locked || (skill==='tripleShot'&&cooldown>0) ||
+            disabled={skill ? disabled || !alive || locked || (classId==='dragon' && (!onFoot || cooldown>0)) || (skill==='tripleShot'&&cooldown>0) ||
               ((skill==='raise'||EffectIcon) && combat.mana<available[skill].cost) : blocked}
             onClick={() => skill === 'companion' ? sceneRef.current?.toggleCompanionControl() :
               skill ? sceneRef.current?.useCombatSkill(skill) : onSheetChange('bindings')}

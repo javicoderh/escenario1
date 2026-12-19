@@ -25,7 +25,7 @@ export function createShamanShadow(actor) {
   geometry.setIndex(indices);
   const mesh=new Mesh(geometry,new MeshBasicMaterial({color:0x181323,vertexColors:true,
     transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
-  mesh.name='Sombra de contacto del chamán';
+  mesh.name='Sombra de contacto';
   mesh.visible=false;
   mesh.frustumCulled=false;
   mesh.userData.noContact=true;
@@ -35,6 +35,10 @@ export function createShamanShadow(actor) {
     const base=enabled ? supportHeight(actor.position.x,actor.position.z) : null;
     mesh.visible=base!==null && actor.position.y-base<3.2;
     if(!mesh.visible)return;
+    // El GLB del dragón puede terminar de cargar después de crear la escena.
+    points[1]??=actor.getObjectByName('FootL');
+    points[2]??=actor.getObjectByName('FootR');
+    if(!points[1]||!points[2]){mesh.visible=false;return;}
     const yaw=2*Math.atan2(actor.quaternion.y,actor.quaternion.w);
     const c=Math.cos(yaw),s=Math.sin(yaw);
     points.forEach((bone,i)=>{

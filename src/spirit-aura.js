@@ -99,7 +99,11 @@ export function createSpiritAura(character, maxAllies) {
     material.uniforms.time.value=time;
     const layers=Math.ceil(progress/LEVELS_PER_LAYER);
     for(let i=0;i<LAYERS;i++) opacity[i]=THREE.MathUtils.clamp(progress/LEVELS_PER_LAYER-i,0,1);
-    for(const {joint,point} of bones.values()) joint.getWorldPosition(point);
+    for(const [name,bone] of bones){
+      bone.joint??=character.group.getObjectByName(name);
+      if(!bone.joint){mesh.visible=false;return;}
+      bone.joint.getWorldPosition(bone.point);
+    }
     for(const [a,b,radius] of segments) surround(a,b,radius,layers);
     if(skeletons) for(const p of skeletons.positions) {
       lower.copy(p).y+=.33;

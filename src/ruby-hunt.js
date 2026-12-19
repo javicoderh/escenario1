@@ -69,6 +69,8 @@ export function updateSlime(slime, hunt, now, time, dt, player, damagePlayer) {
       y: terrainHeight(slime.homeX, slime.homeZ), alert: false, flash: 0, biteTimer: 1.1, biteWindup: 0, biteRecovery: 0 });
   }
   slime.flash = Math.max(0, slime.flash - dt);
+  if(slime.dragonStun>0)return;
+  dt*=1-(slime.dragonSlow??0);
   const zone=slime.zone ?? meadow;
   const inMeadow = player && Math.hypot(player.x-zone.x, player.z-zone.z) <= zone.radius;
   const distance = player ? Math.hypot(player.x-slime.x, player.z-slime.z, player.y-slime.y) : Infinity;

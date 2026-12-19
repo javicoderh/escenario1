@@ -7,6 +7,7 @@ import { JUMP_SPEED, RUN_SPEED, SPRINT_SPEED } from './character-motion.js';
 import { crearModelo as createShaman } from '../Fabrica de modelos/modelos/orco-chaman/modelo.mjs';
 import { fotogramas } from '../Fabrica de modelos/modelos/orco-chaman/locomocion.mjs';
 import { createShamanFeet } from './physics/shaman-feet.js';
+import { createDragonCharacter } from './dragon-character.js';
 
 export const CHARACTER_HOVER_CLEARANCE = 1.1;
 const { clamp, damp, lerp, smoothstep } = THREE.MathUtils;
@@ -50,6 +51,7 @@ function animateLeg(rig, side, phase, {stride, gait, flight, jump, pelvisDrop, s
 }
 
 export function createCharacter(renderer, classId = 'archer') {
+  if(classId==='dragon')return createDragonCharacter();
   const necromancer=classId==='necromancer';
   const atlas=classId==='shaman' ? new URL('../Fabrica de modelos/modelos/orco-chaman/referencia.png',import.meta.url) : null;
   const texture=renderer&&atlas ? new THREE.TextureLoader().load(atlas.href) : null;
@@ -84,7 +86,7 @@ export function createCharacter(renderer, classId = 'archer') {
     get inLotusPose() { return lotusProgress>0; },
     update(t,{mindfocus=false,seated=false,speed=0,velocity=null,heading=0,grounded=false,jumping=false,verticalSpeed=0,attacking=false,
       shooting=false,secondShot=false,castVariant=0,tension=0,recoil=0,aimPoint=null,fastFlight=false,parkourRoll=null,weapon='staff',staffStowed=false,possession=0,fusion=0,
-      firePhase=0,groundSpeedMultiplier=1,swing=null,focusPower=0,motion=null}={}) {
+      firePhase=0,groundSpeedMultiplier=1,swing=null,enlace=null,focusPower=0,motion=null}={}) {
       const first=time===null, dt=first?0:clamp(t-time,0,.1);
       if(!first && dt===0)return;
       time=t;
@@ -258,7 +260,7 @@ export function createCharacter(renderer, classId = 'archer') {
           rig.Spine.rotation.z-=motion.lean*lateral;
           feet.plant(group,motion,speed,forward,lateral,stance,sprint,swing,dt);
         } : null;
-        shaman.animar({time:t,flight,ground:groundPose*(1-gait*.91),step:stepSway,stance,lotus:lotusProgress,weapon,staffStow,possession,fusion,firePhase,swing,marcha,batido,apoyar});
+        shaman.animar({time:t,flight,ground:groundPose*(1-jump)*(1-gait*.91),step:stepSway,stance,lotus:lotusProgress,weapon,staffStow,possession,fusion,firePhase,swing,enlace,marcha,batido,apoyar});
         return;
       }
       if(necromancer){

@@ -1,0 +1,44 @@
+export const TONGUE_RANGE=8, BREATH_RANGE=16, BREATH_TARGETS=4;
+export const STOMP_RADIUS=7, STOMP_SPEED=15, STOMP_SLOW_DURATION=3;
+export const stompDamage=rank=>32+8*rank;
+export const stompSlow=rank=>34+rank;
+export const CLAW_STUN=2, SLOW_DURATION=4, STORM_DURATION=10;
+export const BREATH_PULSES=[.3,.45,.6,.75];
+export const stunChance=rank=>rank>0?5+rank-1:0;
+export const tongueSlow=rank=>29+rank;
+export const tongueDamage=(rank,int)=>15+5*rank+int;
+export const clawDamage=(rank,int)=>4+2*rank+Math.floor(int*.35);
+export const breathDamage=(rank,int)=>80+20*rank+3*int;
+export const stormBonus=rank=>({speed:38+2*rank,move:24+rank,evasion:11+rank,armor:18+2*rank});
+export const DRAGON_SKILLS={
+  languetazo:{name:'Languetazo',minLevel:2,maxRank:10,cost:14,cooldown:6,range:TONGUE_RANGE,
+    description:'Golpea al objetivo seleccionado a 8 m. Sin objetivo, pulsa el atajo y haz clic en un enemigo. Reduce movimiento y velocidad de ataque durante 4 s.',
+    effect:'Impacto',power:(rank,int)=>tongueDamage(rank,int)+' físico · −'+tongueSlow(rank)+' % a ambas velocidades'},
+  stomp:{name:'Stomp',minLevel:2,maxRank:20,cost:18,cooldown:7,range:STOMP_RADIUS,
+    description:'En tierra, levanta la rodilla y golpea el suelo. La onda alcanza a cada enemigo a 7 m una vez y reduce su velocidad de movimiento y ataque durante 3 s.',
+    effect:'Onda de choque',power:rank=>stompDamage(rank)+' físico · −'+stompSlow(rank)+' % de velocidad'},
+  aliento:{name:'Aliento de tormenta',minLevel:6,maxRank:10,cost:32,cooldown:9,range:BREATH_RANGE,
+    description:'Cuatro descargas desde la boca. Cada pulso azota hasta a cuatro enemigos al azar en un radio de 16 m. Un enemigo puede recibir los cuatro pulsos.',
+    effect:'Daño mágico por los cuatro pulsos',power:breathDamage},
+  garras:{name:'Garras eléctricas',minLevel:6,maxRank:10,passive:true,bindable:false,
+    description:'Añade daño mágico de rayo a cada zarpazo. Una descarga puede aturdir durante 2 s. Cada rango suma un punto porcentual.',
+    effect:'Por impacto',power:(rank,int)=>'+'+clawDamage(rank,int)+' mágico · '+stunChance(rank)+' % de aturdimiento'},
+  tormenta:{name:'Cuerpo de tormenta',minLevel:10,maxRank:10,cost:40,cooldown:25,
+    description:'Electrifica el cuerpo durante 10 s. Aumenta velocidad de ataque, movimiento, evasión y armadura.',
+    effect:'Bonos',power:rank=>{
+      const b=stormBonus(rank);
+      return '+'+b.speed+' % ataque · +'+b.move+' % movimiento · +'+b.evasion+' % evasión · +'+b.armor+' armadura';
+    }},
+};
+export const DRAGON_SLOTS=Object.fromEntries(Object.entries(DRAGON_SKILLS).filter(([,skill])=>!skill.passive));
+export function learnDragonSkills(state){
+  for(const [id,skill] of Object.entries(DRAGON_SKILLS)){
+    if(state.level>=skill.minLevel && !state.ranks[id])state.ranks[id]=1;
+  }
+}
+
+export function stepDragon(state,dt){
+  for(const key of Object.keys(state.dragonCooldowns))
+    state.dragonCooldowns[key]=Math.max(0,state.dragonCooldowns[key]-dt);
+  state.stormTime=state.hp>0?Math.max(0,state.stormTime-dt):0;
+}

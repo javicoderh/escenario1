@@ -38,7 +38,11 @@ function CharacterPreview({ name, classId }) {
     light.position.set(-3, 6, -5);
     scene.add(light);
 
-    const bounds = new THREE.Box3().setFromObject(character.group, true);
+    // El GLB del dragón llega de forma asíncrona. Usar la envolvente de la
+    // ficha evita encuadrar una escena vacía durante la primera carga.
+    const bounds = classId==='dragon'
+      ? new THREE.Box3(new THREE.Vector3(-1.06,0,-.5),new THREE.Vector3(1.06,2.17,2.15))
+      : new THREE.Box3().setFromObject(character.group, true);
     character.group.position.y=-bounds.min.y;
     bounds.translate(character.group.position);
     bounds.union(new THREE.Box3().setFromObject(platform));

@@ -1,6 +1,7 @@
 import { readCombat, experienceProgress } from './combat.js';
 
 export const CHARACTER_CLASSES = {
+  dragon: { name: 'Guerrero iguana dragón', weapon: 'garras', description: 'Boxeo ágil y pisotones de sumo. Languetazo y Stomp al nivel 2, aliento y garras eléctricas al 6 y Cuerpo de tormenta al 10.' },
   archer: { name: 'Blood Elf Hunter', weapon: 'arco', description: 'Cazadora de alas granate. Combate a distancia junto a su wargo de sombras.' },
   necromancer: { name: 'Nigromante', weapon: 'varita', description: 'Elfa oscura con varita y escudo de hueso. Invoca espíritus para atacar a distancia.' },
   shaman: { name: 'Chamán orco', weapon: 'bastón', description: 'El zorro de fuego posee las sandalias desde el nivel 2 y las alas desde el 4. El guardián de jade se fusiona con el chamán desde el nivel 6 y posee el bastón desde el 10.' },

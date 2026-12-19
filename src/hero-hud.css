@@ -92,6 +92,15 @@
 .hero-portrait[data-class="shaman"] .hero-xp-ring i {
   background: url('../Fabrica de modelos/modelos/orco-chaman/referencia.png') 87.5% 12.5% / 650% auto no-repeat;
 }
+.hero-portrait[data-class="dragon"] .hero-xp-ring i {
+  background: url('../Fabrica de modelos/modelos/iguana-dragon/referencia.png') 91% 4% / 346% auto no-repeat;
+}
+.skill-icon:is(.languetazo,.stomp,.aliento,.garras,.tormenta), .hero-slot:is(.languetazo,.stomp,.aliento,.tormenta) .slot-art {
+  --ink:#ffdc63; color:var(--ink); background:radial-gradient(ellipse at 45% 40%,#177c79,#262552 76%);
+}
+.hero-slot:is(.languetazo,.tormenta)[aria-pressed=true] .slot-art {
+  border-color:#fff0a0; box-shadow:inset 0 0 10px #3decc7,0 0 8px #ffe365aa;
+}
 .hero-portrait > b {
   position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); padding: 1px 7px;
   border: 1px solid #b9a16d; border-radius: 4px; color: #f6dda1; background: #212824;
@@ -186,8 +195,9 @@
 .skill-tree:has(.skill-icon.tripleShot) > .skill-detail { grid-row:3; }
 .skill-icon.raise { --ink: #a4dfb7; width: min(50px,100%); }
 .skill-icon.heal { --ink: #a9d9b0; }
-.skill-tree:has(.skill-icon.possession) { grid-template-columns: repeat(5,minmax(0,1fr)); }
-.skill-tree:has(.skill-icon.possession) .skill-icon { width:min(50px,100%); }
+.skill-tree:has(.skill-icon:is(.possession,.stomp)) { grid-template-columns: repeat(5,minmax(0,1fr)); }
+.skill-tree:has(.skill-icon:is(.possession,.stomp)) .skill-icon { width:min(50px,100%); }
+.skill-icon.stomp, .hero-slot.stomp .slot-art { --ink:#ffbf50; }
 .skill-icon:is(.fireSandals,.fireWings), .hero-slot:is(.fireSandals,.fireWings) .slot-art {
   --ink:#ffbd80; color:var(--ink); background:radial-gradient(ellipse at 45% 55%,#ae2718,#511327 65%,#261127);
 }
@@ -230,6 +240,8 @@
 .loot-grid div { display: grid; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 4px; }
 .loot-grid b { font-size: 19px; }
 .loot-grid progress { width: 100%; height: 7px; accent-color: var(--gold); }
+.loot-grid .claws-progress { order:-1; border-color:#49bba9; background:#14332f; }
+.loot-grid .claws-progress progress { accent-color:#6af3d7; }
 .equipment-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .equipment-columns h3 { margin:0 0 8px; color:var(--gold); font-size:13px; }
 .equipment-columns p,.equipment-columns + p { font-size:11px; color:var(--muted); }

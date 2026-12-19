@@ -113,7 +113,7 @@ def dibujar_efectos(escena, datos):
     slash_agua.instalar(escena)
 
 
-def actualizar_poses(fuente, archivo, solo_baston=False):
+def actualizar_poses(fuente, archivo, solo_baston=False, combate=False):
     bpy.ops.wm.open_mainfile(filepath=str(fuente), load_ui=False, use_scripts=False)
     datos = json.loads(archivo.read_text(encoding='utf-8'))
     escena = bpy.context.scene
@@ -122,7 +122,13 @@ def actualizar_poses(fuente, archivo, solo_baston=False):
         if not escena.timeline_markers.get(nombre):
             escena.timeline_markers.new(nombre, frame=frame)
     escena.frame_end = max(escena.frame_end, datos['fin'])
+    if combate:
+        rangos = [(frame, frame + (120 if nombre == 'combo de bastón' else 30))
+                  for frame, nombre in datos['marcas']
+                  if nombre in slash_agua.ATAQUES or nombre == 'combo de bastón']
     for pieza in datos['piezas']:
+        if combate:
+            pieza['claves'] = [k for k in pieza['claves'] if any(a <= k[0] <= b for a,b in rangos)]
         if solo_baston:
             if 'indices' in pieza:
                 obj = bpy.data.objects[pieza['nombre']]
@@ -132,9 +138,14 @@ def actualizar_poses(fuente, archivo, solo_baston=False):
                 pieza['claves'] = [k for k in pieza['claves'] if k[0] >= inicio]
         if pieza['claves']:
             animar(bpy.data.objects[pieza['nombre']], pieza)
-    dibujar_efectos(escena, datos)
-    escena.frame_set(1)
-    bpy.context.preferences.filepaths.save_version = 3 if solo_baston else 1
+    if combate:
+        slash_agua.instalar(escena)
+        escena.frame_set(escena.timeline_markers['combo de bastón'].frame)
+        bpy.context.preferences.filepaths.save_version = 0
+    else:
+        dibujar_efectos(escena, datos)
+        escena.frame_set(1)
+        bpy.context.preferences.filepaths.save_version = 3 if solo_baston else 1
     bpy.ops.wm.save_as_mainfile(filepath=str(fuente), compress=True)
 
 
@@ -241,7 +252,7 @@ elif modo == 'hunter':
 elif modo == 'nigromante':
     from nigromante import integrar
     integrar(*map(Path, rutas), malla=malla, orientar=orientar, animar=animar)
-elif modo in ('poses', 'baston'):
-    actualizar_poses(*map(Path, rutas), solo_baston=modo == 'baston')
+elif modo in ('poses', 'baston', 'combate'):
+    actualizar_poses(*map(Path, rutas), solo_baston=modo == 'baston', combate=modo == 'combate')
 elif modo in ('exportar', 'exportar-taller'):
     exportar(*map(Path, rutas), taller=modo == 'exportar-taller')

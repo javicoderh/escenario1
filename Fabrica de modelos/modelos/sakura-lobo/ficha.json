@@ -1,0 +1,123 @@
+{
+  "nombre": "Sakura del lobo",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "frente": "-Z",
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "equipo",
+    "identidad": {
+      "silueta": "Cuatro raíces extendidas, arco dorsal, dos puntas de madera, hocico cerrado y cola colgante.",
+      "materiales": "Corteza surcada con vetas curvas, hendiduras y nudos, pétalos hendidos en cinco lóbulos con centros dorados.",
+      "anclaje": "Contrafuertes y raíces enterrados en la ladera de la Isla del Alba.",
+      "uso": "Ornamento estático con colisión, sin interacción ni estados de combate."
+    },
+    "criterios": [
+      "forma",
+      "manos",
+      "integracion",
+      "recorrido",
+      "dinamica",
+      "detalle"
+    ],
+    "dinamica": {
+      "volumenes": [],
+      "inercia": []
+    },
+    "detalle": {
+      "media": 6,
+      "lejana": 14,
+      "omitir": []
+    },
+    "recorrido": {
+      "divisiones": 30,
+      "ejes": [],
+      "alcance": [],
+      "suelo": []
+    },
+    "estudios": {},
+    "planos": {
+      "Corteza": {
+        "nodo": "Lomo",
+        "centro": [
+          0,
+          12,
+          -5
+        ],
+        "radio": 6,
+        "vista": "Perfil"
+      },
+      "Floración": {
+        "nodo": "Ramaje",
+        "centro": [
+          0,
+          17,
+          0
+        ],
+        "radio": 12,
+        "vista": "Tres cuartos"
+      }
+    }
+  },
+  "rasgos": [
+    "Seis vistas de un mismo sakura. Frente y dorso casi cuadrados, perfil unas dos veces más largo que alto.",
+    "La floración se ramifica sobre el lomo y desciende en cascada por la cola."
+  ],
+  "decisiones": [
+    "Sin ojos ni dientes. El morro es madera cerrada.",
+    "21,5 m de altura visible desde la base, diez veces el guerrero iguana. El extremo inferior de las raíces se entierra."
+  ],
+  "medidas": {
+    "alto": [
+      21.5,
+      24
+    ],
+    "ancho": [
+      16,
+      23
+    ],
+    "fondo": [
+      38,
+      46
+    ]
+  },
+  "cortes": [],
+  "acabado": "Sombreado anime en bandas, veta orientada según la rama y pétalos con filete ciruela.",
+  "persistentes": [
+    "Testa",
+    "Lomo",
+    "Ramaje",
+    "Pétalos",
+    "Cola"
+  ],
+  "poses": {
+    "reposo": {
+      "duracion": 1,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0,
+          "visibles": [
+            "Testa",
+            "Lomo",
+            "Ramaje",
+            "Pétalos",
+            "Cola"
+          ]
+        }
+      ]
+    }
+  },
+  "presupuesto": {
+    "triangulos": 520000,
+    "pasadas": 20,
+    "materiales": 5
+  }
+}

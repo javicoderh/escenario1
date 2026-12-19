@@ -1,11 +1,11 @@
-"""Arco de agua del chamán. La malla y las cuatro animaciones viven en el .blend."""
+"""Arco de agua del chamán y sus claves relativas al aro del bastón."""
 import bpy
 import bmesh
 from mathutils import Matrix, Vector
 from mathutils.geometry import interpolate_bezier
 
 
-ATAQUES = ('barrido', 'martillo', 'ascendente', 'estocada')
+ATAQUES = ('barrido', 'martillo', 'ascendente', 'estocada', 'remate')
 NOMBRE = 'Slash de agua'
 ESPUMA, AGUA, REFLEJO = range(3)
 
@@ -148,6 +148,7 @@ GESTOS = {
     'martillo':  ((-1,-.32,0), (.12,.16,-1), 1.61, 1.22),
     'ascendente': ((.8,.14,.64), (-.67,0,.8), 1.74, 1.30),
     'estocada':  ((.56,-.82,.32), (.62,.78,.12), 1.24, .98),
+    'remate':    ((0,-.22,-1), (1,.1,-.12), 2.16, 1.52),
 }
 
 
@@ -160,8 +161,14 @@ def animar(escena, obj):
     # Sólo se crean claves en el agua. Las poses del bastón se leen de la
     # escena abierta, incluyendo las correcciones manuales del animador.
     actual = escena.frame_current
-    for nombre, (normal, impulso, largo, ancho) in GESTOS.items():
-        inicio = escena.timeline_markers[nombre].frame
+    tomas = [(nombre, escena.timeline_markers[nombre].frame)
+             for nombre in ATAQUES if escena.timeline_markers.get(nombre)]
+    secuencia = escena.timeline_markers.get('combo de bastón')
+    if secuencia:
+        for i, nombre in enumerate(('barrido', 'ascendente', 'estocada', 'remate')):
+            tomas.append((nombre, secuencia.frame + 30*i))
+    for nombre, inicio in tomas:
+        normal, impulso, largo, ancho = GESTOS[nombre]
         marcos = {}
         for f in range(4,24):
             escena.frame_set(inicio+f)
@@ -201,6 +208,8 @@ def exportar(escena, obj):
     # El GLB del chamán es estático. Empaquetamos únicamente las claves del
     # agua relativas al aro, para que el juego pueda parar el gesto al contacto.
     for nombre in ATAQUES:
+        if not escena.timeline_markers.get(nombre):
+            continue
         inicio = escena.timeline_markers[nombre].frame
         pista = []
         for f in range(8,24):

@@ -8,6 +8,7 @@ import { ITEMS, readGear } from './equipment.js';
 import { NECROMANCER_EFFECTS } from './necromancer-effects.js';
 import { SHAMAN_SKILLS, advanceGuardian, ancestralChance, fusionBonus, possessionBonus, FIRE_MOVE, FIRE_JUMP } from './shaman.js';
 
+import {DRAGON_SKILLS, DRAGON_SLOTS, learnDragonSkills, stormBonus, stepDragon} from './dragon.js';
 export const MAX_SKILL_RANK = 20;
 export const STANDARD_ORB={cost:12,power:int=>18*(1+int/100)};
 export const SKILLS = {
@@ -39,8 +40,8 @@ const raise = {
 };
 const necromancerSlots={raise,...NECROMANCER_EFFECTS};
 const shamanSlots=Object.fromEntries(['possession','fusion','fireSandals','fireWings'].map(id=>[id,SHAMAN_SKILLS[id]]));
-export const skillsForClass=id=>id==='shaman'?SHAMAN_SKILLS:id==='necromancer'?necromancerSlots:SKILLS;
-export const slotsForClass=id=>id==='shaman'?shamanSlots:id==='necromancer'?necromancerSlots:SLOT_SKILLS;
+export const skillsForClass=id=>id==='dragon'?DRAGON_SKILLS:id==='shaman'?SHAMAN_SKILLS:id==='necromancer'?necromancerSlots:SKILLS;
+export const slotsForClass=id=>id==='dragon'?DRAGON_SLOTS:id==='shaman'?shamanSlots:id==='necromancer'?necromancerSlots:SLOT_SKILLS;
 const BONUS_SKILL_POINTS = 1;
 export const LEVEL_GAIN = { str: 2, agi: 3, int: 2, points: 1, attributePoints: 5, hp: 30, mana: 20 };
 export const ATTRIBUTES = { str: 'Fuerza', agi: 'Agilidad', int: 'Inteligencia' };
@@ -92,7 +93,7 @@ export function createCombat(save = {}, classId = 'archer') {
   const ranks = {};
   let points = BONUS_SKILL_POINTS + earnedSkillPoints(level);
   for (const [id, skill] of Object.entries(skillsForClass(classId))) {
-    const startingRank = skill.startingRank ?? (skill.passive ? 0 : 1);
+    const startingRank = classId==='dragon'?Number(level>=skill.minLevel):skill.startingRank ?? (skill.passive ? 0 : 1);
     ranks[id] = startingRank;
     let savedRank = save.ranks?.[id];
     // Recuperación used to grant its first rank for free.
@@ -121,8 +122,13 @@ export function createCombat(save = {}, classId = 'archer') {
   const gear=readGear(save.gear,equipment,dualWield,classId,inventory);
   const state = { classId, xp, level, gear, inventory, dualWield, ranks, points, allocations, attributePoints, skillRules:2, cooldown: 0, tripleShotCooldown:0, attackTimer: 0, engaged: 0 };
   if (classId === 'shaman') Object.assign(state, { possession: 0, possessedItem: null, fusion: 0, fusionRequested: false, fireTarget:null, firePhase:0 });
+  if(classId==='dragon') Object.assign(state,{dragonCooldowns:Object.fromEntries(Object.keys(DRAGON_SLOTS).map(id=>[id,0])),stormTime:0,aimingTongue:false});
   state.proficiencies={};
   for(const id of Object.keys(PROFICIENCIES)) trainProficiency(state.proficiencies,id,save.proficiencies?.[id] ?? 0);
+  if(classId==='dragon' && !state.proficiencies.claws && state.proficiencies.fist){
+    state.proficiencies.claws=state.proficiencies.fist;
+    delete state.proficiencies.fist;
+  }
   const stats = combatStats(state);
   return { ...state, necromancy: ranks.raise ? readNecromancy(save.necromancy,ranks.raise) : undefined, hp: stats.maxHp, mana: stats.maxMana,
     hunt: readHunt(save.hunt, Date.now()/1000),
@@ -165,8 +171,10 @@ export function combatStats(state, vessel = false) {
   const int = 9 + growth * LEVEL_GAIN.int + (state.allocations?.int ?? 0) + bonus('int');
   const primaryAttribute = state.classId === 'necromancer' ? 'int' : 'agi';
   const weapon=ITEMS[state.gear?.equipped.main];
-  const melee=state.classId==='shaman' || (!!weapon && !weapon.ranged);
-  const attackSkill=state.classId==='shaman' && !weapon?'fist':weapon===ITEMS.staff?'mace':melee?'sword':'distance';
+  const dragon=state.classId==='dragon';
+  const storm=dragon && state.stormTime>0 && state.hp>0?stormBonus(state.ranks.tormenta):null;
+  const melee=dragon || state.classId==='shaman' || (!!weapon && !weapon.ranged);
+  const attackSkill=dragon?'claws':state.classId==='shaman' && !weapon?'fist':weapon===ITEMS.staff?'mace':melee?'sword':'distance';
   const attackBonus=proficiencyStats(state.proficiencies,attackSkill).bonuses;
   const magic=proficiencyStats(state.proficiencies,'magic').bonuses;
   const {level:spiritLevel,bonuses:aura}=proficiencyStats(state.proficiencies,'spirit');
@@ -185,17 +193,17 @@ export function combatStats(state, vessel = false) {
   const fireStep=fireActive && state.fireTarget==='fireSandals' && state.firePhase===1;
   const fireFlight=fireActive && state.fireTarget==='fireWings' && state.firePhase===-1;
   return { str, agi, int, primaryAttribute, spiritLevel, auraMultiplier, auraDefense:aura.auraDefense, imbuement,
-    groundSpeedMultiplier:fireStep?FIRE_MOVE:1,flightSpeedMultiplier:fireFlight?FIRE_MOVE:1,
+    groundSpeedMultiplier:fireStep?FIRE_MOVE:1+(storm?.move??0)/100,flightSpeedMultiplier:fireFlight?FIRE_MOVE:1+(storm?.move??0)/100,
     jumpHeightMultiplier:fireStep?FIRE_JUMP:1,
     maxHp: 60 + str * 5 + growth * LEVEL_GAIN.hp,
     maxMana: 25 + int * 4 + growth * LEVEL_GAIN.mana,
-    armor:Math.floor(agi/3)+bonus('armor'), resistance:bonus('resistance'), magicDamage:magic.magicDamage, melee, attackSkill,
+    armor:Math.floor(agi/3)+bonus('armor')+(storm?.armor??0), resistance:bonus('resistance'), magicDamage:magic.magicDamage, melee, attackSkill,
     hpRegen: .6 + str * .08, manaRegen: 1 + int * .1 + bonus('manaRegen'),
     damage:attackDamage, damageMin:attackDamage-2*attackMultiplier, damageMax:attackDamage+2*attackMultiplier,
-    criticalChances:focus,skillDamageMultiplier,evasion:fusion?.evasion ?? SKILLS.evasion.power(state.ranks?.evasion ?? 0),
+    criticalChances:focus,skillDamageMultiplier,evasion:storm?.evasion ?? fusion?.evasion ?? SKILLS.evasion.power(state.ranks?.evasion ?? 0),
     doubleShotPercent: SKILLS.doubleShot.power(state.ranks?.doubleShot ?? 0),
-    range: attackSkill==='fist' ? .84 : melee ? 1.7 : (vessel ? 24 : 16) + bonus('range')+attackBonus.range,
-    interval: Math.max(.12,1.5 / (1 + agi * .025 + attackBonus.speed/100) / (1 + (fusion?.speed ?? 0)/100)) };
+    range: dragon ? 1.18 : attackSkill==='fist' ? .84 : melee ? 1.7 : (vessel ? 24 : 16) + bonus('range')+attackBonus.range,
+    interval: Math.max(.12,(dragon?1.12:1.5) / (1 + agi * .025 + attackBonus.speed/100) / (1 + (storm?.speed ?? fusion?.speed ?? 0)/100)) };
 }
 
 export function grantCombatXp(state, xp, storage) {
@@ -205,6 +213,7 @@ export function grantCombatXp(state, xp, storage) {
   state.points += earnedSkillPoints(level)-earnedSkillPoints(state.level);
   state.attributePoints += (level - state.level) * LEVEL_GAIN.attributePoints;
   state.level = level;
+  if(state.classId==='dragon')learnDragonSkills(state);
   saveCombat(state, storage);
 }
 
@@ -240,6 +249,7 @@ export function applyDamage(target, amount, type) {
 }
 
 export function stepCombat(state, dt, stats) {
+  if(state.classId==='dragon')stepDragon(state,dt);
   if (state.classId==='shaman') advanceGuardian(state,dt);
   state.cooldown = Math.max(0, state.cooldown - dt);
   state.tripleShotCooldown = Math.max(0, (state.tripleShotCooldown ?? 0) - dt);

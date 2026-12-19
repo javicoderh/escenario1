@@ -101,8 +101,9 @@ function createRangedEncounter(species,combat,register,damagePlayer,save,now){
         if(player)aim.copy(player).y+=.85;
         const withinReach=position=>position && Math.hypot(position.x-enemy.x,position.y-enemy.y,position.z-enemy.z)<=reach;
         const inRange=withinReach(player);
-        if(inRange)model.grupo.rotation.y=Math.atan2(enemy.x-player.x,enemy.z-player.z);
-        const attackDt=dt*attackRate*(1-(enemy.graveCurse?.slow??0));
+        const stunned=enemy.dragonStun>0;
+        if(inRange&&!stunned)model.grupo.rotation.y=Math.atan2(enemy.x-player.x,enemy.z-player.z);
+        const attackDt=stunned?0:dt*attackRate*(1-(enemy.graveCurse?.slow??0))*(1-(enemy.dragonSlow??0));
         m.timer=Math.max(0,m.timer-attackDt);
         m.recover=Math.max(0,m.recover-attackDt);
         if(bolt.visible){
@@ -116,6 +117,7 @@ function createRangedEncounter(species,combat,register,damagePlayer,save,now){
           if(hit){bolt.visible=false;damagePlayer(damage,damageType,enemy,victim);}
           else if(m.remaining<=0)bolt.visible=false;
         }
+        if(stunned)return;
         if(m.charge>0){
           m.charge=Math.max(0,m.charge-attackDt);
           if(m.charge===0 && inRange){

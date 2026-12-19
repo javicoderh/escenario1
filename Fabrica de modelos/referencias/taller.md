@@ -12,6 +12,9 @@ Empieza por el [estándar del chamán](estandar.md) y el [flujo de Blender y GLS
 | `locomocion.mjs` | `crearLocomocion(rig,{escala,tobillera,punta,talon})` devuelve el paso y `crearBraceo(rig,cerrarMano)` el movimiento de brazos. Ambos reciben la misma marcha con `fase`, `sprint`, `peso`, `frente` y `largo`. Ajusta por lado el peso de la mano libre. |
 | `acabado.mjs` | `delinearSilueta(grupo,{ancho,cabello,materiales})` comparte geometría con el borde. `ancho` depende de la malla. `cabello` relaciona nombres con inicio y fin del afinado hacia −Y. La orientación por defecto sigue la UV longitudinal y admite un vértice GLSL propio. |
 | `estandar.mjs` | Define perfiles, preguntas de identidad, criterios, vistas y campos del estudio. `preparar` reserva una acción. `plan` enumera decisiones pendientes. `registrar` publica la pose después de documentarla. |
+| `medidas.mjs` y `recorrido.mjs` | Miden la geometría visible y recorren las fases del visor para localizar cruces, hundimientos, extremos fuera del volumen de golpe y costes máximos. |
+| `maniqui.mjs`, `expresion.mjs` y `montaje.mjs` | Construyen el maniquí y enlazan los pivotes del rostro, las manos y la pose. La plantilla de cada expediente delega en estos módulos. |
+| `dinamica.mjs`, `separacion.mjs` y `detalle.mjs` | Aplican impulsos, apoyo, movimiento secundario, separación de volúmenes y niveles de detalle. Consulta la [configuración y el uso en tiempo real](dinamica.md). |
 
 ## Superficies y pivotes
 
@@ -61,7 +64,51 @@ Ejemplo de un fragmento de `poses` para una anatomía con pinza. Los nombres y l
 
 El punto se mide en el sistema local de `origen` o, si se omite, en el del grupo raíz. Usa un origen con escala unitaria para medidas en metros. Para comprobar un apoyo contra el suelo, usa la raíz. Para comprobar flexión sin contar el movimiento del cuerpo, usa un pivote del torso. `recorridoMin` compara el máximo y el mínimo en las fases muestreadas. Un hito en reposo también puede tener un intervalo fijo. Los nodos medidos deben acompañar la pieza real que representan.
 
-`presupuesto` es opcional. Admite máximos por ejemplar en `triangulos`, `pasadas`, `geometrias` y `materiales`. `pasadas` estima los envíos de malla y grupos de material en una pasada de escena. Sombras, reflejos, posprocesado y tiempo de GPU se evalúan aparte. `patrones` mide únicamente las poses del orco chamán.
+`presupuesto` es opcional. Admite máximos por ejemplar en `triangulos`, `pasadas`, `geometrias` y `materiales`. Al iniciar un personaje se copian los límites de la ficha del chamán. Ajústalos según el encargo. Los recursos compartidos cuentan una vez. Cada dibujo, incluido el delineado, aporta sus triángulos y pasadas. Las estimaciones cubren las mallas del grupo. Las estelas externas, las capas de Spirit de la mesa, sombras, reflejos, posprocesado y tiempo de GPU se evalúan aparte. `patrones` ofrece una muestra representativa de cada pose y combinación del chamán.
+
+## Recorrido entre hitos
+
+Elige las piezas que requieren seguimiento. Todos los nombres corresponden a objetos únicos de Three.js tras cargar el GLB. Las distancias se expresan en metros. Este fragmento de `estandar.recorrido` ilustra las tres reglas.
+
+```json
+{
+  "divisiones": 30,
+  "ejes": [
+    {
+      "nodo": "Bastón de jade · ornamentos",
+      "desde": [0,-0.846,0],
+      "hasta": [0,0.952,0],
+      "contra": ["Torso","Coleta · ornamentos"]
+    }
+  ],
+  "suelo": [
+    {"piezas":["Bombacho L","Bombacho R"],"margen":0.001,"acciones":["Mind Focus"]}
+  ],
+  "alcance": [
+    {"pieza":"Bastón de jade · ornamentos","extremo":"y","foco":"Punto de impacto","acciones":["estocada"]}
+  ]
+}
+```
+
+- **Muestreo.** Se añaden las fases, hitos, controles, estados y anclajes a una cuadrícula uniforme de 1 a 240 divisiones. Con 30 hay al menos 31 muestras por acción, incluidos ambos extremos. `acciones` limita una regla a los gestos indicados. Si se omite, se aplica a todos. La frecuencia indica cuántas muestras presentan el aviso. Los hitos adicionales pueden concentrarse en un tramo del gesto, por lo que la proporción de muestras difiere de la duración real.
+- **Ejes.** Define un segmento local al nodo del equipo. Se buscan cruces en ambos sentidos con las superficies visibles indicadas en `contra`. Excluye agarres intencionales. El aviso señala el primer cruce muestreado. El grosor del objeto, los roces laterales y los contactos entre muestras pueden requerir una inspección de las superficies en Blender.
+- **Suelo.** Se mide el vértice más bajo de cada malla respecto a Y=0 del grupo raíz. El margen tolera una pequeña penetración, de 1 mm en el maniquí. Ajusta los nombres de las suelas tras cambiar el calzado y añade prendas u otros apoyos. El aviso indica el hundimiento máximo.
+- **Alcance.** Elige un extremo local de la pieza con `x`, `-x`, `y`, `-y`, `z` o `-z`. Se toma el primer vértice extremo y se mide su separación de la esfera más próxima de `foco.userData.contactos`. Cada esfera tiene `offset` de tipo `THREE.Vector3` y `radius` positivo en el espacio local del foco. Mantén su escala unitaria. El modelo debe proporcionar estas zonas. El chamán las carga de su GLB.
+
+Declara mallas individuales para las superficies, sin instancias. El visor mide la geometría de CPU antes de los desplazamientos de GLSL. El análisis describe el modelo de la mesa en las fases muestreadas. La reacción al impacto y el movimiento sobre el mundo dependen de los controladores de partida.
+
+### Estados simultáneos
+
+El objeto que devuelve `crearModelo` admite `combinaciones`. Agrupa los estados por nombre de pose. En la plantilla, `prepararPose` recibe `estado` junto a `tiempo` en el tercer argumento de la función de animación. Aplica los valores desde la pose base y restablécelos al volver al estado normal. El [módulo del chamán](../modelos/orco-chaman/modelo.mjs) fija dos grados de posesión con las alas encendidas durante el barrido.
+
+```js
+combinaciones: {
+  barrido: {
+    'Alas de fuego + posesión al 50 %': {firePhase:-1, possession:0.5},
+    'Alas de fuego + posesión completa': {firePhase:-1, possession:1}
+  }
+}
+```
 
 ## Poses y encuadres
 
@@ -73,6 +120,15 @@ El punto se mide en el sistema local de `origen` o, si se omite, en el del grupo
 }
 ```
 
-En `estandar.planos` cada etiqueta tiene `nodo` y `radio`. Puedes añadir un desplazamiento `centro` en ejes de escena, `vista`, `pose`, `fase` y el nombre de una `lamina`. La cámara sigue el pivote durante la reproducción. El visor enlaza los hitos del estudio con el cursor de tiempo.
+En `estandar.planos` cada etiqueta tiene `nodo` y `radio`. Puedes añadir un desplazamiento `centro` en ejes de escena, `vista`, `pose`, `fase` y el nombre de una `lamina`. La cámara sigue el pivote durante la reproducción. El visor enlaza los hitos del estudio con el cursor de tiempo. En los expedientes de producción, las acciones sin `ciclo` ni `mantener` se detienen en el último fotograma salvo en reposo o al activar **Repetir**. **Revisar recorrido** pausa la reproducción, conserva la fase y muestra los avisos de la pose y el estado elegidos. Cada aviso abre su fase.
 
-Si el usuario pide comprobaciones, `node "Fabrica de modelos/fabrica.mjs" revisar nombre-corto todo` cubre el expediente completo. Las etapas individuales son `ficha`, `silueta`, `poses` y `acabado`. `poses` incluye las fases del estudio, la continuidad de los ejes controlados en un ciclo y la distancia de anclaje. `npm run fabrica:revisar` cubre el catálogo y la integración. La valoración artística queda en manos del usuario.
+## Revisión técnica a petición del usuario
+
+```sh
+node "Fabrica de modelos/fabrica.mjs" revisar orco-chaman recorrido
+node "Fabrica de modelos/fabrica.mjs" revisar nombre-corto todo
+```
+
+Las etapas individuales son `ficha`, `silueta`, `poses`, `recorrido` y `acabado`. `poses` cubre los hitos, la continuidad de los ejes controlados en un ciclo y la distancia de anclaje. `recorrido` recorre todas las poses y combinaciones y muestra dónde alcanza su máximo cada recurso. `acabado` incluye los triángulos sin área en las geometrías visibles en reposo. `todo` integra los controles nuevos en los expedientes con estándar. El archivo histórico conserva su revisión habitual.
+
+Una regla inválida, una pieza declarada ausente o un exceso del presupuesto en reposo generan errores. Los cruces, hundimientos, extremos fuera de alcance, triángulos sin área y excesos de coste en movimiento generan avisos para revisión artística. Estos avisos se muestran sin bloquear la exportación. `npm run fabrica:revisar` cubre el catálogo y la integración.

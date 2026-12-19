@@ -14,12 +14,27 @@ node "Fabrica de modelos/fabrica.mjs" plan viajera
 
 | Perfil | Decisiones que deben verse en la pieza |
 | --- | --- |
-| `personaje` | Personalidad, silueta, rostro, vestuario y postura. El maniquí aporta escala, articulaciones y manos. Sustituye sus facciones y ropa de trabajo al esculpir. |
+| `personaje` | Personalidad, silueta, rostro, vestuario y postura. El maniquí aporta expresión facial, dedos independientes, apoyos y faldones articulados. Sustituye sus facciones y ropa de trabajo al esculpir. |
 | `criatura` | Personalidad, silueta, rostro, superficie y postura. Construye los apoyos y pivotes que pide la anatomía. |
 | `espiritu` | Personalidad, silueta, rostro, paleta y vínculo con el portador. |
 | `equipo` | Silueta, materiales, anclaje y uso durante los cambios de estado. |
 
-Elige en `estandar.criterios` los detalles que corresponden al diseño además de la base de su perfil. Hay criterios de pelo, marcas, ataque, alas, espíritus y efectos. En `planos` guarda los acercamientos de los detalles importantes. `plan` muestra la identidad, las indicaciones y los estudios pendientes.
+Elige en `estandar.criterios` los detalles que corresponden al diseño además de la base de su perfil. Hay criterios de pelo, marcas, ataque, alas, espíritus y efectos. En `planos` guarda los acercamientos de los detalles importantes. `plan` muestra la identidad, las indicaciones, las reglas de recorrido y los estudios pendientes.
+
+## Qué se toma del referente
+
+| Decisión | Evidencia que se deja en el expediente nuevo |
+| --- | --- |
+| Silueta y expresión | Vistas de frente, perfil y dorso, cortes de proporción, asimetrías, detalle facial y un gesto de reposo propio. |
+| Construcción | Superficies con nombres únicos y pivotes estables. Describe la unión entre materiales, los reversos y qué se resuelve con geometría, atlas o GLSL. |
+| Peso y movimiento | Fases de apoyo, impulso y recuperación según la anatomía. Distingue la trayectoria animada de la adaptación al terreno en partida. |
+| Equipo y contacto | Registra el agarre y el anclaje final, además del espacio que necesita cada pieza en el trayecto. Define qué parte del arma produce daño. |
+| Compañeros y poderes | Documenta el origen, la trayectoria y el destino del mismo objeto. Declara la visibilidad de cada estado y las combinaciones que pueden coexistir. |
+| Coste | Anota máximos por ejemplar según la distancia de cámara y la cantidad prevista en escena. Incluye contornos y efectos. |
+
+El chamán ilustra por qué conviene separar los controles. Sus manos pueden seguir el mango mientras el eje cruza el torso. El bastón puede encajar en las presillas mientras roza la coleta. El coste del reposo tampoco representa al portador con las alas encendidas y el bastón poseído. Usa los [controles de recorrido](taller.md#recorrido-entre-hitos) para describir los riesgos propios del encargo.
+
+En la mesa, **Maniquí · Plantilla** presenta la base de trabajo antes de iniciar un expediente. En los diseños nuevos, [`estandar.dinamica` y `estandar.detalle`](dinamica.md) conservan la configuración de cada anatomía. Al sustituir una pieza en Blender, actualiza sus nombres, ejes y distancias en la ficha. Las poses del juego siguen bajo el control del módulo de cada personaje.
 
 ## Estudio antes de animar
 
@@ -52,4 +67,4 @@ Ejemplo de lectura de una zancada del referente. La adaptación de cada personaj
 
 ## Entrega
 
-Guarda el archivo de trabajo y cada fuente GLSL externa. Ejecuta `node "Fabrica de modelos/fabrica.mjs" exportar viajera` para transferir las mallas guardadas. La [mesa de revisión](../visor.html) permite al usuario elegir encuadre, referencia, fase y velocidad. El progreso de Spirit de la mesa es local a esa vista. El juego conserva el progreso de la partida.
+Guarda el archivo de trabajo y cada fuente GLSL externa. Ejecuta `node "Fabrica de modelos/fabrica.mjs" exportar viajera` para transferir las mallas guardadas. La [mesa de revisión](../visor.html) permite al usuario elegir encuadre, referencia, fase, estado y velocidad. **Revisar recorrido** analiza la selección y permite abrir la fase de cada aviso. El progreso de Spirit de la mesa es local a esa vista. El juego conserva el progreso de la partida.

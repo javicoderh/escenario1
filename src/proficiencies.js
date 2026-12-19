@@ -9,6 +9,7 @@ export const PROFICIENCIES = {
   spirit: {name:'Spirit', cost:25, bonuses:{auraDamage:3,auraDefense:3}},
   fishing: {name:'Fishing', cost:15, bonuses:{fishing:1}},
   fist: {name:'Fist Fighting', cost:20, bonuses:{damage:3, speed:1}},
+  claws: {name:'Claws Attack', cost:20, bonuses:{damage:3, speed:1}},
 };
 
 export function trainProficiency(progress, id, amount = 1) {

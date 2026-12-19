@@ -6,24 +6,39 @@ const abajo=new Vector3(0,-1,0), vertical=new Vector3(0,1,0);
 // Poses de la pelvis en el espacio del personaje. El torso termina su arco
 // después del cambio de apoyo. La raíz del jugador sigue en manos del timón.
 // Cada fila indica fase, X, altura, Z, giro y balanceo.
+// Paso de la sandalia libre desde guardia, elevación y tiempos de despegue,
+// plantado, recogida y apoyo final. El otro pie soporta la transferencia.
 const frases=[
-  {lado:1,paso:[.27,-.22,.158],claves:[
-    [0,0,.835,0,-.24,0],[.24,-.133,.736,.042,.33,.09],
-    [.46,.005,.62,-.067,-.12,-.035],[.65,.198,.71,-.116,-.78,-.15],
-    [.83,.061,.81,-.045,-.43,-.065],[1,0,.835,0,-.24,0]]},
-  {lado:-1,paso:[-.079,-.293,.223],claves:[
-    [0,0,.835,0,-.24,0],[.21,.108,.887,.085,-.49,-.055],
-    [.34,.059,.818,.014,-.38,-.033],[.535,-.094,.559,-.216,.15,.115],
-    [.72,-.091,.685,-.111,.15,.06],[1,0,.835,0,-.24,0]]},
-  {lado:1,paso:[.221,-.241,.127],claves:[
-    [0,0,.835,0,-.24,0],[.18,-.047,.762,0,-.46,.015],
-    [.32,.13,.571,-.042,-.76,-.157],[.59,-.086,.906,-.165,.37,.15],
-    [.78,-.079,.81,-.075,.081,.048],[1,0,.835,0,-.24,0]]},
-  {lado:-1,paso:[-.04,-.38,.148],claves:[
-    [0,0,.835,0,-.24,0],[.235,.113,.73,.188,.23,-.118],
-    [.48,-.098,.602,-.277,-.54,.107],[.62,-.106,.639,-.283,-.65,.115],
-    [.82,.016,.796,-.079,-.33,.02],[1,0,.835,0,-.24,0]]},
+  {lado:1,paso:[.53,-.47,.21],tiempos:[.08,.355,.68,.94],claves:[
+    [0,0,.835,0,-.24,0],[.20,-.215,.735,.07,.55,.12],
+    [.355,-.062,.61,-.055,.42,.07],[.50,.135,.605,-.185,-.14,-.04],
+    [.66,.382,.665,-.24,-.91,-.18],[.83,.145,.77,-.092,-.55,-.09],[1,0,.835,0,-.24,0]]},
+  {lado:-1,paso:[-.135,-.605,.32],tiempos:[.065,.42,.70,.94],claves:[
+    [0,0,.835,0,-.24,0],[.21,.145,.932,.125,-.56,-.08],
+    [.3,.10,.91,.018,-.46,-.05],[.42,-.046,.73,-.21,-.19,.033],
+    [.55,-.17,.505,-.435,.22,.145],[.69,-.128,.56,-.37,.2,.075],
+    [.84,.032,.79,-.106,-.09,.015],[1,0,.835,0,-.24,0]]},
+  {lado:1,paso:[.225,-.735,.19],tiempos:[.07,.37,.66,.93],claves:[
+    [0,0,.835,0,-.24,0],[.16,-.075,.75,.06,-.4,.04],
+    [.3,.207,.515,-.08,-.85,-.155],[.4,.175,.575,-.245,-.72,-.13],
+    [.5,.045,.745,-.37,-.075,.05],[.615,-.065,.95,-.375,.48,.175],
+    [.76,-.067,.835,-.17,.27,.065],[1,0,.835,0,-.24,0]]},
+  {lado:-1,paso:[-.065,-.755,.233],tiempos:[.21,.475,.65,.94],claves:[
+    [0,0,.835,0,-.24,0],[.20,.126,.718,.27,.285,-.15],
+    [.305,.11,.659,.16,.21,-.088],[.445,-.07,.595,-.375,-.36,.062],
+    [.525,-.16,.562,-.565,-.61,.134],[.635,-.155,.59,-.51,-.64,.092],
+    [.82,.04,.78,-.09,-.33,.02],[1,0,.835,0,-.24,0]]},
+  {lado:1,paso:[.39,-.63,.29],tiempos:[.065,.515,.715,.94],claves:[
+    [0,0,.835,0,-.24,0],[.11,-.105,.682,-.118,.16,.085],
+    [.28,-.108,.874,-.17,.18,.035],[.405,-.09,.802,-.21,.26,.055],
+    [.50,.09,.635,-.30,-.13,-.065],[.63,.29,.55,-.355,-.82,-.148],
+    [.81,.098,.745,-.132,-.66,-.08],[1,0,.835,0,-.24,0]]},
 ];
+
+export function giroRemate(swing){
+  if(swing?.variant!==4)return 0;
+  return -2*Math.PI*smoothstep(swing.bodyPhase??swing.phase,.09,.49);
+}
 
 function canal(claves,f,k){
   let i=0;
@@ -53,12 +68,12 @@ function pierna(rig,lado){
       const horizontal=(origen.x-destino.x)**2+(origen.z-destino.z)**2;
       return destino.y+Math.sqrt(Math.max(0,(a+b-.002)**2-horizontal))-(origen.y-rig.Hips.position.y);
     },
-    posar(peso,orientacion,apoyo){
+    posar(peso,orientacion,apoyo,vuelta){
       cadera.copy(rig.Hips.quaternion).invert();
       direccion.subVectors(destino,rig.Hips.position).applyQuaternion(cadera).sub(muslo.position);
       const largo=clamp(direccion.length(),.05,a+b-.001);
       direccion.normalize();
-      polo.set(lado*.43,0,-1).applyQuaternion(cadera);
+      polo.set(lado*.43,0,-1).applyAxisAngle(vertical,vuelta).applyQuaternion(cadera);
       polo.addScaledVector(direccion,-polo.dot(direccion)).normalize();
       const avance=(a*a+largo*largo-b*b)/(2*largo);
       rodilla.copy(direccion).multiplyScalar(avance).addScaledVector(polo,Math.sqrt(Math.max(0,a*a-avance*avance)));
@@ -76,41 +91,70 @@ function pierna(rig,lado){
 
 export function crearCoreografia(rig){
   const piernas=[pierna(rig,-1),pierna(rig,1)];
+  const pivote=new Vector3(-.212,0,-.25),rotacion=new Quaternion();
+  const orbitar=p=>p.sub(pivote).applyQuaternion(rotacion).add(pivote);
   return ({swing,flight=0,ground=1})=>{
     if(!swing)return;
     // El arma puede rebotar al tocar al rival. El cuerpo conserva la inercia.
     const f=swing.bodyPhase??swing.phase;
-    const {claves,paso,lado}=frases[swing.variant];
-    const peso=smoothstep(f,0,.16)*(1-smoothstep(f,.8,1));
+    const {claves,paso,lado,tiempos}=frases[swing.variant];
+    const remate=swing.variant===4,vuelta=giroRemate(swing);
+    const espacio=swing.espacio??1;
+    // En la secuencia de la mesa no hay un controlador que mantenga la guardia.
+    const peso=swing.secuencia ? 1 : smoothstep(f,0,remate ? .09 : .14)*(1-smoothstep(f,.82,1));
     const apoyo=peso*ground*(1-flight);
     const giro=canal(claves,f,4), balance=canal(claves,f,5);
     const hips=rig.Hips;
     for(const p of piernas)p.guardar();
-    hips.position.x=lerp(hips.position.x,canal(claves,f,1),peso);
-    hips.position.z=canal(claves,f,3)*peso;
+    const distancia=canal(claves,f,3);
+    hips.position.x=lerp(hips.position.x,canal(claves,f,1)*lerp(.72,1,espacio),peso);
+    hips.position.z=distancia*peso*(distancia<0?espacio:1);
     hips.position.y=lerp(hips.position.y,canal(claves,f,2),apoyo);
     hips.rotation.y=lerp(hips.rotation.y,giro,peso);
     hips.rotation.z+=balance*peso;
-    const salida=smoothstep(f,.055,.32), regreso=smoothstep(f,.66,.94);
+    const salida=smoothstep(f,tiempos[0],tiempos[1]), regreso=smoothstep(f,tiempos[2],tiempos[3]);
     const avance=salida-regreso;
     const levantar=Math.sin(Math.PI*salida)+.72*Math.sin(Math.PI*regreso);
+    const recoger=remate?smoothstep(f,.08,.21)*(1-smoothstep(f,.36,.52)):0;
+    if(remate){
+      rotacion.setFromAxisAngle(vertical,vuelta);
+      // Girar sobre la planta izquierda. En vuelo se gira sobre el propio centro.
+      pivote.set(-.212*apoyo,0,-.25*apoyo);
+      orbitar(hips.position);
+      hips.quaternion.premultiply(rotacion);
+    }
     for(const pierna of piernas){
       const s=pierna.lado, movil=s===lado;
-      pierna.destino.set(s*.212+(movil?paso[0]*avance:0),.163+(movil?paso[2]*levantar:0),
-        (s<0?-.25:.18)+(movil?paso[1]*avance:0));
+      const pasoLibre=movil?avance:0;
+      pierna.destino.set(s*.212+paso[0]*pasoLibre*lerp(.72,1,espacio),.163+(movil?paso[2]*levantar:0),
+        (s<0?-.25:.18)+paso[1]*pasoLibre*espacio);
+      if(remate){
+        if(movil){
+          pierna.destino.x=lerp(pierna.destino.x,.064,recoger);
+          pierna.destino.z=lerp(pierna.destino.z,-.11,recoger);
+        }
+        orbitar(pierna.destino);
+      }
       pierna.anclar(apoyo);
     }
     if(apoyo>0){
       const maximo=Math.min(...piernas.map(p=>p.limite()));
       hips.position.y=lerp(hips.position.y,Math.min(maximo,hips.position.y),ground);
-      for(const p of piernas)p.posar(ground*(1-flight),-p.lado*.17+giro*.39,apoyo);
+      for(const p of piernas)p.posar(ground*(1-flight),-p.lado*.17+giro*.39+vuelta,apoyo,vuelta);
     }
-    rig.Head.rotation.y-=(giro+.24)*peso*.68;
+    rig.Head.rotation.y-=(giro+.24)*peso*.68+recoger*.42;
     rig.Spine.rotation.z-=balance*.64*peso;
-    const eco=canal(claves,Math.max(0,f-.09),4)-giro;
+    const eco=canal(claves,Math.max(0,f-.09),4)-giro+.43*recoger;
+    const abrir=remate?smoothstep(f,.4,.57)*(1-smoothstep(f,.68,.94)):0;
+    const pulso=(retraso)=>Math.sin(Math.PI*smoothstep(f-retraso,.31,.81));
     for(const [id,s] of [['L',-1],['R',1]]){
       rig['WingArm'+id].rotation.y+=peso*(eco*.72-s*.38*avance);
       rig['WingWrist'+id].rotation.z+=peso*(eco*.55+1.36*s*balance);
+      rig['WingArm'+id].rotation.y+=s*(.52*abrir-.65*recoger);
+      rig['WingArm'+id].rotation.z+=s*(.46*abrir-.27*recoger+.16*pulso(0));
+      rig['WingWrist'+id].rotation.y-=s*.52*recoger;
+      rig['WingWrist'+id].rotation.z+=s*.19*pulso(.055);
+      rig['WingFingers'+id].rotation.z+=s*(.39*abrir+.25*pulso(.105));
       const tela=rig['Skirt'+id].rotation;
       tela.set(lerp(tela.x,-.14*avance+.17*eco,peso),eco*.38*peso,lerp(tela.z,s*(.42+.17*avance),peso));
     }

@@ -8,7 +8,38 @@ import {anclaje,guia} from './bandolera.mjs';
 
 const {smoothstep,clamp,lerp}=THREE.MathUtils;
 const arriba=v(0,1,0);
-export const ataques=['barrido','martillo','ascendente','estocada'];
+export const ataquesBase=['barrido','martillo','ascendente','estocada'];
+export const ataques=[...ataquesBase,'remate'];
+export const indiceRemate=ataques.indexOf('remate');
+export const combo='combo de bastón';
+const serie=['barrido','ascendente','estocada','remate'].map(nombre=>ataques.indexOf(nombre));
+
+// Solo en la mesa hay un blanco fijo. El juego obtiene el instante de
+// contacto del barrido de las esferas y emplea la misma respuesta del cuerpo.
+export function reaccionAlContacto(swing,fase){
+  const avance=Math.max(0,fase-swing.freezeStart-swing.hold);
+  const resto=1-swing.freezeStart-swing.hold;
+  swing.bodyPhase=swing.freezeStart+avance+swing.hold*smoothstep(avance,0,resto);
+  const edad=swing.bodyPhase-swing.contactPhase;
+  swing.phase=swing.contactPhase-swing.recoil*smoothstep(edad,0,.1);
+  swing.release=smoothstep(swing.bodyPhase,swing.contactPhase+.06,1);
+}
+
+export function gestoDeMesa(accion,fase){
+  const secuencia=accion===combo;
+  const i=secuencia?Math.min(serie.length-1,Math.floor(fase*serie.length)):0;
+  const variant=secuencia?serie[i]:ataques.indexOf(accion);
+  if(variant<0)return null;
+  const f=secuencia?fase*serie.length-i:fase;
+  const swing={variant,phase:f,elapsed:f,weapon:'staff',struck:secuencia && f>=.5};
+  if(secuencia)swing.secuencia={nombre:combo,indice:i,total:serie.length};
+  if(i>0)swing.entrada={variante:serie[i-1],peso:1};
+  if(swing.struck){
+    Object.assign(swing,{freezeStart:.5,contactPhase:.5,hold:variant===indiceRemate ? .076 : .051,recoil:.043});
+    reaccionAlContacto(swing,f);
+  }
+  return swing;
+}
 
 // Centros locales respecto de la gema, la punta de la hoja o el puño.
 // Los adornos del guardián y los efectos de posesión no tienen contacto.
@@ -32,13 +63,39 @@ export function superficiesDeGolpe(arma){
 
 // Ejes del bastón al cargar el peso y al completar el golpe, en el marco del torso.
 const gestos=[
-  [[-1,.14,.12],[.99,-.18,-.15], .78,-.78],
-  [[-.22,.96,.37],[.34,-.81,-.61],-.3,.29],
-  [[.96,-.68,-.13],[-.72,1,.22],-.63,.68],
-  [[-.24,.21,-.94],[-.22,.14,-1], .53,-.21],
+  [[-1,.18,-.27],[1,-.12,-.33],.69,-.74],
+  [[-.31,1,.55],[.39,-.94,-.54],-.39,.395],
+  [[.97,-.85,-.25],[-.69,1,.31],-.71,.81],
+  [[-.49,.3,-.89],[-.18,.14,-1], .59,-.29],
+  [[-.92,.55,-.22],[1,-.31,-.2],.46,-.86],
 ];
 
-export function girarTorso(rig,swing){
+// Cada salida conserva una guardia distinta hasta que arranca el siguiente gesto.
+// Centro, dirección del aro y torsión del pecho en el espacio del portador.
+const salidas=[
+  [[.13,-.215,-.333],[.88,.32,-.39],-.36],
+  [[-.135,-.306,-.32],[-.86,-.21,-.53],.22],
+  [[-.12,-.08,-.335],[-.49,.83,-.22],.36],
+  [[.115,-.24,-.335],[.72,.35,-.69],-.21],
+];
+
+export function guardiaDeEnlace(swing,enlace){
+  if(!swing)return enlace;
+  if(swing.weapon!=='staff')return null;
+  const f=swing.bodyPhase??swing.phase;
+  if(f<.3&&swing.entrada)return {variante:swing.entrada.variante,
+    peso:swing.entrada.peso*(1-smoothstep(f,.035,.3))};
+  if(swing.struck&&f>.69&&swing.variant!==indiceRemate)
+    return {variante:swing.variant,peso:smoothstep(f,.69,1)};
+  return null;
+}
+
+export function girarTorso(rig,swing,enlace){
+  if(enlace){
+    const torsion=salidas[enlace.variante][2]*enlace.peso;
+    rig.Chest.rotation.y+=torsion;
+    rig.Head.rotation.y-=.79*torsion;
+  }
   if(!swing) return;
   const {variant:i}=swing;
   const f=swing.bodyPhase??swing.phase;
@@ -48,9 +105,9 @@ export function girarTorso(rig,swing){
   rig.Chest.rotation.y+=giro;
   rig.Head.rotation.y-=.78*giro;
   const impulso=Math.sin(Math.PI*f)**2;
-  rig.Spine.rotation.x-=[.19,.31,.16,.38][i]*impulso;
+  rig.Spine.rotation.x-=[.21,.39,.205,.41,.235][i]*impulso;
   rig.Head.rotation.x+=.21*impulso;
-  rig.Spine.rotation.z+=vuelta*(i===2 ? -.29 : i===0 ? .18 : 0);
+  rig.Spine.rotation.z+=vuelta*[.215,-.08,-.32,.06,.19][i];
 }
 
 function construirArma(rig,t){
@@ -142,6 +199,33 @@ export function crearManejo(rig,t) {
   const eje=v(), agarre=v(), blanco=v(), centro=v(), golpe=v(), direccion=v(), libre=v(), destino=v();
   const inicio=v(), fin=v(), tangente=v(), guardiaCentro=v(), guardiaEje=v();
   const giro=new THREE.Quaternion(), vertical=v();
+  const radial=v(),normal=v(),correccion=v();
+  // La línea de ataque pasa por una tangente al torso y termina en el blanco.
+  // Evita alinear el pomo con el esternón incluso al acortar la estocada.
+  function apuntar(lado){
+    radial.set(blanco.x,0,blanco.z);
+    const d=radial.length();
+    if(d<1e-5)radial.set(0,0,-1);
+    else radial.divideScalar(d);
+    const radio=.247,k=Math.min(.98,radio/Math.max(d,1e-5));
+    normal.set(-radial.z,0,radial.x).multiplyScalar(lado*Math.sqrt(1-k*k)).addScaledVector(radial,k);
+    destino.copy(normal).multiplyScalar(radio);
+    destino.y=-.105;
+    direccion.subVectors(blanco,destino).normalize();
+  }
+  // Restringir la distancia perpendicular desde cada hombro al mango. La
+  // muñeca conserva margen para el grosor de la palma al deslizar la pinza.
+  function limitarAgarre(){
+    for(const brazo of [rig.UpperArmL,rig.UpperArmR]){
+      relativo(brazo.position);
+      const d=correccion.length();
+      if(d>.491)centro.addScaledVector(correccion,(d-.491)/d);
+    }
+  }
+  function relativo(punto){
+    correccion.subVectors(punto,centro);
+    correccion.addScaledVector(eje,-correccion.dot(eje));
+  }
   // La superficie del suelo se expresa en el espacio del torso. Mantener
   // la inclinación dentro del arco que deja libre la gema y el extremo inferior.
   function respetarSuelo(largo){
@@ -167,7 +251,7 @@ export function crearManejo(rig,t) {
     return out.lerpVectors(u<1?a:b,u<1?b:c,t*t*(3-2*t))
       .addScaledVector(tangente,u<1?t*t*(t-1):t*(1-t)**2);
   }
-  function animar({time,stance=0,step=0,lotus=0,swing,weapon='staff',staffStow=0,possession=0,flight=0,marcha}){
+  function animar({time,stance=0,step=0,lotus=0,swing,weapon='staff',staffStow=0,possession=0,flight=0,marcha},enlace) {
     const dosManos=weapon==='staff'||weapon==='greatsword';
     arma.visible=!!weapon;
     baston.visible=weapon==='staff';
@@ -185,23 +269,33 @@ export function crearManejo(rig,t) {
       Math.cos(2*Math.PI*marcha.fase+.86*marcha.sprint);
     centro.lerp(destino.set(-.025,-.268+.014*step,-.348),guardia);
     eje.set(-.11,1,-.09).lerp(destino.set(-.64,.465,-.61),guardia).normalize();
+    if(enlace){
+      const [pos,dir]=salidas[enlace.variante];
+      centro.lerp(destino.fromArray(pos),enlace.peso);
+      eje.lerp(destino.fromArray(dir).normalize(),enlace.peso).normalize();
+    }
     if(swing) {
       const {phase:f,variant:i,aim,release=0}=swing;
       const [antes,despues]=gestos[i];
       const preparar=smoothstep(f,0,.30), volver=Math.max(release,smoothstep(f,.70,1));
       guardiaCentro.copy(centro);guardiaEje.copy(eje);
-      const z=i===3?-.22:-.34;
-      agarre.set(i===2 ? .16 : -.16,i===1 ? .168 : -.26,z);
+      const remate=i===indiceRemate;
+      agarre.set(i===2 ? .18 : i===3 ? -.285 : -.158,
+        i===1 ? .24 : remate ? -.115 : i===3 ? -.145 : -.275,
+        i===3 ? -.17 : remate ? -.27 : -.353);
       if(aim) rig.Chest.worldToLocal(blanco.copy(aim));
       else blanco.set(0,-.36,-1.22);
-      const cerca=1-smoothstep(-blanco.z,.36,1.1);
-      direccion.subVectors(blanco,destino.set(-.34*cerca,-.25,-.22-.06*cerca)).normalize();
+      if(baston.visible)apuntar(i===2?1:-1);
+      else direccion.subVectors(blanco,destino.set(0,-.25,-.22)).normalize();
       golpe.copy(blanco).addScaledVector(direccion,-largo);
-      arco(centro,agarre,golpe,destino.set(i===0 ? .21 : -.12,i===1 ? -.29 : -.18,-.38),f,i===3);
-      arco(eje,inicio.fromArray(antes).normalize(),direccion,fin.fromArray(despues).normalize(),f,i===3);
+      // El aro gira con el portador hasta que recupera el frente. Lanzarlo
+      // antes obligaría a los brazos a apuntar al blanco a través de la espalda.
+      const avance=remate && f<.5 ? .30+.20*clamp((f-.395)/.105,0,1) : f;
+      arco(centro,agarre,golpe,destino.set(i===0||remate ? .235 : -.12,i===1 ? -.325 : -.18,-.38),avance,i===3);
+      arco(eje,inicio.fromArray(antes).normalize(),direccion,fin.fromArray(despues).normalize(),avance,i===3);
       // Separar el aro del pecho en los dos arcos transversales. Así el eje
       // nunca pasa por el vector cero cuando la cadera y los hombros giran.
-      if(i===0||i===2) eje.z-=.68*Math.sin(Math.PI*clamp((f-.30)/.20,0,2))**2;
+      if(i===0||i===2||remate) eje.z-=.55*Math.sin(Math.PI*clamp((avance-.30)/.20,0,2))**2;
       centro.lerp(guardiaCentro,1-preparar*(1-volver));
       eje.lerp(guardiaEje,1-preparar*(1-volver)).normalize();
     } else {
@@ -222,7 +316,11 @@ export function crearManejo(rig,t) {
       centro.lerp(destino.copy(anclaje).addScaledVector(guia,.39*lotus),apoyo);
       eje.lerp(guia,apoyo).normalize();
     }
-    if(swing && baston.visible && flight<.5) respetarSuelo(largo);
+    if(swing&&baston.visible){
+      if(flight<.5)respetarSuelo(largo);
+      limitarAgarre();
+      if(flight<.5)respetarSuelo(largo);
+    }
     arma.position.copy(centro);
     arma.quaternion.setFromUnitVectors(arriba,eje);
     const offset=clamp(destino.set(0,-.26,-.32).sub(centro).dot(eje),-.53,largo-.28);
@@ -234,7 +332,7 @@ export function crearManejo(rig,t) {
       // Separar las manos en guardia y dejar que el agarre se deslice
       // durante el golpe sin forzar la extensión máxima de los codos.
       const amplitud=swing ? Math.sin(Math.PI*swing.phase)**2*(1-(swing.release??0)) : 0;
-      const separacion=lerp(.208,.154,Math.max(amplitud,lotus));
+      const separacion=lerp(.208,swing?.variant===3?.116:.154,Math.max(amplitud,lotus));
       const ajuste=dosManos?lerp(i===0?.135:0,offset-s*separacion,Math.max(guardia,carga,lotus)):0;
       agarre.copy(centro).addScaledVector(eje,ajuste);
       if(!weapon && swing && i===0) agarre.copy(centro);

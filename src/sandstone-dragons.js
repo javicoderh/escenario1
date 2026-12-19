@@ -164,11 +164,12 @@ function createDragonEncounter(species,combat,register,damagePlayer,save,rendere
         if(!active || dt<=0)continue;
         advanceRock(m,dt*attackRate,victims);
         m.wave.update(dt,victims,v=>damagePlayer(damage*1.5,'magic',enemy,v));
+        if(enemy.dragonStun>0)continue;
         const target=chooseTarget?chooseTarget(enemy,hero):hero;
         const reach=m.engaged?rockRange:detectionRadius;
         const inRange=target && model.grupo.position.distanceTo(target)<=reach;
         if(!inRange)m.engaged=false;
-        const attackDt=dt*attackRate*(1-(enemy.graveCurse?.slow??0));
+        const attackDt=dt*attackRate*(1-(enemy.graveCurse?.slow??0))*(1-(enemy.dragonSlow??0));
         m.wait=Math.max(0,m.wait-attackDt);
         if(m.action){animateAttack(m,attackDt,inRange?target:null);continue;}
         model.posar('reposo',(time*.34+i*.37)%1);

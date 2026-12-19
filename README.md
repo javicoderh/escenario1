@@ -6,11 +6,49 @@ Con el personaje fuera del velero, pulsa **Z** o toca **Autoataque** para fijar 
 
 Haz clic en un enemigo o tócalo para elegirlo directamente. Con un arma cuerpo a cuerpo, el personaje se acerca y lo sigue hasta quedar a distancia de golpe. Con un arma a distancia, dispara desde su posición cuando el enemigo está a tiro. WASD y el timón tienen prioridad sobre el acercamiento. **Esc** cancela la orden de combate.
 
+### Muñeco de madera
+
+En el centro de la **Isla del Alba** (X 170, Z −410), donde se juntan los ocho senderos, hay un muñeco de madera con una diana roja. Haz clic o toca el muñeco para practicar. La barra del objetivo muestra **∞ HP**, el nombre del último golpe de bastón, los golpes y el daño acumulado. El contador vuelve a cero tras 2,25 segundos sin impactos. El daño mágico añadido por la posesión cuenta en el total del mismo golpe.
+
+El poste se inclina al recibir el impacto y vuelve a su sitio. Tiene vida infinita, nunca contraataca y no entrega experiencia, botín ni progreso de arma. Los hechizos conservan su coste habitual.
+
 ## Fábrica de modelos
 
 El [orco chamán](./Fabrica%20de%20modelos/modelos/orco-chaman/ficha.json) es el único estándar de calidad. La [guía de producción](./Fabrica%20de%20modelos/SKILL.md) describe el trabajo en Blender, las fuentes GLSL y el [estudio de referencias previo a animar](./Fabrica%20de%20modelos/referencias/estandar.md#estudio-antes-de-animar). La identidad, la cara, el vestuario y la actitud se diseñan para cada personaje.
 
 Usa `node "Fabrica de modelos/fabrica.mjs" iniciar nombre-corto "ruta/hoja.png" personaje` para un diseño nuevo o `node "Fabrica de modelos/fabrica.mjs" abrir orco-chaman` para editar el referente. La [mesa de revisión](./Fabrica%20de%20modelos/visor.html) abre en el chamán y permite recorrer los hitos, comparar detalles con su lámina y ver las siete capas de Spirit sin modificar la partida.
+
+En la mesa, elige una pose y pulsa **Revisar recorrido** para ir a las fases con avisos. En **barrido** puedes combinar las alas de fuego con dos grados de posesión. El comando `node "Fabrica de modelos/fabrica.mjs" revisar orco-chaman recorrido` recorre todas las poses y sus combinaciones. Consulta las [reglas de contacto, suelo y coste](./Fabrica%20de%20modelos/referencias/taller.md#recorrido-entre-hitos) para adaptarlas a otros diseños.
+
+Elige **Maniquí · Plantilla** en el selector de modelo para controlar las expresiones y los dedos, aplicar un impulso con distintas masas, mover los faldones con el viento y comparar los tres niveles de detalle. La [guía de articulaciones y dinámica](./Fabrica%20de%20modelos/referencias/dinamica.md) explica cómo configurar los apoyos, la separación automática de piezas y la inercia de cada diseño.
+
+## Guerrero iguana dragón
+
+En **Crear nuevo personaje** elige **Guerrero iguana dragón**. Desembarca con **I** y selecciona al muñeco o a un enemigo. Mantén la orden para encadenar zarpazo derecho, revés izquierdo, garra ascendente, estocada y **Tijera del trueno**. Las dos garras del remate cuentan como un golpe. Cambiar de enemigo, fallar o cancelar con **Esc** reinicia la cadena.
+
+La guardia de boxeo deja una mano alta mientras la cadera inicia el golpe. Los dos primeros cortes son rápidos. El ascendente nace de la flexión de las piernas y la estocada adelanta el pie. La tijera termina en una base ancha de sumo. El combo ocupa cinco intervalos de ataque en total.
+
+La cola mide 2,23 m a lo largo de sus doce tramos. Se arquea hacia atrás desde el centro de la pelvis. En reposo la ondulación recorre la cola hasta la punta. Al correr se eleva y acompaña cada apoyo con un pequeño retraso. El visor de la Fábrica incluye las vistas de perfil **Cola en reposo** y **Cola en carrera**.
+
+El cuerpo de 108 kg usa la simulación del chamán. Cada pie se orienta según el terreno bajo el talón y las garras. Con **F** las alas impulsan el vuelo y con **C** se abren para frenar al aterrizar. El cuerpo oscila con el batido. Pulsa **Ctrl** en tierra para entrar en **Mind Focus**. El guerrero baja la cadera y cruza las piernas en dos tiempos, con los empeines sobre los muslos.
+
+En **Destrezas**, la barra **Claws Attack** avanza una vez por golpe acertado contra un enemigo. El primer nivel requiere 20 aciertos y concede 3 de daño y 1 % de velocidad de ataque. El rayo adicional comparte el impacto de la garra. El muñeco sirve para practicar sin subir la destreza.
+
+Cada habilidad se aprende automáticamente al llegar a su nivel. Los puntos de habilidad mejoran los rangos siguientes.
+
+| Nivel | Atajo | Habilidad | Efecto inicial |
+| --- | --- | --- | --- |
+| 2 | 1 | Languetazo | Alcanza al objetivo a 8 m y reduce un 30 % su velocidad de movimiento y ataque durante 4 s. Sin objetivo, pulsa la tecla y haz clic en el enemigo. |
+| 2 | 4 | Stomp | Levanta la rodilla derecha y golpea el suelo. La onda de 7 m inflige 40 de daño físico y reduce un 35 % las velocidades de movimiento y ataque durante 3 s. |
+| 6 | 2 | Aliento de tormenta | Cuatro pulsos desde la boca. Cada pulso elige hasta cuatro enemigos distintos al azar en un radio de 16 m. Un blanco puede recibir varios pulsos. |
+| 6 | Pasiva | Garras eléctricas | Daño mágico por zarpazo y 5 % de probabilidad de aturdir 2 s. Cada rango adicional suma un punto porcentual hasta 14 % en rango 10. |
+| 10 | 3 | Cuerpo de tormenta | Durante 10 s aumenta un 40 % la velocidad de ataque, un 25 % el movimiento, 12 puntos la evasión y 20 la armadura. |
+
+**Stomp** se usa en tierra sin necesidad de seleccionar un objetivo. Cuesta 18 de maná y tiene 7 s de recarga. La onda se origina bajo el pie y avanza a 15 m/s. Solo golpea una vez a cada enemigo a su paso. Cada rango suma 8 de daño y un punto porcentual de lentitud. En rango 20 llega a 192 de daño físico y un 54 % de lentitud. Si también está activo Languetazo, prevalece la mayor lentitud mientras dure. Las partidas anteriores conservan sus teclas y reciben Stomp en una ranura libre.
+
+**Aliento de tormenta** vuelve a sortear los objetivos en cada pulso. Los cuatro impactos juntos infligen un daño mágico base de 80 + 20 × rango + 3 × Inteligencia, antes de las bonificaciones y la resistencia del rival.
+
+La [ficha del dragón](./Fabrica%20de%20modelos/modelos/iguana-dragon/ficha.json) documenta las poses y sus referencias. En el visor de la Fábrica, elige **iguana-dragon** y **combo de garras** para alternar entre las garras naturales, las eléctricas y Cuerpo de tormenta sin modificar tu partida. Los encuadres **Meditación**, **Stomp** y **Onda de choque** muestran los apoyos y el impacto.
 
 ## Chamán orco
 
@@ -20,7 +58,11 @@ Al desembarcar llevas el bastón sujeto a las dos presillas de la bandolera azul
 
 El bastón conserva el diseño de [las seis vistas](./Fabrica%20de%20modelos/referencias/Seis%20bastones%20r%C3%BAnicos%20en%20fila.png) en todos los estados. Tiene tres cristales azules sobre el aro dorado, runas turquesas y una empuñadura de cuero rojo trenzado. Mientras el guardián orbita o está fusionado con el chamán, un disco de jade ocupa el aro. Durante la posesión, el disco se retrae, el guardián queda enmarcado en el aro y el aura de jade y esmeralda recorre el bastón hasta el pomo.
 
-Cada ataque elige al azar un barrido, un golpe descendente, un golpe ascendente o una estocada, sin repetir el anterior. Cada gesto tiene un paso y un cambio de altura propios. Un arco de agua azul con espuma blanca sigue el movimiento del arma y se disipa al impactar. Durante la fusión o la posesión, el reflejo turquesa cambia a jade. La dirección se fija al terminar la preparación. Un enemigo que esquiva la trayectoria evita tanto el daño físico como el mágico.
+Con el **Bastón de jade**, mantén la orden de ataque sobre el mismo blanco. Tras tres aciertos seguidos, el cuarto ataque es un **remate con giro de 360°**. El chamán recoge las alas, pivota sobre la sandalia izquierda y abre el paso derecho al descargar. El remate ocupa un ataque normal y tiene una sola ocasión de hacer daño. Fallar, cambiar de blanco, interrumpir la cadena o guardar el arma reinicia la secuencia.
+
+La primera acción sale entre barrido, martillo, ascendente y estocada. La siguiente parte de la guardia en la que acabó la anterior. El barrido abre un paso lateral, el martillo descarga el peso después de plantar el pie, el ascendente sube desde una postura baja y la estocada lleva la cadera hacia delante. El paso se acorta a poca distancia. La cámara automática se desplaza suavemente hacia un hombro durante la cadena en reposo y respeta la preferencia de movimiento reducido.
+
+La espuma sigue al aro y el rastro queda en el espacio recorrido por el arma. Al tocar al rival, la pose se detiene un instante y la onda sale del punto de contacto. Durante la fusión o la posesión el reflejo turquesa cambia a jade. La dirección se fija al terminar la preparación. Un enemigo que esquiva la trayectoria evita tanto el daño físico como el mágico.
 
 El alcance sirve para iniciar el gesto. Para confirmar un impacto, el juego recorre las trayectorias de las esferas de contacto del bastón contra los triángulos de las piezas visibles y sólidas del rival seleccionado. El primer contacto consume el golpe. La velocidad relativa perpendicular a la superficie y la masa asignada a la criatura determinan el impulso, el retroceso y la fracción del daño físico. La posesión conserva el cálculo de daño mágico. El guardián orbital mide el 65 % del modelo independiente y sus efectos quedan fuera de la detección.
 
@@ -47,7 +89,11 @@ La fusión y la posesión comparten un único guardián. Al cambiar de habilidad
 
 Desde el **nivel 10** puedes aprender **Posesión de objeto** en el árbol de habilidades. Pulsa **1** o el icono de llama para que el guardián entre en el arma principal. Al terminar la animación, el daño físico adicional participa en los críticos y el daño mágico se calcula a partir del golpe original, antes del bono y del crítico. La armadura y la resistencia mágica se aplican por separado. La posesión no consume maná. Pulsa de nuevo para liberar al guardián. Cambiar de arma, morir o salir del personaje también lo libera.
 
-Puedes revisar el modelo y sus poses en el [visor de la fábrica](./Fabrica%20de%20modelos/visor.html) con Vite activo. Para comprobar la geometría y las animaciones ejecuta `node "Fabrica de modelos/fabrica.mjs" revisar orco-chaman todo`.
+En el [visor de la fábrica](./Fabrica%20de%20modelos/visor.html) con Vite activo, elige **combo de bastón**. La secuencia de referencia encadena barrido, ascendente, estocada y remate en cuatro segundos con un blanco fijo. Puedes verla con Alas de fuego y posesión o con Fusión espiritual. En partida, la trayectoria real, la distancia y la velocidad de ataque determinan el resultado.
+
+Para obtener una copia editable de la escena con las poses nuevas, ejecuta `node "Fabrica de modelos/blender/conexion.mjs" combate`. Se guarda en una carpeta nueva dentro de `.preview` y conserva el archivo original. El remate ocupa los fotogramas **385–415** y el combo completo los **417–537** a 30 fps. Los efectos de contacto y el encuadre automático se calculan en el juego.
+
+Para comprobar la geometría y las animaciones ejecuta `node "Fabrica de modelos/fabrica.mjs" revisar orco-chaman todo`.
 
 ### Vista en vivo del chamán en Blender
 

@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import {ISLAND,ISLAND_GRID,HUNTING_ZONES,terrainHeight} from './island.js';
+import {SAKURA} from './sakura-lobo.js';
+import {crearModelo as crearSakura} from '../Fabrica de modelos/modelos/sakura-lobo/modelo.mjs';
+import {crearPetalos} from '../Fabrica de modelos/modelos/sakura-lobo/petalos.mjs';
 export function createIsland() {
   const group=new THREE.Group();group.name='Isla del Alba · ocho zonas de caza';group.visible=false;
   const {size,segments}=ISLAND_GRID;
@@ -41,9 +44,29 @@ export function createIsland() {
   const foliage=new THREE.MeshStandardMaterial({color:'#416c67',roughness:.9}),bark=new THREE.MeshStandardMaterial({color:'#65556b',roughness:1});
   for(let i=0;i<32;i++){
     const a=i*2.39996,r=25+(i%4)*12,x=ISLAND.x+Math.cos(a)*r,z=ISLAND.z+Math.sin(a)*r;
-    if(HUNTING_ZONES.some(q=>Math.hypot(q.x-x,q.z-z)<18))continue;
+    if(HUNTING_ZONES.some(q=>Math.hypot(q.x-x,q.z-z)<18) ||
+      (Math.abs(x-SAKURA.x)<23 && Math.abs(z-SAKURA.z)<10))continue;
     const y=terrainHeight(x,z);box(x,y+1,z,.4,2,.4,bark);
     const crown=new THREE.Mesh(new THREE.ConeGeometry(1.5,3.7,7),foliage);crown.position.set(x,y+3.1,z);group.add(crown);
   }
-  return {group,update(visible){group.visible=visible;},dispose(){group.traverse(o=>{if(o.material?.map)o.material.map.dispose();});}};
+  let sakura,petalos;
+  return {group,update(visible,time=0){
+    group.visible=visible;
+    if(!visible)return;
+    if(!sakura){
+      sakura=crearSakura();
+      sakura.grupo.position.set(SAKURA.x,SAKURA.y,SAKURA.z);
+      sakura.grupo.rotation.y=SAKURA.rotation;
+      petalos=crearPetalos((x,z)=>terrainHeight(SAKURA.x+z,SAKURA.z-x)-SAKURA.y);
+      petalos.grupo.position.copy(sakura.grupo.position);
+      petalos.grupo.rotation.copy(sakura.grupo.rotation);
+      group.add(sakura.grupo,petalos.grupo);
+    }
+    sakura.posar('reposo',0,{tiempo:time});
+    petalos.actualizar(time);
+  },dispose(){
+    sakura?.grupo.removeFromParent();
+    sakura?.liberar();
+    group.traverse(o=>{if(o.material?.map)o.material.map.dispose();});
+  }};
 }

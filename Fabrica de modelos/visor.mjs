@@ -1,10 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {aplicarFase,muestraEnTiempo} from './lib/reproduccion.mjs';
+import {describirAviso,revisarRecorrido} from './lib/recorrido.mjs';
 import {crearEstela,recorridoGesto} from './modelos/orco-chaman/estela.mjs';
-import {ataques} from './modelos/orco-chaman/baston.mjs';
+import {ataques,gestoDeMesa} from './modelos/orco-chaman/baston.mjs';
+import {crearImpacto} from './modelos/orco-chaman/impacto.mjs';
 import {referente,criterios,vistas,preguntas} from './lib/estandar.mjs';
 import {createSpiritAura} from '../src/spirit-aura.js';
+import {abrirPanel} from './lib/panel.mjs';
+import {crearMuestra,fichaManiqui} from './lib/muestra.mjs';
 
 const fichas=import.meta.glob('./modelos/*/ficha.json',{import:'default',eager:true});
 const modulos=import.meta.glob('./modelos/*/modelo.mjs');
@@ -13,14 +17,15 @@ const laminas=import.meta.glob('./referencias/*.{png,jpg,webp,PNG,JPG,WEBP}',{qu
 const ids=Object.keys(fichas).map(k=>k.split('/')[2]).sort();
 const el=id=>document.getElementById(id);
 const escena=new THREE.Scene();escena.background=new THREE.Color('#203031');
-const estela=crearEstela(),rutas=new Map();
-escena.add(estela.malla);
+const estela=crearEstela(),impacto=crearImpacto(),rutas=new Map();
+escena.add(estela.malla,estela.banda,impacto.grupo);
 escena.add(new THREE.HemisphereLight(0xffefd8,0x849c9a,1.65));
 const luz=new THREE.DirectionalLight(0xffe1b2,2.1);luz.position.set(-3,5,-4);escena.add(luz);
 const camara=new THREE.PerspectiveCamera(38,1,.01,1000);
 let gpu,orbita,actual,textura,ficha,turno=0,animando=false,segundos=0,radio=1;
 const centro=new THREE.Vector3(),destino=new THREE.Vector3(),delta=new THREE.Vector3();
-let aura,nivel=0,plano,nodo;
+let aura,nivel=0,plano,nodo,panelModelo;
+let faseActual=0,extraActual=0;
 const sinMascota={alive:false};
 
 function seguir(){
@@ -60,6 +65,13 @@ function lista(id,pares){
 
 function describir(){
   const accion=el('pose').value,estudio=ficha.estandar?.estudios?.[accion];
+  const pose=ficha.poses[accion],variantes=Object.keys(actual.combinaciones?.[accion]??{});
+  el('variantes').hidden=!variantes.length;
+  el('combinacion').replaceChildren(new Option('Base',''),...variantes.map(v=>new Option(v,v)));
+  el('diagnostico').replaceChildren();
+  el('bucle').hidden=Boolean(pose.ciclo||pose.mantener);
+  el('repetir').checked=accion==='reposo'||!ficha.estandar;
+  if(el('modelo').value==='@maniqui')return;
   el('accion').textContent=estudio?'Estudio de '+accion:'Dirección artística';
   el('fuente').textContent=estudio?[estudio.fuente,estudio.tramo].filter(Boolean).join(' · '):'';
   lista('estudio',estudio?
@@ -72,6 +84,32 @@ function describir(){
     boton.dataset.fase=fase;boton.onclick=()=>cambiarFase(fase);
     return boton;
   }));
+}
+
+function inspeccionar(){
+  if(!actual)return;
+  reproduccion(false);
+  const panel=el('diagnostico'),accion=el('pose').value,combinacion=el('combinacion').value;
+  panel.replaceChildren();
+  try{
+    panelModelo?.restaurar();
+    const controles=panelModelo?.controles();
+    const {avisos,errores,picos,muestras,reglasActivas}=revisarRecorrido(actual,ficha,{accion,combinacion,controles});
+    if(errores.length){panel.textContent=errores.join(' · ');return;}
+    const resumen=document.createElement('span');
+    resumen.textContent=muestras+' muestras · Máximos de '+picos.triangulos.valor.toLocaleString('es-CL')+
+      ' triángulos, '+picos.pasadas.valor+' pasadas y '+picos.materiales.valor+' materiales. '+
+      (reglasActivas?'':'Esta pose solo mide costes. ')+
+      (avisos.length?'Selecciona un aviso para ver la fase.':'Sin avisos en las reglas declaradas.');
+    panel.append(resumen);
+    for(const aviso of avisos){
+      const boton=document.createElement('button');
+      boton.type='button';boton.textContent=describirAviso(aviso);
+      boton.onclick=()=>cambiarFase(aviso.fase);
+      panel.append(boton);
+    }
+  }catch(error){panel.textContent=error.message;}
+  finally{mostrarFase(faseActual,extraActual);}
 }
 
 function iluminar(){
@@ -108,24 +146,43 @@ function prepararEscena(){
     const dt=Math.min(.05,(ahora-antes)/1000);antes=ahora;
     try{
       if(animando && actual){
-        segundos+=dt*Number(el('velocidad').value);
-        const {fase,extra}=muestraEnTiempo(ficha.poses[el('pose').value],segundos);
-        mostrarFase(fase,extra);
+        const avance=dt*Number(el('velocidad').value);
+        segundos+=avance;
+        const pose=ficha.poses[el('pose').value];
+        if(!pose.ciclo&&!pose.mantener&&!el('repetir').checked&&segundos>=(pose.duracion??1)){
+          cambiarFase(1);
+        }else{
+          const {fase,extra}=muestraEnTiempo(pose,segundos);
+          mostrarFase(fase,extra,avance);
+        }
       }
+      panelModelo?.dibujar(camara,ahora);
       gpu.render(escena,camara);
     }catch(error){reproduccion(false);el('estado').textContent=error.message;}
   });
 }
 function reproduccion(valor){animando=valor;el('reproducir').textContent=valor?'Pausar':'Reproducir';}
-function mostrarFase(fase,extra=0){
+function mostrarFase(fase,extra=0,avance){
+  faseActual=fase;extraActual=extra;
   el('fase').value=fase;
   el('porcentaje').value=Math.round(fase*100)+' %';
   const accion=el('pose').value;
-  if(actual.foco && ataques.includes(accion)){
-    if(!rutas.has(accion)) rutas.set(accion,recorridoGesto(actual,accion));
-    estela.mostrar(rutas.get(accion),fase,1,false);
-  }else estela.malla.visible=false;
-  aplicarFase(actual,ficha,accion,fase,extra);
+  const gesto=actual.foco && gestoDeMesa(accion,fase);
+  impacto.grupo.visible=false;
+  if(gesto){
+    const {variant,elapsed,secuencia}=gesto;
+    const clave=accion+'/'+variant;
+    if(!rutas.has(clave))rutas.set(clave,recorridoGesto(actual,ataques[variant],secuencia));
+    const ruta=rutas.get(clave);
+    const estado=actual.combinaciones?.[accion]?.[el('combinacion').value];
+    const jade=!!(estado?.possession || estado?.fusion);
+    estela.mostrar(ruta,elapsed,1,jade);
+    if(ruta.impacto && elapsed>=.5){
+      impacto.iniciar(ruta.impacto,jade);
+      impacto.mostrar(elapsed-.5,camara);
+    }
+  }else estela.ocultar();
+  aplicarFase(actual,ficha,accion,fase,extra,el('combinacion').value,panelModelo?.controles(avance));
   seguir();
   if(aura && nivel)aura.update(segundos,0,nivel,true,null,sinMascota);
   for(const boton of el('hitos').children){
@@ -142,7 +199,8 @@ function cambiarLamina(){
   el('hoja').src=opcion.value;
 }
 function limpiar(){
-  rutas.clear();estela.malla.visible=false;
+  rutas.clear();estela.ocultar();impacto.grupo.visible=false;
+  panelModelo?.cerrar();panelModelo=null;
   nodo=plano=null;
   if(aura){
     const {mesh}=aura;
@@ -150,6 +208,7 @@ function limpiar(){
   }
   el('luz').hidden=el('reloj').hidden=el('notas').hidden=true;
   el('hitos').replaceChildren();
+  el('diagnostico').replaceChildren();el('variantes').hidden=true;
   if(actual){escena.remove(actual.grupo);actual.liberar();actual=null;}
   textura?.dispose();textura=null;
 }
@@ -158,8 +217,9 @@ async function abrir(id){
   reproduccion(false);limpiar();el('estado').textContent='Cargando '+id+'…';el('hoja').removeAttribute('src');
   let modelo,mapa;
   try{
-    const datos=fichas[carpeta+'ficha.json'];
-    const fuente=await imagenes[carpeta+datos.referencia]();
+    const muestra=id==='@maniqui';
+    const datos=muestra?fichaManiqui(fichas['./modelos/'+referente+'/ficha.json']?.presupuesto):fichas[carpeta+'ficha.json'];
+    const fuente=muestra?null:await imagenes[carpeta+datos.referencia]();
     const opciones=await Promise.all(Object.entries(datos.laminas??{}).map(async ([titulo,archivo])=>{
       const cargar=laminas['./referencias/'+archivo];
       if(!cargar)throw Error('Falta la lámina '+archivo);
@@ -173,20 +233,30 @@ async function abrir(id){
     el('vista').value='Frente';
     lista('identidad',Object.entries(e?.identidad??{}).map(([k,v])=>[k,v||preguntas[k]]));
     lista('criterios',(e?.criterios??[]).filter(k=>Object.hasOwn(criterios,k)).map(k=>criterios[k]));
-    el('lamina').replaceChildren(new Option(datos.nombre,fuente),...opciones);
+    el('plantilla').hidden=!muestra;el('referencia').hidden=muestra;
+    el('lamina').replaceChildren(new Option(datos.nombre,fuente??''),...opciones);
     el('laminas').hidden=!opciones.length;
-    cambiarLamina();
+    if(!muestra)cambiarLamina();
     el('pose').replaceChildren(...Object.keys(datos.poses).map(k=>new Option(k,k)));
     prepararEscena();
-    const {crearModelo}=await modulos[carpeta+'modelo.mjs']();
-    if(revision!==turno)return;
-    mapa=await new THREE.TextureLoader().loadAsync(fuente);
-    if(revision!==turno){mapa.dispose();return;}
-    mapa.colorSpace=THREE.SRGBColorSpace;
-    modelo=crearModelo({textura:mapa});await modelo.listo;
+    if(muestra)modelo=crearMuestra(ficha);
+    else{
+      const {crearModelo}=await modulos[carpeta+'modelo.mjs']();
+      if(revision!==turno)return;
+      mapa=await new THREE.TextureLoader().loadAsync(fuente);
+      if(revision!==turno){mapa.dispose();return;}
+      mapa.colorSpace=THREE.SRGBColorSpace;
+      modelo=crearModelo({textura:mapa});await modelo.listo;
+    }
     if(revision!==turno){modelo.liberar();mapa.dispose();return;}
     actual=modelo;textura=mapa;modelo=mapa=null;
-    el('reloj').hidden=false;el('notas').hidden=!e;
+    el('reloj').hidden=false;el('notas').hidden=!e||muestra;
+    panelModelo=abrirPanel(actual,ficha,muestra,()=>{
+      el('diagnostico').replaceChildren();mostrarFase(faseActual,extraActual);
+    },()=>{
+      if(faseActual===1&&!ficha.poses[el('pose').value].mantener)cambiarFase(0);
+      reproduccion(true);
+    });
     if(e?.perfil==='personaje'){
       aura=createSpiritAura({group:actual.grupo},0);
       escena.add(aura.mesh);
@@ -214,6 +284,7 @@ else{
   const taller=document.createElement('optgroup'),archivo=document.createElement('optgroup');
   taller.label='En producción';archivo.label='Archivo histórico';
   if(ids.includes(referente))el('modelo').append(new Option('Orco chamán · Estándar',referente));
+  el('modelo').append(new Option('Maniquí · Plantilla','@maniqui'));
   for(const id of ids)if(id!==referente){
     const datos=fichas['./modelos/'+id+'/ficha.json'];
     const grupo=datos.estandar?.referente===referente?taller:archivo;
@@ -227,8 +298,18 @@ else{
   el('modelo').onchange=e=>abrir(e.target.value);
   el('lamina').onchange=cambiarLamina;
   el('reiniciar').onclick=()=>{cambiarFase(0);reproduccion(true);};
+  el('inspeccionar').onclick=inspeccionar;
+  el('combinacion').onchange=()=>{
+    el('diagnostico').replaceChildren();
+    if(actual)mostrarFase(faseActual,extraActual);
+  };
   el('pose').onchange=()=>{if(actual){describir();cambiarFase(0);}};
   el('fase').oninput=e=>cambiarFase(Number(e.target.value));
-  el('reproducir').onclick=()=>reproduccion(!animando);el('vista').onchange=encuadrar;
+  el('reproducir').onclick=()=>{
+    if(!actual)return;
+    if(!animando&&faseActual===1&&!ficha.poses[el('pose').value].mantener)cambiarFase(0);
+    reproduccion(!animando);
+  };
+  el('vista').onchange=encuadrar;
   abrir(el('modelo').value);
 }

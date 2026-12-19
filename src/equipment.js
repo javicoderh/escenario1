@@ -34,7 +34,7 @@ export function readGear(saved,legacy,dualWield,classId,inventory) {
   if(!saved) {
     for(const id of ['helmet','armor','pants','boots','gloves','shield','greatsword','ring','tideRing','charm','wings']) bag[id]=1;
     if(classId==='shaman') equipped.main='staff';
-    else bag[classId==='necromancer'?'wand':'bow']=1;
+    else if(classId!=='dragon') bag[classId==='necromancer'?'wand':'bow']=1;
     if(legacy==='ring'||legacy==='charm') {
       equipped[legacy==='ring'?'ring1':'neck']=legacy;
       delete bag[legacy];
@@ -47,7 +47,8 @@ export function readGear(saved,legacy,dualWield,classId,inventory) {
     for(const slot of Object.keys(EQUIPMENT_SLOTS)) {
       const id=saved.equipped?.[slot];
       if(!Object.hasOwn(ITEMS,id)) continue;
-      if(!(classId==='shaman' && ITEMS[id].ranged) && fits(slot,ITEMS[id],dualWield) && !(slot==='off' && ITEMS[equipped.main]?.twoHanded)) {
+      if(!(classId==='dragon' && (slot==='main'||slot==='off')) &&
+        !(classId==='shaman' && ITEMS[id].ranged) && fits(slot,ITEMS[id],dualWield) && !(slot==='off' && ITEMS[equipped.main]?.twoHanded)) {
         equipped[slot]=id;
       } else if(id==='sword') inventory.swords=Math.min(Number.MAX_SAFE_INTEGER,inventory.swords+1);
       else bag[id]=(bag[id]??0)+1;
@@ -57,6 +58,7 @@ export function readGear(saved,legacy,dualWield,classId,inventory) {
 }
 
 export function changeGear(state,slot,id=null) {
+  if(state.classId==='dragon' && (slot==='main'||slot==='off')) return false;
   if(state.classId==='shaman' && ITEMS[id]?.ranged) return false;
   if(!Object.hasOwn(EQUIPMENT_SLOTS,slot)) return false;
   const {bag,equipped}=state.gear;

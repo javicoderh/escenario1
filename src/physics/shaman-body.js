@@ -15,7 +15,8 @@ export const SHAMAN = {
 
 // La cota de navegación se conserva para los lotos y los accesos. La pequeña
 // excursión vertical de cada batido tiene velocidad y fuerza propias.
-export function createShamanBody(state) {
+export function createShamanBody(state, mass = SHAMAN.mass) {
+  const nominalLift = SHAMAN.lift * mass / SHAMAN.mass;
   const delta = new Vector3(), before = new Vector3(), previous = new Vector3();
   const view = { position: new Vector3(), heading: 0, phase: 0, beat: 0,
     support: .55, cadence: 1, flightPower: 0, flare: 0, compression: 0,
@@ -103,19 +104,19 @@ export function createShamanBody(state) {
       heave = heaveVelocity = 0;
       return;
     }
-    const lift = SHAMAN.lift * load;
-    const stabilizer = -SHAMAN.mass * (12 * heaveVelocity + 42 * heave);
-    heaveVelocity += ((lift + stabilizer) / SHAMAN.mass - GRAVITY) * STEP;
+    const lift = nominalLift * load;
+    const stabilizer = -mass * (12 * heaveVelocity + 42 * heave);
+    heaveVelocity += ((lift + stabilizer) / mass - GRAVITY) * STEP;
     heave += heaveVelocity * STEP;
   }
 
   function climb(velocity, vertical, height) {
     const target = Math.max(5 * vertical, -Math.sqrt(2 * 25 * Math.max(0, height)) - 1);
-    const force = (target - velocity) * SHAMAN.mass * 11;
+    const force = (target - velocity) * mass * 11;
     const max = 3300 * Math.max(flightMultiplier, Math.abs(vertical));
     // La recuperación conserva inercia. El frenado cerca del suelo abre las alas.
     const response = force > 0 ? Math.max(load, flare) : 1;
-    const dv = clamp(force, -max, max) * response * STEP / SHAMAN.mass;
+    const dv = clamp(force, -max, max) * response * STEP / mass;
     return Math.abs(velocity - target) < .008 ? target : velocity + dv;
   }
 
@@ -139,7 +140,7 @@ export function createShamanBody(state) {
     const drag = braking ? 10 * speed * speed : 0;
     const force = flying ? SHAMAN.thrust * flightMultiplier * load + drag :
       grounded ? ((braking ? SHAMAN.brake : SHAMAN.drive) * strideMultiplier + drag) * push : 1040;
-    delta.subVectors(target, velocity).clampLength(0, force * STEP / SHAMAN.mass);
+    delta.subVectors(target, velocity).clampLength(0, force * STEP / mass);
     velocity.add(delta);
     const forward = -Math.sin(state.heading) * delta.x - Math.cos(state.heading) * delta.z;
     lean = damp(lean, clamp(forward / STEP * .005, -.13, .15), 10, STEP);
@@ -171,7 +172,7 @@ export function createShamanBody(state) {
   }
 
   function land(velocity) {
-    const impulse = SHAMAN.mass * Math.max(0, -velocity - heaveVelocity);
+    const impulse = mass * Math.max(0, -velocity - heaveVelocity);
     landingDepth = clamp(impulse / 4250, .045, .33);
     landingAge = 0;
     takeoffAge = 1;
