@@ -72,9 +72,9 @@ test('los bonos se saturan y el entrenamiento da hasta un 10 % de XP por enemigo
   assert.ok(huntXp({species:'wolf',xp:300},25,stats.trainingXp)<60);
 });
 
-test('el Eco solo aparece al activarse el Mirador y queda derrotado después de la reaparición normal',()=>{
+test('Baphomet reaparece con toda su vida en el Mirador diez segundos después de cada baja',()=>{
   const targets=new Map(),hero=createCombat();
-  let now=0;
+  let now=100;
   const echo=createEcho(hero,(object,enemy)=>{
     targets.set(object,enemy);
     return ()=>targets.delete(object);
@@ -85,14 +85,46 @@ test('el Eco solo aparece al activarse el Mirador y queda derrotado después de 
     echo.update(true,true,.1,null);
     assert.equal(targets.size,1);
     const [boss]=targets.values();
+    const [body]=targets.keys();
+    assert.deepEqual(body.scale.toArray(),[2,2,2]);
+    assert.equal(boss.radius,2.14);
+    assert.equal(boss.centerY,3.64);
     assert.equal(boss.species,'echo');
-    assert.equal(boss.maxHp,14600);
+    assert.equal(boss.maxHp,58400);
+    assert.equal(boss.hp,58400);
+    assert.equal(boss.attackInterval,1.24/2.5);
     assert.equal(boss.x,HUNTING_ZONES[7].x);
     assert.equal(boss.z,HUNTING_ZONES[7].z);
-    boss.hp=0;
-    boss.onHit();
-    now=3600;
-    echo.update(true,true,.1,null);
-    assert.equal(targets.size,0);
+    const {x,y,z}=boss;
+    for(const deadline of [110,120]){
+      boss.x+=.3;boss.z-=.2;
+      boss.hp=0;
+      boss.onHit();
+      assert.equal(targets.size,0);
+      assert.equal(hero.baphometRespawnAt,deadline);
+      now=deadline-.01;
+      echo.update(true,true,.01,null);
+      assert.equal(targets.size,0);
+      now=deadline;
+      echo.update(true,true,.01,null);
+      assert.equal(targets.size,1);
+      assert.equal(hero.baphometRespawnAt,0);
+      assert.deepEqual([boss.x,boss.y,boss.z,boss.hp],[x,y,z,58400]);
+      assert.deepEqual(body.scale.toArray(),[2,2,2]);
+      assert.equal(boss.motion,null);
+    }
   }finally{echo.dispose();}
+});
+
+test('el plazo de Baphomet se guarda por personaje sin reabrir el final del faro',()=>{
+  const db=new Map(),raw={getItem:key=>db.get(key),setItem:(key,value)=>db.set(key,value)};
+  const hero=createCombat({story:{ending:'bell'}});
+  hero.baphometRespawnAt=Date.now()/1000+8;
+  saveCombat(hero,characterStorage('uno',raw));
+  const restored=readCombat(characterStorage('uno',raw));
+  assert.equal(restored.baphometRespawnAt,hero.baphometRespawnAt);
+  assert.equal(readCombat(characterStorage('dos',raw)).baphometRespawnAt,0);
+  storyKill(restored.story,'echo');
+  assert.deepEqual(restored.story,{chapter:ALBA.length,kills:0,ending:'bell'});
+  assert.equal(createCombat({baphometRespawnAt:1}).baphometRespawnAt,0);
 });

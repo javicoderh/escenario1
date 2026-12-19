@@ -5,6 +5,11 @@ import { CharacterSheet } from './CharacterSheet.jsx';
 import { necromancerEffectIcons } from './NecromancerEffectIcon.jsx';
 import { dragonIcons } from './dragon-icons.js';
 
+function stormTimer(remaining) {
+  const seconds = Math.ceil(remaining);
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+}
+
 const LEGACY_BAR = 'flamming-lottus-skill-bar-v1';
 const PREVIOUS_BAR = 'flamming-lottus-skill-bar-v2';
 const STORAGE_KEY = 'flamming-lottus-skill-bar-v3';
@@ -168,7 +173,7 @@ export function CombatBar({ classId, combat, onFoot, sceneRef, sheet, onSheetCha
           const fire=skill==='fireSandals'||skill==='fireWings';
           const bound=skill==='languetazo'?combat.aimingTongue:skill==='tormenta'?combat.stormTime>0:
             fire ? combat.fireTarget===skill : skill==='possession' ? !!combat.possessedItem : skill==='fusion' ? combat.fusionRequested : undefined;
-          const activeLabel=skill==='languetazo'?'Elige objetivo':skill==='tormenta'?'Carga · '+Math.ceil(combat.stormTime)+' s':
+          const activeLabel=skill==='languetazo'?'Elige objetivo':skill==='tormenta'?'Carga · '+stormTimer(combat.stormTime):
             fire ? (combat.firePhase===(skill==='fireSandals'?1:-1)?'Liberar zorro':'Encendiendo…') :
             skill==='fusion' ? (combat.fusion===1?'Separar alma':'Fusionando…') :
             (combat.imbuement?'Liberar alma':'Imbuyendo…');

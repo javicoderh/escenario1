@@ -2,7 +2,7 @@ export const TONGUE_RANGE=8, BREATH_RANGE=16, BREATH_TARGETS=4;
 export const STOMP_RADIUS=7, STOMP_SPEED=15, STOMP_SLOW_DURATION=3;
 export const stompDamage=(rank,int=0)=>36+13*rank+int;
 export const stompSlow=rank=>34+rank;
-export const CLAW_STUN=2, SLOW_DURATION=4, STORM_DURATION=10;
+export const CLAW_STUN=2, SLOW_DURATION=4, STORM_DURATION=10*60;
 export const BREATH_PULSES=[.3,.45,.6,.75];
 export const stunChance=rank=>rank>0?5+rank-1:0;
 export const tongueSlow=rank=>29+rank;
@@ -24,7 +24,7 @@ export const DRAGON_SKILLS={
     description:'Añade daño mágico de rayo a cada zarpazo. Una descarga puede aturdir durante 2 s. Cada rango suma un punto porcentual.',
     effect:'Por impacto',power:(rank,int)=>'+'+clawDamage(rank,int)+' mágico · '+stunChance(rank)+' % de aturdimiento'},
   tormenta:{name:'Cuerpo de tormenta',minLevel:10,maxRank:10,cost:40,cooldown:25,
-    description:'Electrifica el cuerpo durante 10 s. Aumenta velocidad de ataque, movimiento, evasión y armadura.',
+    description:`Electrifica el cuerpo durante ${STORM_DURATION/60} minutos. Aumenta la velocidad de ataque, el movimiento, la evasión y la armadura.`,
     effect:'Bonos',power:rank=>{
       const b=stormBonus(rank);
       return '+'+b.speed+' % ataque · +'+b.move+' % movimiento · +'+b.evasion+' % evasión · +'+b.armor+' armadura';

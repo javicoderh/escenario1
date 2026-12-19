@@ -10,7 +10,8 @@ export {EARTH_DRAGON_HP,EARTH_DRAGON_DAMAGE} from './shadow-wolves.js';
 const attackInterval=WOOD_GOLEM_ATTACK_INTERVAL/2;
 const sandstone={...ALBA_ENEMIES.sand,zone:HUNTING_ZONES[3],key:'dragonRespawns',attackRate:1};
 const lunar={...ALBA_ENEMIES.lunar,zone:HUNTING_ZONES[6],key:'lunarDragonRespawns',attackRate:1.12};
-const echo={...ALBA_ENEMIES.echo,zone:HUNTING_ZONES[7],attackRate:1.2};
+// Se conserva el nombre público del encuentro para las partidas del Alba.
+export {createBaphomet as createEcho} from './baphomet.js';
 export const LUNAR_DRAGON_COUNT=lunar.count;
 const detectionRadius=12.5, rockRange=22, waveRadius=15, waveSpeed=10;
 const rockWindup=.45, stompWindup=.575, recovery=.275;
@@ -70,13 +71,9 @@ export function createLunarDragons(combat,register,damagePlayer,save,renderer=nu
   return createDragonEncounter(lunar,combat,register,damagePlayer,save,renderer,now);
 }
 
-export function createEcho(combat,register,damagePlayer,save,renderer=null,now=()=>Date.now()/1000){
-  return createDragonEncounter(echo,combat,register,damagePlayer,save,renderer,now);
-}
-
 function createDragonEncounter(species,combat,register,damagePlayer,save,renderer,now){
   const {zone,hp:maxHp,damage,key,attackRate}=species;
-  const boss=species===echo,respawns=boss?[0]:combat[key],isLunar=species!==sandstone;
+  const respawns=combat[key],isLunar=species!==sandstone;
   const group=new THREE.Group();group.visible=false;
   const texture=renderer?new THREE.TextureLoader().load(new URL('../Fabrica de modelos/modelos/dragon-de-arenisca/referencia.png',import.meta.url).href):null;
   if(texture){texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());}
@@ -85,9 +82,8 @@ function createDragonEncounter(species,combat,register,damagePlayer,save,rendere
   const aim=new THREE.Vector3(),nearest=new THREE.Vector3(),segment=new THREE.Line3();
   const members=Array.from({length:species.count},(_,i)=>{
     const angle=isLunar ? i*2*Math.PI/LUNAR_DRAGON_COUNT : (i?1:5)*Math.PI/4;
-    const r=boss?0:13, x=zone.x+r*Math.sin(angle),z=zone.z-r*Math.cos(angle);
+    const r=13, x=zone.x+r*Math.sin(angle),z=zone.z-r*Math.cos(angle);
     const model=crearModelo({textura:texture,lunar:isLunar}),bar=createHealthBar(),wave=createShockwave();
-    if(boss)model.grupo.scale.multiplyScalar(1.28);
     model.grupo.name=species.name;
     const rock=new THREE.Mesh(stoneGeometry,stoneMaterial);rock.name='Roca de arenisca';rock.visible=false;
     rock.scale.set(1.27,.88,1);
@@ -98,18 +94,18 @@ function createDragonEncounter(species,combat,register,damagePlayer,save,rendere
     model.grupo.rotation.y=(i?1:-1)*Math.PI/4;
     model.grupo.add(bar.sprite);bar.sprite.position.y=4.15;
     const enemy={x,y:model.grupo.position.y,z,maxHp,hp:respawns[i]?0:maxHp,mass:isLunar?460:360,
-      attackDamage:damage,attackInterval:attackInterval/attackRate,species:species.id,armor:species.armor,resistance:species.resistance,xp:species.xp,radius:boss?2.1:1.65,centerY:boss?2:1.55};
+      attackDamage:damage,attackInterval:attackInterval/attackRate,species:species.id,armor:species.armor,resistance:species.resistance,xp:species.xp,radius:1.65,centerY:1.55};
     const member={model,bar,wave,rock,heldRock,enemy,unregister:null,engaged:false,shots:0,action:null,
       elapsed:0,wait:0,flight:0,flightDuration:0,launch:new THREE.Vector3(),landing:new THREE.Vector3()};
     enemy.onHit=()=>{
       if(enemy.hp>0){member.engaged=true;return;}
       Object.assign(enemy,{x,y:terrainHeight(x,z),z,motion:null});
       model.grupo.position.copy(enemy);
-      respawns[i]=boss?Infinity:now()+30;
+      respawns[i]=now()+30;
       member.unregister?.();member.unregister=null;member.engaged=false;
       model.grupo.visible=wave.mesh.visible=rock.visible=heldRock.visible=false;
       member.flightDuration=0;member.shots=0;member.action=null;member.wait=.6;
-      if(!boss)save(combat);
+      save(combat);
     };
     return member;
   });

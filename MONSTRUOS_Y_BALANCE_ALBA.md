@@ -6,7 +6,7 @@ Primera subtrama de *Flamming Lottus* · Cuna del Alba · niveles 1 a 25 · rama
 
 Sira, la farera, vio volver un barco que había naufragado nueve años atrás. Después oyó a su hija pedir ayuda desde el arrecife mientras la niña le apretaba la mano en la playa. La bruma aprendía a copiar voces. Antes de perder el faro, Sira ordenó a Úmbar, el dragón guardián, que rompiera la campana. Los habitantes de la isla solo vieron a un dragón derribar su única defensa.
 
-El jugador reconstruye la orden con los restos del naufragio. Al escuchar al sakura con forma de lobo descubre dónde duerme Úmbar. Lo que llama desde el Mirador es una copia. Tras derrotarla hay dos desenlaces con la misma XP. **Tocar la alarma** devuelve al faro la luz ámbar. Una boya contesta con nueve golpes. **Encender los pétalos** deja la campana en silencio y guía una vela con luces rosadas. En su tela aparece una novena flor. Ambas pistas apuntan al Jardín de Bruma.
+El jugador reconstruye la orden con los restos del naufragio. Al escuchar al sakura con forma de lobo descubre dónde duerme Úmbar y oye raspar la guadaña de Baphomet. El cabrío ha estado llamando desde el Mirador con las voces que robó la bruma. Tras derrotarlo hay dos desenlaces con la misma XP. **Tocar la alarma** devuelve al faro la luz ámbar. Una boya contesta con nueve golpes. **Encender los pétalos** deja la campana en silencio y guía una vela con luces rosadas. En su tela aparece una novena flor. Ambas pistas apuntan al Jardín de Bruma.
 
 ## Recorrido jugable
 
@@ -21,13 +21,13 @@ El tutorial del velero termina al pisar la isla. El diario muestra la pista, las
 | 13–16 | Jardín de Bruma · norte | 12 jades | Abrir el cuaderno de Sira. Elegir entre atraer grupos para daño de área y aislarlos. |
 | 16–19 | Lomas del Viento · noroeste | 6 gólems de obsidiana | Leer la orden tallada en el cristal. Separar ángulos de tiro y controlar la cadencia. |
 | 19–22 | Santuario Lunar · oeste | 4 reflejos | Volver al sakura para distinguir al guardián de sus copias. Evitar ondas superpuestas. |
-| 22–25 | Mirador del Alba · suroeste | 1 Eco de Úmbar | Derrotar a la copia, meditar en el círculo y elegir la señal del faro. |
+| 22–25 | Mirador del Alba · suroeste | 1 Baphomet | Vencer al cabrío, meditar en el círculo y elegir la señal del faro. |
 
 El muelle y el muñeco central conservan sus posiciones. Los caminos unen los claros por el perímetro y cruzan hacia el sakura. Los puntos de interés conservan los identificadores del atlas. La silueta del árbol domina la isla. El escenario comparte su dirección de luz, sus tres tonos de sombra y la tinta ciruela. La bruma, los ecos y los mensajes de Sira se narran en el diario. Los dos finales modifican el color de las luces y el estado de la campana.
 
 ## Bestiario de esta versión
 
-Las siete poblaciones proceden del juego. El Eco reutiliza el dragón lunar a escala 1,28. Aparece al cerrar el séptimo recuerdo y su derrota es permanente para ese personaje. Las demás criaturas reaparecen en 30 s, salvo los slimes, que tardan 40 s.
+Baphomet aparece al cerrar el séptimo recuerdo. Tras cada derrota vuelve al mismo punto del Mirador con la vida completa a los 10 s, incluso después del final. El plazo se guarda por personaje. Las bajas sucesivas otorgan XP de caza, y la recompensa del último recuerdo se entrega una sola vez. Se conserva el identificador `echo` para quienes vencieron al Eco de Úmbar. Las demás criaturas reaparecen en 30 s, salvo los slimes, que tardan 40 s.
 
 | Rival | Vivos | HP | Golpe | Cadencia nominal | Armadura | Resistencia | XP base |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -38,9 +38,22 @@ Las siete poblaciones proceden del juego. El Eco reutiliza el dragón lunar a es
 | Slime de jade | 20 | 720 | 35 físico | 2,20 s | 5 | 14 | 375 |
 | Gólem de obsidiana | 6 | 2.200 | 55 mágico | 2,25 s | 18 | 9 | 900 |
 | Dragón lunar | 4 | 4.300 | 82 físico | 1,21 s | 15 | 18 | 1.600 |
-| Eco de Úmbar | 1 | 14.600 | 115 físico | 1,13 s | 20 | 16 | 4.800 |
+| Baphomet | 1 | 58.400 | 115 físico de base | 1,508 s por combo | 20 | 16 | 4.800 |
 
 Los dragones alternan tres rocas físicas y una onda mágica con el 150 % del golpe. La onda recorre 15 m y se puede saltar. El tiempo real entre impactos depende del vuelo del proyectil y del movimiento del objetivo. Los enemigos de proyectil pueden responder hasta 22 m al recibir un ataque. El muñeco de práctica queda fuera de los objetivos y de la XP de caza.
+
+### Baphomet en el Mirador
+
+Guarda el centro del promontorio. Baphomet y su guadaña miden el doble que en el taller. Detecta al grupo a 13,5 m y responde hasta 26 m al recibir daño. A 7,5 m o menos encadena tres gestos sin volver al reposo. El combo conserva su orientación. Las cifras son previas a armadura, resistencia, evasión y aura.
+
+| Ataque | Duración | Potencia | Qué observar |
+|---|---:|---:|---|
+| Siega | 0,496 s | 115 físico | Inclina los hombros y barre a la altura de la cintura. |
+| Retorno | 0,380 s | 99 físico | La mano inferior recoge el asta y la hoja vuelve en diagonal. |
+| Verdugo | 0,632 s | 178 físico | Levanta la guadaña y la clava. Hay 0,264 s más de recuperación después del combo. |
+| Media luna | 0,840 s | 173 mágico | Arde la estrella del arma. El rumbo queda fijado al 48 % de la animación y el filo libera la onda al 62 %. |
+
+En partida, los ataques y sus recuperaciones se reproducen a 2,5 veces el ritmo del taller. La media luna sigue al combo y también permite responder a distancia o en altura. Avanza a 13,5 m/s y alcanza 5,36 m de ancho entre puntas. Sal por un costado durante la carga. La hoja y su onda comparten un único impacto por víctima. Al volver a guardia hay 0,336 s de descanso. Pueden coincidir dos ondas en vuelo.
 
 ## Monstruos sugeridos para otra iteración
 
@@ -111,7 +124,7 @@ Los valores son nominales, antes de defensas. **r** significa rango. Los crític
 | Lobo compañero | Parte del 55 % del ataque base de la cazadora, gana 3 % sobre esa base y 2 AGI por rango. Tiene el 85 % de los HP de su dueña y críticos propios desde rango 2. |
 | Chamán | Golpe ancestral añade un resultado ×2,5 del 14 al 27,5 %. Fusión aporta 16–43 % de daño, 8–21,5 % de evasión y 14–27,5 % de velocidad. Posesión compite con Fusión y añade 32–113 físico y 16–43 % mágico del golpe original. |
 | Nigromante | Alzar convoca entre 2 y 12 guerreros, con el 150 % de la vida del cuerpo hasta 2.250 HP. El daño de origen se limita a 125 y escala al 100–145 %, más 0,45 × AGI. La velocidad escala al 110–146 % más 0,35 × INT. El daño individual, incluidos Pacto y Filo, se divide por el número de guerreros elevado a 0,65. Maldición reduce defensa y velocidad. |
-| Iguana | Languetazo inflige 26 + 12r + 2 × INT. Stomp inflige 36 + 13r + INT y ralentiza un 35–54 % durante 3 s. El aliento reparte 100 + 30r + 4 × INT más magia entre cuatro pulsos por blanco, hasta cuatro blancos por pulso. Las garras suman 5 + 3r + la parte entera de 0,4 × INT por contacto. Cuerpo de tormenta aporta 27–45 % de velocidad de ataque. |
+| Iguana | Languetazo inflige 26 + 12r + 2 × INT. Stomp inflige 36 + 13r + INT y ralentiza un 35–54 % durante 3 s. El aliento reparte 100 + 30r + 4 × INT más magia entre cuatro pulsos por blanco, hasta cuatro blancos por pulso. Las garras suman 5 + 3r + la parte entera de 0,4 × INT por contacto. Cuerpo de tormenta aporta 27–45 % de velocidad de ataque durante 10 minutos. |
 
 ## Método y alcance
 
@@ -135,6 +148,6 @@ Ejecuta `node balance-alba.mjs` para recalcular la tabla con las fórmulas del j
 | Jade | 4,3 | 4,5 | 3,6 | 3,5 |
 | Obsidiana | 12,4 | 12,9 | 10,3 | 10,0 |
 | Lunar | 20,3 | 20,9 | 16,9 | 16,6 |
-| Eco de Úmbar | 62,9 | 64,5 | 52,4 | 51,4 |
+| Baphomet | 251,7 | 258,2 | 209,6 | 205,7 |
 
 Estas cifras sirven como primera calibración. La duración real depende de la puntería, los contactos, el movimiento, la concentración de enemigos y las decisiones de habilidad. Queda por medir en partida la dificultad con cada clase y la legibilidad de los avisos al combatir en grupo.

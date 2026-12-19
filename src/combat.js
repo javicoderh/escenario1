@@ -9,7 +9,7 @@ import { NECROMANCER_EFFECTS } from './necromancer-effects.js';
 import { SHAMAN_SKILLS, advanceGuardian, ancestralChance, fusionBonus, possessionBonus, FIRE_MOVE, FIRE_JUMP } from './shaman.js';
 
 import {DRAGON_SKILLS, DRAGON_SLOTS, learnDragonSkills, stormBonus, stepDragon} from './dragon.js';
-import {xpAtLevel} from './alba.js';
+import {ALBA_ENEMIES,xpAtLevel} from './alba.js';
 import {readStory} from './island-story.js';
 export const MAX_SKILL_RANK = 20;
 export const STANDARD_ORB={cost:12,power:int=>24+1.6*int};
@@ -130,6 +130,9 @@ export function createCombat(save = {}, classId = 'archer') {
     delete state.proficiencies.fist;
   }
   const stats = combatStats(state);
+  const now=Date.now()/1000;
+  const baphometRespawnAt=Number.isFinite(save.baphometRespawnAt)&&save.baphometRespawnAt>now
+    ? Math.min(save.baphometRespawnAt,now+ALBA_ENEMIES.echo.respawnSeconds) : 0;
   return { ...state, necromancy: ranks.raise ? readNecromancy(save.necromancy,ranks.raise) : undefined, hp: stats.maxHp, mana: stats.maxMana,
     hunt: readHunt(save.hunt, Date.now()/1000),
     jadeHunt:readHunt(save.jadeHunt,Date.now()/1000,{zone:HUNTING_ZONES[4],size:JADE_SLIME_COUNT}),
@@ -138,6 +141,7 @@ export function createCombat(save = {}, classId = 'archer') {
     obsidianRespawns:readRangedRespawns(save.obsidianRespawns,Date.now()/1000,OBSIDIAN_GOLEM_COUNT),
     dragonRespawns: readRangedRespawns(save.dragonRespawns, Date.now()/1000,2),
     lunarDragonRespawns:readRangedRespawns(save.lunarDragonRespawns,Date.now()/1000,LUNAR_DRAGON_COUNT),
+    baphometRespawnAt,
     petXp: Number.isSafeInteger(save.petXp) && save.petXp>=0 ? save.petXp : 0,
     petAuto: save.petAuto===true };
 }
@@ -147,8 +151,8 @@ export function readCombat(storage = globalThis.localStorage, classId = 'archer'
   catch { return createCombat({},classId); }
 }
 
-export function saveCombat({ xp, story, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, petXp, petAuto, necromancy, proficiencies, skillRules }, storage = globalThis.localStorage) {
-  try { storage.setItem(SAVE_KEY, JSON.stringify({ xp, story, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, petXp, petAuto, necromancy, proficiencies, skillRules })); }
+export function saveCombat({ xp, story, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, baphometRespawnAt, petXp, petAuto, necromancy, proficiencies, skillRules }, storage = globalThis.localStorage) {
+  try { storage.setItem(SAVE_KEY, JSON.stringify({ xp, story, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, baphometRespawnAt, petXp, petAuto, necromancy, proficiencies, skillRules })); }
   catch {}
 }
 

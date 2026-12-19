@@ -42,7 +42,7 @@ Cada habilidad se aprende automáticamente al llegar a su nivel. Los puntos de h
 | 2 | 4 | Stomp | Levanta la rodilla derecha y golpea el suelo. La onda de 7 m inflige 49 + INT de daño físico y reduce un 35 % las velocidades de movimiento y ataque durante 3 s. |
 | 6 | 2 | Aliento de tormenta | Cuatro pulsos desde la boca. Cada pulso elige hasta cuatro enemigos distintos al azar en un radio de 16 m. Un blanco puede recibir varios pulsos. |
 | 6 | Pasiva | Garras eléctricas | Daño mágico por zarpazo y 5 % de probabilidad de aturdir 2 s. Cada rango adicional suma un punto porcentual hasta 14 % en rango 10. |
-| 10 | 3 | Cuerpo de tormenta | Durante 10 s aumenta un 27 % la velocidad de ataque, un 25 % el movimiento, 12 puntos la evasión y 20 la armadura. |
+| 10 | 3 | Cuerpo de tormenta | Durante 10 minutos aumenta un 27 % la velocidad de ataque, un 25 % el movimiento, 12 puntos la evasión y 20 la armadura. |
 
 **Stomp** se usa en tierra sin necesidad de seleccionar un objetivo. Cuesta 18 de maná y tiene 7 s de recarga. La onda se origina bajo el pie y avanza a 15 m/s. Solo golpea una vez a cada enemigo a su paso. Cada rango suma 13 de daño y un punto porcentual de lentitud. En rango 20 llega a 296 + INT de daño físico y un 54 % de lentitud. Si también está activo Languetazo, prevalece la mayor lentitud mientras dure. Las partidas anteriores conservan sus teclas y reciben Stomp en una ranura libre.
 
@@ -118,7 +118,15 @@ El GLB aporta la geometría y las zonas de contacto. El juego conserva el contro
 
 ## Isla del Alba y tutorial inicial
 
-En `trama-balance-test-1`, al desembarcar empieza **La octava campanada**, una investigación de ocho capítulos en la isla. Sigue las luces, recupera los recuerdos de Sira y decide el destino del faro con Mind Focus. El [bestiario y la guía de balance](./MONSTRUOS_Y_BALANCE_ALBA.md) explican la historia, los monstruos propuestos, las habilidades y las recompensas hasta el nivel 25. `node balance-alba.mjs` calcula la progresión y los golpes equivalentes de cada clase.
+Al desembarcar empieza **La octava campanada**, una investigación de ocho capítulos en la isla. Sigue las luces, recupera los recuerdos de Sira y decide el destino del faro con Mind Focus. El [bestiario y la guía de balance](./MONSTRUOS_Y_BALANCE_ALBA.md) explican la historia, los monstruos propuestos, las habilidades y las recompensas hasta el nivel 25. `node balance-alba.mjs` calcula la progresión y los golpes equivalentes de cada clase.
+
+Al cargar un personaje existente, el juego calcula las estadísticas con las fórmulas actuales a partir de su XP, atributos, equipo, habilidades y entrenamiento. Los bonos de Spirit y destreza se aplican a las próximas bajas. Si la partida es anterior a la historia, el diario comienza con el primer recuerdo.
+
+**Baphomet** custodia el Mirador del Alba con 58.400 HP. Tras recuperar el séptimo recuerdo, esquiva sus dos barridos y aprovecha la breve pausa después del golpe vertical. Cuando ardan las dos estrellas, sal por el costado para evitar la media luna. Reaparece con la vida completa en el mismo lugar 10 segundos después de cada derrota, incluso si ya elegiste el final del faro.
+
+En la [mesa de la Fábrica](./Fabrica%20de%20modelos/visor.html), selecciona **Baphomet** y elige **combo de guadaña** o **media luna**. El [archivo de Blender](./Fabrica%20de%20modelos/modelos/baphomet/modelo.blend) contiene la armadura de pose, las dos láminas y marcadores de animación. La [ficha](./Fabrica%20de%20modelos/modelos/baphomet/ficha.json) registra las referencias y los hitos de cada acción.
+
+El plano **Rostro** muestra el brillo turquesa de los ojos. **Corte vertical** encuadra el remate de Verdugo. En Blender, las claves de forma de **Estela de la guadaña** dibujan el recorrido de la hoja. El visor y el juego añaden la tinta, el fuego animado, las chispas y los halos con GLSL.
 
 El progreso experimental de combate, energía, exploración y tutorial usa `progress-alba-test-1` por personaje. Si falta un registro, se lee el correspondiente de `progress-v2`. El listado de personajes y sus atajos siguen compartidos.
 

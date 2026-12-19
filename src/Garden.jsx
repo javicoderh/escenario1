@@ -47,7 +47,8 @@ import {AUTO_ATTACK_RADIUS,createAutoAttack} from './auto-attack.js';
 import { changeGear } from './equipment.js';
 import {createRubyEncounter} from './ruby-encounter.js';
 import {createShadowWolves,createWoodGolems,createObsidianGolems} from './shadow-wolves.js';
-import {createSandstoneDragons,createLunarDragons,createEcho} from './sandstone-dragons.js';
+import {createSandstoneDragons,createLunarDragons} from './sandstone-dragons.js';
+import {createBaphomet} from './baphomet.js';
 import {createWolfCompanion} from './wolf-companion.js';
 import {SWORD_VALUE} from './ruby-hunt.js';
 import {createDamageNumbers,createHealthBar} from './combat-visuals.js';
@@ -917,12 +918,12 @@ export function Garden(props) {
       obsidianGolems.update(islandRevealed&&navigating,combatActive(),dt,hero,undefined,chooseVictim);
       dragons.update(islandRevealed&&navigating,combatActive(),dt,hero,chooseVictim,pet.deployed?pet.state.position:null,skeletons?.positions);
       lunarDragons.update(islandRevealed&&navigating,combatActive(),dt,hero,chooseVictim,pet.deployed?pet.state.position:null,skeletons?.positions);
-      const echoAwake=combat.story.chapter===ALBA.length-1 && combat.story.kills===0;
+      const echoAwake=combat.story.chapter>=ALBA.length-1;
       if(echoAwake && !echo && navigating && islandRevealed){
-        echo=createEcho(combat,registerCombatTarget,damagePlayer,saveCombat,renderer);
+        echo=createBaphomet(combat,registerCombatTarget,damagePlayer,saveCombat,renderer);
         scene.add(echo.group);
       }
-      echo?.update(echoAwake&&islandRevealed&&navigating,combatActive(),dt,hero,chooseVictim,pet.deployed?pet.state.position:null,skeletons?.positions);
+      echo?.update(echoAwake&&islandRevealed&&navigating,combatActive(),dt,hero,chooseVictim,pet.deployed?pet.state.position:null,skeletons?.positions,camera);
       let startSwing=false;
       if (combatActive()) {
         const stats=combatStatsNow();

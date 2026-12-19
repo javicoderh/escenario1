@@ -35,12 +35,12 @@ export const ALBA = [
     name:'Dragón lunar',count:4,hp:4300,damage:82,armor:15,resistance:18,xp:1600,quota:4,
     title:'Los cuatro reflejos',clue:'Úmbar obedeció. La bruma le robó la silueta y dejó cuatro copias al pie del santuario.',
     task:'Rompe los reflejos lunares',site:[-13,0],focus:true,action:'Oír la última guardia',
-    memory:'El sakura devuelve el recuerdo que le confió Sira. El verdadero Úmbar duerme entre sus raíces. La sombra del mirador es la voz de la bruma.'},
+    memory:'El sakura devuelve el recuerdo que le confió Sira. El verdadero Úmbar duerme entre sus raíces. Oyes raspar una guadaña contra la piedra del Mirador. La voz de Sira susurra «Baphomet».'},
   {id:'echo',place:'Mirador del Alba',x:-33,z:40,radius:14,ground:'#b08078',light:'#ffd483',
-    name:'Eco de Úmbar',count:1,hp:14600,damage:115,armor:20,resistance:16,xp:4800,quota:1,
-    title:'La octava campanada',clue:'La bruma llama con tu propia voz. Vence al Eco de Úmbar y decide qué señal dejarás a los barcos.',
-    task:'Vence al Eco de Úmbar',site:[-33,40],focus:true,action:'Decidir el destino de la campana',
-    memory:'Puedes hacer sonar una alarma que aleje a los barcos o guardar silencio y guiarlos con las luces del sakura.'},
+    name:'Baphomet',count:1,scale:2,hp:58400,damage:115,attackRate:2.5,respawnSeconds:10,armor:20,resistance:16,xp:4800,quota:1,
+    title:'La octava campanada',clue:'Baphomet alza la guadaña y te llama con tu propia voz. Cuando ardan las dos estrellas, sal del camino de la media luna.',
+    task:'Vence a Baphomet',site:[-33,40],focus:true,action:'Decidir el destino de la campana',
+    memory:'Al caer la guadaña, la bruma pierde sus voces. Puedes hacer sonar una alarma que aleje a los barcos o guardar silencio y guiarlos con las luces del sakura.'},
 ];
 
 export const ALBA_ENDINGS = {
