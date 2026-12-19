@@ -4,6 +4,7 @@ import {HUNTING_ZONES,ISLAND,terrainHeight} from './island.js';
 import {RITUAL_RADIUS,VESTIGES} from './island-story.js';
 import {createSoftPointsMaterial} from './soft-points.js';
 import {albaPaint,traceInk} from './alba-ink.js';
+import {BELL,bellFrame} from './bell-frame.js';
 
 const ease=THREE.MathUtils.smoothstep;
 const road=new THREE.Color('#dcb880'),sand=new THREE.Color('#d8bd8c'),grass=new THREE.Color('#63836c');
@@ -120,18 +121,9 @@ export function createLandmarks(group){
     const x=ISLAND.x+9+j*1.3,z=ISLAND.z+67+side*1.5,h=2.4-.12*(j-3)**2;
     place('timber',x,terrainHeight(x,z)+h*.4,z,.31,h,.38,'#835340',side*.48,Math.PI/2);
   }
-  const {x,z}=HUNTING_ZONES[7],bellX=x-9,bellZ=z+8,base=terrainHeight(bellX,bellZ);
-  for(const side of [-1,1]){
-    place('timber',bellX+side*2.6,base+2.85,bellZ,.78,7.8,.84,'#4d394b',side*.04);
-    place('timber',bellX+side*2.5,base+6,bellZ,1.02,.42,1.02,'#d59654');
-  }
-  place('timber',bellX,base+6.65,bellZ,8,.62,1.15,'#623849');
-  // Alero curvo y borlas. El bronce comparte la tinta ciruela del bosque.
-  for(let i=-9;i<=9;i++){
-    const u=i/9,h=base+7.08+.54*u**4;
-    place('timber',bellX+i*.5,h,bellZ,.56,.34,2.4,'#344255',.43*u**3);
-    place('timber',bellX+i*.5,h-.19,bellZ,.55,.11,2.46,'#e7a15d',.43*u**3);
-  }
+  const {x:bellX,z:bellZ,base}=BELL;
+  for(const p of bellFrame)place('timber',p.x,p.y,p.z,p.width,p.height,p.depth,p.color,p.roll);
+  // Borlas y campana de bronce.
   for(const side of [-1,1])for(let k=0;k<3;k++){
     const x=bellX+side*(3.3+.4*k),y=base+5.97-.22*k;
     place('timber',x,y+.46,bellZ,.048,1.38,.048,'#edd197');

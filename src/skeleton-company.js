@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { groundHeight } from './island.js';
 import { sakuraBlocks } from './sakura-lobo.js';
+import { bellFrameBlocks } from './bell-frame.js';
 import { createWarriorModels } from './skeleton-warrior.js';
 import { createHealthBar } from './combat-visuals.js';
 import { skeletonStats } from './necromancy.js';
@@ -19,7 +20,7 @@ export function createSkeletonCompany(state, renderer, strike) {
       const angle=i*2.399963, radius=spacing*Math.sqrt(i);
       const x=location.x+Math.cos(angle)*radius,z=location.z+Math.sin(angle)*radius;
       const height=groundHeight(x,z);
-      if(height!==null){unit.position.set(x,height,z);return;}
+      if(height!==null&&!bellFrameBlocks({x,y:height,z},.42,1.9)){unit.position.set(x,height,z);return;}
     }
   }
   function deploy(record, location) {
@@ -61,7 +62,7 @@ export function createSkeletonCompany(state, renderer, strike) {
       const x=unit.position.x+(dx*cos-dz*sin)*fraction;
       const z=unit.position.z+(dz*cos+dx*sin)*fraction;
       const height=groundHeight(x,z);
-      if(height===null || sakuraBlocks(x,height,z)) continue;
+      if(height===null || sakuraBlocks(x,height,z) || bellFrameBlocks({x,y:height,z},.42,1.9)) continue;
       unit.position.set(x,height,z);
       return true;
     }

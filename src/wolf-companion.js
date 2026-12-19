@@ -5,6 +5,7 @@ import {companionRankBonus,experienceProgress,rollPhysicalHit} from './combat.js
 import {stepBoat,relocateBoat} from './boat-motion.js';
 import {groundHeight} from './island.js';
 import {sakuraObstacles} from './sakura-lobo.js';
+import {bellFrameObstacles} from './bell-frame.js';
 import {createHealthBar} from './combat-visuals.js';
 import {createWolfAttackEffects} from './wolf-attack-effects.js';
 
@@ -213,7 +214,9 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
       if(!pet.deployed)return;
       if(input.x || input.z){manualTarget=null;if(strike)finishAttack();}
       if(strike || manualTarget)return;
-      stepBoat(state,input,dt,sprint?6.2:4.6,obstacles.concat(sakuraObstacles(position,position.y,.65,1.5,7*dt)),{velocityResponse:18,turnResponse:16});
+      stepBoat(state,input,dt,sprint?6.2:4.6,obstacles.concat(sakuraObstacles(position,position.y,.65,1.5,7*dt)),{
+        velocityResponse:18,turnResponse:16,boxes:bellFrameObstacles(position,position.y,.65,1.5,7*dt),
+      });
     },
     update(dt,enabled,hero,heroStats,target,findTarget,obstacles,island,onDeck=false){
       if(!enabled || !combat.ranks.companion || combat.hp<=0){
@@ -292,6 +295,7 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
         state.destination=distance>stop?new THREE.Vector3(goal.x,position.y,goal.z):null;
         const travelSpeed=enemy?lerp(1.35,6,smoothstep(distance,stop+1,9)):5.2;
         stepBoat(state,zero,dt,travelSpeed,obstacles.concat(sakuraObstacles(position,position.y,.65,1.5,travelSpeed*dt)),{
+          boxes:bellFrameObstacles(position,position.y,.65,1.5,7*dt),
           facing:enemy?Math.atan2(position.x-goal.x,position.z-goal.z):null,
           velocityResponse:8,turnResponse:8,
         });

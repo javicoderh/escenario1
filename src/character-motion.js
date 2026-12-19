@@ -1,6 +1,7 @@
 import { stepBoat, relocateBoat } from './boat-motion.js';
 import { orbLanding } from './illusory-orb.js';
 import {SAKURA,nearSakura,sakuraObstacles} from './sakura-lobo.js';
+import {BELL,nearBellFrame,bellFrameObstacles} from './bell-frame.js';
 import {sakuraJourney,restoreSakura} from './sakura-route.js';
 import {groundHeight} from './island.js';
 import * as THREE from 'three';
@@ -24,9 +25,10 @@ function planReturn(start, anchor, lotuses, groundAt, island) {
   let altitude=Math.max(start.y,end.y)+Math.min(1.5,length*.15);
   const samples=Math.max(1,Math.ceil(length/4));
   for(let i=0;i<=samples;i++){
-    if(island && nearSakura({x:start.x+dx*i/samples,y:start.y,z:start.z+dz*i/samples},2))
-      altitude=Math.max(altitude,SAKURA.top+2);
-    const ground=groundAt(start.x+dx*i/samples,start.z+dz*i/samples);
+    const sample={x:start.x+dx*i/samples,y:start.y,z:start.z+dz*i/samples};
+    if(island && nearSakura(sample,2))altitude=Math.max(altitude,SAKURA.top+2);
+    if(island && nearBellFrame(sample,2.6))altitude=Math.max(altitude,BELL.top+1);
+    const ground=groundAt(sample.x,sample.z);
     if(ground!==null && Math.max(start.y,end.y)>=0) altitude=Math.max(altitude,ground+1);
   }
   for(const lotus of lotuses){
@@ -262,11 +264,11 @@ export function createCharacterTravel(state, classId) {
         if(boostBase!==null && state.position.y<=boostBase){state.position.y=boostBase;verticalSpeed=0;boostBase=null;}
       }
       state.position.y=Math.min(CHARACTER_MAX_HEIGHT,state.position.y);
-      const beforeTree=state.position.y;
-      const tree=island?sakuraObstacles(state.position,previousY,state.radius,2.15,
-        dt*Math.max(speed,state.velocity.length())+.3):[];
-      if(beforeTree!==state.position.y){
-        if(beforeTree>state.position.y && returning)cancelReturn();
+      const beforeContact=state.position.y,margin=dt*Math.max(speed,state.velocity.length())+.3;
+      const tree=island?sakuraObstacles(state.position,previousY,state.radius,2.15,margin):[];
+      const boxes=island?bellFrameObstacles(state.position,previousY,state.radius,2.15,margin):[];
+      if(beforeContact!==state.position.y){
+        if(beforeContact>state.position.y && returning)cancelReturn();
         verticalSpeed=0;
       }
       if (state.destination) state.destination.y=state.position.y;
@@ -279,7 +281,7 @@ export function createCharacterTravel(state, classId) {
         obstacles.push({x,z,y:state.position.y,diameter:2*(radius-state.radius)});
       }
       stepBoat(state,input,dt,speed,obstacles.concat(tree),{
-        velocityResponse:flying ? 6 : 18, turnResponse:facing!==null || !flying ? 16 : 5, facing, drive:body?.drive,
+        velocityResponse:flying ? 6 : 18, turnResponse:facing!==null || !flying ? 16 : 5, facing, drive:body?.drive, boxes,
       });
       if(returning){
         if(state.position.distanceTo(vessel.position)<BOARDING_DISTANCE){

@@ -367,7 +367,7 @@ test('el impulso desplaza al rival, depende de la masa y vuelve al terreno sin d
   assert.equal(light.motion,null);
 });
 
-test('las cuatro poses de Blender mantienen un pie de apoyo y la geometría sobre el suelo',async ()=>{
+test('los ataques del chamán mantienen un pie de apoyo y la geometría sobre el suelo',async ()=>{
   const actor=crearModelo({textura:new THREE.Texture()});
   const base=crearModelo({original:true,textura:new THREE.Texture()});
   try{
@@ -394,6 +394,17 @@ test('las cuatro poses de Blender mantienen un pie de apoyo y la geometría sobr
         low=Math.min(low,Hips.position.y);high=Math.max(high,Hips.position.y);
       }
       assert.ok(maxHeight>.08 && high-low>.15,action+' · paso y cambio de altura');
+    }
+    for(const firePhase of [0,1]){
+      actor.posar('barrido',.5,{estado:{firePhase}});
+      actor.grupo.updateMatrixWorld(true);
+      for(const side of ['L','R']){
+        const sole=actor.grupo.getObjectByName('Sandalia '+side);
+        const flame=actor.grupo.getObjectByName('Llama de la sandalia '+side);
+        assert.equal(flame.visible,firePhase===1);
+        const floor=box.setFromObject(sole,true).min.y;
+        assert.ok(Math.abs(box.setFromObject(flame,true).min.y-floor)<.001,'fuego a ras de la suela '+side);
+      }
     }
   }finally{actor.liberar();base.liberar();}
 });

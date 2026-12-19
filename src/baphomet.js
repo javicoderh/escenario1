@@ -5,6 +5,8 @@ import {avancePaso} from '../Fabrica de modelos/modelos/baphomet/cuerpo.mjs';
 import {createHealthBar} from './combat-visuals.js';
 import {HUNTING_ZONES,terrainHeight} from './island.js';
 import {stepImpact} from './impact-motion.js';
+import {moveBoatWithCollisions} from './boat-motion.js';
+import {bellFrameObstacles} from './bell-frame.js';
 import {ALBA_ENEMIES} from './alba.js';
 
 const boss=ALBA_ENEMIES.echo;
@@ -114,6 +116,18 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
   // El arco horizontal cruza el frente entre 2.75 y 3.36 m del rig.
   // El remate baja por esa misma franja, con el codo ya extendido.
   const reach=3.05*scale,patrol=HUNTING_ZONES[7].radius-2*scale;
+  const walker={position:vector(),velocity:vector(),radius:enemy.radius},delta=vector();
+  function frameStep(dx,dz,velocity){
+    const start=body.position;
+    delta.set(dx,0,dz);
+    const boxes=bellFrameObstacles(start,start.y,enemy.radius,2*enemy.centerY,delta.length());
+    if(!boxes.length)return delta;
+    walker.position.copy(start);
+    walker.velocity.copy(velocity??delta);
+    moveBoatWithCollisions(walker,delta,[],boxes);
+    if(velocity)velocity.copy(walker.velocity);
+    return delta.subVectors(walker.position,start);
+  }
   function planStep(target){
     const ox=enemy.x-(enemy.motion?.offset.x??0),oz=enemy.z-(enemy.motion?.offset.z??0);
     let dx=x-ox,dz=z-oz;
@@ -138,6 +152,10 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
       dx=x+(ox+dx-x)*patrol/radius-ox;
       dz=z+(oz+dz-z)*patrol/radius-oz;
     }
+    // Acortar el paso antes de calcular los apoyos. Si queda bloqueado,
+    // el jefe puede girar y atacar en vez de caminar contra el poste.
+    const step=frameStep(dx,dz);
+    dx=step.x;dz=step.z;
     const lengthStep=Math.hypot(dx,dz);
     if(lengthStep<(target ? .13 : .001))return false;
     const c=Math.cos(body.rotation.y),s=Math.sin(body.rotation.y);
@@ -153,7 +171,8 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
     const {camino,dx,dz,t,duration}=stride;
     stride.t=Math.min(1,t+dt/duration);
     const advance=avancePaso(stride.t)-avancePaso(t);
-    enemy.x+=dx*advance;enemy.z+=dz*advance;
+    const step=frameStep(dx*advance,dz*advance);
+    enemy.x+=step.x;enemy.z+=step.z;
     enemy.y=terrainHeight(enemy.x,enemy.z)+(enemy.motion?.offset.y??0);
     body.position.copy(enemy);
     if(stride.t<1){
@@ -246,7 +265,18 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
       bar.update(enemy.hp,enemy.maxHp);
       if(!model.rig||!active||dt<=0)return;
       if(camera)model.detalle.actualizar(camera);
-      if(enemy.motion){stepImpact(enemy,dt);body.position.copy(enemy);}
+      if(enemy.motion){
+        stepImpact(enemy,dt);
+        const dx=enemy.x-body.position.x,dz=enemy.z-body.position.z;
+        const step=frameStep(dx,dz,enemy.motion?.velocity);
+        if(enemy.motion){
+          enemy.motion.offset.x+=step.x-dx;
+          enemy.motion.offset.z+=step.z-dz;
+        }
+        enemy.x=body.position.x+step.x;enemy.z=body.position.z+step.z;
+        enemy.y=terrainHeight(enemy.x,enemy.z)+(enemy.motion?.offset.y??0);
+        body.position.copy(enemy);
+      }
       victims=[hero,pet,...(allies??[])].filter(Boolean);
       const target=chooseTarget?chooseTarget(enemy,hero):hero;
       const distance=target?body.position.distanceTo(target):Infinity;

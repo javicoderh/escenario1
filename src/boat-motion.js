@@ -39,12 +39,26 @@ export function setBoatDestination(state, point) {
   state.destination = clampNavigationPosition(point,state.position.y);
 }
 
+// At entry into the expanded rectangle, the closest point is either on the
+// face we hit or the centre of its rounded corner. Sweep against that point.
+function boxOffset(offset,box,radius,delta){
+  const {halfX,halfZ}=box;
+  const gapX=Math.abs(offset.x)-halfX-radius,gapZ=Math.abs(offset.z)-halfZ-radius;
+  if((gapX>0 && delta.x*offset.x>=0)||(gapZ>0 && delta.z*offset.z>=0))return false;
+  const t=Math.max(gapX>0?gapX/Math.abs(delta.x):0,gapZ>0?gapZ/Math.abs(delta.z):0);
+  if(t>1)return false;
+  offset.x-=THREE.MathUtils.clamp(offset.x+t*delta.x,-halfX,halfX);
+  offset.z-=THREE.MathUtils.clamp(offset.z+t*delta.z,-halfZ,halfZ);
+  return true;
+}
+
 // Sweep the hull's bounding circle against the real flower diameters. This
 // detects contact along the entire displacement, including low frame rates.
-export function moveBoatWithCollisions(state, delta, lotuses = []) {
+export function moveBoatWithCollisions(state, delta, lotuses = [], boxes = []) {
   const bodyRadius=state.radius ?? BOAT_RADIUS;
   const obstacles = lotuses.filter(lotus => lotus.visible !== false && lotus.y === state.position.y
     && Number.isFinite(lotus.x) && Number.isFinite(lotus.z) && lotus.diameter > 0);
+  obstacles.push(...boxes);
   let collided = false;
   const removeInward = normal => {
     const inward = state.velocity.dot(normal);
@@ -55,10 +69,24 @@ export function moveBoatWithCollisions(state, delta, lotuses = []) {
     let corrected = false;
     for (const lotus of obstacles) {
       const normal = new THREE.Vector3(state.position.x - lotus.x, 0, state.position.z - lotus.z);
-      const radius = bodyRadius + lotus.diameter / 2 + .001;
-      const distance = normal.length();
+      const radius = bodyRadius + (lotus.diameter??0) / 2 + .001;
+      let distance;
+      if(lotus.halfX!==undefined){
+        const dx=Math.abs(normal.x)-lotus.halfX,dz=Math.abs(normal.z)-lotus.halfZ;
+        if(dx<=0&&dz<=0){
+          // Recover a saved position inside a beam through its nearest face.
+          distance=Math.max(dx,dz);
+          if(dx>dz)normal.set(Math.sign(normal.x)||1,0,0);
+          else normal.set(0,0,Math.sign(normal.z)||1);
+        }else{
+          normal.x=Math.sign(normal.x)*Math.max(0,dx);
+          normal.z=Math.sign(normal.z)*Math.max(0,dz);
+        }
+      }
+      distance??=normal.length();
       if (distance >= radius - 1e-8) continue;
-      if (distance < 1e-8) normal.set(1, 0, 0); else normal.divideScalar(distance);
+      if (distance > 1e-8) normal.divideScalar(distance);
+      else if(normal.lengthSq()<1e-16)normal.set(1,0,0);
       state.position.addScaledVector(normal, radius - distance);
       removeInward(normal); corrected = collided = true;
     }
@@ -79,7 +107,8 @@ export function moveBoatWithCollisions(state, delta, lotuses = []) {
     }
     for (const lotus of obstacles) {
       const offset = new THREE.Vector3(state.position.x - lotus.x, 0, state.position.z - lotus.z);
-      const radius = bodyRadius + lotus.diameter / 2 + .001;
+      const radius = bodyRadius + (lotus.diameter??0) / 2 + .001;
+      if(lotus.halfX!==undefined&&!boxOffset(offset,lotus,radius,remaining))continue;
       const b = offset.dot(remaining), c = offset.lengthSq() - radius * radius;
       const discriminant = b * b - a * c;
       if (b >= 0 || discriminant < 0) continue;
@@ -100,7 +129,7 @@ export function moveBoatWithCollisions(state, delta, lotuses = []) {
 }
 
 export function stepBoat(state, input, dt, speed = BOAT_SPEED, lotuses = [],
-  { velocityResponse = 6, turnResponse = 5, facing = null, drive = null } = {}) {
+  { velocityResponse = 6, turnResponse = 5, facing = null, drive = null, boxes } = {}) {
   if (!(dt > 0)) return;
   state.blocked = false;
   const direction = new THREE.Vector3(input.x, 0, input.z);
@@ -120,7 +149,7 @@ export function stepBoat(state, input, dt, speed = BOAT_SPEED, lotuses = [],
   const arriving = state.destination && (delta.length() > state.position.distanceTo(state.destination)
     || state.position.distanceTo(state.destination) < .18);
   if (arriving) delta.subVectors(state.destination, state.position);
-  const collided = moveBoatWithCollisions(state, delta, lotuses);
+  const collided = moveBoatWithCollisions(state, delta, lotuses, boxes);
   if (collided && state.destination) {
     state.destination = null; state.velocity.set(0, 0, 0); state.blocked = true;
   } else if (arriving) { state.destination = null; state.velocity.set(0, 0, 0); }

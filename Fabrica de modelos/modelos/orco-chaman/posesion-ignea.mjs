@@ -92,9 +92,12 @@ export function crearPosesionIgnea(grupo,rig,wingEdges){
   }
   for(const s of ['L','R']){
     const pie=rig['Foot'+s];
+    const sandalia=pie.getObjectByName('Sandalia '+s).geometry;
+    if(!sandalia.boundingBox)sandalia.computeBoundingBox();
     const talon=capa(pie,llama,aura,'Llama de la sandalia '+s,pies,3);
     talon.scale.set(.153,.209,.273);
-    talon.position.set(0,.041,-.067);
+    // El perfil de la llama se expande desde Y = -1. Anclar esa base a la suela.
+    talon.position.set(0,sandalia.boundingBox.min.y+talon.scale.y,-.067);
     // La corona sigue la suela durante la zancada y el mortal.
     const lenguas=Array.from({length:10},(_,i)=>{
       const a=i*Math.PI/5,x=Math.cos(a),z=Math.sin(a);
