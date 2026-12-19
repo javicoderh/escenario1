@@ -1,0 +1,98 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {ALBA,ALBA_ENDINGS,xpAtLevel} from '../src/alba.js';
+import {HUNTING_ZONES,terrainHeight} from '../src/island.js';
+import {VESTIGES,storyKill,storyTarget,huntXp,resolveChapter,readStory} from '../src/island-story.js';
+import {characterStorage} from '../src/character-profiles.js';
+import {createCombat,combatStats,grantCombatXp,readCombat,saveCombat} from '../src/combat.js';
+import {proficiencyStats,spiritPointsForLevel} from '../src/proficiencies.js';
+import {createEcho} from '../src/sandstone-dragons.js';
+
+for(const ending of Object.keys(ALBA_ENDINGS)){
+  test('44 bajas y ocho recuerdos llevan al nivel 25 con final '+ending,()=>{
+    const db=new Map(),storage={getItem:key=>db.get(key),setItem:(key,value)=>db.set(key,value)};
+    let hero=createCombat({},'dragon'),kills=0;
+    for(const [i,stage] of ALBA.entries()){
+      const site=VESTIGES[i],zone=HUNTING_ZONES[i],enemy={species:stage.id,xp:stage.xp,hp:stage.hp,...zone};
+      const targets=new Map([[{},enemy]]);
+      assert.ok(terrainHeight(site.x,site.z)>0);
+      assert.ok(stage.count>=stage.quota);
+      storyKill(hero.story,'dummy');
+      assert.equal(hero.story.kills,0);
+      assert.equal(storyTarget(hero.story,site,targets),enemy);
+      assert.equal(resolveChapter(hero.story,site,true,true,ending),0);
+      for(let j=0;j<stage.quota;j++){
+        storyKill(hero.story,stage.id);
+        grantCombatXp(hero,huntXp(enemy,hero.level,0),storage);
+        kills++;
+      }
+      hero=readCombat(storage,'dragon');
+      assert.equal(storyTarget(hero.story,site,targets),site);
+      assert.equal(resolveChapter(hero.story,site,false,true,ending),0);
+      assert.equal(resolveChapter(hero.story,{x:0,z:0},true,true,ending),0);
+      if(stage.focus)assert.equal(resolveChapter(hero.story,site,true,false,ending),0);
+      if(stage.id==='echo')assert.equal(resolveChapter(hero.story,site,true,true,'otro'),0);
+      const reward=resolveChapter(hero.story,site,true,true,ending);
+      assert.equal(resolveChapter(hero.story,site,true,true,ending),0);
+      grantCombatXp(hero,reward,storage);
+      assert.equal(hero.xp,xpAtLevel(4+3*i));
+    }
+    assert.equal(kills,44);
+    assert.equal(hero.xp,57600);
+    assert.equal(hero.level,25);
+    assert.equal(hero.points,35);
+    assert.equal(hero.attributePoints,120);
+    assert.equal(readCombat(storage,'dragon').story.ending,ending);
+    assert.equal(storyTarget(hero.story,null,null),null);
+  });
+}
+
+test('el perfil experimental conserva el original y tolera un capítulo inválido',()=>{
+  const db=new Map(),raw={getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)};
+  const key='character:uno:progress-v2:flamming-lottus-combat-v1';
+  const legacy=JSON.stringify({xp:400,inventory:{apples:3}});
+  db.set(key,legacy);
+  const storage=characterStorage('uno',raw),hero=readCombat(storage);
+  assert.deepEqual(hero.story,readStory({chapter:800,kills:-1}));
+  assert.equal(hero.inventory.apples,3);
+  storyKill(hero.story,'ruby');
+  saveCombat(hero,storage);
+  assert.equal(db.get(key),legacy);
+  assert.equal(readCombat(storage).story.kills,1);
+  assert.equal(readCombat(characterStorage('dos',raw)).story.kills,0);
+});
+
+test('los bonos se saturan y el entrenamiento da hasta un 10 % de XP por enemigo',()=>{
+  const stats=combatStats(createCombat({proficiencies:{spirit:spiritPointsForLevel(60),distance:50000}}));
+  assert.equal(stats.trainingXp,10);
+  assert.ok(stats.auraDefense<30 && stats.auraDefense>20);
+  assert.ok(stats.range<=18);
+  assert.equal(proficiencyStats({spirit:25},'spirit').bonuses.auraDamage,3);
+  assert.equal(huntXp({species:'wolf',xp:300},4,stats.trainingXp),330);
+  assert.ok(huntXp({species:'wolf',xp:300},25,stats.trainingXp)<60);
+});
+
+test('el Eco solo aparece al activarse el Mirador y queda derrotado después de la reaparición normal',()=>{
+  const targets=new Map(),hero=createCombat();
+  let now=0;
+  const echo=createEcho(hero,(object,enemy)=>{
+    targets.set(object,enemy);
+    return ()=>targets.delete(object);
+  },()=>{},()=>{},null,()=>now);
+  try{
+    echo.update(false,true,.1,null);
+    assert.equal(targets.size,0);
+    echo.update(true,true,.1,null);
+    assert.equal(targets.size,1);
+    const [boss]=targets.values();
+    assert.equal(boss.species,'echo');
+    assert.equal(boss.maxHp,14600);
+    assert.equal(boss.x,HUNTING_ZONES[7].x);
+    assert.equal(boss.z,HUNTING_ZONES[7].z);
+    boss.hp=0;
+    boss.onHit();
+    now=3600;
+    echo.update(true,true,.1,null);
+    assert.equal(targets.size,0);
+  }finally{echo.dispose();}
+});

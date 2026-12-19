@@ -13,8 +13,8 @@ const trainingLabels={damage:'daño', speed:'% velocidad de ataque',range:'m de 
 const trainingNumber=new Intl.NumberFormat('es-CL',{maximumFractionDigits:2});
 const attributeEffects = {
   str: 'Aumenta la vida máxima y su regeneración.',
-  agi: 'Reduce el tiempo entre ataques.',
-  int: 'Aumenta el maná y su regeneración. Cada punto suma 1 % al daño mágico base de las habilidades.',
+  agi: 'Acelera los ataques y aporta 1 de armadura por cada 4 puntos.',
+  int: 'Aumenta el maná y su regeneración. Potencia las habilidades que escalan con inteligencia.',
 };
 
 const skillIcons = { ancestralStrike: Zap, fusion: Orbit, possession: Flame, raise: Skull, heal: Leaf, companion: PawPrint, doubleShot: ChevronsRight,
@@ -116,7 +116,7 @@ export function CharacterSheet({ combat, slots, sceneRef, keys, assign, changeKe
           <button disabled={combat.attributePoints < 1} aria-label={'Asignar un punto a ' + name}
             onClick={() => sceneRef.current?.allocateAttribute(id)}><Plus size={14}/> 1</button>
         </div>)}
-        <p className="sheet-note">Ganas {LEVEL_GAIN.attributePoints} puntos libres por nivel.</p>
+        <p className="sheet-note">Cada nivel aporta {LEVEL_GAIN.hp} HP y {LEVEL_GAIN.mana} de maná base, {LEVEL_GAIN.attributePoints} puntos libres y 1 de habilidad. Cada cinco niveles ganas 2 de habilidad extra.</p>
       </div>}
       {page === 'bindings' && <div className="sheet-body">
         <p className="sheet-note">Elige una tecla y una habilidad por ranura.</p>
@@ -138,6 +138,7 @@ export function CharacterSheet({ combat, slots, sceneRef, keys, assign, changeKe
         </div>)}
       </div>}
       {page === 'training' && <div className="sheet-body">
+        <p className="sheet-note">+{trainingNumber.format(combat.trainingXp)} % de XP por baja. Spirit y la destreza del arma activa suman hasta 5 % cada una. Los bonos por rango crecen cada vez menos.</p>
         <div className="loot-grid">{Object.entries(PROFICIENCIES).map(([id,{name}])=>{
           if(id==='claws' && combat.classId!=='dragon')return null;
           const {level,points,required,bonuses}=proficiencyStats(combat.proficiencies,id);

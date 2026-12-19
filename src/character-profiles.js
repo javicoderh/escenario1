@@ -18,10 +18,11 @@ const PROGRESS_KEYS = new Set([
 
 export function characterStorage(id, storage = globalThis.localStorage) {
   const prefix = id === LEGACY_CHARACTER.id ? '' : `character:${id}:`;
-  // Start a new save generation while retaining the roster and input settings.
-  const keyFor = key => prefix + (PROGRESS_KEYS.has(key) ? 'progress-v2:' : '') + key;
+  // La rama experimental hereda cada partida al leerla y guarda su propio progreso.
+  const keyFor = key => prefix + (PROGRESS_KEYS.has(key) ? 'progress-alba-test-1:' : '') + key;
   return {
-    getItem: key => storage.getItem(keyFor(key)),
+    getItem: key => storage.getItem(keyFor(key)) ??
+      (PROGRESS_KEYS.has(key) ? storage.getItem(prefix+'progress-v2:'+key) : null),
     setItem: (key, value) => storage.setItem(keyFor(key), value),
   };
 }

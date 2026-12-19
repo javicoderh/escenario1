@@ -74,10 +74,10 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
     }
   }
 
-  function startAttack(order,enemy,heroStats){
+  function startAttack(order,enemy){
     if(comboTarget!==order){comboTarget=order;comboStep=0;}
     const style=combo[comboStep];
-    const interval=heroStats.interval/(1+stats.agi*.025);
+    const interval=Math.max(.65,1.45/(1+stats.agi/(80+stats.agi)));
     const dx=goal.x-position.x,dz=goal.z-position.z,range=Math.hypot(dx,dz);
     if(range>.001)state.heading=Math.atan2(-dx,-dz);
     state.velocity.set(0,0,0);
@@ -174,8 +174,8 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
       poseAttack(style.contact,time-(phase-style.contact)*strike.duration);
       strike.tip.getWorldPosition(tip);
       const nearSkin=tip.distanceTo(surfacePoint)<.12;
-      comboStep=(comboStep+1)%combo.length;
       if(hasSurface && nearSkin){
+        comboStep=(comboStep+1)%combo.length;
         const hit=rollPhysicalHit(strike.damage,random,strike.canCrit);
         fx.impact(time,strike.surface,surfacePoint,surfaceNormal,style.side);
         hitTarget(strike.order,hit.damage,'physical',hit.critical,surfacePoint.clone());
@@ -234,9 +234,9 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
       }
       const level=experienceProgress(combat.petXp).level;
       const bonus=companionRankBonus(combat.ranks.companion);
-      stats={level,agi:5*(level-1)+bonus.agi,str:2*(level-1),
-        damage:heroStats.damage*(1+bonus.damagePercent/100),canCrit:bonus.canCrit};
-      const nextMax=heroStats.maxHp*1.25;
+      stats={level,agi:3*(level-1)+bonus.agi,str:2*(level-1),
+        damage:(heroStats.baseDamage??heroStats.damage)*.55*(1+bonus.damagePercent/100),canCrit:bonus.canCrit};
+      const nextMax=heroStats.maxHp*.85;
       if(nextMax!==maxHp && ready && hp>0)hp=Math.min(nextMax,hp+Math.max(0,nextMax-maxHp));
       maxHp=nextMax;regen=heroStats.hpRegen*1.5+stats.str*.08;
       const heroGround=island?groundHeight(hero.x,hero.z):null;
@@ -264,8 +264,11 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
       bar.update(hp,maxHp);
       cooldown=Math.max(0,cooldown-dt);
       time+=dt;llegada=Math.max(0,llegada-dt/1.12);evasión=Math.max(0,evasión-dt);
+      // En cubierta el wargo ocupa el espacio de 64 cm del compañero echado.
+      // El pelaje baja 10,6 cm respecto del origen de la postura a tamaño natural.
+      group.scale.setScalar(aboard?.60:1);
       if(aboard){
-        position.set(.38,.373,-.035);
+        position.set(.38,.373+.106*group.scale.y,-.035);
         group.rotation.set(0,0,0);
         model.posar('echado',(time*.26)%1);
         return;
@@ -298,7 +301,7 @@ export function createWolfCompanion(combat,hitTarget,renderer,random=Math.random
       position.y=(ground??heroGround??Math.max(0,hero.y))+(jump>0?1.45*Math.sin(Math.PI*jump/.8):0);
       group.rotation.y=state.heading;
       if(!strike && enemy && cooldown===0 && position.distanceTo(goal)<=attackReach+.16)
-        startAttack(order,enemy,heroStats);
+        startAttack(order,enemy);
       if(strike){
         animateAttack(dt,enemy);
         lastDistance=state.distance;lastHeading=state.heading;gaitSpeed=turn=tailTurn=0;

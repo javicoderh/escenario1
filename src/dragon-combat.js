@@ -213,7 +213,7 @@ export function createDragonCombat(state,targets,{hit,practice,message}){
         const origin=character.getStompPosition(new Vector3());
         origin.y=supportHeight(origin.x,origin.z)??origin.y;
         wave={origin,rank,struck:new Set(),radius:0,max:STOMP_RADIUS,
-          damage:stompDamage(rank)*stats.skillDamageMultiplier*stats.auraMultiplier};
+          damage:stompDamage(rank,stats.int)*stats.skillDamageMultiplier*stats.auraMultiplier};
         burst(origin,1.65);
         advanceWave((phase-IMPACTO_STOMP)*action.duration);
       }

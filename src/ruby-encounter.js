@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import { HUNTING_ZONES, terrainHeight } from './island.js';
 import { createRubyModels } from './ruby-slime-model.js';
 import { createRubySlimes, defeatSlime, corpseDistance, lootCorpse, updateSlime, JADE_SLIME_COUNT } from './ruby-hunt.js';
-import { EARTH_DRAGON_HP, EARTH_DRAGON_DAMAGE, EARTH_DRAGON_XP } from './shadow-wolves.js';
+import {ALBA_ENEMIES} from './alba.js';
 
 import { createHealthBar } from './combat-visuals.js';
 import {stepImpact} from './impact-motion.js';
 
-export const JADE_SLIMES={zone:HUNTING_ZONES[4],size:JADE_SLIME_COUNT,maxHp:EARTH_DRAGON_HP,attackDamage:EARTH_DRAGON_DAMAGE,xp:EARTH_DRAGON_XP};
+const {jade}=ALBA_ENEMIES;
+export const JADE_SLIMES={zone:HUNTING_ZONES[4],size:JADE_SLIME_COUNT,species:jade,maxHp:jade.hp,attackDamage:jade.damage,xp:jade.xp};
 
 export function createRubyEncounter(combat, register, damagePlayer, onCollect) {
   const texture=new THREE.TextureLoader().load(new URL('../Slime rubí alado_ hoja técnica.png',import.meta.url).href);

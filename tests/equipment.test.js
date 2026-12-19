@@ -28,10 +28,10 @@ test('equipment moves between the bag and its slots without duplicating loot',()
 
 test('physical armor combines agility and gear while magic uses explicit resistance',()=>{
   const hero=createCombat();
-  assert.equal(combatStats(hero).armor,4);
+  assert.equal(combatStats(hero).armor,3);
   assert.ok(changeGear(hero,'head','helmet'));
-  assert.equal(combatStats(hero).armor,8);
-  assert.equal(applyDamage(hero,10,'physical'),1000/108);
+  assert.equal(combatStats(hero).armor,7);
+  assert.equal(applyDamage(hero,10,'physical'),1000/107);
   assert.equal(applyDamage(hero,10,'magic'),10);
   assert.ok(changeGear(hero,'neck','charm'));
   assert.equal(applyDamage(hero,10,'magic'),1000/108);

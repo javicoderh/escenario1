@@ -1,6 +1,6 @@
 // Each row defines the starting training cost and the initial bonus per stat.
 export const PROFICIENCIES = {
-  distance: {name:'Distance Fighting', cost:20, bonuses:{damage:3, speed:1, range:1}},
+  distance: {name:'Distance Fighting', cost:20, bonuses:{damage:3, speed:1, range:.25}},
   magic: {name:'Magic Level', cost:100, bonuses:{magicDamage:3}},
   sword: {name:'Sword Fighting', cost:20, bonuses:{damage:3, speed:1}},
   mace: {name:'Mace Fighting', cost:20, bonuses:{damage:3, speed:1}},
@@ -22,6 +22,14 @@ export function spiritPointsForLevel(level) {
   return 15*level**2+10*level;
 }
 
+// El primer rango entrega el bono completo. Después cada punto rinde menos.
+// El límite es asintótico incluso para partidas antiguas con mucho entrenamiento.
+const ceilings={damage:48,speed:20,range:2,magicDamage:60,armor:25,auraDamage:30,auraDefense:30,fishing:30};
+export function trainingBonus(stat,base,level){
+  if(level<=0)return 0;
+  return Math.round(100*base*level/(1+(level-1)*base/ceilings[stat]))/100;
+}
+
 export function proficiencyStats(progress, id) {
   const {cost,bonuses}=PROFICIENCIES[id];
   let points=progress?.[id];
@@ -38,9 +46,7 @@ export function proficiencyStats(progress, id) {
     level++;
     required=Math.ceil(required*1.18);
   }
-  const total=Object.fromEntries(Object.entries(bonuses).map(([stat,base])=>{
-    const extra=stat==='damage'||stat==='magicDamage' ? .25 : .5;
-    return [stat,(base+extra)*(2**level-1)-extra*level];
-  }));
+  const total=Object.fromEntries(Object.entries(bonuses).map(([stat,base])=>
+    [stat,trainingBonus(stat,base,level)]));
   return {level,points,required,bonuses:total};
 }

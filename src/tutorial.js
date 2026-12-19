@@ -8,7 +8,7 @@ export const TUTORIAL_STEPS=[
   ['Devuelve la luz al Alba','Recarga en las fuentes y vuelve al gran loto hasta llenarlo. R o el icono te transporta al orbe; el velero sigue pudiendo navegar sin energía.'],
   ['La isla ha despertado','El gran loto ilumina Cuna del Alba y revela la Isla del Alba. Sigue el rumbo al embarcadero y pulsa I para desembarcar con tu personaje.'],
   ['Tus primeros pasos en tierra','Aterriza en el embarcadero o en la costa. Corre con WASD o el timón, acelera con Shift o Esprint y salta con Espacio. Puedes cambiar de dirección en el aire.'],
-  ['Bienvenido a la Isla del Alba','Haz clic derecho o toca un slime rubí de la Pradera del Despertar. Retrocede con S o rodéalo con A y D mientras disparas. Con el timón, arrastra hacia atrás o a los lados. Acércate al cuerpo para saquearlo antes de que pase un minuto.'],
+  ['La señal de la farera','Una campana suena bajo el muelle. Sigue las luces hacia la pradera. Haz clic derecho o toca un slime rubí para atacar. Tienes un minuto para acercarte y saquear el cuerpo.'],
 ];
 export function readTutorial(progress,storage=globalThis.localStorage){
   try{const v=JSON.parse(storage?.getItem(TUTORIAL_KEY));if(v?.version===1&&Number.isInteger(v.step)&&v.step>=0&&v.step<=7)return v;}catch{}

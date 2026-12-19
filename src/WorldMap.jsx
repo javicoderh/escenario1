@@ -9,6 +9,9 @@ import { WORLD_LEVELS, levelName } from './world-levels.js';
 import { MapFog } from './MapFog.jsx';
 import { isCharted } from './world-discovery.js';
 
+import {ALBA,albaLevel} from './alba.js';
+import {HUNTING_ZONES} from './island.js';
+
 const statusLabels = { revealed: 'Revelado', visited: 'Visitado', completed: 'Completado' };
 
 export function WorldMap({ boatState, exploration, content, initialId, paused, storageError, onClose, onNavigate, onTravel }) {
@@ -20,6 +23,7 @@ export function WorldMap({ boatState, exploration, content, initialId, paused, s
   const [layerY,setLayerY]=useState(()=>content.find(point=>point.id===initialId)?.y ?? playerLevel);
   const known = visibleWorldContent(exploration, content).filter(point=>point.y===layerY);
   const selected = known.find(point => point.id === selectedId);
+  const hunt=HUNTING_ZONES.findIndex(zone=>zone.id===selectedId);
   const points = known.filter(point => filter === 'all' || point.type === filter);
   const list = points.filter(point => point.zoneId === zoneId);
   const zone = ZONES.find(zone => zone.id === zoneId);
@@ -99,6 +103,8 @@ export function WorldMap({ boatState, exploration, content, initialId, paused, s
         <aside className="atlas-details"><div className="atlas-region-title"><span>ZONA {String(zone.id).padStart(2, '0')}</span><h3 style={{ color: zone.color }}>{zone.name}</h3><p>{exploration.revealedZones.includes(zone.id) ? 'Sus rutas ya forman parte de tu mapa.' : 'Su gran loto guarda los secretos de esta región.'}</p></div>
           <div className="atlas-place-list" aria-label="Lugares conocidos de la zona">{list.length ? list.map(point => <button key={point.id} aria-pressed={selectedId === point.id} onClick={() => select(point)}><span>{CONTENT_TYPES[point.type].symbol}</span><div>{point.name}<small>{point.type === 'great-lotus' ? exploration.checkpoints.includes(point.id) ? 'Checkpoint activado' : 'Pendiente de restaurar' : statusLabels[placeStatus(exploration, point)]}</small></div><ArrowRight size={13}/></button>) : <p className="atlas-empty">Aún no has descubierto lugares de este tipo en esta zona.</p>}</div>
           <div className="atlas-selection" aria-live="polite">{selected ? <><span>{CONTENT_TYPES[selected.type].singular.toUpperCase()}</span><h4>{selected.name}</h4><p>{selected.type === 'great-lotus' ? active ? 'Este loto conecta tu viaje con otros checkpoints activados.' : `Entrega energía al gran loto para revelar ${ZONES.find(item => item.id === selected.zoneId).name} y activar su checkpoint.` : `${statusLabels[placeStatus(exploration, selected)]} · ${Math.round(Math.hypot(selected.x-boatState.x, selected.z-boatState.z))} m de tu velero`}</p></> : water ? <><span>RUMBO SOBRE EL MAR</span><h4>Un nuevo destino</h4><p>X {water.x.toFixed(0)} · Z {water.z.toFixed(0)} m</p></> : <><Navigation size={21}/><h4>Elige tu próximo rumbo</h4><p>Selecciona un marcador o toca el agua para preparar el viaje.</p></>}
+            {selected && hunt>=0 && <p>Nv. {albaLevel(hunt)}–{albaLevel(hunt+1)} · {ALBA[hunt].name}
+              {boatState.combat?.story?.chapter===hunt?' · Capítulo actual':boatState.combat?.story?.chapter>hunt?' · Recuerdo recuperado':''}</p>}
             {selected && ['cyclone','whirlpool'].includes(selected.type) && <p>Conecta con {levelName(selected.destinationY)}. Acércate a 20 m y pulsa E o el botón del acceso.</p>}
             {target && <button className="atlas-route" disabled={routeBlocked} onClick={() => { if (!onNavigate(target)) setMessage('No puedes marcar un rumbo durante un cambio de nivel.'); }}><Navigation size={14}/>Marcar rumbo</button>}
             {target && layerY!==playerLevel && <small>Estás en {levelName(playerLevel)}. Usa un ciclón o remolino para llegar a este nivel.</small>}

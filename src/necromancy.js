@@ -4,13 +4,18 @@ import { CORPSE_SECONDS } from './ruby-hunt.js';
 export const RAISE_RANGE = 8;
 export const MAX_RAISE_RANK = 10;
 
+// El refuerzo de cada soldado sigue aportando, con rendimientos decrecientes.
+export function companyFactor(size){
+  return 1/Math.max(1,size)**.65;
+}
+
 export function skeletonBonuses(rank) {
   const level = Math.max(0, Math.min(MAX_RAISE_RANK, Math.trunc(rank) || 0));
   const upgrades = Math.max(0, level - 1);
   return {
     capacity: level ? 1 + level + Number(level===MAX_RAISE_RANK) : 0,
-    damagePercent: 120 + 5 * upgrades,
-    speedPercent: 150 + 10 * upgrades,
+    damagePercent: 100 + 5 * upgrades,
+    speedPercent: 110 + 4 * upgrades,
   };
 }
 
@@ -19,11 +24,13 @@ export function skeletonBonuses(rank) {
 export function skeletonStats(source, rank, {agi=0,int=0} = {}) {
   const bonus = skeletonBonuses(rank);
   return {
-    maxHp: source.maxHp * 1.5,
-    damage: source.damage * bonus.damagePercent / 100 + 2*agi,
-    interval: source.interval * 100 / (bonus.speedPercent + 1.5*int),
+    maxHp: sourceHp(source.maxHp) * 1.5,
+    damage: Math.min(125,source.damage) * bonus.damagePercent / 100 + .45*agi,
+    interval: Math.max(.95,source.interval * 100 / (bonus.speedPercent + .35*int)),
   };
 }
+
+const sourceHp=maxHp=>Math.min(1500,maxHp);
 
 function validSource(source) {
   return typeof source?.name === 'string' && [source.maxHp, source.damage, source.interval]
@@ -34,7 +41,7 @@ export function readNecromancy(saved, rank, now = Date.now()/1000) {
   const warriors = (Array.isArray(saved?.warriors) ? saved.warriors : [])
     .filter(unit => validSource(unit) && Number.isFinite(unit.hp) && unit.hp > 0)
     .slice(0, skeletonBonuses(rank).capacity)
-    .map(unit => ({...unit, hp: Math.min(unit.hp, unit.maxHp * 1.5)}));
+    .map(unit => ({...unit, hp: Math.min(unit.hp, sourceHp(unit.maxHp) * 1.5)}));
   const remains = (Array.isArray(saved?.remains) ? saved.remains : [])
     .filter(body => validSource(body) && Number.isFinite(body.x) && Number.isFinite(body.z) &&
       terrainHeight(body.x,body.z) !== null && Number.isFinite(body.expires) && body.expires > now);
@@ -64,7 +71,7 @@ export function raiseSkeleton(state, rank, position, now) {
   if (!body) return null;
   const {name, maxHp, damage, interval} = body;
   if(state.warriors.length>=capacity) state.warriors.shift();
-  state.warriors.push({name, maxHp, damage, interval, hp:maxHp * 1.5});
+  state.warriors.push({name, maxHp, damage, interval, hp:sourceHp(maxHp) * 1.5});
   state.remains.splice(state.remains.indexOf(body),1);
   return body;
 }

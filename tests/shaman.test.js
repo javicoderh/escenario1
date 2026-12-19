@@ -107,17 +107,17 @@ test('un chamán empieza con bastón de dos manos y combate exclusivamente de ce
   assert.equal(hero.gear.equipped.off,undefined);
 });
 
-test('el crítico ancestral se suma como un resultado exclusivo de ×3,5 y llega al 47,5 %',()=>{
+test('el crítico ancestral se suma como un resultado exclusivo de ×2,5 y llega al 27,5 %',()=>{
   const hero=shaman({xp:40000});
   for(let rank=1;rank<=10;rank++){
     const stats=combatStats(hero);
-    const chance=25+2.5*(rank-1);
+    const chance=14+1.5*(rank-1);
     assert.equal(stats.criticalChances.ancestral,chance);
     const roll=p=>rollAttack(100,stats,()=>p);
-    assert.equal(roll(.04).damage,500);
-    assert.equal(roll(.29).damage,250);
-    assert.deepEqual(roll(.30),{damage:350,critical:'ancestral'});
-    assert.equal(roll((30+chance)/100).critical,null);
+    assert.equal(roll(.01).damage,300);
+    assert.equal(roll(.13).damage,200);
+    assert.deepEqual(roll(.14),{damage:250,critical:'ancestral'});
+    assert.equal(roll((14+chance)/100).critical,null);
     assert.equal(upgradeCombatSkill(hero,'ancestralStrike'),rank<10);
   }
 });
@@ -134,7 +134,7 @@ test('fusión se aprende desde nivel 6 y sólo guarda los rangos comprados',()=>
   assert.equal(hero.points,points-1);
   assert.ok(toggleFusion(hero));
   for(let i=0;i<FUSION_SECONDS*120;i++) stepCombat(hero,1/120,combatStats(hero));
-  assert.equal(combatStats(hero).evasion,10);
+  assert.equal(combatStats(hero).evasion,8);
   const store={getItem:key=>store[key],setItem:(key,value)=>{store[key]=value;}};
   saveCombat(hero,store);
   const restored=readCombat(store,'shaman');
@@ -156,11 +156,11 @@ test('la fusión mejora daño, evasión y ataques por segundo en cada rango al c
     }
     const stats=combatStats(hero);
     for(const field of ['damage','damageMin','damageMax']){
-      assert.ok(Math.abs(stats[field]/base[field]-(1.30+.05*(rank-1)))<1e-10);
+      assert.ok(Math.abs(stats[field]/base[field]-(1.16+.03*(rank-1)))<1e-10);
     }
-    assert.equal(stats.evasion,10+2.5*(rank-1));
-    assert.ok(Math.abs(base.interval/stats.interval-(1.25+.025*(rank-1)))<1e-10);
-    assert.equal(rollAttack(stats.damage,stats,()=>.31).damage,stats.damage*3.5);
+    assert.equal(stats.evasion,8+1.5*(rank-1));
+    assert.ok(Math.abs(base.interval/stats.interval-(1.14+.015*(rank-1)))<1e-10);
+    assert.equal(rollAttack(stats.damage,stats,()=>.19).damage,stats.damage*2.5);
   }
   assert.equal(upgradeCombatSkill(hero,'fusion'),false);
   assert.ok(toggleFusion(hero));
@@ -186,7 +186,7 @@ test('un único guardián puede volver a la órbita, cambiar de destino y abando
   assert.equal(combatStats(hero).imbuement,null);
   advance(POSSESSION_SECONDS/2+FUSION_SECONDS);
   assert.equal(hero.possession,0);
-  assert.equal(combatStats(hero).evasion,10);
+  assert.equal(combatStats(hero).evasion,8);
   assert.ok(togglePossession(hero));
   advance(FUSION_SECONDS);
   assert.equal(hero.fusion,0);
@@ -197,7 +197,7 @@ test('un único guardián puede volver a la órbita, cambiar de destino y abando
   assert.ok(toggleFusion(hero));
   advance(FUSION_SECONDS);
   assert.equal(togglePossession(hero),false);
-  assert.equal(combatStats(hero).evasion,10);
+  assert.equal(combatStats(hero).evasion,8);
   hero.hp=0;
   advance(FUSION_SECONDS);
   assert.equal(hero.fusion,0);
@@ -290,12 +290,12 @@ test('posesión requiere nivel 10, se aprende, sube a rango 10 y se guarda sólo
   assert.equal(hero.ranks.possession,0);
   for(let r=1;r<=10;r++){
     assert.ok(upgradeCombatSkill(hero,'possession'));
-    assert.deepEqual(possessionBonus(r),{physical:50+15*(r-1),magicPercent:20+5*(r-1)});
+    assert.deepEqual(possessionBonus(r),{physical:32+9*(r-1),magicPercent:16+3*(r-1)});
   }
   assert.equal(upgradeCombatSkill(hero,'possession'),false);
   assert.ok(togglePossession(hero));
   stepCombat(hero,POSSESSION_SECONDS,combatStats(hero));
-  assert.deepEqual(combatStats(hero).imbuement,{physical:185,magicPercent:65});
+  assert.deepEqual(combatStats(hero).imbuement,{physical:113,magicPercent:43});
   const store={getItem:key=>store[key],setItem:(key,value)=>{store[key]=value;}};
   saveCombat(hero,store);
   const restored=readCombat(store,'shaman');
@@ -311,9 +311,9 @@ test('el daño mágico usa el golpe original sin crítico ni daño plano y se mi
   assert.equal(combatStats(hero).damage,original.damage);
   stepCombat(hero,POSSESSION_SECONDS/2,original);
   const stats=combatStats(hero);
-  const hit=rollAttack(stats.damage,stats,()=>.31);
-  assert.equal(hit.damage,(original.damage+50)*3.5);
-  assert.equal(hit.magic,original.damage/5);
+  const hit=rollAttack(stats.damage,stats,()=>.19);
+  assert.equal(hit.damage,(original.damage+32)*2.5);
+  assert.equal(hit.magic,original.damage*16/100);
   const enemy={hp:9999,armor:100,resistance:300};
   assert.equal(applyDamage(enemy,hit.damage,'physical'),hit.damage/2);
   assert.equal(applyDamage(enemy,hit.magic,'magic'),hit.magic/4);
