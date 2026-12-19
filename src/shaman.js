@@ -6,24 +6,24 @@ export const FIRE_JUMP = 1.4;
 const speedBonus='+'+Math.round((FIRE_MOVE-1)*100)+' %';
 
 export function ancestralChance(rank) {
-  return rank ? 25 + (rank - 1) * 2.5 : 0;
+  return rank ? 14 + (rank - 1) * 1.5 : 0;
 }
 
 export function possessionBonus(rank) {
-  return rank ? { physical: 50 + (rank - 1) * 15, magicPercent: 20 + (rank - 1) * 5 }
+  return rank ? { physical: 32 + (rank - 1) * 9, magicPercent: 16 + (rank - 1) * 3 }
     : { physical: 0, magicPercent: 0 };
 }
 
 export function fusionBonus(rank) {
   if (!rank) return { damage: 0, evasion: 0, speed: 0 };
   const extra = rank - 1;
-  return { damage: 30 + 5 * extra, evasion: 10 + 2.5 * extra, speed: 25 + 2.5 * extra };
+  return { damage: 16 + 3 * extra, evasion: 8 + 1.5 * extra, speed: 14 + 1.5 * extra };
 }
 
 export const SHAMAN_SKILLS = {
   ancestralStrike: {
     name: 'Golpe ancestral', passive: true, bindable: false, startingRank: 1, maxRank: 10,
-    description: 'Añade una posibilidad de infligir 3,5 veces el daño físico de un ataque. No se acumula con otros críticos en el mismo golpe.',
+    description: 'Añade una posibilidad de infligir 2,5 veces el daño físico de un ataque. No se acumula con otros críticos en el mismo golpe.',
     effect: 'Probabilidad adicional', power: ancestralChance, unit: ' %',
   },
   fusion: {

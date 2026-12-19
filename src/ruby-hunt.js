@@ -1,15 +1,18 @@
 import { HUNTING_ZONES, terrainHeight } from './island.js';
 import {stepImpact} from './impact-motion.js';
 
+import {ALBA_ENEMIES} from './alba.js';
+
+const {ruby,jade}=ALBA_ENEMIES;
 const meadow = HUNTING_ZONES[0];
-export const SLIME_COUNT = 18;
-export const JADE_SLIME_COUNT = SLIME_COUNT*2;
+export const SLIME_COUNT = ruby.count;
+export const JADE_SLIME_COUNT = jade.count;
 export const RESPAWN_SECONDS = 40;
 export const CORPSE_SECONDS = 60;
-export const SLIME_HP = 36;
-export const SLIME_DAMAGE = 3;
+export const SLIME_HP = ruby.hp;
+export const SLIME_DAMAGE = ruby.damage;
 export const SLIME_ATTACK_INTERVAL = 2.2;
-export const SLIME_XP = 12;
+export const SLIME_XP = ruby.xp;
 export const SWORD_VALUE = 2;
 export const BITE_WINDUP = .34;
 export const BITE_RECOVERY = .18;
@@ -36,13 +39,13 @@ export function readHunt(value, now, {zone=meadow,size=SLIME_COUNT}={}) {
   return { respawns, drops };
 }
 
-export function createRubySlimes(hunt, {zone=meadow,size=SLIME_COUNT,maxHp=SLIME_HP,attackDamage=SLIME_DAMAGE,xp=SLIME_XP}={}) {
+export function createRubySlimes(hunt, {zone=meadow,size=SLIME_COUNT,species=ruby,maxHp=SLIME_HP,attackDamage=SLIME_DAMAGE,xp=SLIME_XP}={}) {
   return Array.from({ length: size }, (_, index) => {
     const phase = index * Math.PI * (3 - Math.sqrt(5));
     const r = Math.sqrt((index + .5) / size) * (zone.radius - 2);
     const homeX = zone.x + Math.sin(phase) * r, homeZ = zone.z + Math.cos(phase) * r;
     return { index, phase, homeX, homeZ, x: homeX, z: homeZ, y: terrainHeight(homeX, homeZ),
-      zone, hp: hunt.respawns[index] ? 0 : maxHp, maxHp, attackDamage, attackInterval: SLIME_ATTACK_INTERVAL, armor: 2, resistance: 0, xp, radius: .93,
+      zone, hp: hunt.respawns[index] ? 0 : maxHp, maxHp, attackDamage, attackInterval: SLIME_ATTACK_INTERVAL, species:species.id, armor:species.armor, resistance:species.resistance, xp, radius: .93,
       centerY: .72, mass:10, heading: phase, alert: false, biteTimer: 1.1, biteWindup: 0, biteRecovery: 0, flash: 0 };
   });
 }

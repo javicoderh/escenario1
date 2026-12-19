@@ -77,12 +77,12 @@ test('old saves recover obsolete skill points and keep paid healing ranks', () =
   assert.equal(broken.attributePoints, 4);
 });
 
-test('double shot starts unlearned, costs a point per rank and gains three percentage points per upgrade',()=>{
+test('double shot starts unlearned, costs a point per rank and gains two percentage points per upgrade',()=>{
   const previous=createCombat({xp:2500,ranks:{orb:2,heal:1,companion:1}});
   assert.equal(previous.ranks.doubleShot,0);
   assert.equal(combatStats(previous).doubleShotPercent,0);
   const available=previous.points;
-  for(const percent of [25,28,31]){
+  for(const percent of [16,18,20]){
     assert.ok(upgradeCombatSkill(previous,'doubleShot'));
     assert.equal(combatStats(previous).doubleShotPercent,percent);
     assert.equal(combatStats(previous,true).doubleShotPercent,percent);
@@ -93,7 +93,7 @@ test('double shot starts unlearned, costs a point per rank and gains three perce
   const legacy=createCombat({xp:90000,ranks:{doubleShot:26}});
   assert.equal(legacy.ranks.doubleShot,20);
   assert.equal(legacy.points,23);
-  assert.equal(combatStats(legacy).doubleShotPercent,82);
+  assert.equal(combatStats(legacy).doubleShotPercent,54);
 });
 
 test('every skill reaches its cap, retains its per-rank bonus and reloads at the cap', () => {
@@ -103,11 +103,11 @@ test('every skill reaches its cap, retains its per-rank bonus and reloads at the
     assert.equal(hero.ranks[id],SKILLS[id].maxRank);
     assert.equal(upgradeCombatSkill(hero,id),false);
   }
-  assert.equal(STANDARD_ORB.power(0),18);
+  assert.equal(STANDARD_ORB.power(0),24);
   assert.ok(!Object.hasOwn(slotsForClass('archer'),'orb') && !Object.hasOwn(slotsForClass('necromancer'),'orb'));
-  assert.equal(SKILLS.heal.power(20,9)-SKILLS.heal.power(19,9),10);
-  assert.deepEqual(companionRankBonus(35),{agi:175,damagePercent:350,canCrit:true});
-  assert.equal(combatStats(hero).doubleShotPercent,82);
+  assert.equal(SKILLS.heal.power(20,9)-SKILLS.heal.power(19,9),14);
+  assert.deepEqual(companionRankBonus(35),{agi:70,damagePercent:105,canCrit:true});
+  assert.equal(combatStats(hero).doubleShotPercent,54);
   assert.deepEqual(createCombat(hero).ranks,hero.ranks);
   assert.equal(createCombat(hero).points,hero.points);
 });
@@ -133,13 +133,13 @@ test('Hunter skills unlock at levels 10 and 15 and Focus scales both critical ti
   assert.ok(upgradeCombatSkill(hero,'evasion'));
   assert.ok(upgradeCombatSkill(hero,'tripleShot'));
   assert.equal(upgradeCombatSkill(hero,'focus'),false);
-  assert.equal(combatStats(hero).evasion,20);
+  assert.equal(combatStats(hero).evasion,10);
   hero.level=15;
   assert.ok(upgradeCombatSkill(hero,'focus'));
-  assert.deepEqual(focusBonuses(1),{damage:30,normal:50,exceptional:10});
-  assert.deepEqual(focusBonuses(10),{damage:75,normal:72.5,exceptional:14.5});
+  assert.deepEqual(focusBonuses(1),{damage:6,normal:13,exceptional:2.5});
+  assert.deepEqual(focusBonuses(10),{damage:24,normal:22,exceptional:7});
   const odds=combatStats(hero).criticalChances;
-  assert.equal(rollPhysicalHit(20,()=>.08,true,odds).critical,'exceptional');
-  assert.equal(rollPhysicalHit(20,()=>.56,true,odds).critical,'critical');
+  assert.equal(rollPhysicalHit(20,()=>.02,true,odds).critical,'exceptional');
+  assert.equal(rollPhysicalHit(20,()=>.15,true,odds).critical,'critical');
   assert.equal(rollPhysicalHit(20,()=>.65,true,odds).critical,null);
 });

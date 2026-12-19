@@ -9,18 +9,20 @@ import { NECROMANCER_EFFECTS } from './necromancer-effects.js';
 import { SHAMAN_SKILLS, advanceGuardian, ancestralChance, fusionBonus, possessionBonus, FIRE_MOVE, FIRE_JUMP } from './shaman.js';
 
 import {DRAGON_SKILLS, DRAGON_SLOTS, learnDragonSkills, stormBonus, stepDragon} from './dragon.js';
+import {xpAtLevel} from './alba.js';
+import {readStory} from './island-story.js';
 export const MAX_SKILL_RANK = 20;
-export const STANDARD_ORB={cost:12,power:int=>18*(1+int/100)};
+export const STANDARD_ORB={cost:12,power:int=>24+1.6*int};
 export const SKILLS = {
   heal: { name: 'Recuperación', description: 'Restaura parte de tu vida.',
-    effect: 'Vida recuperada', cost: 18, cooldown: 8, startingRank:0, maxRank: MAX_SKILL_RANK, power: (rank, int) => 20 + int + 10 * rank },
-  companion: { name: 'Lobo de sombras', description: 'Invoca un lobo que gana experiencia contigo. Golpea con la garra izquierda, luego con la derecha y salta a morder. Cada golpe inflige entre el 80 % y el 120 % de su daño. Desde el rango 2 puede asestar los mismos críticos que tu personaje.',
+    effect: 'Vida recuperada', cost: 18, cooldown: 8, startingRank:0, maxRank: MAX_SKILL_RANK, power: (rank, int) => 18 + int + 14 * rank },
+  companion: { name: 'Lobo de sombras', description: 'Invoca un lobo que gana experiencia contigo. Golpea con la garra izquierda, luego con la derecha y salta a morder. Cada golpe inflige entre el 80 % y el 120 % de su daño. Parte del 55 % del ataque base y gana críticos propios al rango 2.',
     passive: true, minLevel: 6, maxRank: 35, effect: 'Bonificación del lobo' },
   doubleShot: { name: 'Disparo doble', description: 'Tu ataque a distancia puede lanzar un segundo proyectil al mismo objetivo.',
     effect: 'Probabilidad', unit: ' %', passive: true, bindable: false, maxRank: MAX_SKILL_RANK,
-    power: rank => rank > 0 ? Math.min(100, 25 + 3 * (rank - 1)) : 0 },
+    power: rank => rank > 0 ? 16 + 2 * (rank - 1) : 0 },
   evasion:{name:'Evasión',description:'La Hunter y su lobo pueden esquivar ataques físicos o mágicos.',
-    passive:true,bindable:false,minLevel:10,maxRank:5,effect:'Evasión',unit:' %',power:rank=>rank?20+10*(rank-1):0},
+    passive:true,bindable:false,minLevel:10,maxRank:5,effect:'Evasión',unit:' %',power:rank=>rank?10+4*(rank-1):0},
   focus:{name:'Focus',description:'Aumenta el daño de ataque de la Hunter y sus probabilidades de crítico normal y excepcional.',
     passive:true,bindable:false,minLevel:15,maxRank:10,effect:'Bonos de ataque',power:rank=>{
       const {damage,normal,exceptional}=focusBonuses(rank);
@@ -32,7 +34,7 @@ export const SKILLS = {
 export const SLOT_SKILLS = Object.fromEntries(Object.entries(SKILLS).filter(([,skill]) => skill.bindable !== false));
 const raise = {
   name:'Alzar esqueleto', cost:25, maxRank:MAX_RAISE_RANK, effect:'Invocación',
-  description:'Alza al enemigo caído más cercano en un radio de 8 m. El guerrero conserva el 150 % de su vida máxima original y combate en tierra.',
+  description:'Alza al enemigo caído más cercano en un radio de 8 m. El guerrero conserva el 150 % de la vida original, hasta 2250 HP. Cada refuerzo aumenta el daño total de la compañía con rendimiento decreciente.',
   power(rank) {
     const {capacity, damagePercent, speedPercent}=skeletonBonuses(rank);
     return `${capacity} máx. · ${damagePercent} % daño · ${speedPercent} % velocidad`;
@@ -51,20 +53,18 @@ function earnedSkillPoints(level) {
 }
 
 export function companionRankBonus(rank) {
-  return { agi: rank * 5, damagePercent: rank * 10, canCrit: rank >= 2 };
+  return { agi: rank * 2, damagePercent: rank * 3, canCrit: rank >= 2 };
 }
 
 export function focusBonuses(rank=0) {
-  const multiplier=rank>0?2+(rank-1)*.1:1;
-  return {damage:rank>0?30+5*(rank-1):0,
-    normal:Math.round(250*multiplier)/10,exceptional:Math.round(50*multiplier)/10};
+  return {damage:rank>0?6+2*(rank-1):0,normal:12+rank,exceptional:2+.5*rank};
 }
 
-export function rollPhysicalHit(damage, random = Math.random, canCrit = true, {normal=25,exceptional=5,ancestral=0}={}) {
+export function rollPhysicalHit(damage, random = Math.random, canCrit = true, {normal=12,exceptional=2,ancestral=0}={}) {
   const roll = canCrit ? random() : 1;
-  if (roll < exceptional/100) return { damage: damage * 5, critical: 'exceptional' };
-  if (roll < (normal+exceptional)/100) return { damage: damage * 2.5, critical: 'critical' };
-  if (roll < (normal+exceptional+ancestral)/100) return { damage: damage * 3.5, critical: 'ancestral' };
+  if (roll < exceptional/100) return { damage: damage * 3, critical: 'exceptional' };
+  if (roll < (normal+exceptional)/100) return { damage: damage * 2, critical: 'critical' };
+  if (roll < (normal+exceptional+ancestral)/100) return { damage: damage * 2.5, critical: 'ancestral' };
   return { damage, critical: null };
 }
 
@@ -72,15 +72,15 @@ export function rollAttack(damage, stats, random = Math.random) {
   const hit = rollPhysicalHit(damage,random,true,stats.criticalChances);
   if (stats.imbuement) {
     const { physical, magicPercent } = stats.imbuement;
-    hit.magic = (damage - physical) * magicPercent / 100;
+    hit.magic = (damage - physical*stats.auraMultiplier) * magicPercent / 100;
   }
   return hit;
 }
 
 export function experienceProgress(xp) {
   const level = Math.floor(Math.sqrt(xp / 100)) + 1;
-  const start = 100 * (level - 1) ** 2;
-  const next = 100 * level ** 2;
+  const start = xpAtLevel(level);
+  const next = xpAtLevel(level+1);
   return { level, earned: xp - start, required: next - start, remaining: next - xp };
 }
 
@@ -120,7 +120,7 @@ export function createCombat(save = {}, classId = 'archer') {
   const dualWield=ranks.dualWield>0;
   const inventory=readInventory(save.inventory);
   const gear=readGear(save.gear,equipment,dualWield,classId,inventory);
-  const state = { classId, xp, level, gear, inventory, dualWield, ranks, points, allocations, attributePoints, skillRules:2, cooldown: 0, tripleShotCooldown:0, attackTimer: 0, engaged: 0 };
+  const state = { classId, xp, level, story:readStory(save.story), gear, inventory, dualWield, ranks, points, allocations, attributePoints, skillRules:2, cooldown: 0, tripleShotCooldown:0, attackTimer: 0, engaged: 0 };
   if (classId === 'shaman') Object.assign(state, { possession: 0, possessedItem: null, fusion: 0, fusionRequested: false, fireTarget:null, firePhase:0 });
   if(classId==='dragon') Object.assign(state,{dragonCooldowns:Object.fromEntries(Object.keys(DRAGON_SLOTS).map(id=>[id,0])),stormTime:0,aimingTongue:false});
   state.proficiencies={};
@@ -147,8 +147,8 @@ export function readCombat(storage = globalThis.localStorage, classId = 'archer'
   catch { return createCombat({},classId); }
 }
 
-export function saveCombat({ xp, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, petXp, petAuto, necromancy, proficiencies, skillRules }, storage = globalThis.localStorage) {
-  try { storage.setItem(SAVE_KEY, JSON.stringify({ xp, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, petXp, petAuto, necromancy, proficiencies, skillRules })); }
+export function saveCombat({ xp, story, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, petXp, petAuto, necromancy, proficiencies, skillRules }, storage = globalThis.localStorage) {
+  try { storage.setItem(SAVE_KEY, JSON.stringify({ xp, story, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, petXp, petAuto, necromancy, proficiencies, skillRules })); }
   catch {}
 }
 
@@ -175,9 +175,11 @@ export function combatStats(state, vessel = false) {
   const storm=dragon && state.stormTime>0 && state.hp>0?stormBonus(state.ranks.tormenta):null;
   const melee=dragon || state.classId==='shaman' || (!!weapon && !weapon.ranged);
   const attackSkill=dragon?'claws':state.classId==='shaman' && !weapon?'fist':weapon===ITEMS.staff?'mace':melee?'sword':'distance';
-  const attackBonus=proficiencyStats(state.proficiencies,attackSkill).bonuses;
+  const {level:weaponLevel,bonuses:attackBonus}=proficiencyStats(state.proficiencies,attackSkill);
+  const shield=state.gear?.equipped.off==='shield'?proficiencyStats(state.proficiencies,'shielding').bonuses.armor:0;
   const magic=proficiencyStats(state.proficiencies,'magic').bonuses;
   const {level:spiritLevel,bonuses:aura}=proficiencyStats(state.proficiencies,'spirit');
+  const trainingXp=Math.min(5,weaponLevel*.5)+Math.min(5,spiritLevel*.5);
   const damage = ((vessel && state.classId!=='shaman' ? 12 : 6) + 2 * (primaryAttribute === 'int' ? int : agi)+bonus('damage')) * damageMultiplier
     +attackBonus.damage+(!melee && state.classId==='necromancer' ? magic.magicDamage : 0);
   const auraMultiplier=1+aura.auraDamage/100;
@@ -188,22 +190,22 @@ export function combatStats(state, vessel = false) {
   const fusion=state.fusionRequested && state.fusion===1 && state.hp>0 ? fusionBonus(state.ranks.fusion) : null;
   const skillDamageMultiplier=1+(focus.damage+(fusion?.damage ?? 0))/100;
   const attackMultiplier=auraMultiplier*skillDamageMultiplier;
-  const attackDamage=damage*attackMultiplier+(imbuement?.physical ?? 0);
+  const attackDamage=(damage*skillDamageMultiplier+(imbuement?.physical??0))*auraMultiplier;
   const fireActive=state.classId==='shaman' && state.hp>0;
   const fireStep=fireActive && state.fireTarget==='fireSandals' && state.firePhase===1;
   const fireFlight=fireActive && state.fireTarget==='fireWings' && state.firePhase===-1;
-  return { str, agi, int, primaryAttribute, spiritLevel, auraMultiplier, auraDefense:aura.auraDefense, imbuement,
+  return { str, agi, int, primaryAttribute, spiritLevel, trainingXp, auraMultiplier, auraDefense:aura.auraDefense, imbuement,
     groundSpeedMultiplier:fireStep?FIRE_MOVE:1+(storm?.move??0)/100,flightSpeedMultiplier:fireFlight?FIRE_MOVE:1+(storm?.move??0)/100,
     jumpHeightMultiplier:fireStep?FIRE_JUMP:1,
     maxHp: 60 + str * 5 + growth * LEVEL_GAIN.hp,
     maxMana: 25 + int * 4 + growth * LEVEL_GAIN.mana,
-    armor:Math.floor(agi/3)+bonus('armor')+(storm?.armor??0), resistance:bonus('resistance'), magicDamage:magic.magicDamage, melee, attackSkill,
-    hpRegen: .6 + str * .08, manaRegen: 1 + int * .1 + bonus('manaRegen'),
-    damage:attackDamage, damageMin:attackDamage-2*attackMultiplier, damageMax:attackDamage+2*attackMultiplier,
+    armor:Math.floor(agi/4)+bonus('armor')+shield+(storm?.armor??0), resistance:bonus('resistance'), magicDamage:magic.magicDamage, melee, attackSkill,
+    hpRegen: 1 + str * .1, manaRegen: 1 + int * .08 + bonus('manaRegen'),
+    baseDamage:damage, damage:attackDamage, damageMin:attackDamage-2*attackMultiplier, damageMax:attackDamage+2*attackMultiplier,
     criticalChances:focus,skillDamageMultiplier,evasion:storm?.evasion ?? fusion?.evasion ?? SKILLS.evasion.power(state.ranks?.evasion ?? 0),
     doubleShotPercent: SKILLS.doubleShot.power(state.ranks?.doubleShot ?? 0),
     range: dragon ? 1.18 : attackSkill==='fist' ? .84 : melee ? 1.7 : (vessel ? 24 : 16) + bonus('range')+attackBonus.range,
-    interval: Math.max(.12,(dragon?1.12:1.5) / (1 + agi * .025 + attackBonus.speed/100) / (1 + (storm?.speed ?? fusion?.speed ?? 0)/100)) };
+    interval: Math.max(.45,(dragon?1.12:1.5) / (1 + 2*agi/(100+agi) + attackBonus.speed/100) / (1 + (storm?.speed ?? fusion?.speed ?? 0)/100)) };
 }
 
 export function grantCombatXp(state, xp, storage) {
@@ -212,6 +214,11 @@ export function grantCombatXp(state, xp, storage) {
   const { level } = experienceProgress(state.xp);
   state.points += earnedSkillPoints(level)-earnedSkillPoints(state.level);
   state.attributePoints += (level - state.level) * LEVEL_GAIN.attributePoints;
+  if(level>state.level && state.hp>0){
+    // Conservar los puntos que faltaban. Subir de nivel no revive ni cura por completo.
+    state.hp+=(level-state.level)*(LEVEL_GAIN.hp+5*LEVEL_GAIN.str);
+    state.mana+=(level-state.level)*(LEVEL_GAIN.mana+4*LEVEL_GAIN.int);
+  }
   state.level = level;
   if(state.classId==='dragon')learnDragonSkills(state);
   saveCombat(state, storage);
@@ -220,6 +227,8 @@ export function grantCombatXp(state, xp, storage) {
 export function allocateAttribute(state, id, storage) {
   if (!Object.hasOwn(ATTRIBUTES, id) || state.attributePoints < 1) return false;
   state.allocations[id]++;
+  if(state.hp>0 && id==='str')state.hp+=5;
+  if(state.hp>0 && id==='int')state.mana+=4;
   state.attributePoints--;
   saveCombat(state, storage);
   return true;
@@ -248,6 +257,10 @@ export function applyDamage(target, amount, type) {
   return damage;
 }
 
+export function healthPerSecond(stats,engaged){
+  return stats.hpRegen+(engaged>0?0:stats.maxHp*.02);
+}
+
 export function stepCombat(state, dt, stats) {
   if(state.classId==='dragon')stepDragon(state,dt);
   if (state.classId==='shaman') advanceGuardian(state,dt);
@@ -256,6 +269,6 @@ export function stepCombat(state, dt, stats) {
   state.attackTimer = Math.max(0, state.attackTimer - dt);
   state.engaged = Math.max(0, state.engaged - dt);
   if (state.hp <= 0) return;
-  state.hp = Math.min(stats.maxHp, state.hp + stats.hpRegen * dt);
+  state.hp = Math.min(stats.maxHp, state.hp + healthPerSecond(stats,state.engaged) * dt);
   state.mana = Math.min(stats.maxMana, state.mana + stats.manaRegen * dt);
 }

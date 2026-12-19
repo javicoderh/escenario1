@@ -39,14 +39,14 @@ Cada habilidad se aprende automáticamente al llegar a su nivel. Los puntos de h
 | Nivel | Atajo | Habilidad | Efecto inicial |
 | --- | --- | --- | --- |
 | 2 | 1 | Languetazo | Alcanza al objetivo a 8 m y reduce un 30 % su velocidad de movimiento y ataque durante 4 s. Sin objetivo, pulsa la tecla y haz clic en el enemigo. |
-| 2 | 4 | Stomp | Levanta la rodilla derecha y golpea el suelo. La onda de 7 m inflige 40 de daño físico y reduce un 35 % las velocidades de movimiento y ataque durante 3 s. |
+| 2 | 4 | Stomp | Levanta la rodilla derecha y golpea el suelo. La onda de 7 m inflige 49 + INT de daño físico y reduce un 35 % las velocidades de movimiento y ataque durante 3 s. |
 | 6 | 2 | Aliento de tormenta | Cuatro pulsos desde la boca. Cada pulso elige hasta cuatro enemigos distintos al azar en un radio de 16 m. Un blanco puede recibir varios pulsos. |
 | 6 | Pasiva | Garras eléctricas | Daño mágico por zarpazo y 5 % de probabilidad de aturdir 2 s. Cada rango adicional suma un punto porcentual hasta 14 % en rango 10. |
-| 10 | 3 | Cuerpo de tormenta | Durante 10 s aumenta un 40 % la velocidad de ataque, un 25 % el movimiento, 12 puntos la evasión y 20 la armadura. |
+| 10 | 3 | Cuerpo de tormenta | Durante 10 s aumenta un 27 % la velocidad de ataque, un 25 % el movimiento, 12 puntos la evasión y 20 la armadura. |
 
-**Stomp** se usa en tierra sin necesidad de seleccionar un objetivo. Cuesta 18 de maná y tiene 7 s de recarga. La onda se origina bajo el pie y avanza a 15 m/s. Solo golpea una vez a cada enemigo a su paso. Cada rango suma 8 de daño y un punto porcentual de lentitud. En rango 20 llega a 192 de daño físico y un 54 % de lentitud. Si también está activo Languetazo, prevalece la mayor lentitud mientras dure. Las partidas anteriores conservan sus teclas y reciben Stomp en una ranura libre.
+**Stomp** se usa en tierra sin necesidad de seleccionar un objetivo. Cuesta 18 de maná y tiene 7 s de recarga. La onda se origina bajo el pie y avanza a 15 m/s. Solo golpea una vez a cada enemigo a su paso. Cada rango suma 13 de daño y un punto porcentual de lentitud. En rango 20 llega a 296 + INT de daño físico y un 54 % de lentitud. Si también está activo Languetazo, prevalece la mayor lentitud mientras dure. Las partidas anteriores conservan sus teclas y reciben Stomp en una ranura libre.
 
-**Aliento de tormenta** vuelve a sortear los objetivos en cada pulso. Los cuatro impactos juntos infligen un daño mágico base de 80 + 20 × rango + 3 × Inteligencia, antes de las bonificaciones y la resistencia del rival.
+**Aliento de tormenta** vuelve a sortear los objetivos en cada pulso. Los cuatro impactos juntos infligen un daño mágico base de 100 + 30 × rango + 4 × Inteligencia, antes de las bonificaciones y la resistencia del rival.
 
 La [ficha del dragón](./Fabrica%20de%20modelos/modelos/iguana-dragon/ficha.json) documenta las poses y sus referencias. En el visor de la Fábrica, elige **iguana-dragon** y **combo de garras** para alternar entre las garras naturales, las eléctricas y Cuerpo de tormenta sin modificar tu partida. Los encuadres **Meditación**, **Stomp** y **Onda de choque** muestran los apoyos y el impacto.
 
@@ -68,9 +68,9 @@ El alcance sirve para iniciar el gesto. Para confirmar un impacto, el juego reco
 
 | Habilidad | Rango 1 | Mejora por rango | Rango 10 |
 | --- | --- | --- | --- |
-| Golpe ancestral | 25 % de crítico ×3,5 | +2,5 puntos porcentuales | 47,5 % de crítico ×3,5 |
-| Fusión espiritual | +30 % daño, +10 % evasión y +25 % velocidad de ataque | +5, +2,5 y +2,5 puntos porcentuales, respectivamente | +75 % daño, +32,5 % evasión y +47,5 % velocidad de ataque |
-| Posesión de objeto | +50 físico y 20 % mágico | +15 físico y 5 puntos porcentuales de daño mágico | +185 físico y 65 % mágico |
+| Golpe ancestral | 14 % de crítico ×2,5 | +1,5 puntos porcentuales | 27,5 % de crítico ×2,5 |
+| Fusión espiritual | +16 % daño, +8 % evasión y +14 % velocidad de ataque | +3, +1,5 y +1,5 puntos porcentuales, respectivamente | +43 % daño, +21,5 % evasión y +27,5 % velocidad de ataque |
+| Posesión de objeto | +32 físico y 16 % mágico | +9 físico y 3 puntos porcentuales de daño mágico | +113 físico y 43 % mágico |
 
 **Golpe ancestral** empieza aprendido. Su probabilidad se suma a las de los críticos comunes y excepcionales. Solo se aplica un multiplicador por golpe.
 
@@ -118,11 +118,15 @@ El GLB aporta la geometría y las zonas de contacto. El juego conserva el contro
 
 ## Isla del Alba y tutorial inicial
 
+En `trama-balance-test-1`, al desembarcar empieza **La octava campanada**, una investigación de ocho capítulos en la isla. Sigue las luces, recupera los recuerdos de Sira y decide el destino del faro con Mind Focus. El [bestiario y la guía de balance](./MONSTRUOS_Y_BALANCE_ALBA.md) explican la historia, los monstruos propuestos, las habilidades y las recompensas hasta el nivel 25. `node balance-alba.mjs` calcula la progresión y los golpes equivalentes de cada clase.
+
+El progreso experimental de combate, energía, exploración y tutorial usa `progress-alba-test-1` por personaje. Si falta un registro, se lee el correspondiente de `progress-v2`. El listado de personajes y sus atajos siguen compartidos.
+
 Cuna del Alba comienza con la misión de iluminar su gran loto. Una ruta de luces y el botón **Seguir la ruta luminosa** ayudan a navegar hacia una fuente y a realizar la primera entrega. Después se explica cómo lanzar el orbe y leer su señal de proximidad; el tutorial exige que el orbe detecte una fuente real. Completar la carga del gran loto tras esa lección revela la zona y la Isla del Alba. El progreso del tutorial se guarda en `flamming-lottus-tutorial-v1`; las partidas que ya activaron el primer checkpoint comienzan en la llegada a la isla.
 
 La isla incluye un embarcadero, costa, colinas suaves, senderos y **ocho zonas de caza** señalizadas: Pradera del Despertar, Bosque de Seda, Claro de las Luciérnagas, Terrazas de Ámbar, Jardín de Bruma, Lomas del Viento, Santuario Lunar y Mirador del Alba. Los claros están separados y aparecen en el mapa al revelarse la isla.
 
-En la **Pradera del Despertar** habitan 18 slimes rubí alados. Haz clic derecho o toca un slime para atacarlo. Cada uno otorga 12 XP y reaparece en su punto de origen 40 segundos después de morir. Cada baja tiene tres tiradas independientes de botín: 80 % de entregar entre 1 y 4 GP, 10 % de soltar una espada gastada y 30 % de soltar una manzana. La flecha inflige daño al impactar. Las barras sobre Náyade y los slimes muestran el HP actual, y cada golpe muestra el daño efectivo sobre el enemigo. El cuerpo queda en el suelo durante un minuto. Acércate con Náyade y usa **Saquear cuerpo**, clic derecho o un toque sobre los restos para recoger el botín. Tras el saqueo o al cumplirse el minuto, los restos se desvanecen. **Comer manzana** recupera un 15 % del HP máximo hasta el límite de vida. En **Equipo y botín** puedes ver tu botín y vender cada espada por 2 GP.
+En la **Pradera del Despertar** habitan 18 slimes rubí alados. Haz clic derecho o toca un slime para atacarlo. Cada uno otorga 50 XP base y reaparece en su punto de origen 40 segundos después de morir. Cada baja tiene tres tiradas independientes de botín: 80 % de entregar entre 1 y 4 GP, 10 % de soltar una espada gastada y 30 % de soltar una manzana. La flecha inflige daño al impactar. Las barras sobre Náyade y los slimes muestran el HP actual, y cada golpe muestra el daño efectivo sobre el enemigo. El cuerpo queda en el suelo durante un minuto. Acércate con Náyade y usa **Saquear cuerpo**, clic derecho o un toque sobre los restos para recoger el botín. Tras el saqueo o al cumplirse el minuto, los restos se desvanecen. **Comer manzana** recupera un 15 % del HP máximo hasta el límite de vida. En **Equipo y botín** puedes ver tu botín y vender cada espada por 2 GP.
 
 Al desembarcar con **I** y alcanzar el muelle o la costa, la elfa aterriza con las alas desplegadas. En tierra corre a **4,6 m/s** con WASD o el timón. **Shift / Esprint** sube a **6,2 m/s** y un desplazamiento corto del timón permite caminar. **Espacio / Saltar** alcanza unos **1,87 m** sobre el punto de partida y permite dirigir el movimiento en el aire. **F / Subir** retoma el vuelo y **C / Bajar** permite aterrizar. Sobre el mar conserva el vuelo rasante. La última etapa del tutorial termina al alcanzar tierra firme en la isla.
 
@@ -149,7 +153,7 @@ La nigromante desembarca con el equipo en las manos. Pulsa **Q** para guardar la
 
 El panel inferior muestra vida, maná, atributos, daño, alcance y tiempo entre ataques. El anillo alrededor del retrato indica la experiencia ganada en el nivel actual. Pasa el cursor, enfoca o toca el retrato para ver cuánta XP falta.
 
-Cada nivel ganado añade automáticamente 2 de fuerza, 3 de agilidad y 2 de inteligencia. También otorga 2 puntos de atributo de libre asignación y 1 punto de habilidad. **Asignar atributos** permite repartir los puntos libres de uno en uno. Desde **Árbol de habilidades** puedes mejorar Orbe ilusorio o Recuperación hasta el rango 5. La pestaña **Atajos** permite cambiar las cuatro ranuras. Las partidas anteriores reciben los puntos de atributo correspondientes a los niveles ya ganados.
+Cada nivel añade automáticamente 2 de fuerza, 3 de agilidad, 2 de inteligencia, 30 HP y 20 de maná base. Recibes 5 puntos libres de atributo y 1 de habilidad por nivel, más 2 de habilidad cada cinco niveles. **Asignar atributos** permite repartir los puntos y **Árbol de habilidades** muestra el efecto de cada rango. En **Destrezas** puedes consultar el bono de XP y en **Atajos** ajustar las ranuras.
 
 Náyade conserva su partida como Blood Elf Hunter. Al apuntar, las piernas siguen el desplazamiento y el torso acompaña el arco. En vuelo, las puntas de las alas siguen el batido de los hombros con un ligero retraso.
 

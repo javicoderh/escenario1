@@ -44,18 +44,18 @@ test('a nocked arrow is drawn before release and deals damage once on arrival',(
 });
 
 test('a double shot draws a separate arrow on the same cooldown and rolls each critical independently',()=>{
-  const target=new THREE.Object3D(), nock=new THREE.Vector3(), hits=[], rolls=[.05,.2499,.0499];
+  const target=new THREE.Object3D(), nock=new THREE.Vector3(), hits=[], rolls=[.05,.2499,.0199];
   target.position.z=-8;
   const bow=createArchery((...args)=>hits.push(args),()=>{assert.ok(rolls.length);return rolls.shift();});
   const stats={interval:1,damage:20,doubleShotPercent:25};
   try{
     assert.equal(bow.prepare(.01,target,stats,true,.8),true);
     bow.prepare(.5,target,stats,false,.8);bow.pose(nock);bow.advance(1);
-    assert.deepEqual(hits,[[target,50,'physical','critical']]);
+    assert.deepEqual(hits,[[target,40,'physical','critical']]);
     assert.equal(bow.prepare(.05,target,stats,false,.8),false);bow.pose(nock);bow.advance(1);
     assert.equal(hits.length,1);
     bow.prepare(.2,target,stats,false,.8);bow.pose(nock);bow.advance(1);
-    assert.deepEqual(hits[1],[target,100,'physical','exceptional']);
+    assert.deepEqual(hits[1],[target,60,'physical','exceptional']);
     assert.equal(bow.prepare(1,target,stats,false,.8),false);bow.pose(nock);bow.advance(1);
     assert.equal(hits.length,2);
     assert.deepEqual(rolls,[]);
@@ -63,7 +63,7 @@ test('a double shot draws a separate arrow on the same cooldown and rolls each c
 });
 
 test('critical and double shot thresholds are exclusive, and a bonus arrow is cancelled on losing its target',()=>{
-  const target=new THREE.Object3D(), nock=new THREE.Vector3(), hits=[], rolls=[.30,.25,.2999,.28];
+  const target=new THREE.Object3D(), nock=new THREE.Vector3(), hits=[], rolls=[.14,.25,.1399,.28];
   const bow=createArchery((...args)=>hits.push(args),()=>{assert.ok(rolls.length);return rolls.shift();});
   target.position.z=-8;
   try{
@@ -75,7 +75,7 @@ test('critical and double shot thresholds are exclusive, and a bonus arrow is ca
       else bow.forget(target);
       bow.prepare(1,target,stats,false,0);bow.pose(nock);bow.advance(1);
     }
-    assert.deepEqual(hits,[[target,20,'physical',null],[target,50,'physical','critical']]);
+    assert.deepEqual(hits,[[target,20,'physical',null],[target,40,'physical','critical']]);
     assert.deepEqual(rolls,[]);
   }finally{bow.dispose();}
 });

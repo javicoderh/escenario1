@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Backpack, ChartNoAxesColumnIncreasing, ChevronsRight, Crosshair, Feather, Flame, Footprints, GitBranch, Leaf, Orbit, PawPrint, Plus, Skull, Sword, Timer } from 'lucide-react';
-import { ATTRIBUTES, slotsForClass, experienceProgress } from './combat.js';
+import { ATTRIBUTES, slotsForClass, experienceProgress, healthPerSecond } from './combat.js';
 import { CharacterSheet } from './CharacterSheet.jsx';
 import { necromancerEffectIcons } from './NecromancerEffectIcon.jsx';
 import { dragonIcons } from './dragon-icons.js';
@@ -145,7 +145,7 @@ export function CombatBar({ classId, combat, onFoot, sceneRef, sheet, onSheetCha
         <div className="hero-vitals">
           <span className="hero-role">{onFoot ? className : 'A bordo del velero'}{combat.summons && ` · Esqueletos ${combat.summons.count}/${combat.summons.cap}`}</span>
           <h2>{characterName}</h2>
-          <VitalBar name="Vida" value={Math.ceil(combat.hp)} max={combat.maxHp} regen={combat.hpRegen} kind="health"/>
+          <VitalBar name="Vida" value={Math.ceil(combat.hp)} max={combat.maxHp} regen={healthPerSecond(combat,combat.engaged)} kind="health"/>
           <VitalBar name="Maná" value={Math.floor(combat.mana)} max={combat.maxMana} regen={combat.manaRegen} kind="mana"/>
         </div>
       </div>
@@ -154,7 +154,7 @@ export function CombatBar({ classId, combat, onFoot, sceneRef, sheet, onSheetCha
           <span key={id} className={'stat-' + id} title={name} aria-label={name + ' ' + combat[id]}>{shortNames[id]} <b>{combat[id]}</b></span>)}</div>
         <div className="hero-secondary">
           <span title={`Daño de ataque · atributo principal: ${ATTRIBUTES[combat.primaryAttribute]}`}><Sword/>{+combat.damageMin.toFixed(1)}–{+combat.damageMax.toFixed(1)}</span>
-          <span title="Alcance de ataque"><Crosshair/>{combat.range} m</span>
+          <span title="Alcance de ataque"><Crosshair/>{+combat.range.toFixed(2)} m</span>
           <span title="Intervalo entre ataques"><Timer/>{combat.interval.toFixed(2)} s</span>
         </div>
         {combat.attributePoints > 0 && <button className="hero-allocate" disabled={blocked} onClick={() => onSheetChange('attributes')}>

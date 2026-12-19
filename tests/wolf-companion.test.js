@@ -69,15 +69,15 @@ test('the wolf scales from the hero, attacks the assigned target, and takes dama
     enemy.position.set(3,0,1.3);
     const tick=()=>pet.update(.05,true,origin,stats,enemy,target=>target===enemy?{radius:.8}:null,[],false);
     tick();
-    assert.equal(pet.snapshot.maxHp,stats.maxHp*1.25);
+    assert.equal(pet.snapshot.maxHp,stats.maxHp*.85);
     assert.ok(pet.snapshot.regen>stats.hpRegen);
     assert.equal(pet.snapshot.level,2);
-    assert.equal(pet.snapshot.agi,10);
+    assert.equal(pet.snapshot.agi,5);
     assert.equal(pet.snapshot.str,2);
     assert.equal(hits.length,0);
     for(let i=0;i<7;i++)tick();
     assert.equal(hits.length,1);
-    assert.deepEqual(hits[0].slice(0,4),[enemy,stats.damage*1.1,'physical',null]);
+    assert.deepEqual(hits[0].slice(0,4),[enemy,stats.baseDamage*.55*1.03,'physical',null]);
     assert.ok(hits[0][4].isVector3);
     assert.equal(pet.receive(10),10);
     assert.equal(hero.hp,stats.maxHp);
@@ -88,11 +88,10 @@ test('the wolf scales from the hero, attacks the assigned target, and takes dama
   }finally{pet.dispose();}
 });
 
-test('manual and automatic orders rear up and repeat left claw, right claw, leaping bite',()=>{
+test('manual and automatic orders chain two claws, a leaping bite and a double claw',()=>{
   for(const auto of [false,true]){
     const hero=createCombat({xp:2500,ranks:{companion:1},petAuto:auto});
-    // Five AGI from rank one brings this interval to one second.
-    const stats={...combatStats(hero),interval:1.125}, hits=[], rolls=[0,.5,1,.5];
+    const stats=combatStats(hero), hits=[], rolls=[0,.5,1,.5];
     const enemy=new Group(), origin=new Vector3(), startX=2, radius=.8;
     enemy.position.set(startX+1.6,0,1.3);
     const tips=['Garra I 0','Garra 0','Colmillo superior','Garra I 0'];
@@ -109,16 +108,17 @@ test('manual and automatic orders rear up and repeat left claw, right claw, leap
         pet.group.updateMatrixWorld(true);
         return pet.group.worldToLocal(pet.group.getObjectByName(name).getWorldPosition(new Vector3()));
       };
-      for(let frame=1;frame<=180;frame++){
+      // AGI 2 del wargo de rango 1. La segunda carga ocurre 71 cuadros después.
+      for(let frame=1;frame<=238;frame++){
         tick(.02);
-        if(frame===8 || frame===59){
+        if(frame===8 || frame===79){
           assert.ok(localPosition('Huella delantera I').y>.70);
           assert.ok(localPosition('Huella delantera D').y>.70);
           assert.ok(Math.abs(localPosition('Huella trasera I').y)<.02);
         }
         if(frame===110)assert.equal(hits.length,2);
       }
-      const base=stats.damage*1.1;
+      const base=stats.baseDamage*.55*1.03;
       assert.deepEqual(hits,[base*.8,base,base*1.2,base]);
       assert.equal(rolls.length,0);
       assert.ok(pet.state.position.x<enemy.position.x-radius);
@@ -158,7 +158,8 @@ test('wolf attacks reach the animated enemy mesh and leave their mark on the mov
             for(let frame=0;frame<120 && contact===firstContact;frame++)tick();
             assert.notEqual(contact,firstContact);
             assert.equal(stamp.material.uniforms.side.value,nextSide,`${enemy.name} at ${angle}`);
-            if(nextSide===0)assert.equal(trail.visible,false);
+            // En el wargo la espuma también sigue el colmillo durante la mordida.
+            if(nextSide===0)assert.equal(trail.visible,true);
           }
         }finally{pet.dispose();}
       }
@@ -171,7 +172,7 @@ test('passive ranks add to XP growth and critical hits multiply the variable sla
     const hero=createCombat({xp:2500,ranks:{companion:1},petXp:400,petAuto:auto});
     const enemy=new Group(), origin=new Vector3(), stats=combatStats(hero);
     enemy.position.set(3,0,1.3);
-    const hits=[], rolls=[0, 0,.05, .5,.0499, 1,.30, 1,.29];
+    const hits=[], rolls=[0, 0,.05, .5,.0199, 1,.14, 1,.13];
     const pet=createWolfCompanion(hero,(...hit)=>hits.push(hit),null,()=>{
       assert.ok(rolls.length,'unexpected extra roll');
       return rolls.shift();
@@ -187,19 +188,19 @@ test('passive ranks add to XP growth and critical hits multiply the variable sla
       tick(0);
       if(!auto){pet.selected=true;pet.order(enemy);}
       assert.equal(pet.snapshot.level,3);
-      assert.equal(pet.snapshot.agi,15);
+      assert.equal(pet.snapshot.agi,8);
       assert.equal(pet.snapshot.str,4);
-      assert.deepEqual(nextHit(),[enemy,stats.damage*1.1*.8,'physical',null]);
+      assert.deepEqual(nextHit(),[enemy,stats.baseDamage*.55*1.03*.8,'physical',null]);
       assert.ok(upgradeCombatSkill(hero,'companion'));
       tick(0);
-      assert.equal(pet.snapshot.agi,20);
-      const base=stats.damage*1.2;
-      assert.deepEqual(nextHit(),[enemy,base*.8*2.5,'physical','critical']);
-      assert.deepEqual(nextHit(),[enemy,base*5,'physical','exceptional']);
+      assert.equal(pet.snapshot.agi,10);
+      const base=stats.baseDamage*.55*1.06;
+      assert.deepEqual(nextHit(),[enemy,base*.8*2,'physical','critical']);
+      assert.deepEqual(nextHit(),[enemy,base*3,'physical','exceptional']);
       assert.deepEqual(nextHit(),[enemy,base*1.2,'physical',null]);
       assert.ok(upgradeCombatSkill(hero,'companion'));
-      assert.deepEqual(nextHit(),[enemy,stats.damage*1.3*1.2*2.5,'physical','critical']);
-      assert.equal(pet.snapshot.agi,25);
+      assert.deepEqual(nextHit(),[enemy,stats.baseDamage*.55*1.09*1.2*2,'physical','critical']);
+      assert.equal(pet.snapshot.agi,12);
       assert.equal(hero.petXp,400);
       assert.deepEqual(rolls,[]);
     }finally{pet.dispose();}
@@ -246,6 +247,7 @@ test('boarding cancels a windup, carries the resting wolf and preserves its heal
     const before=pet.snapshot.hp;
     origin.set(47,3,25);world.add(pet.group);tick(0,false);
     assert.ok(pet.deployed);
+    assert.deepEqual(pet.group.scale.toArray(),[1,1,1]);
     assert.deepEqual(pet.state.position.toArray(),[49,3,26.3]);
     assert.equal(pet.snapshot.hp,before);
     assert.ok(before<pet.snapshot.maxHp);

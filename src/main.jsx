@@ -27,7 +27,6 @@ import './world-map.css';
 import './hero-hud.css';
 import { CharacterMenu, GameMenu } from './CharacterMenu.jsx';
 import { CHARACTER_CLASSES, characterStorage, readCharacters } from './character-profiles.js';
-import { spiritPointsForLevel } from './proficiencies.js';
 
 const palettes = { sakura: ['#f9c4ce','#df708f','#983c67'], ember: ['#ef3d2d','#cb1426','#720b1b'], moon: ['#e3defb','#a39edb','#6963ac'] };
 
@@ -168,28 +167,6 @@ function CharacterSession(){
   const [session,setSession]=useState(null);
   function enter(character){
     const storage=characterStorage(character.id);
-    if(import.meta.env.DEV && character.classId==='shaman' &&
-      ['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
-      // Un solo chamán del navegador local. Guardar el valor previo y permitir
-      // que el entrenamiento posterior continúe sin restablecer el nivel.
-      const targetLevel=60;
-      const applied='flamming-lottus-local-shaman-spirit-'+targetLevel;
-      const key='flamming-lottus-combat-v1';
-      try {
-        const priorId=JSON.parse(localStorage.getItem('flamming-lottus-local-shaman-spirit-14'))?.id;
-        const shaman=characters.find(c=>c.id===priorId && c.classId==='shaman') ?? character;
-        if(character.id===shaman.id && !localStorage.getItem(applied)){
-          const save=JSON.parse(storage.getItem(key)) ?? {};
-          const previous=save.proficiencies?.spirit ?? 0;
-          const target=spiritPointsForLevel(targetLevel);
-          if(previous<target){
-            save.proficiencies={...save.proficiencies,spirit:target};
-            storage.setItem(key,JSON.stringify(save));
-          }
-          localStorage.setItem(applied,JSON.stringify({id:character.id,previous}));
-        }
-      } catch(error){console.warn('No se pudo ajustar Spirit en la partida local.',error);}
-    }
     setSession({character,storage});
   }
   if(session) return <App {...session} onExit={()=>setSession(null)}/>;

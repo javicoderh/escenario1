@@ -2,27 +2,25 @@ import * as THREE from 'three';
 import {crearModelo} from '../Fabrica de modelos/modelos/lobo-de-sombras/modelo.mjs';
 import {crearModelo as crearGolem} from '../Fabrica de modelos/modelos/golem-de-madera/modelo.mjs';
 import {HUNTING_ZONES, terrainHeight} from './island.js';
-import {SLIME_HP, SLIME_DAMAGE, SLIME_XP} from './ruby-hunt.js';
+import {ALBA_ENEMIES} from './alba.js';
 import {createHealthBar} from './combat-visuals.js';
 import {stepImpact} from './impact-motion.js';
 
-const count=5, respawnSeconds=30;
+const {wolf:shadow,wood,sand,obsidian:dark}=ALBA_ENEMIES;
+const count=shadow.count, respawnSeconds=30;
 const windup=.65, recovery=.40, interval=2.7;
-const maxHp=SLIME_HP*7, damage=SLIME_DAMAGE*1.2;
-const wolf={zone:HUNTING_ZONES[1],createModel:crearModelo,saveKey:'wolfRespawns',maxHp,damage,xp:SLIME_XP*2,
+const wolf={...shadow,zone:HUNTING_ZONES[1],createModel:crearModelo,saveKey:'wolfRespawns',attackRange:12,
   radius:.91,centerY:.87,barY:2.05,shotSize:.16,shotColor:0xbf83ff,haloColor:0x8351ee};
-const golem={...wolf,zone:HUNTING_ZONES[2],createModel:crearGolem,saveKey:'golemRespawns',maxHp:maxHp*15,damage:damage*1.3*5,xp:wolf.xp*5,
-  radius:1.35,centerY:1.65,barY:3.65,shotSize:.25,shotColor:0xffc45b,haloColor:0xe88728,damageType:'magic',attackRange:16};
+const golem={...wood,zone:HUNTING_ZONES[2],createModel:crearGolem,saveKey:'golemRespawns',
+  radius:1.35,centerY:1.65,barY:3.65,shotSize:.25,shotColor:0xffc45b,haloColor:0xe88728,damageType:'magic',attackRange:13};
+const obsidian={...golem,...dark,zone:HUNTING_ZONES[5],createModel:()=>crearGolem({obsidiana:true}),saveKey:'obsidianRespawns',
+  formationRadius:11,attackRate:1.2,shotColor:0xd7a8ff,haloColor:0x9e52ed};
 
-export const WOOD_GOLEM_HP=golem.maxHp, WOOD_GOLEM_DAMAGE=golem.damage;
-export const WOOD_GOLEM_XP=golem.xp, WOOD_GOLEM_ATTACK_INTERVAL=interval;
-export const EARTH_DRAGON_HP=15*WOOD_GOLEM_HP, EARTH_DRAGON_DAMAGE=4*WOOD_GOLEM_DAMAGE;
-export const EARTH_DRAGON_XP=10*WOOD_GOLEM_XP;
-export const OBSIDIAN_GOLEM_COUNT=10;
-export const OBSIDIAN_GOLEM_HP=10*EARTH_DRAGON_HP, OBSIDIAN_GOLEM_DAMAGE=3*EARTH_DRAGON_DAMAGE;
-const obsidian={...golem,zone:HUNTING_ZONES[5],createModel:()=>crearGolem({obsidiana:true}),saveKey:'obsidianRespawns',
-  count:OBSIDIAN_GOLEM_COUNT, formationRadius:11, maxHp:OBSIDIAN_GOLEM_HP,damage:OBSIDIAN_GOLEM_DAMAGE,attackRate:2,
-  shotColor:0xd7a8ff,haloColor:0x9e52ed,xp:2*EARTH_DRAGON_XP};
+export const WOOD_GOLEM_HP=wood.hp, WOOD_GOLEM_DAMAGE=wood.damage;
+export const WOOD_GOLEM_XP=wood.xp, WOOD_GOLEM_ATTACK_INTERVAL=interval;
+export const EARTH_DRAGON_HP=sand.hp, EARTH_DRAGON_DAMAGE=sand.damage, EARTH_DRAGON_XP=sand.xp;
+export const OBSIDIAN_GOLEM_COUNT=dark.count;
+export const OBSIDIAN_GOLEM_HP=dark.hp, OBSIDIAN_GOLEM_DAMAGE=dark.damage;
 
 export function readRangedRespawns(saved,now,slots=count){
   return Array.from({length:slots},(_,i)=>{
@@ -44,7 +42,7 @@ export function createObsidianGolems(combat, register, damagePlayer, save, now=(
 }
 
 function createRangedEncounter(species,combat,register,damagePlayer,save,now){
-  const {zone,createModel,saveKey,maxHp,damage,radius,centerY,barY,shotSize,shotColor,haloColor,
+  const {zone,createModel,saveKey,hp:maxHp,damage,radius,centerY,barY,shotSize,shotColor,haloColor,
     count:slots=count,formationRadius=8,damageType='physical',attackRate=1,attackRange}=species;
   const respawns=combat[saveKey];
   const group=new THREE.Group();
@@ -56,7 +54,7 @@ function createRangedEncounter(species,combat,register,damagePlayer,save,now){
     const angle=i*2*Math.PI/slots, x=zone.x+Math.cos(angle)*formationRadius, z=zone.z+Math.sin(angle)*formationRadius;
     const model=createModel(), bar=createHealthBar();
     const enemy={x,y:terrainHeight(x,z),z,hp:respawns[i]?0:maxHp,maxHp, attackDamage:damage, attackInterval:interval/attackRate,
-      armor:2,resistance:0,xp:species.xp,radius,centerY,mass:species===wolf?36:species===obsidian?250:135};
+      species:species.id,armor:species.armor,resistance:species.resistance,xp:species.xp,radius,centerY,mass:species===wolf?36:species===obsidian?250:135};
     model.grupo.position.set(x,enemy.y,z);
     bar.sprite.position.y=barY;
     model.grupo.add(bar.sprite);group.add(model.grupo);
@@ -67,7 +65,7 @@ function createRangedEncounter(species,combat,register,damagePlayer,save,now){
     halo.scale.setScalar(1.85);bolt.add(halo);bolt.visible=false;group.add(bolt);
     const member={enemy,model,bar,glow,bolt,direction:new THREE.Vector3(),victim:null,remaining:0,timer:i*.28,charge:0,recover:0,unregister:null};
     enemy.onHit=()=>{
-      if(enemy.hp>0)return;
+      if(enemy.hp>0){member.alert=5;return;}
       Object.assign(enemy,{x,y:terrainHeight(x,z),z,motion:null});
       model.grupo.position.copy(enemy);
       respawns[i]=now()+respawnSeconds;
@@ -99,7 +97,9 @@ function createRangedEncounter(species,combat,register,damagePlayer,save,now){
         bar.update(enemy.hp,maxHp);
         if(!active)return;
         if(player)aim.copy(player).y+=.85;
-        const withinReach=position=>position && Math.hypot(position.x-enemy.x,position.y-enemy.y,position.z-enemy.z)<=reach;
+        m.alert=Math.max(0,(m.alert??0)-dt);
+        const shotRange=m.alert>0?Math.max(reach,22):reach;
+        const withinReach=position=>position && Math.hypot(position.x-enemy.x,position.y-enemy.y,position.z-enemy.z)<=shotRange;
         const inRange=withinReach(player);
         const stunned=enemy.dragonStun>0;
         if(inRange&&!stunned)model.grupo.rotation.y=Math.atan2(enemy.x-player.x,enemy.z-player.z);
@@ -127,7 +127,7 @@ function createRangedEncounter(species,combat,register,damagePlayer,save,now){
             aim.copy(player).y+=.85;
             m.direction.subVectors(aim,bolt.position).normalize();
             const distanceToTarget=bolt.position.distanceTo(aim);
-            m.remaining=attackRange===undefined ? Math.max(reach,distanceToTarget) : Math.min(reach,distanceToTarget);
+            m.remaining=attackRange===undefined ? Math.max(reach,distanceToTarget) : Math.min(shotRange,distanceToTarget);
             bolt.visible=true;m.recover=recovery;
           }
         }else if(inRange && m.timer===0 && !bolt.visible){

@@ -7,6 +7,7 @@ export function LotusTooltip({ hover }) {
   if (!hover) return null;
   if (hover.hp !== undefined) return <div className="lotus-tooltip" role="tooltip" style={{left:hover.x,top:hover.y}}>
     <strong>{hover.name}</strong>
+    {hover.xp>0&&<p>Nivel {hover.level} · <b>+{hover.xp} XP</b></p>}
     {hover.training ? <p>Entrenamiento · <b>Vida infinita</b></p> : <>
       <p>Vida <b>{hover.hp} / {hover.maxHp} HP</b></p>
       <div className="energy-track"><span style={{width:`${100*hover.hp/hover.maxHp}%`}}/></div>

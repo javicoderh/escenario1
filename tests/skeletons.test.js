@@ -14,8 +14,8 @@ test('raise starts with two slots, adds one per rank and adds two at the cap',()
   for(let rank=1;rank<=10;rank++) {
     assert.equal(hero.ranks.raise,rank);
     assert.equal(skeletonBonuses(rank).capacity,rank===10?12:rank+1);
-    assert.equal(skeletonBonuses(rank).damagePercent,120+5*(rank-1));
-    assert.equal(skeletonBonuses(rank).speedPercent,150+10*(rank-1));
+    assert.equal(skeletonBonuses(rank).damagePercent,100+5*(rank-1));
+    assert.equal(skeletonBonuses(rank).speedPercent,110+4*(rank-1));
     assert.equal(upgradeCombatSkill(hero,'raise'),rank<10);
   }
   const legacy=createCombat({xp:90000,ranks:{raise:20}},'necromancer');
@@ -23,10 +23,10 @@ test('raise starts with two slots, adds one per rank and adds two at the cap',()
   assert.equal(legacy.points,hero.points);
 });
 
-test('wolves, golems and dragons pass their own basic attack and full HP to an invocation',()=>{
-  for(const [factory,damage,interval] of [[createShadowWolves,SLIME_DAMAGE*1.2,2.7],
+test('wolves, golems and dragons pass their own basic attack and capped HP to an invocation',()=>{
+  for(const [factory,damage,interval] of [[createShadowWolves,21,2.7],
     [createWoodGolems,WOOD_GOLEM_DAMAGE,WOOD_GOLEM_ATTACK_INTERVAL],
-    [createSandstoneDragons,4*WOOD_GOLEM_DAMAGE,WOOD_GOLEM_ATTACK_INTERVAL/2]]) {
+    [createSandstoneDragons,58,WOOD_GOLEM_ATTACK_INTERVAL/2]]) {
     const hero=createCombat({},'necromancer'), enemies=[];
     const encounter=factory(hero,(object,enemy)=>{enemies.push([object,enemy]);return ()=>{};},()=>{},()=>{});
     try {
@@ -37,7 +37,7 @@ test('wolves, golems and dragons pass their own basic attack and full HP to an i
       enemy.onHit();
       assert.ok(raiseSkeleton(hero.necromancy,1,enemy,2));
       const [unit]=hero.necromancy.warriors;
-      assert.equal(unit.hp,enemy.maxHp*1.5);
+      assert.equal(unit.hp,Math.min(1500,enemy.maxHp)*1.5);
       assert.equal(unit.damage,damage);
       assert.equal(unit.interval,interval);
     } finally {encounter.dispose();}
@@ -59,17 +59,17 @@ test('each corpse contributes its original HP, damage and interval and can be ra
   const [warrior]=state.warriors;
   assert.equal(warrior.hp,SLIME_HP*1.5);
   const stats=skeletonStats(warrior,1);
-  assert.ok(Math.abs(stats.damage-SLIME_DAMAGE*1.2)<1e-10);
-  assert.ok(Math.abs(stats.interval-SLIME_ATTACK_INTERVAL/1.5)<1e-10);
-  assert.equal(skeletonBonuses(10).damagePercent,165);
-  assert.equal(skeletonBonuses(10).speedPercent,240);
+  assert.ok(Math.abs(stats.damage-SLIME_DAMAGE)<1e-10);
+  assert.ok(Math.abs(stats.interval-SLIME_ATTACK_INTERVAL/1.1)<1e-10);
+  assert.equal(skeletonBonuses(10).damagePercent,145);
+  assert.equal(skeletonBonuses(10).speedPercent,146);
   recordRemains(state,slime,'Slime',102);
   assert.ok(raiseSkeleton(state,1,point,103));
   assert.equal(state.remains.length,0);
   assert.equal(state.warriors[0],warrior);
   assert.equal(state.warriors.length,2);
-  assert.equal(skeletonStats(warrior,1,{agi:4,int:10}).damage,11.6);
-  assert.ok(Math.abs(skeletonStats(warrior,1,{int:10}).interval-SLIME_ATTACK_INTERVAL/1.65)<1e-10);
+  assert.equal(skeletonStats(warrior,1,{agi:4,int:10}).damage,10.8);
+  assert.ok(Math.abs(skeletonStats(warrior,1,{int:10}).interval-SLIME_ATTACK_INTERVAL/1.135)<1e-10);
   recordRemains(state,slime,'Slime',102);
   assert.equal(raiseSkeleton(state,20,point,163),null);
   assert.equal(upgradeCombatSkill(createCombat(),'raise'),false);
@@ -96,6 +96,8 @@ test('warriors can spawn and move at the same position while chasing a target',(
     const [first,second]=company.positions;
     assert.ok(first.equals(land));
     assert.ok(second.equals(first));
+    // Terminar los 400 ms en los que se alzan antes de medir la persecución.
+    for(let i=0;i<4;i++)company.update(land,2,targets,target,.1,100);
     company.update(land,2,targets,target,.1,100);
     assert.ok(first.x>land.x);
     assert.ok(second.equals(first));
@@ -113,10 +115,11 @@ test('warriors attack on the ground during flight, hide on deck or over water an
     recordRemains(state,body,'Guerrero',0);
     company.raised(raiseSkeleton(state,1,land,1));
     const tick=(leader,dt=.025)=>company.update(leader,1,targets,target,dt,5);
-    for(let i=0;i<150;i++)tick(flight);
+    // Tres impactos con cadencia de 1,5 / 1,10 s, tras la animación de alzada.
+    for(let i=0;i<170;i++)tick(flight);
     assert.equal(hits.length,3);
     for(const hit of hits) {
-      assert.deepEqual(hit.slice(0,3),[target,12,'physical']);
+      assert.deepEqual(hit.slice(0,3),[target,10,'physical']);
       assert.ok(hit[4].isVector3 && hit[4].y>land.y);
     }
     const [position]=company.positions;
