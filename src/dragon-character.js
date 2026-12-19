@@ -1,5 +1,6 @@
 import {MathUtils,Vector3} from 'three';
 import {climbSakura} from './sakura-climb.js';
+import {constrainClaws} from './dragon-contact.js';
 import {crearModelo} from '../Fabrica de modelos/modelos/iguana-dragon/modelo.mjs';
 import {createShamanFeet,dragonFoot,supportHeight} from './physics/shaman-feet.js';
 import {pisadas} from '../Fabrica de modelos/modelos/iguana-dragon/combate.mjs';
@@ -10,7 +11,7 @@ export function createDragonCharacter(){
   const actor=crearModelo(),group=actor.grupo;
   group.userData={entityId:'player',entityType:'character'};
   let last=null,phase=0,flight=0,gait=0,lotus=0,stance=0,beat=0;
-  let feet,bank=0,lastHeading=null,generation=-1,jump=0;
+  let feet,shoulders,bank=0,lastHeading=null,generation=-1,jump=0;
   const axis=new Vector3();
   function tailFloor(x,z){
     const yaw=group.rotation.y,c=Math.cos(yaw),s=Math.sin(yaw);
@@ -32,6 +33,9 @@ export function createDragonCharacter(){
       const first=last===null,dt=first?0:clamp(t-last,0,.1);
       if(!first&&!dt)return;
       last=t;
+      // La reacción al contacto sólo desplaza el hombro durante esa pose.
+      shoulders??=[actor.rig.UpperArmL,actor.rig.UpperArmR].map(arm=>[arm,arm.position.clone()]);
+      for(const [arm,rest] of shoulders)arm.position.copy(rest);
       if(generation!==motion?.generation){
         generation=motion?.generation;
         feet.clear();
@@ -64,8 +68,11 @@ export function createDragonCharacter(){
       if(!plant)feet.clear();
       const plantedStrike=!!swing&&(speed<.18||action==='stomp'||action==='tijera');
       const steps=plantedStrike||!motion?pisadas(action,swing?.phase??phase,stance):null;
-      const apoyar=plant?()=>feet.plant(group,motion??{generation:0,phase,support:.55,cadence:1,push:0},
-        speed,frente,lateral,stance,sprint,null,dt,steps):null;
+      const apoyar=()=>{
+        if(plant)feet.plant(group,motion??{generation:0,phase,support:.55,cadence:1,push:0},
+          speed,frente,lateral,stance,sprint,null,dt,steps);
+        if(swing?.claw)constrainClaws(actor.rig,swing);
+      };
       actor.posar(action,swing?.phase??phase,{tiempo:t,delta:dt,marcha,vuelo:flight,batido:beat,
         fisica:motion,enJuego:true,apoyar,suelo:()=>null,sueloCola:grounded&&!journey?tailFloor:null,
         banco:bank,rapidez:clamp(speed/14,0,1),salto:jump,
@@ -82,7 +89,7 @@ export function createDragonCharacter(){
       return actor.rig.FootR.localToWorld(target.set(0,-dragonFoot.ankle,-.104));
     },
     getMouthPosition(target){return point('Boca',target,1.71);},
-    getClawPosition(side,target){return point('Uña1'+side,target,1.2);},
+    getClawPosition(side,target,index=1){return point('Uña'+index+side,target,1.2);},
     sampleWingEdges(points){
       for(const [i,id] of ['L','R'].entries()){
         point('PuntaAla'+id,points[2*i],1.6);

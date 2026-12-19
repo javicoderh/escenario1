@@ -6,6 +6,10 @@ import {Box3, Matrix4, Triangle, Vector3} from 'three';
 const nearest=new Vector3(), normal=new Vector3(), point=new Vector3();
 const blocks=new WeakMap();
 
+export function isContactMesh(mesh){
+  return mesh.isMesh && !mesh.userData.noContact && mesh.material.visible && !mesh.material.transparent;
+}
+
 // All current creatures animate rigid mesh parts. Their local triangles and
 // bounds can be shared across instances and reused as their joints move.
 function partition(g){
@@ -57,7 +61,7 @@ export function createContactTracker(target) {
     target.updateWorldMatrix(true,true);
     for(const state of parts.values()) state.visible=false;
     target.traverseVisible(mesh=>{
-      if(!mesh.isMesh || mesh.userData.noContact || !mesh.material.visible || mesh.material.transparent) return;
+      if(!isContactMesh(mesh)) return;
       let state=parts.get(mesh);
       if(!state){
         const inv=new Matrix4().copy(mesh.matrixWorld).invert();

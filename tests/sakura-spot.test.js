@@ -52,6 +52,28 @@ function advance(travel,until,axis=0){
   assert.ok(until());
 }
 
+test('un clic a pie inicia cinco pasos sin teclado y deja el agarre listo para W y S',()=>{
+  for(const [id,x,z] of [['shaman',-14,-11],['archer',-14,11],['necromancer',12,-10],['dragon',12,10]]){
+    const {state,travel}=setup(id,SAKURA.x+x,SAKURA.z+z);
+    assert.ok(travel.visitSakura(seat));
+    advance(travel,()=>travel.sakura.automatic);
+    const foot=state.position.clone();
+    advance(travel,()=>!travel.sakura.automatic);
+    assert.equal(travel.sakura.mode,'climb');
+    assert.equal(travel.sakura.steps,5);
+    assert.equal(travel.sakura.climbWeight,1);
+    assert.equal(travel.spot,null);
+    const hold=state.position.clone(),progress=travel.sakura.progress;
+    assert.ok(hold.y>foot.y);
+    for(let i=0;i<100;i++)travel.stepSakura(1/60,0);
+    assert.ok(state.position.equals(hold));
+    travel.stepSakura(.05,-1);
+    assert.ok(travel.sakura.progress<progress);
+    travel.stepSakura(.05,1);travel.stepSakura(.05,1);
+    assert.ok(travel.sakura.progress>progress);
+  }
+});
+
 test('cada pata lleva al mismo asiento, permite pausar y bajar por el mismo camino',()=>{
   const entrances=new Set();
   for(const [id,x,z] of [['shaman',-14,-11],['archer',-14,11],['necromancer',12,-10],['dragon',12,10]]){

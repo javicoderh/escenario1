@@ -118,7 +118,7 @@ El GLB aporta la geometría y las zonas de contacto. El juego conserva el contro
 
 ## Sakura del lobo y Mindfull Spots
 
-Haz clic en las raíces, la madera o las flores del sakura. A pie, el personaje se acerca a una raíz. Mantén **W** para subir y **S** para bajar. Al soltar las teclas mantiene el agarre. En vuelo, se posa automáticamente en el lomo. Las cuatro clases pueden usar el mismo asiento.
+Haz clic en las raíces, la madera o las flores del sakura. A pie, el personaje se acerca a una raíz, se agarra y sube cinco pasos automáticamente. Mantén **W** para seguir subiendo o **S** para bajar. Puedes tomar el control durante los primeros pasos. Al soltar las teclas mantiene el agarre. En vuelo, se posa automáticamente en el lomo. Las cuatro clases pueden usar el mismo asiento.
 
 Al llegar se activa **Mind Focus** en posición de loto. Pulsa **Shift** o toca el indicador al pasar por el centro. Para salir, baja con **S**, despega con **F** o **Ctrl**, o vuelve al velero con **I**.
 

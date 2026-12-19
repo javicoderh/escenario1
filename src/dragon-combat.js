@@ -7,6 +7,7 @@ import {DRAGON_SLOTS,CLAW_STUN,SLOW_DURATION,STORM_DURATION,BREATH_RANGE,BREATH_
   stunChance,tongueSlow,tongueDamage,clawDamage,breathDamage} from './dragon.js';
 import {rollAttack} from './combat.js';
 import {applyImpulse} from './impact-motion.js';
+import {clawSurface,createClawSweep} from './dragon-contact.js';
 
 const up=new Vector3(0,1,0);
 const center=(object,enemy)=>object.getWorldPosition(new Vector3()).addScaledVector(up,enemy.centerY??.8);
@@ -15,7 +16,7 @@ const durations={languetazo:.72,aliento:1.6,tormenta:.95,stomp:1.08};
 export function createDragonCombat(state,targets,{hit,practice,message}){
   const affected=new Map(),bursts=[];
   let current=null,comboTarget=null,index=0,timeout=0,wave=null;
-  const mouth=new Vector3(),claw=new Vector3(),at=new Vector3();
+  const mouth=new Vector3(),at=new Vector3();
   function valid(o){
     if(!(targets.get(o)?.hp>0))return false;
     for(let node=o;node;node=node.parent)if(node.visible===false)return false;
@@ -125,13 +126,9 @@ export function createDragonCombat(state,targets,{hit,practice,message}){
       burst(pt,1.1);
     }
   }
-  function strike(action,character,stats,enemy,point){
+  function strike(action,character,stats,enemy,contact){
     const {target,claw:g}=action;
-    const side=g.mano==='ambas'?'R':g.mano;
-    character.getClawPosition(side,claw);
-    const normal=point.clone().sub(character.group.position).setY(.07).normalize();
-    const nearest=point.clone().addScaledVector(normal,-Math.min(enemy.radius??.25,.7));
-    const contact=claw.clone().lerp(nearest,.6);
+    const normal=contact.clone().sub(character.group.position).setY(.07).normalize();
     const impact={point:contact,direction:normal,velocity:normal.clone().multiplyScalar(28*g.fuerza/(enemy.mass??30)),
       strength:.58*g.fuerza,gesture:(index+1)+'/5 · '+g.nombre};
     const {damage,critical}=rollAttack(stats.damage,stats);
@@ -160,7 +157,7 @@ export function createDragonCombat(state,targets,{hit,practice,message}){
     if(!current&&start&&character.loaded&&valid(target)){
       if(comboTarget!==target)reset();
       const g=secuencia[index];
-      current={id:g.id,phase:0,target,claw:g,duration:stats.interval*g.ritmo};
+      current={id:g.id,phase:0,elapsed:0,target,claw:g,duration:stats.interval*g.ritmo,sweep:createClawSweep(target,g.mano)};
       started=true;
     }
     const action=current,origin=character.group.position;
@@ -170,17 +167,23 @@ export function createDragonCombat(state,targets,{hit,practice,message}){
     }
     const visual={carga:Math.min(1,state.stormTime*3),electrica:state.ranks.garras>0,descargas,bursts,onda:wave};
     if(action){
-      action.phase=Math.min(1,action.phase+dt/action.duration);
+      if(action.claw){
+        // Mostrar la extensión máxima aunque un fotograma salte por encima.
+        // El reloj continúa para conservar la duración de cada ataque.
+        action.elapsed+=dt;
+        const phase=Math.min(1,action.elapsed/action.duration);
+        action.phase=action.phase<.5 && phase>.5 ? .5 : phase;
+      }else action.phase=Math.min(1,action.phase+dt/action.duration);
       const selected=action.target,foe=targets.get(selected);
       const pt=valid(selected)?center(selected,foe):null;
-      if(pt && (action.claw||action.id==='languetazo')){
+      if(action.claw){
+        action.surface=pt?clawSurface(selected,foe,origin):null;
+        visual.objetivo=action.surface?.point;
+        if(action.contact&&action.phase<.66)visual.impacto=action.contact;
+      }else if(pt&&action.id==='languetazo'){
         const toHero=origin.clone().sub(pt).setY(0).normalize();
         visual.objetivo=pt.clone().addScaledVector(toHero,Math.min(.55,foe.radius??.2));
-        if(action.id==='languetazo'){
-          visual.objetivo.sub(origin).clampLength(0,DRAGON_SLOTS.languetazo.range).add(origin);
-        }else if(action.phase>.42&&action.phase<.66&&selected.getWorldPosition(at).distanceTo(origin)<=stats.range+(foe.radius??0)+.12){
-          visual.impacto=visual.objetivo;
-        }
+        visual.objetivo.sub(origin).clampLength(0,DRAGON_SLOTS.languetazo.range).add(origin);
       }
       if(action.id==='aliento'){
         if(!action.dir){
@@ -217,14 +220,21 @@ export function createDragonCombat(state,targets,{hit,practice,message}){
         burst(origin,1.65);
         advanceWave((phase-IMPACTO_STOMP)*action.duration);
       }
-    }else if(id!=='aliento'&&!action.done && phase>=(action.claw ? .5 : .43)){
+    }else if(action.claw&&!action.done){
+      if(valid(obj)){
+        const contact=action.sweep(character,dt,phase>=.3&&phase<=.72);
+        if(contact){
+          action.done=true;
+          action.contact=contact;
+          strike(action,character,stats,foe,contact);
+        }
+      }
+      if(!action.done&&phase>=.72){action.done=true;reset();}
+    }else if(id==='languetazo'&&!action.done&&phase>=.43){
       action.done=true;
       if(valid(obj)){
         const distance=obj.getWorldPosition(at).distanceTo(origin);
-        if(action.claw){
-          if(distance<=stats.range+(foe.radius??0)+.12)strike(action,character,stats,foe,center(obj,foe));
-          else reset();
-        }else if(id==='languetazo'&&distance<=DRAGON_SLOTS.languetazo.range){
+        if(distance<=DRAGON_SLOTS.languetazo.range){
           const point=visual.objetivo;
           hit(obj,tongueDamage(rank,stats.int)*stats.auraMultiplier,'physical',null,point,
             {gesture:'Languetazo',direction:point.clone().sub(origin).normalize(),strength:.4});

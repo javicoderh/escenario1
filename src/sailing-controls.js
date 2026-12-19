@@ -21,7 +21,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   let yaw = state.heading + .25, pitch = .32, distance = 12, desiredDistance = 12;
   let surfaceHeight = 0, cameraHeight = 0, cameraTransfer = null;
   let shoulder=0;
-  let returnFromTree=false,frameSeat=false,climbOrbit=0;
+  let returnFromTree=false,frameSeat=false,climbOrbit=0,manualOrbit=false;
   const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   const followTarget = new THREE.Vector3();
   const headOffset = new THREE.Vector3(0, 1.65, 0);
@@ -158,7 +158,9 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     if (lookGesture.touch && !lookGesture.moved) return;
     if(lookGesture.moved)frameSeat=false;
     yaw -= (event.clientX - lastX) * .006;
-    if(character.sakura?.mode==='climb')climbOrbit=yaw-state.heading;
+    if(character.sakura?.mode==='climb'&&lookGesture.moved){
+      climbOrbit=yaw-state.heading;manualOrbit=true;
+    }
     pitch = THREE.MathUtils.clamp(pitch + (event.clientY - lastY) * .004, .2, 1.2);
     lastX = event.clientX; lastY = event.clientY; idleLook = 0;
   };
@@ -177,6 +179,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   };
   const context = event => { if (enabled) event.preventDefault(); };
   function zoom(factor) {
+    if(character.sakura?.mode==='climb')manualOrbit=true;
     const minimum = character.active && !companion ? CHARACTER_MIN_DISTANCE : BOAT_MIN_DISTANCE;
     desiredDistance = THREE.MathUtils.clamp(desiredDistance * factor, minimum, MAX_DISTANCE);
   }
@@ -209,7 +212,15 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     const autoFollow = !keys.size && !helm.lengthSq() && state.velocity.lengthSq() > .02;
     if(character.sakura?.mode==='climb'&&!dragging){
       // Conservar el ángulo elegido respecto al pecho al rodear la raíz.
-      const turn=state.heading+climbOrbit-yaw;
+      let turn=state.heading+climbOrbit-yaw;
+      if(!manualOrbit){
+        // Acercarse bajo el ramaje y recuperar la vista del asiento al coronar.
+        const u=character.sakura.progress,seat=THREE.MathUtils.smoothstep(u,.79,.98);
+        const canopy=THREE.MathUtils.smoothstep(u,.30,.52)*(1-seat);
+        desiredDistance=4.6-1.95*canopy;
+        pitch=THREE.MathUtils.damp(pitch,.23-.34*canopy,5,dt);
+        turn+=Math.atan2(-Math.sin(yaw+turn),Math.cos(yaw+turn))*seat;
+      }
       yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-3.6*dt));
     }else if(character.spot&&frameSeat&&!dragging){
       yaw+=Math.atan2(-Math.sin(yaw),Math.cos(yaw))*(1-Math.exp(-4*dt));
@@ -275,7 +286,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     visitSakura(hit){
       if(!enabled||!islandEnabled||companion||!character.visitSakura(hit,surfaceAt))return false;
       clear();orb.dismiss();returnFromTree=false;
-      onStatus(character.flying?'Vuelo al lomo del sakura':'Hacia las raíces · W para trepar · S para bajar');
+      onStatus(character.flying?'Vuelo al lomo del sakura':'Hacia las raíces · El personaje subirá cinco pasos');
       return true;
     },
     leaveSakura(){
@@ -376,18 +387,23 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       const inputScale = helm.lengthSq() ? Math.min(1,Math.hypot(input.x,input.z)) : 1;
       const manualSpeed = speed * inputScale;
       if(character.sakura){
-        const was=character.sakura.mode;
+        const was=character.sakura.mode,started=character.sakura.automatic;
         if(playing)character.stepSakura(dt,forwardInput()||verticalInput||-Number(keys.has('KeyC')),keys.has('KeyF'));
         const mode=character.sakura?.mode;
+        if(started&&mode==='climb'&&!character.sakura.automatic){
+          onStatus('Sujeto al sakura · W para trepar · S para bajar · F para despegar');
+        }
         if(mode!==was){
           if(mode==='focus'){
             frameSeat=true;desiredDistance=4.6;
             onStatus('Mindfull Spot · Lomo del sakura · Shift para practicar Spirit');
           }else if(mode==='climb'){
-            // Tres cuartos de frente, dejando visibles las dos manos.
-            climbOrbit=Math.PI-.74;
+            // Mantener la cámara del lado exterior de la corteza.
+            manualOrbit=false;
+            climbOrbit=Math.sin(yaw-state.heading)<0?-1.21:1.21;
             desiredDistance=4.75;
-            onStatus('Sakura · W para trepar · S para bajar · F para despegar');
+            onStatus(character.sakura.automatic?'Agarrándose al sakura · Cinco pasos automáticos':
+              'Sakura · W para trepar · S para bajar · F para despegar');
           }else if(!mode){
             if(returnFromTree){
               returnFromTree=false;clear();

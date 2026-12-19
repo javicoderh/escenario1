@@ -21,7 +21,7 @@ export function CharacterControls({boatState,sceneRef,disabled,weapon}) {
     onKeyUp={e=>{if([' ','Enter'].includes(e.key))release();}} onBlur={release}><kbd>{code}</kbd>{label}</button>;
   if(character?.sakura){
     const state=character.sakura;
-    const name={approach:'Hacia las raíces',climb:'Escalada · '+Math.round(character.climbed*100)+' %',
+    const name={approach:'Hacia las raíces',climb:character.autoSteps!=null?'Trepar · '+character.autoSteps+' / 5 pasos':'Escalada · '+Math.round(character.climbed*100)+' %',
       landing:'Vuelo al lomo',focus:'Mindfull Spot · Spirit ×2',takeoff:'Despegando'}[state];
     return <div className="character-controls sakura-controls" aria-label="Sakura del lobo">
       <small>{name}</small>

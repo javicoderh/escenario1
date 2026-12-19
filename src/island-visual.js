@@ -28,7 +28,7 @@ export function createIsland() {
   let sakura,petalos,spot;
   return {group,
     get sakuraParts(){return group.visible&&spot?spot.parts:[];},
-    update(visible,time=0,story,actor,route){
+    update(visible,time=0,story){
     group.visible=visible;
     if(!visible)return;
     landmarks(time,story);
@@ -44,7 +44,6 @@ export function createIsland() {
         if(sakura.grupo.parent===group)spot=prepareSakuraSpot(sakura);
       });
     }
-    spot?.update(actor,route);
     sakura.posar('reposo',0,{tiempo:time});
     petalos.actualizar(time);
   },dispose(){

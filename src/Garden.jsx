@@ -42,6 +42,7 @@ import {SKILLS, STANDARD_ORB, skillsForClass, readCombat, saveCombat as writeCom
 import {toggleFusion,togglePossession,toggleFireSpirit} from './shaman.js';
 import {createShamanMelee,createStrikeEffects} from './shaman-melee.js';
 import {createDragonCombat} from './dragon-combat.js';
+import {clawSurface} from './dragon-contact.js';
 import {applyImpulse} from './impact-motion.js';
 import {AUTO_ATTACK_RADIUS,createAutoAttack} from './auto-attack.js';
 import { changeGear } from './equipment.js';
@@ -144,6 +145,17 @@ export function Garden(props) {
         ? attackTarget.getWorldPosition(aimPosition) : null;
     }
     const combatStatsNow=()=>combatStats(combat,!sailing.character.active);
+    function inAttackReach(stats,position,surface){
+      const enemy=targets.get(attackTarget);
+      if(dragon){
+        if(surface===undefined)surface=clawSurface(attackTarget,enemy,position);
+        if(!surface)return false;
+        targetPosition.copy(surface.anchor);
+        return Math.hypot(position.x-targetPosition.x,position.z-targetPosition.z)<=surface.depth+stats.range;
+      }
+      attackTarget.getWorldPosition(targetPosition);
+      return targetPosition.distanceTo(position)<=stats.range+(stats.melee?(enemy?.radius??0):0);
+    }
     function combatActive() {
       const o=options.current;
       return o.navigating&&o.playing&&!o.suspended&&!document.hidden&&!contextLost&&!sailing.state.transit;
@@ -212,10 +224,9 @@ export function Garden(props) {
       attacking=sailing.character.active;
       const stats=combatStatsNow();
       autoAttack.order(attackTarget,stats.melee && sailing.character.active);
-      const reach=stats.range+(stats.melee?(targets.get(attackTarget)?.radius??0):0);
       if(melee && !sailing.character.active)
         options.current.onSailingStatus('Desembarca para combatir cuerpo a cuerpo');
-      else if (attackTarget.getWorldPosition(targetPosition).distanceTo(sailing.state.position)>reach)
+      else if (!inAttackReach(stats,sailing.state.position))
         options.current.onSailingStatus(stats.melee?'Acercándose al objetivo':'Objetivo fuera de alcance · acércate para atacar');
       return true;
     }
@@ -748,7 +759,7 @@ export function Garden(props) {
       leaveSakura:()=>combatActive()&&sailing.leaveSakura(),
       setVertical: value => sailing.setVertical((sailing.character.sakura||!inMindfocusPose()) && options.current.playing && !options.current.suspended ? value : 0),
       getCharacterState: () => ({active:sailing.character.active,flying:sailing.character.flying,
-        sakura:sailing.character.sakura?.mode,spot:sailing.character.spot?.id,mindfocus,
+        sakura:sailing.character.sakura?.mode,automatic:sailing.character.sakura?.automatic,spot:sailing.character.spot?.id,mindfocus,
         grounded:sailing.character.grounded,onLand:sailing.character.onLand,
         position:sailing.state.position.toArray(),boat:sailing.character.vessel.position.toArray(),distanceToBoat:sailing.character.distanceToBoat}),
       getWorldProgress: () => exploration,
@@ -892,7 +903,7 @@ export function Garden(props) {
       sailing.setIslandEnabled(islandRevealed);
       sailing.controlCompanion(pet.selected && pet.deployed && sailing.character.active && !sailing.state.transit?pet:null);
       dummy.update(islandRevealed && navigating,combatActive()?dt:0);
-      let approach=null;
+      let approach=null,surface=null;
       const groundCombatStats=combatStats(combat);
       if(!navigating && autoAttack.enabled) cancelCombatOrder();
       if(combatActive() && sailing.character.active && !pet.selected && combat.hp>0 && !inMindfocusPose()){
@@ -904,11 +915,16 @@ export function Garden(props) {
             o.onSailingStatus('Saliste del área · autoataque desactivado');
           }
         }
+        const enemy=targets.get(attackTarget);
+        if(dragon){
+          surface=clawSurface(attackTarget,enemy,position);
+          groundCombatStats.contactObstacle=surface?.obstacle;
+        }
         if(!dragon?.casting&&!combat.aimingTongue)
-          approach=autoAttack.approach(attackTarget,targets.get(attackTarget),position,groundCombatStats,sailing.manualMovement);
+          approach=autoAttack.approach(attackTarget,enemy,position,groundCombatStats,sailing.manualMovement,surface);
       }
       const holdPosition=inMindfocusPose()||dragon?.swing?.id==='stomp';
-      sailing.update(dt,effectiveSpeed,o.playing && !o.suspended && combat.hp>0,waterLotuses,elapsed,selectedAimPoint(),holdPosition,approach,groundCombatStats,melee?.framing);
+      sailing.update(dt,effectiveSpeed,o.playing && !o.suspended && combat.hp>0,waterLotuses,elapsed,surface?.anchor??selectedAimPoint(),holdPosition,approach,groundCombatStats,melee?.framing);
       const journey=sailing.character.sakura;
       const spot=navigating&&combat.hp>0?sailing.character.spot:null;
       if(spot!==activeSpot){
@@ -965,9 +981,7 @@ export function Garden(props) {
         let canAim=false;
         if (attackTarget && !(targets.get(attackTarget)?.hp>0)) attackTarget=null;
         if (attackTarget&&combat.hp>0) {
-          attackTarget.getWorldPosition(targetPosition);
-          const reach=stats.range+(stats.melee?(targets.get(attackTarget)?.radius??0):0);
-          if (targetPosition.distanceTo(boatState.position)<=reach) {
+          if (inAttackReach(stats,boatState.position,surface)) {
             const dx=boatState.position.x-targetPosition.x, dz=boatState.position.z-targetPosition.z;
             const bearing=Math.atan2(dx,dz);
             if (!onFoot) boatState.heading=bearing;
@@ -1008,7 +1022,7 @@ export function Garden(props) {
       }
       const tracking=hero&&tutorial.step===7&&tutorial.dismissed&&groundHeight(hero.x,hero.z)!==null;
       const objective=tracking?storyTarget(combat.story,hero,targets):null;
-      island.update(islandRevealed||editing,actorTime,combat.story,boatState.position,journey);
+      island.update(islandRevealed||editing,actorTime,combat.story);
       const guideTarget=objective??tutorialTarget(tutorial,waterLotuses,{...boatState.position,onFoot,charge:resonance.energy/boatStats(resonance).capacity});
       route.visible=navigating&&!!guideTarget&&(!!objective||(!tutorial.dismissed&&tutorial.step<7));
       if(route.visible){
@@ -1171,6 +1185,7 @@ export function Garden(props) {
             notice:chapterNotice?.until>actorTime?chapterNotice.text:null,
             distance:objective?Math.round(Math.hypot(hero.x-objective.x,hero.z-objective.z)):0}:null,
           character:{active:onFoot,mindfocus,sakura:journey?.mode,climbed:journey?.progress,spot:spot?.id,
+            autoSteps:journey?.automatic?journey.steps:null,
             autoAttack:autoAttack.enabled,attacking:onFoot&&attacking,flying:sailing.character.flying,grounded:sailing.character.grounded,running:sailing.running,returning:sailing.character.returning,onLand:sailing.character.onLand,distanceToBoat:sailing.character.distanceToBoat,boat:{x:vesselState.position.x,y:vesselState.position.y,z:vesselState.position.z}},
           combat:{...combat,hunt:undefined,jadeHunt:undefined,necromancy:undefined,
             dragonCooldowns:dragon?{...combat.dragonCooldowns}:undefined,dragonEffects:dragon?.targetBadges(targets.get(attackTarget)),

@@ -272,6 +272,12 @@ export function createCharacterTravel(state, classId) {
       if (state.destination) state.destination.y=state.position.y;
       const obstacles=lotuses.filter(l=>state.position.y>=l.y-1 && state.position.y<l.y+Math.max(.6,l.diameter*.5))
         .map(l=>({...l,y:state.position.y}));
+      const contact=mobility.contactObstacle;
+      if(contact&&!returning){
+        // También al avanzar con W. Conservar el movimiento tangencial y la retirada.
+        const {x,z,radius}=contact;
+        obstacles.push({x,z,y:state.position.y,diameter:2*(radius-state.radius)});
+      }
       stepBoat(state,input,dt,speed,obstacles.concat(tree),{
         velocityResponse:flying ? 6 : 18, turnResponse:facing!==null || !flying ? 16 : 5, facing, drive:body?.drive,
       });

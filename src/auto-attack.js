@@ -40,14 +40,15 @@ export function createAutoAttack() {
       }
       return nearest;
     },
-    approach(target,enemy,position,stats,manual) {
+    approach(target,enemy,position,stats,manual,surface=null) {
       if(manual || !stats.melee || !(enemy?.hp>0)) pursuit=null;
       if(!target || !stats.melee || manual || !(enemy?.hp>0) || (!enabled && pursuit!==target)) return null;
       target.getWorldPosition(point);
-      const dx=point.x-position.x, dz=point.z-position.z;
+      const aim=surface?.anchor??point;
+      const dx=aim.x-position.x, dz=aim.z-position.z;
       const distance=Math.hypot(dx,dz);
       // Leave room for the swing and brake before reaching the creature's pivot.
-      const stopDistance=stats.range*.78+Math.min(.66,(enemy.radius??0)*.37);
+      const stopDistance=surface?.stopDistance??(stats.range*.78+Math.min(.66,(enemy.radius??0)*.37));
       const remaining=Math.max(0,distance-stopDistance);
       return {x:dx,z:dz,speed:remaining<.035?0:remaining*5,groundY:point.y};
     },

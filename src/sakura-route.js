@@ -42,7 +42,8 @@ function entrance(start,hit,groundAt){
   return best;
 }
 
-const cycle=.88;
+const cycle=.88,stepLength=cycle/2;
+const automaticSteps=5;
 function facing(entry,y){
   const outward=roots[entry.index][0][0]<0?0:Math.PI;
   return entry.normal+wrap(outward-entry.normal)*smoothstep(y-SAKURA.y,0,10.4);
@@ -141,6 +142,9 @@ export function sakuraJourney(state,hit,airborne,groundAt,saved){
   const holds=new Map();
   let path=airborne?flightPath(start):null,travelled=0;
   let progress=saved?length:0;
+  let automatic=!airborne&&!saved;
+  // Medir a partir del primer agarre, después de pasar las raíces bajas.
+  const firstStep=()=>Math.ceil(mount/stepLength);
   const route={
     mode:saved?'focus':airborne?'landing':'approach',
     direction:1,
@@ -158,6 +162,8 @@ export function sakuraJourney(state,hit,airborne,groundAt,saved){
       holds.clear();
     },
     get phase(){return progress/cycle;},
+    get automatic(){return automatic&&this.mode==='climb';},
+    get steps(){return Math.max(0,Math.floor(progress/stepLength+1e-6)-firstStep());},
     get climbWeight(){
       if(this.mode!=='climb')return 0;
       return smoothstep(progress,Math.max(.05,mount-.86),mount+.38)*(1-smoothstep(progress,top-3,top+.1));
@@ -191,6 +197,7 @@ export function sakuraJourney(state,hit,airborne,groundAt,saved){
     },
     takeOff(){
       if(this.mode==='takeoff')return;
+      automatic=false;
       travelled=0;
       const from=state.position.clone();
       const high=from.clone().setY(Math.max(from.y+2,above.y));
@@ -220,11 +227,15 @@ export function sakuraJourney(state,hit,airborne,groundAt,saved){
           if(travelled===total){progress=length;this.mode='focus';}
         }else if(travelled===total)return 'air';
       }else{
+        if(axis)automatic=false;
+        const stop=automatic?(firstStep()+automaticSteps)*stepLength:length;
+        if(automatic)axis=1;
         // Dos impulsos por ciclo, con una pausa corta al cambiar de apoyo.
         if(axis)this.direction=MathUtils.damp(this.direction,Math.sign(axis),7,dt);
         const drive=Math.cos(4*Math.PI*this.phase);
         const pace=MathUtils.lerp(2.6,1.37-.31*drive,this.climbWeight);
-        progress=clamp(progress+dt*axis*pace,0,length);
+        progress=clamp(progress+dt*axis*pace,0,stop);
+        if(progress>=stop)automatic=false;
         if(progress===0&&axis<0){p.copy(entry.foot);return 'ground';}
         const u=progress/length,tangent=climb.getTangentAt(u);
         climb.getPointAt(u,p);

@@ -22,7 +22,7 @@ const pulso=(f,a,b,c,d)=>smoothstep(f,a,b)*(1-smoothstep(f,c,d));
 
 // Corregir el arco en el momento de contacto desde el hombro. El punto usado
 // por el juego es la punta de la uña central de la mano que conduce el golpe.
-function orientar(r,id,blanco,peso){
+export function orientar(r,id,blanco,peso){
   if(!peso)return;
   const brazo=r['UpperArm'+id],padre=brazo.parent,codo=r['Forearm'+id];
   const objetivo=padre.worldToLocal(blanco.clone()).sub(brazo.position);

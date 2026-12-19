@@ -40,47 +40,47 @@ function blossomBed(material){
   return bed;
 }
 
+// El asiento tiene una abertura fija entre racimos. Desplazar cada flor
+// completa hacia el borde más cercano sin modificar sus pétalos ni la madera.
+function frameSeat(mesh,seat){
+  const {geometry}=mesh,points=geometry.attributes.position;
+  const flowerSize=1+5*11; // Centro y cinco pétalos de sakura-lobo/cuerpo.mjs.
+  const bounds=new THREE.Box3(),p=new THREE.Vector3();
+  for(let i=0;i+flowerSize<=points.count;i+=flowerSize){
+    bounds.makeEmpty();
+    for(let j=i;j<i+flowerSize;j++){
+      p.fromBufferAttribute(points,j).sub(seat);
+      // El lobo está girado 90° y la cámara del asiento mira al frente.
+      bounds.expandByPoint(p.set(p.z,p.y+.23*p.x,-p.x));
+    }
+    const {min,max}=bounds;
+    if(max.z<0||min.z>4.95)continue;
+    const left=max.x+.69,right=.69-min.x,up=1.67-min.y,down=max.y-.34;
+    const d=Math.min(left,right,up,down);
+    if(d<=0)continue;
+    const dy=d===up?d:d===down?-d:0;
+    const dz=dy?0:d===left?-d:d;
+    for(let j=i;j<i+flowerSize;j++){
+      points.setY(j,points.getY(j)+dy);
+      points.setZ(j,points.getZ(j)+dz);
+    }
+  }
+  points.needsUpdate=true;
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+}
+
 export function prepareSakuraSpot(model){
-  const tree=model.grupo,parts=[],materials=new Set();
-  const focus={value:new THREE.Vector3()},opening={value:0};
+  const tree=model.grupo,parts=[];
   tree.updateWorldMatrix(true,true);
+  const seat=tree.worldToLocal(SAKURA_SPOT.position.clone());
+  frameSeat(model.rig['Pétalos'],seat);
   const bed=blossomBed(model.rig['Pétalos'].material);
-  bed.position.copy(tree.worldToLocal(SAKURA_SPOT.position.clone()));
+  bed.position.copy(seat);
   bed.rotation.y=-tree.rotation.y;
   tree.add(bed);
   tree.traverse(o=>{
-    if(!o.isMesh)return;
-    if(!o.userData.noContact)parts.push(o);
-    materials.add(o.material);
+    if(o.isMesh&&!o.userData.noContact)parts.push(o);
   });
-  // El contorno es una segunda piel negra dibujada por el reverso. En una
-  // rama recortada su cara opuesta quedaría expuesta dentro de la abertura.
-  for(const m of materials){
-    m.uniforms.spotCenter=focus;
-    m.uniforms.spotRadius=opening;
-    m.uniforms.spotInk={value:m.side===THREE.BackSide};
-    m.vertexShader='varying vec3 spotWorld;\n'+m.vertexShader.replace('void main(){',
-      'void main(){ spotWorld=(modelMatrix*vec4(mecer(position),1.)).xyz;');
-    m.fragmentShader=`varying vec3 spotWorld;
-      uniform vec3 spotCenter;
-      uniform float spotRadius;
-      uniform bool spotInk;
-      `+m.fragmentShader.replace('void main(){',`void main(){
-        if(spotRadius>0.){
-          vec3 axis=normalize(cameraPosition-spotCenter);
-          vec3 rel=spotWorld-spotCenter;
-          float depth=dot(rel,axis);
-          float radius=length(rel-axis*depth);
-          if(spotInk && radius<spotRadius+.15) discard;
-          float floorY=spotRadius>.9 ? -1.04 : -.55;
-          if(depth>.18 && radius<spotRadius && rel.y>floorY) discard;
-        }`);
-    m.needsUpdate=true;
-  }
-  return {parts,update(actor,route){
-    if(!route||route.mode==='approach'){opening.value=0;return;}
-    focus.value.copy(actor);
-    focus.value.y+=route.spot?.97:1.02;
-    opening.value=route.spot?.79:1.17;
-  }};
+  return {parts};
 }
