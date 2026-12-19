@@ -80,7 +80,7 @@ function SpiritProgress({level,points,required}) {
 
 export function Garden(props) {
   const host = useRef(), options = useRef(props); options.current = props;
-  const focusPanel=useRef(), focusTrack=useRef(), focusMessage=useRef(), focusScore=useRef();
+  const focusPanel=useRef(), focusTrack=useRef(), focusMessage=useRef(), focusScore=useRef(), focusCombo=useRef();
   const [focusProgress,setFocusProgress]=useState(null);
   const [hover, setHover] = useState(null);
   useEffect(() => {
@@ -149,7 +149,11 @@ export function Garden(props) {
       return o.navigating&&o.playing&&!o.suspended&&!document.hidden&&!contextLost&&!sailing.state.transit;
     }
     function inMindfocusPose() {
-      return mindfocus || (character.inLotusPose && (!sailing.character.active || sailing.character.grounded));
+      return !!sailing.character.sakura || mindfocus || (character.inLotusPose && (!sailing.character.active || sailing.character.grounded));
+    }
+    function pickSakura(ray){
+      if(!sailing.character.active||pet.selected||inMindfocusPose()||!combatActive())return;
+      return ray.intersectObjects(island.sakuraParts,false)[0];
     }
     function canManageCharacter() {
       return combatActive() || (options.current.characterSheetOpen && !sailing.state.transit);
@@ -167,8 +171,10 @@ export function Garden(props) {
         }
         return false;
       }
+      const tree=pickSakura(attackRay);
       let selected=null;
       for (const hit of attackRay.intersectObjects([...targets.keys(),...encounter.pickables.keys()],true)) {
+        if(tree&&tree.distance<hit.distance)break;
         let object=hit.object;
         while(object&&!targets.has(object)&&!encounter.pickables.has(object)) object=object.parent;
         const corpse=encounter.pickables.get(object);
@@ -178,6 +184,12 @@ export function Garden(props) {
           return true;
         }
         if(targets.get(object)?.hp>0){selected=object;break;}
+      }
+      if(!selected&&tree){
+        if(sailing.visitSakura(tree.point)){
+          cancelCombatOrder();pendingDestination=null;clearHover();
+        }else options.current.onSailingStatus('Apoya los pies o entra en vuelo para visitar el sakura.');
+        return true;
       }
       if(!selected){
         if(event.button===2 || event.pointerType==='touch') cancelCombatOrder();
@@ -283,7 +295,7 @@ export function Garden(props) {
       const nearest=pet.deployed && distance(pet.state.position)<=distance(hero)?pet.state.position:hero;
       return skeletons?.chooseVictim(enemy,nearest) ?? nearest;
     }
-    function damagePlayer(amount, type='physical', source=null, victim=null) {
+    function damagePlayer(amount, type='physical', source=null, victim=null, contact=null) {
       if (!combatActive()) return 0;
       const stats=combatStatsNow();
       if(stats.evasion>0 && amount>0 && combat.hp>0 && Math.random()*100<stats.evasion) {
@@ -296,20 +308,20 @@ export function Garden(props) {
       amount*=100/(100+stats.auraDefense);
       if(skeletons?.knows(victim)) {
         if(type==='physical') amount*=100/(100+necromancerEffects.armor);
-        const dealt=skeletons.receive(victim,amount,(model,loss)=>damageNumbers.show(model,loss,type,camera,{incoming:true,source}));
+        const dealt=skeletons.receive(victim,amount,(model,loss)=>damageNumbers.show(model,loss,type,camera,{incoming:true,source,contact}));
         if(dealt){combat.engaged=5;saveCombat(combat);}
         return dealt;
       }
       if(victim===pet.state.position){
         const dealt=pet.receive(amount,type);
-        if(dealt){combat.engaged=5;damageNumbers.show(pet.group,dealt,type,camera,{incoming:true,source});}
+        if(dealt){combat.engaged=5;damageNumbers.show(pet.group,dealt,type,camera,{incoming:true,source,contact});}
         return dealt;
       }
       const dealt=applyDamage(combat,amount,type);
       if (!dealt) return 0;
       if(type==='physical' && combat.gear.equipped.off==='shield')practice('shielding');
       combat.engaged=5;
-      damageNumbers.show(character.group,dealt,type,camera,{incoming:true,source});
+      damageNumbers.show(character.group,dealt,type,camera,{incoming:true,source,contact});
       if (combat.hp===0) { cancelCombatOrder(); mindfocus=false; sailing.stop(); }
       return dealt;
     }
@@ -331,7 +343,12 @@ export function Garden(props) {
     const routeGeometry=new THREE.SphereGeometry(.38,8,6),routeMaterial=new THREE.MeshBasicMaterial({color:'#bef8d7'});
     for(let i=0;i<18;i++)route.add(new THREE.Mesh(routeGeometry,routeMaterial));
     let characterLift=CHARACTER_HOVER_CLEARANCE;
-    let attacking=false, mindfocus=false;
+    let attacking=false, mindfocus=false, activeSpot=null;
+    function beginFocus(spot=null){
+      mindfocus=true;
+      spiritFocus.reset(spot);
+      setFocusProgress(proficiencyStats(combat.proficiencies,'spirit'));
+    }
     function attemptSpiritFocus() {
       if(!mindfocus || !combatActive()) return;
       const points=spiritFocus.attempt();
@@ -417,8 +434,10 @@ export function Garden(props) {
         while (parent?.visible) parent=parent.parent;
         if (!parent && root.parent && stats.hp>0) roots.push(root);
       }
+      const tree=pickSakura(hoverRay);
       let creature=null;
       for (const hit of hoverRay.intersectObjects(roots,true)) {
+        if(tree&&tree.distance<hit.distance)break;
         if (!hit.object.isMesh) continue;
         let part=hit.object;
         while (part?.visible && !creatures.has(part)) part=part.parent;
@@ -434,6 +453,13 @@ export function Garden(props) {
         const xp=rival?huntXp(stats,combat.level,combatStatsNow().trainingXp):null;
         const key=[creature.uuid,hp,maxHp,xp,x,y,...effects.map(({id,rank,seconds})=>[id,rank,seconds].join(':'))].join('/');
         if (key!==hoverKey) { hoverKey=key; setHover({name:creature.name,hp,maxHp,x,y,xp,level:rival?.level,effects,training:stats.training,friendly:!!stats.effects}); }
+        return;
+      }
+      if(tree){
+        const x=Math.max(8,Math.min(rect.width-248,pointer.x-rect.left+16));
+        const y=Math.max(8,Math.min(rect.height-132,pointer.y-rect.top+16));
+        const key=['sakura',x,y,sailing.character.flying].join('/');
+        if(key!==hoverKey){hoverKey=key;setHover({sakura:true,flying:sailing.character.flying,x,y});}
         return;
       }
       const item = showLotuses ? pickWaterLotus(hoverRay.ray, waterLotuses, t) : null;
@@ -528,7 +554,7 @@ export function Garden(props) {
         return autoAttack.enabled;
       },
       toggleCompanionControl(){
-        if(!combatActive() || !sailing.character.active || !pet.deployed || combat.petAuto)return false;
+        if(!combatActive() || !sailing.character.active || sailing.character.sakura || !pet.deployed || combat.petAuto)return false;
         pet.selected=!pet.selected;
         if(pet.selected) cancelCombatOrder();
         sailing.controlCompanion(pet.selected?pet:null);
@@ -665,11 +691,9 @@ export function Garden(props) {
       },
       toggleMindfocus() {
         if(!combatActive() || combat.hp<=0 || (sailing.character.active && !sailing.character.grounded)) return false;
-        mindfocus=!mindfocus;
-        if(mindfocus){
-          spiritFocus.reset();
-          setFocusProgress(proficiencyStats(combat.proficiencies,'spirit'));
-        }
+        if(sailing.character.sakura)return sailing.character.spot?sailing.leaveSakura():false;
+        if(mindfocus)mindfocus=false;
+        else beginFocus();
         cancelCombatOrder(); pendingDestination=null;
         if(sailing.character.active) sailing.stop();
         renderer.domElement.focus();
@@ -721,8 +745,10 @@ export function Garden(props) {
         return result.allowed;
       },
       jump: () => { if(!inMindfocusPose() && options.current.playing && !options.current.suspended){sailing.jump();renderer.domElement.focus();} },
-      setVertical: value => sailing.setVertical(!inMindfocusPose() && options.current.playing && !options.current.suspended ? value : 0),
+      leaveSakura:()=>combatActive()&&sailing.leaveSakura(),
+      setVertical: value => sailing.setVertical((sailing.character.sakura||!inMindfocusPose()) && options.current.playing && !options.current.suspended ? value : 0),
       getCharacterState: () => ({active:sailing.character.active,flying:sailing.character.flying,
+        sakura:sailing.character.sakura?.mode,spot:sailing.character.spot?.id,mindfocus,
         grounded:sailing.character.grounded,onLand:sailing.character.onLand,
         position:sailing.state.position.toArray(),boat:sailing.character.vessel.position.toArray(),distanceToBoat:sailing.character.distanceToBoat}),
       getWorldProgress: () => exploration,
@@ -740,7 +766,7 @@ export function Garden(props) {
       requestMapDestination(point) {
         if (!options.current.navigating || !options.current.playing || options.current.infoOpen || contextLost) return false;
         if (!Number.isFinite(point?.x) || !Number.isFinite(point?.z) || Math.hypot(point.x, point.z) > 997.5) return false;
-        if (sailing.state.transit || (!sailing.character.onLand && (point.y ?? sailing.state.position.y)!==sailing.state.position.y)) return false;
+        if (sailing.character.sakura || sailing.state.transit || (!sailing.character.onLand && (point.y ?? sailing.state.position.y)!==sailing.state.position.y)) return false;
         if (point.id && !visibleWorldContent(exploration, worldContent).some(item => item.id === point.id)) return false;
         cancelCombatOrder();pendingDestination = { x: point.x, y:sailing.state.position.y, z: point.z }; return true;
       },
@@ -883,6 +909,13 @@ export function Garden(props) {
       }
       const holdPosition=inMindfocusPose()||dragon?.swing?.id==='stomp';
       sailing.update(dt,effectiveSpeed,o.playing && !o.suspended && combat.hp>0,waterLotuses,elapsed,selectedAimPoint(),holdPosition,approach,groundCombatStats,melee?.framing);
+      const journey=sailing.character.sakura;
+      const spot=navigating&&combat.hp>0?sailing.character.spot:null;
+      if(spot!==activeSpot){
+        activeSpot=spot;
+        if(spot)beginFocus(spot);
+        else mindfocus=false;
+      }
       if (!navigating) pendingDestination = null;
       if (pendingDestination && navigating && !o.suspended && o.playing && sailing.navigateTo(pendingDestination)) pendingDestination = null;
       orbVisual.update(sailing.orb.state, t, navigating, sailing.state.position);
@@ -975,7 +1008,7 @@ export function Garden(props) {
       }
       const tracking=hero&&tutorial.step===7&&tutorial.dismissed&&groundHeight(hero.x,hero.z)!==null;
       const objective=tracking?storyTarget(combat.story,hero,targets):null;
-      island.update(islandRevealed||editing,actorTime,combat.story);
+      island.update(islandRevealed||editing,actorTime,combat.story,boatState.position,journey);
       const guideTarget=objective??tutorialTarget(tutorial,waterLotuses,{...boatState.position,onFoot,charge:resonance.energy/boatStats(resonance).capacity});
       route.visible=navigating&&!!guideTarget&&(!!objective||(!tutorial.dismissed&&tutorial.step<7));
       if(route.visible){
@@ -1015,7 +1048,7 @@ export function Garden(props) {
         // Blend wave support out just above the surface, so takeoff is continuous.
         const origin=motion?.position ?? boatState.position;
         const waterSupport=oceanHeight(origin.x,origin.z,t)*Math.max(0,1-Math.abs(origin.y)/2);
-        characterLift=motion?.offset ?? THREE.MathUtils.damp(characterLift,sailing.character.flying?CHARACTER_HOVER_CLEARANCE:0,8,dt);
+        characterLift=journey?0:motion?.offset ?? THREE.MathUtils.damp(characterLift,sailing.character.flying?CHARACTER_HOVER_CLEARANCE:0,8,dt);
         character.group.position.set(origin.x,origin.y+(sailing.character.flying?waterSupport:0)+characterLift,origin.z);
         character.group.rotation.set(0,motion?.heading??boatState.heading,0);
         sailing.setSurfaceHeight(character.group.position.y-(motion?.heave??0));
@@ -1028,10 +1061,11 @@ export function Garden(props) {
         attackTarget.getWorldPosition(attackAim);
         attackAim.y+=targets.get(attackTarget)?.centerY??0;
       }
-      const pose={motion,camera,mindfocus,seated:!onFoot,grounded:onFoot&&sailing.character.grounded,staffStowed:onFoot&&!attacking,
+      if(journey?.mode==='climb')journey.fitTrunk(island.sakuraParts);
+      const pose={motion,camera,mindfocus,journey,seated:!onFoot,grounded:onFoot&&(sailing.character.grounded||!!journey?.walking),staffStowed:onFoot&&!attacking,
         possession:combat.possession,fusion:combat.fusion,firePhase:combat.firePhase,
         groundSpeedMultiplier:groundCombatStats.groundSpeedMultiplier,weapon:combat.gear.equipped.main ?? null,
-        jumping:onFoot&&!sailing.character.flying&&!sailing.character.grounded,
+        jumping:onFoot&&!journey&&!sailing.character.flying&&!sailing.character.grounded,
         attacking:onFoot&&attacking,shooting:archery?.shooting,secondShot:archery?.secondShot,castVariant:archery?.castVariant,
         focusPower:(combat.ranks.focus??0)/SKILLS.focus.maxRank,
         aimPoint:attackTarget?attackAim:null,tension:archery?.tension,recoil:archery?.recoil,
@@ -1039,7 +1073,7 @@ export function Garden(props) {
         verticalSpeed:sailing.character.verticalSpeed,fastFlight:sailing.fastFlight || sailing.character.returning,
         parkourRoll:boatState.transit ? null : sailing.character.roll};
       let impact=null;
-      if(melee && combatActive() && onFoot && !pose.parkourRoll && combat.hp>0){
+      if(melee && !journey && combatActive() && onFoot && !pose.parkourRoll && combat.hp>0){
         const target=attackTarget, enemy=targets.get(target), stats=combatStatsNow();
         const result=melee.update(dt,actorTime,character,pose,target,enemy,stats,startSwing);
         if(result?.started) combat.attackTimer=result.interval??stats.interval;
@@ -1070,8 +1104,7 @@ export function Garden(props) {
         focusPosition.y+=.88;
         camera.updateMatrixWorld();
         focusPosition.project(camera);
-        const {position,direction,reward,cooldown}=spiritFocus;
-        const result=cooldown?'miss':reward===2?'perfect':reward===1?'near':'ready';
+        const {position,direction,reward,cooldown,result,streak,nextPerfect}=spiritFocus;
         const panel=focusPanel.current,track=focusTrack.current;
         const inFront=focusPosition.z>=-1 && focusPosition.z<=1;
         panel.style.setProperty('--focus-x',(inFront?50+focusPosition.x*50:50)+'%');
@@ -1080,7 +1113,10 @@ export function Garden(props) {
         track.style.setProperty('--cursor',(position*100)+'%');
         track.style.setProperty('--trail',String(-direction));
         const feedback=cooldown ? 'Fallo · '+Math.ceil(cooldown)+' s'
-          : reward===2?'Perfecto':reward===1?'Semiperfecto':'Pulsa Shift en el círculo';
+          : result==='perfect'?'Perfecto':result==='near'?'Semiperfecto':'Pulsa Shift en el círculo';
+        const combo=(activeSpot?'Mindfull Spot · ':'')+(streak?'Racha '+streak+' · ':'')+'Perfecta +'+nextPerfect;
+        if(focusCombo.current.textContent!==combo)focusCombo.current.textContent=combo;
+        panel.classList.toggle('on-sakura',!!activeSpot);
         if(focusMessage.current.textContent!==feedback) focusMessage.current.textContent=feedback;
         const score=reward?'+'+reward:'';
         if(focusScore.current.textContent!==score) focusScore.current.textContent=score;
@@ -1134,7 +1170,8 @@ export function Garden(props) {
           story:tracking?{...combat.story,near:atVestige(combat.story,hero,sailing.character.grounded),
             notice:chapterNotice?.until>actorTime?chapterNotice.text:null,
             distance:objective?Math.round(Math.hypot(hero.x-objective.x,hero.z-objective.z)):0}:null,
-          character:{active:onFoot,mindfocus,autoAttack:autoAttack.enabled,attacking:onFoot&&attacking,flying:sailing.character.flying,grounded:sailing.character.grounded,running:sailing.running,returning:sailing.character.returning,onLand:sailing.character.onLand,distanceToBoat:sailing.character.distanceToBoat,boat:{x:vesselState.position.x,y:vesselState.position.y,z:vesselState.position.z}},
+          character:{active:onFoot,mindfocus,sakura:journey?.mode,climbed:journey?.progress,spot:spot?.id,
+            autoAttack:autoAttack.enabled,attacking:onFoot&&attacking,flying:sailing.character.flying,grounded:sailing.character.grounded,running:sailing.running,returning:sailing.character.returning,onLand:sailing.character.onLand,distanceToBoat:sailing.character.distanceToBoat,boat:{x:vesselState.position.x,y:vesselState.position.y,z:vesselState.position.z}},
           combat:{...combat,hunt:undefined,jadeHunt:undefined,necromancy:undefined,
             dragonCooldowns:dragon?{...combat.dragonCooldowns}:undefined,dragonEffects:dragon?.targetBadges(targets.get(attackTarget)),
             summons:skeletons?{count:combat.necromancy.warriors.length,cap:skeletonBonuses(combat.ranks.raise).capacity,
@@ -1201,6 +1238,7 @@ export function Garden(props) {
       <span className="spirit-result" role="status" aria-atomic="true">
         <span ref={focusMessage}/><strong ref={focusScore}/>
       </span>
+      <span className="spirit-combo" ref={focusCombo}/>
       {focusProgress && <SpiritProgress {...focusProgress}/>}
     </div>
   </div><LotusTooltip hover={hover}/></>;

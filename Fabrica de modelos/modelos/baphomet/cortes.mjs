@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {materialesGLSL} from '../../lib/glsl.mjs';
+import {ventanas} from './filo.mjs';
 import {construir,prepararPose} from './cuerpo.mjs';
 
 const fuentes=import.meta.env
@@ -10,13 +11,7 @@ const vector=()=>new THREE.Vector3();
 const puntos=n=>Array.from({length:n},vector);
 const suave=THREE.MathUtils.smoothstep;
 
-// Las ventanas de contacto son independientes de la persistencia de la tinta.
-export const ventanas={
-  siega:{from:.41,to:.68,next:'retorno',acento:.55},
-  retorno:{from:.33,to:.65,next:'verdugo',acento:.49},
-  verdugo:{from:.46,to:.64,acento:.59},
-  'media luna':{from:.50,to:.72,acento:.62},
-};
+export {ventanas};
 function intensidad(accion,fase){
   const v=ventanas[accion];
   return v?suave(fase,v.from-.07,v.from+.025)*(1-suave(fase,v.to-.012,v.to+.135)):0;
@@ -116,7 +111,7 @@ export function crearEstela(){
   const interpolada={base:vector(),filo:vector(),punta:vector()};
   let cantidad=0,anterior='';
   function reiniciar(){cantidad=0;mesh.visible=false;}
-  function registrar(accion,fase,m){
+  function registrar(accion,fase,m,impacto){
     if(accion!==anterior||cantidad&&fase<huella[cantidad-1].fase)reiniciar();
     anterior=accion;
     const v=ventanas[accion];
@@ -128,7 +123,7 @@ export function crearEstela(){
     // El engaste y el asta dan anchura incluso cuando el filo se ve de canto.
     h.base.set(.02,fuerte?-1.63:-1.35,0).applyMatrix4(m);
     h.filo.set(fuerte?1.018:.71,fuerte?-.65:-.006,0).applyMatrix4(m);
-    h.punta.set(1.072,-.82,0).applyMatrix4(m);
+    h.punta.copy(impacto).applyMatrix4(m);
   }
   function leer(t){
     let i=cantidad-1;
@@ -229,7 +224,7 @@ export function cortesDeMesa(grupo,borde,soltar){
       const inicio=ventana.from-.1;
       for(let i=0;i<=24;i++){
         const t=THREE.MathUtils.lerp(inicio,fin,i/24);
-        luz.registrar(accion,t,engaste(accion,t,tiempo-(fase-t)*duracion));
+        luz.registrar(accion,t,engaste(accion,t,tiempo-(fase-t)*duracion),rig['Punto de impacto'].position);
       }
       luz.dibujar(accion,fase,duracion);
     }

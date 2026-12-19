@@ -5,6 +5,7 @@ import {prepararDinamica} from '../../lib/dinamica.mjs';
 import {montarControles} from '../../lib/montaje.mjs';
 import {materialesGLSL} from '../../lib/glsl.mjs';
 import {construir,prepararPose} from './cuerpo.mjs';
+import {bordeGuadana} from './filo.mjs';
 import {cortesDeMesa,ventanas} from './cortes.mjs';
 import ficha from './ficha.json' with {type:'json'};
 
@@ -42,17 +43,14 @@ export function cargaAtaque(accion,t){
   return (luna?1:.56)*THREE.MathUtils.smoothstep(t,.04,fin-.1)*(1-THREE.MathUtils.smoothstep(t,fin,fin+.17));
 }
 
-// El radio cubre el espesor del lomo y el margen del contacto.
-// Curva interior compartida con el bisel en Blender, relativa al engaste.
-export const bordeGuadana=new THREE.CubicBezierCurve3(
-  new THREE.Vector3(.104,-.109,0),new THREE.Vector3(.47,.175,0),
-  new THREE.Vector3(1.224,.046,0),new THREE.Vector3(1.072,-.82,0)
-).getPoints(10);
+export {bordeGuadana};
 
 export function crearModelo({textura=null,original=false,partida=false}={}){
   const grupo=new THREE.Group();
   grupo.name='Modelo';
   let rig,dinamica,detalle,verCorte,retirado=false;
+  const apoyo={peso:0,giro:new THREE.Quaternion()};
+  const preparar=r=>prepararPose(r,apoyo);
   const reloj={value:0},carga={value:0},herida={value:0},apertura={value:1};
   function montar(gltf){
     if(retirado){if(gltf)disposeMeshes(gltf.scene);return;}
@@ -80,8 +78,8 @@ export function crearModelo({textura=null,original=false,partida=false}={}){
       for(const m of anteriores)m.dispose();
       for(const hijo of gltf.scene.children.slice())grupo.add(hijo);
     }
-    ({rig,dinamica,detalle}=montarControles(grupo,ficha,prepararPose,{original,materiales}));
-    if(original)dinamica=prepararDinamica(grupo,ficha,prepararPose(rig));
+    ({rig,dinamica,detalle}=montarControles(grupo,ficha,preparar,{original,materiales}));
+    if(original)dinamica=prepararDinamica(grupo,ficha,preparar(rig));
     if(!original){
       const halo=materiales('mirada',{transparent:true,depthWrite:false,
         blending:THREE.AdditiveBlending,uniforms:{reloj,carga,apertura}});
@@ -124,6 +122,11 @@ export function crearModelo({textura=null,original=false,partida=false}={}){
       if(original&&fase===0)dinamica.reiniciar();
       dinamica?.posar(accion,fase,{delta:original?1/30:undefined,...opciones,
         estado:{...opciones.estado,carga:carga.value}});
+      // El suelo detiene el hachazo también después del resorte del tronco.
+      if(rig&&apoyo.peso){
+        rig.Espina.quaternion.slerp(apoyo.giro,apoyo.peso);
+        rig.Espina.updateWorldMatrix(false,true);
+      }
       if(rig)apertura.value=THREE.MathUtils.clamp((rig.ParpadoL.position.y+.019)/.041,0,1);
       verCorte?.(accion,fase,reloj.value,duraciones[accion]);
     },

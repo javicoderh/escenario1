@@ -6,14 +6,17 @@ muestras del engaste durante el combate, con el desnivel de la isla.
 """
 import json
 import math
+import sys
 from pathlib import Path
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 base = Path(__file__).resolve().parents[1]
 fuente = base / 'modelos/baphomet/modelo.blend'
+if '--lote' in sys.argv:
+    fuente = base.parent / '.preview/escenas/baphomet.blend'
 datos = json.loads((base.parent / '.preview/escenas/baphomet.json').read_text(encoding='utf8'))
-ficha = json.loads(fuente.with_name('ficha.json').read_text(encoding='utf8'))
+ficha = json.loads((base / 'modelos/baphomet/ficha.json').read_text(encoding='utf8'))
 bpy.ops.wm.open_mainfile(filepath=str(fuente),load_ui=False,use_scripts=False)
 escena = bpy.context.scene
 control = bpy.data.objects['Rig de Baphomet']

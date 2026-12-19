@@ -116,6 +116,19 @@ En la Radeon Vega 8, mantén el sombreado **Sólido** con texturas. El visor usa
 
 El GLB aporta la geometría y las zonas de contacto. El juego conserva el control de las articulaciones, la órbita y las reacciones al impacto. Los cambios manuales de fotogramas en Blender sirven de referencia y no modifican la simulación. `npm run blender:poses` vuelve a escribir las claves de referencia del archivo desde el código del juego. Guarda una copia de tus cambios de animación antes de usarlo. `npm run blender:crear` solo se usa cuando falta el archivo original.
 
+## Sakura del lobo y Mindfull Spots
+
+Haz clic en las raíces, la madera o las flores del sakura. A pie, el personaje se acerca a una raíz. Mantén **W** para subir y **S** para bajar. Al soltar las teclas mantiene el agarre. En vuelo, se posa automáticamente en el lomo. Las cuatro clases pueden usar el mismo asiento.
+
+Al llegar se activa **Mind Focus** en posición de loto. Pulsa **Shift** o toca el indicador al pasar por el centro. Para salir, baja con **S**, despega con **F** o **Ctrl**, o vuelve al velero con **I**.
+
+| Lugar | Semiperfecta | Perfectas consecutivas |
+| --- | --- | --- |
+| Mindfull Spot del sakura | +2 Spirit | +4, +5, +6, +7 y luego +7 |
+| Otros lugares | +1 Spirit | +2, +3, +4 y luego +4 |
+
+Una semiperfecta o un fallo reinician la racha. El fallo mantiene la pausa de 10 segundos.
+
 ## Isla del Alba y tutorial inicial
 
 Al desembarcar empieza **La octava campanada**, una investigación de ocho capítulos en la isla. Sigue las luces, recupera los recuerdos de Sira y decide el destino del faro con Mind Focus. El [bestiario y la guía de balance](./MONSTRUOS_Y_BALANCE_ALBA.md) explican la historia, los monstruos propuestos, las habilidades y las recompensas hasta el nivel 25. `node balance-alba.mjs` calcula la progresión y los golpes equivalentes de cada clase.

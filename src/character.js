@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {climbSakura} from './sakura-climb.js';
 import {crearModelo as createHunter} from '../Fabrica de modelos/modelos/blood-elf-hunter/modelo.mjs';
 import {crearModelo as createNecromancer} from '../Fabrica de modelos/modelos/nigromante/modelo.mjs';
 import {duracionGesto} from '../Fabrica de modelos/lib/elfas.mjs';
@@ -86,18 +87,18 @@ export function createCharacter(renderer, classId = 'archer') {
     get inLotusPose() { return lotusProgress>0; },
     update(t,{mindfocus=false,seated=false,speed=0,velocity=null,heading=0,grounded=false,jumping=false,verticalSpeed=0,attacking=false,
       shooting=false,secondShot=false,castVariant=0,tension=0,recoil=0,aimPoint=null,fastFlight=false,parkourRoll=null,weapon='staff',staffStowed=false,possession=0,fusion=0,
-      firePhase=0,groundSpeedMultiplier=1,swing=null,enlace=null,focusPower=0,motion=null}={}) {
+      firePhase=0,groundSpeedMultiplier=1,swing=null,enlace=null,focusPower=0,motion=null,journey=null}={}) {
       const first=time===null, dt=first?0:clamp(t-time,0,.1);
       if(!first && dt===0)return;
       time=t;
-      lotusProgress=clamp(lotusProgress+dt*(mindfocus?1/1.55:-1/1.25),0,1);
+      lotusProgress=journey?.lotus??clamp(lotusProgress+dt*(mindfocus?1/1.55:-1/1.25),0,1);
       const drawTarget=Number((attacking&&!seated)||shooting);
       draw=first?drawTarget:clamp(draw+Math.sign(drawTarget-draw)*Math.min(Math.abs(drawTarget-draw),dt*3),0,1);
       const progress=parkourRoll?.progress ?? 0;
       const curl=motion ? smoothstep(progress,.035,.22)*(1-smoothstep(progress,.73,.98)) :
         smoothstep(progress,0,.15)*(1-smoothstep(progress,.84,1));
       const stance=smoothstep(draw,0,1)*(1-curl);
-      const airborne=!(grounded||seated||jumping);
+      const airborne=!(grounded||seated||jumping||journey?.mode==='climb');
       const fast=Number(airborne && fastFlight && !parkourRoll);
       streamlining=first?fast:damp(streamlining,fast,7,dt);
       const rollPhase=smoothstep(progress,.12,.87);
@@ -261,6 +262,7 @@ export function createCharacter(renderer, classId = 'archer') {
           feet.plant(group,motion,speed,forward,lateral,stance,sprint,swing,dt);
         } : null;
         shaman.animar({time:t,flight,ground:groundPose*(1-jump)*(1-gait*.91),step:stepSway,stance,lotus:lotusProgress,weapon,staffStow,possession,fusion,firePhase,swing,enlace,marcha,batido,apoyar});
+        climbSakura(rig,journey);
         return;
       }
       if(necromancer){
@@ -276,6 +278,7 @@ export function createCharacter(renderer, classId = 'archer') {
         sprint,forward,largo:clamp(speed*.55/(.84*cadence),.26,1),stance,tension,recoil,flight,curl,focusPower,
         variante:castVariant,guardado:staffStow,
         lotus:lotusProgress,aimPoint,gesto:gesture,progreso:gesture?elapsed/duracionGesto[gesture]:0,segunda:secondShot});
+      climbSakura(rig,journey);
     },
     getLinkPosition(target) { return rig.HandL.localToWorld(target.set(0,0,-.018)); },
     getStrikeFrame() {

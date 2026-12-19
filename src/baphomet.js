@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {crearModelo,bordeGuadana,duraciones,soltarLuna} from '../Fabrica de modelos/modelos/baphomet/modelo.mjs';
 import {crearEstela,crearMediaLuna,ventanas} from '../Fabrica de modelos/modelos/baphomet/cortes.mjs';
+import {avancePaso} from '../Fabrica de modelos/modelos/baphomet/cuerpo.mjs';
 import {createHealthBar} from './combat-visuals.js';
 import {HUNTING_ZONES,terrainHeight} from './island.js';
 import {stepImpact} from './impact-motion.js';
@@ -15,21 +16,25 @@ const vector=()=>new THREE.Vector3();
 const points=n=>Array.from({length:n},vector);
 const clamp=THREE.MathUtils.clamp;
 
-// Segmento barrido contra la cápsula vertical de cada combatiente. Se recorta
-// en altura para que el jugador pueda pasar por encima o por debajo del filo.
-function touches(a,b,p,r){
+// Primer instante de entrada en el cilindro o los casquetes del blanco.
+// Cada tramo va de la muestra anterior del bisel a la actual en el mundo.
+function entryTime(a,b,c){
+  if(c<=0)return 0;
+  const disc=b*b-a*c;
+  if(a<1e-12||b>=0||disc<0)return Infinity;
+  const t=(-b-Math.sqrt(disc))/a;
+  return t<=1?t:Infinity;
+}
+function contactTime(a,b,p,r){
   const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;
-  let begin=0,end=1;
-  const lo=p.y+.23-r,hi=p.y+1.56+r;
-  if(Math.abs(dy)<1e-7){
-    if(a.y<lo||a.y>hi)return false;
-  }else{
-    const one=(lo-a.y)/dy,two=(hi-a.y)/dy;
-    begin=Math.max(0,Math.min(one,two));end=Math.min(1,Math.max(one,two));
-    if(begin>end)return false;
-  }
-  const t=clamp(((p.x-a.x)*dx+(p.z-a.z)*dz)/Math.max(1e-10,dx*dx+dz*dz),begin,end);
-  return (a.x+dx*t-p.x)**2+(a.z+dz*t-p.z)**2<=r*r;
+  const x=a.x-p.x,z=a.z-p.z,lo=p.y+.23,hi=p.y+1.56;
+  const speed=dx*dx+dz*dz,dot=x*dx+z*dz,distance=x*x+z*z-r*r;
+  const t=entryTime(speed,dot,distance);
+  if(t===Infinity)return Infinity;
+  const y=a.y+dy*t;
+  if(y>=lo&&y<=hi)return t;
+  const h=a.y-(y<lo?lo:hi);
+  return entryTime(speed+dy*dy,dot+h*dy,distance+h*h);
 }
 
 export function createBaphomet(combat,register,damagePlayer,save,renderer=null,now=()=>Date.now()/1000){
@@ -54,10 +59,10 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
   group.add(body,trail.mesh);
   group.visible=false;
   let unregister=null,engaged=false,action=null,elapsed=0,wait=initialWait,time=0,impact=0;
-  let pivot=null;
+  let pivot=null,stride=null,steps=0,flank=0,side=1,range,bearing=0;
   let nextMoon=false,victims=[],hits=new Set();
   const aim=vector(),direction=vector();
-  const before=points(bordeGuadana.length+5),after=points(before.length);
+  const before=points(bordeGuadana.length),after=points(before.length);
   // Las pezuñas y la punta se resuelven en metros del rig. El terreno está en metros de la isla.
   const localGround=(x,z)=>{
     const c=Math.cos(body.rotation.y),s=Math.sin(body.rotation.y);
@@ -65,20 +70,21 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
     return ground==null?0:(ground-enemy.y+(enemy.motion?.offset.y??0))/scale;
   };
   function sample(out){
-    const {Engaste,Asta}=model.rig;
+    const {Engaste}=model.rig;
     for(let i=0;i<bordeGuadana.length;i++)out[i].copy(bordeGuadana[i]).applyMatrix4(Engaste.matrixWorld);
-    // Desde la virola hasta justo por encima de la mano superior.
-    for(let i=0;i<5;i++)out[bordeGuadana.length+i].set(0,1.91-i*.34,0).applyMatrix4(Asta.matrixWorld);
   }
   function strike(start,end,struck,factor,type,radius){
     for(const p of victims){
       if(!p||struck.has(p))continue;
+      let first=Infinity,index=-1;
       for(let j=0;j<end.length;j++){
-        if(!touches(start[j],end[j],p,radius))continue;
-        struck.add(p);
-        damagePlayer(Math.round(boss.damage*factor),type,enemy,p);
-        break;
+        const t=contactTime(start[j],end[j],p,radius);
+        if(t<first){first=t;index=j;}
       }
+      if(index===-1)continue;
+      struck.add(p);
+      const point=vector().lerpVectors(start[index],end[index],first);
+      damagePlayer(Math.round(boss.damage*factor),type,enemy,p,point);
     }
   }
   // Una segunda media luna puede salir mientras la anterior sigue en vuelo.
@@ -98,16 +104,75 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
     }
   }
   function pose(name,phase,dt){
-    model.posar(name,phase,{tiempo:time,delta:dt,suelo:localGround,estado:{impacto:impact,giro:pivot?.angle}});
+    model.posar(name,phase,{tiempo:time,delta:dt,suelo:localGround,
+      estado:{impacto:impact,giro:pivot?.angle,camino:stride?.camino,distancia:range,rumbo:bearing}});
+  }
+  const turnTo=(tx,tz)=>{
+    const delta=Math.atan2(enemy.x-tx,enemy.z-tz)-body.rotation.y;
+    return Math.atan2(Math.sin(delta),Math.cos(delta));
+  };
+  // El arco horizontal cruza el frente entre 2.75 y 3.36 m del rig.
+  // El remate baja por esa misma franja, con el codo ya extendido.
+  const reach=3.05*scale,patrol=HUNTING_ZONES[7].radius-2*scale;
+  function planStep(target){
+    const ox=enemy.x-(enemy.motion?.offset.x??0),oz=enemy.z-(enemy.motion?.offset.z??0);
+    let dx=x-ox,dz=z-oz;
+    if(target){
+      const tx=target.x-ox,tz=target.z-oz,d=Math.hypot(tx,tz);
+      const ux=d>.01?tx/d:-Math.sin(body.rotation.y),uz=d>.01?tz/d:-Math.cos(body.rotation.y);
+      const gap=d-reach;
+      if(!flank&&Math.abs(gap)<.21*scale)return false;
+      // Al recoger el arma, un paso lateral abre otro ángulo para la luna.
+      const side=flank&&Math.abs(gap)<scale?flank*.83*scale:0;
+      const advance=d-Math.sqrt(reach*reach-side*side);
+      dx=advance*ux-side*uz;dz=advance*uz+side*ux;
+      flank=0;
+    }
+    const length=Math.hypot(dx,dz);
+    if(length<.01)return false;
+    const k=Math.min(1,scale/length);
+    dx*=k;dz*=k;
+    // Mantenerlo en la explanada del Mirador incluso al retroceder.
+    const radius=Math.hypot(ox+dx-x,oz+dz-z);
+    if(radius>patrol){
+      dx=x+(ox+dx-x)*patrol/radius-ox;
+      dz=z+(oz+dz-z)*patrol/radius-oz;
+    }
+    const lengthStep=Math.hypot(dx,dz);
+    if(lengthStep<(target ? .13 : .001))return false;
+    const c=Math.cos(body.rotation.y),s=Math.sin(body.rotation.y);
+    const localX=(c*dx-s*dz)/scale,localZ=(s*dx+c*dz)/scale;
+    const angle=target?turnTo(target.x-dx,target.z-dz):turnTo(ox+dx,oz+dz);
+    const camino={x:localX,z:localZ,giro:clamp(angle,-.8,.8),
+      primero:Math.abs(localX)>.18?Math.sign(localX):localZ<0?1:-1};
+    stride={camino,dx,dz,t:0,duration:duraciones['paso de acecho']*(.45+.48*lengthStep/scale)};
+    if(target)steps++;
+    return true;
+  }
+  function walk(dt){
+    const {camino,dx,dz,t,duration}=stride;
+    stride.t=Math.min(1,t+dt/duration);
+    const advance=avancePaso(stride.t)-avancePaso(t);
+    enemy.x+=dx*advance;enemy.z+=dz*advance;
+    enemy.y=terrainHeight(enemy.x,enemy.z)+(enemy.motion?.offset.y??0);
+    body.position.copy(enemy);
+    if(stride.t<1){
+      pose('paso de acecho',stride.t,dt);
+      return;
+    }
+    body.rotation.y+=camino.giro;
+    stride=null;
+    pose('reposo',0,dt);
   }
   function face(target,dt){
     if(!pivot&&target){
-      const delta=Math.atan2(enemy.x-target.x,enemy.z-target.z)-body.rotation.y;
-      const angle=Math.atan2(Math.sin(delta),Math.cos(delta));
-      if(Math.abs(angle)>.17)pivot={angle:clamp(angle,-.94,.94),t:0};
+      const angle=clamp(turnTo(target.x,target.z),-.94,.94);
+      // Una corrección pequeña cabe en el giro de los hombros. Evita
+      // encadenar pasos de giro sin atacar si el jugador se mueve de lado.
+      if(Math.abs(angle)>.32)pivot={angle,t:0};
     }
     if(!pivot)return true;
-    pivot.t+=dt/duraciones['orientar guardia'];
+    pivot.t+=dt/(duraciones['orientar guardia']*(.43+.57*Math.abs(pivot.angle)));
     if(pivot.t<1){
       pose('orientar guardia',pivot.t,dt);
       return false;
@@ -117,7 +182,9 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
     return true;
   }
   function begin(name,target){
-    action=name;elapsed=0;hits=new Set();trail.reiniciar();
+    action=name;elapsed=0;steps=flank=0;hits=new Set();trail.reiniciar();
+    range=target?Math.hypot(target.x-enemy.x,target.z-enemy.z)/scale:undefined;
+    bearing=target?clamp(turnTo(target.x,target.z),-.32,.32):0;
     if(target)aim.copy(target);
     direction.set(-Math.sin(body.rotation.y),0,-Math.cos(body.rotation.y));
     sample(before);
@@ -137,12 +204,13 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
       strike(before,after,hits,multipliers[action],luna?'magic':'physical',.52);
       if(luna&&old<soltarLuna&&phase>=soltarLuna)launchMoon();
     }
-    trail.registrar(action,phase,model.rig.Engaste.matrixWorld);
+    trail.registrar(action,phase,model.rig.Engaste.matrixWorld,model.rig['Punto de impacto'].position);
     trail.dibujar(action,phase,duraciones[action]);
     for(let i=0;i<after.length;i++)before[i].copy(after[i]);
     if(phase<1)return;
     if(move.next){begin(move.next,target);return;}
     nextMoon=!luna;
+    if(!luna){flank=side;side*=-1;}
     action=null;wait=(luna?.84:.66)/boss.attackRate;
   }
 
@@ -155,7 +223,8 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
     trail.reiniciar();
     for(const moon of moons){moon.mesh.visible=false;moon.hits.clear();}
     hits.clear();victims=[];
-    action=pivot=null;engaged=nextMoon=false;
+    action=pivot=stride=null;engaged=nextMoon=false;
+    steps=flank=0;side=1;
     elapsed=time=impact=0;wait=initialWait;
     save(combat);
   };
@@ -189,7 +258,11 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
       for(let remaining=dt;remaining>1e-8;){
         let step=Math.min(remaining,action?1/(60*boss.attackRate):1/60);
         if(!pivot&&rate>0&&!(enemy.dragonStun>0)){
-          const untilChange=action?attackDuration(action)-elapsed:wait;
+          const untilChange=action?attackDuration(action)-elapsed:stride?(1-stride.t)*stride.duration:wait;
+          if(action){
+            const toAccent=attackDuration(action)*ventanas[action].acento-elapsed;
+            if(toAccent>1e-8)step=Math.min(step,toAccent/rate);
+          }
           if(untilChange>1e-8)step=Math.min(step,untilChange/rate);
         }
         remaining-=step;
@@ -198,14 +271,31 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
         const scaled=step*rate;
         time+=scaled;impact=Math.max(0,impact-step*4.6);
         if(action){animate(scaled,inRange?target:null);continue;}
-        const turning=!!pivot;
-        if(!face(inRange?target:null,scaled))continue;
-        const ready=inRange&&!turning;
-        pose('reposo',(time/duraciones.reposo)%1,scaled);
         wait=Math.max(0,wait-scaled);
-        if(ready&&wait<=1e-8){
-          const distant=distance>3.75*scale||target.y-enemy.y>1.66*scale;
-          begin(nextMoon||distant?magic:'siega',target);
+        if(stride){walk(scaled);continue;}
+        if(pivot){
+          if(face(null,scaled))pose('reposo',0,scaled);
+          continue;
+        }
+        if(!inRange){
+          steps=flank=0;
+          if(planStep(null))walk(scaled);
+          else pose('reposo',(time/duraciones.reposo)%1,scaled);
+          continue;
+        }
+        const gap=Math.hypot(target.x-enemy.x,target.z-enemy.z)-reach;
+        const elevated=target.y-enemy.y>1.66*scale;
+        // Cortar la persecución para castigar la retirada con la onda.
+        const distant=gap>.21*scale;
+        const maxSteps=gap<0?1:3;
+        if(!elevated&&(!distant||!nextMoon)&&steps<maxSteps&&planStep(target)){
+          walk(scaled);
+          continue;
+        }
+        if(!face(target,scaled))continue;
+        pose('reposo',(time/duraciones.reposo)%1,scaled);
+        if(wait<=1e-8){
+          begin(nextMoon||distant||elevated?magic:'siega',target);
         }
       }
     },

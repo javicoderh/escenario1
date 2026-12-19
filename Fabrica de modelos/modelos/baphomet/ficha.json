@@ -271,10 +271,10 @@
     "estudios": {
       "siega": {
         "tipo": "ataque",
-        "fuente": "Paulus Hector Mair · https://1.bp.blogspot.com/-vfyiBhz8yF8/VlUeJhMuZTI/AAAAAAAAANw/hSgnMl_9tOM/s1600/Scythe%2B%2B%25284%2529.jpg · .preview/ritmo-0.mp4 · https://bbscdn.df.nexon.com/data6/commu/202208/180504_62e7974050fa1.gif · Ivan Boyko, Stylized Slashes and Ultimate VFX · https://cdn.dribbble.com/userupload/11564765/file/original-31e7c8ba1c72ad5cdc5cefd7fc854972.gif",
-        "tramo": "Lámina 4, figura derecha. Vídeo de bastón 5,6–6,44 s. Guadaña 0,45–1,15 s, intervalos de 50 ms. Estudio de estelas a 25 fps, cuadros 1–8.",
-        "observacion": "Manos espaciadas en la lámina. El bastón cruza al hundirse las rodillas. En la guadaña se ve una salida muy baja, destello breve y la silueta inclinada después del impacto. El efecto tapa el agarre. El borde exterior ancho conserva una línea fina que sobrevive a la mancha central. En el giro de bastón se ve cómo el peso va a la rodilla del lado de salida.",
-        "adaptacion": "Abrir la rodilla, cargar atrás y girar la cintura antes que el asta. Mantener ambas manos cerradas, frenar al lado opuesto. Acercar la cadera al talón al cargar y abrir el hombro al soltar. Dibujar una hoz de fuego de trazo ancho en el plano del giro.",
+        "fuente": "Paulus Hector Mair · https://1.bp.blogspot.com/-vfyiBhz8yF8/VlUeJhMuZTI/AAAAAAAAANw/hSgnMl_9tOM/s1600/Scythe%2B%2B%25284%2529.jpg · .preview/ritmo-0.mp4 · https://bbscdn.df.nexon.com/data6/commu/202208/180504_62e7974050fa1.gif · Ivan Boyko, Stylized Slashes and Ultimate VFX · https://cdn.dribbble.com/userupload/11564765/file/original-31e7c8ba1c72ad5cdc5cefd7fc854972.gif · Baphomet · modelo.blend, versión 9a67560",
+        "tramo": "Lámina 4, figura derecha. Vídeo de bastón 5,6–6,44 s. Guadaña 0,45–1,15 s, intervalos de 50 ms. Estudio de estelas a 25 fps, cuadros 1–8. Trayectoria a 30 fps, cuadros 207–219.",
+        "observacion": "Manos espaciadas en la lámina. El bastón cruza al hundirse las rodillas. En la guadaña se ve una salida muy baja, destello breve y la silueta inclinada después del impacto. El efecto tapa el agarre. El borde exterior ancho conserva una línea fina que sobrevive a la mancha central. En el giro de bastón se ve cómo el peso va a la rodilla del lado de salida. A escala doble, en el cruce frontal el centro del filo rondaba dos metros de altura.",
+        "adaptacion": "Abrir la rodilla, cargar atrás y girar la cintura antes que el asta. Mantener ambas manos cerradas, frenar al lado opuesto. Acercar la cadera al talón al cargar y abrir el hombro al soltar. Dibujar una hoz de fuego de trazo ancho en el plano del giro. Extender ambos codos al cruzar y bajar la línea de corte a la cintura.",
         "hitos": [
           [
             0,
@@ -304,10 +304,10 @@
       },
       "retorno": {
         "tipo": "ataque",
-        "fuente": "https://static.nexon.co.jp/arad03/update/s9a3_aq5/cr01_img11.gif · .preview/ritmo-0.mp4 · Ivan Boyko, Stylized Slashes and Ultimate VFX · https://cdn.dribbble.com/userupload/11564765/file/original-31e7c8ba1c72ad5cdc5cefd7fc854972.gif",
-        "tramo": "Guadaña 2,55–3,65 s y bastón 6,44–7,6 s. Estudio de estelas a 25 fps, cuadros 6–11.",
-        "observacion": "La diagonal se dibuja de abajo arriba. El arma queda elevada después de la luz y vuelve sobre el hombro. En el cambio de lado del bastón, las piernas se mantienen abiertas mientras se recupera altura. Un segundo trazo oblicuo aparece cuando el horizontal adelgaza. La mano del bastón termina por encima del hombro.",
-        "adaptacion": "Girar el canto al recoger, tirar con la izquierda y extender las piernas. Aprovechar esa subida para armar la caída. Llevar el revés desde más abajo al hombro opuesto y dibujar una cuchillada ascendente con un segundo hilo turquesa.",
+        "fuente": "https://static.nexon.co.jp/arad03/update/s9a3_aq5/cr01_img11.gif · .preview/ritmo-0.mp4 · Ivan Boyko, Stylized Slashes and Ultimate VFX · https://cdn.dribbble.com/userupload/11564765/file/original-31e7c8ba1c72ad5cdc5cefd7fc854972.gif · Baphomet · modelo.blend, versión 9a67560",
+        "tramo": "Guadaña 2,55–3,65 s y bastón 6,44–7,6 s. Estudio de estelas a 25 fps, cuadros 6–11. Trayectoria a 30 fps, cuadros 241–250.",
+        "observacion": "La diagonal se dibuja de abajo arriba. El arma queda elevada después de la luz y vuelve sobre el hombro. En el cambio de lado del bastón, las piernas se mantienen abiertas mientras se recupera altura. Un segundo trazo oblicuo aparece cuando el horizontal adelgaza. La mano del bastón termina por encima del hombro. El filo subía desde el suelo y el centro rebasaba el pecho en la salida.",
+        "adaptacion": "Girar el canto al recoger, tirar con la izquierda y extender las piernas. Aprovechar esa subida para armar la caída. Llevar el revés desde más abajo al hombro opuesto y dibujar una cuchillada ascendente con un segundo hilo turquesa. Abrir los dos brazos en la diagonal de vuelta y hacer pasar el gancho por el torso.",
         "hitos": [
           [
             0,
@@ -333,10 +333,10 @@
       },
       "verdugo": {
         "tipo": "ataque",
-        "fuente": "https://1.bp.blogspot.com/-vfyiBhz8yF8/VlUeJhMuZTI/AAAAAAAAANw/hSgnMl_9tOM/s1600/Scythe%2B%2B%25284%2529.jpg · https://i.pinimg.com/originals/c9/0c/25/c90c2587ff5134157801b7e5511e906e.jpg · .preview/ritmo-0.mp4 · Ivan Boyko, Stylized Slashes and Ultimate VFX · https://cdn.dribbble.com/userupload/11564765/file/original-31e7c8ba1c72ad5cdc5cefd7fc854972.gif",
-        "tramo": "Guardia alta de Mair, fotogramas 28–34 de la secuencia dibujada y cambio alto del bastón en 5,93–6,27 s. Estudio de estelas a 25 fps, cuadros 9–13.",
-        "observacion": "Los puños se separan en altura en la guarda. El golpe dibujado deja una estela vertical y el cuerpo pasa varios cuadros muy bajo antes de levantarse. La referencia de espada incluye un salto. La diagonal se concentra en una línea clara. En los cuadros 31–34 de la otra fuente, la cabeza del atacante termina a ras del suelo.",
-        "adaptacion": "Conservar las pezuñas en tierra. Soltar desde arriba, hundirse con la cabeza de la guadaña y dar tiempo al jugador mientras se levanta. Subir las manos por encima del hombro antes de hundir el pecho entre las rodillas. Concentrar el fogonazo y las chispas donde la punta se frena.",
+        "fuente": "https://1.bp.blogspot.com/-vfyiBhz8yF8/VlUeJhMuZTI/AAAAAAAAANw/hSgnMl_9tOM/s1600/Scythe%2B%2B%25284%2529.jpg · https://i.pinimg.com/originals/c9/0c/25/c90c2587ff5134157801b7e5511e906e.jpg · .preview/ritmo-0.mp4 · Ivan Boyko, Stylized Slashes and Ultimate VFX · https://cdn.dribbble.com/userupload/11564765/file/original-31e7c8ba1c72ad5cdc5cefd7fc854972.gif · Baphomet · modelo.blend, versión 9a67560",
+        "tramo": "Guardia alta de Mair, fotogramas 28–34 de la secuencia dibujada y cambio alto del bastón en 5,93–6,27 s. Estudio de estelas a 25 fps, cuadros 9–13. Trayectoria a 30 fps, cuadros 281–292.",
+        "observacion": "Los puños se separan en altura en la guarda. El golpe dibujado deja una estela vertical y el cuerpo pasa varios cuadros muy bajo antes de levantarse. La referencia de espada incluye un salto. La diagonal se concentra en una línea clara. En los cuadros 31–34 de la otra fuente, la cabeza del atacante termina a ras del suelo. La curva del bisel tocaba antes que la punta, que quedaba a la izquierda del centro.",
+        "adaptacion": "Conservar las pezuñas en tierra. Soltar desde arriba, hundirse con la cabeza de la guadaña y dar tiempo al jugador mientras se levanta. Subir las manos por encima del hombro antes de hundir el pecho entre las rodillas. Concentrar el fogonazo y las chispas donde la punta se frena. Centrar la punta en el eje del blanco, plantar las pezuñas y detener la primera arista que toca el suelo.",
         "hitos": [
           [
             0,
@@ -366,10 +366,10 @@
       },
       "media luna": {
         "tipo": "ataque",
-        "fuente": "https://static.nexon.co.jp/arad03/update/s9a3_aq5/cr01_img11.gif · https://community.aseprite.org/uploads/default/original/2X/d/dfa836765a79077aa16288044e93228dd18c0d87.gif · Ivan Boyko, Stylized Slashes and Ultimate VFX · https://cdn.dribbble.com/userupload/11564765/file/original-31e7c8ba1c72ad5cdc5cefd7fc854972.gif",
-        "tramo": "Guadaña 2,55–3,2 s. Edición del arco en Aseprite, cuadros 129–136, 7,48–8,14 s. Estudio de estelas a 25 fps, cuadros 1–8.",
-        "observacion": "Se abre la diagonal con la pierna delantera flexionada. El arco sigue el filo y abre el grosor en el centro, con dos extremos en punta. El dibujo se extingue al volver a guardia. El arco abierto tiene varios surcos de distinto grosor. El espacio vacío entre dos de ellos separa las siluetas.",
-        "adaptacion": "Encender las dos estrellas, cargar abajo y cortar con las piernas. Despegar la onda desde el filo a mitad del arco y dejarla viajar en el rumbo fijado. Bajar más durante el aviso y estirar el cuerpo al liberar la onda. Conservar el borde de contacto y añadir lenguas de fuego que se abren detrás.",
+        "fuente": "https://static.nexon.co.jp/arad03/update/s9a3_aq5/cr01_img11.gif · https://community.aseprite.org/uploads/default/original/2X/d/dfa836765a79077aa16288044e93228dd18c0d87.gif · Ivan Boyko, Stylized Slashes and Ultimate VFX · https://cdn.dribbble.com/userupload/11564765/file/original-31e7c8ba1c72ad5cdc5cefd7fc854972.gif · Baphomet · modelo.blend, versión 9a67560",
+        "tramo": "Guadaña 2,55–3,2 s. Edición del arco en Aseprite, cuadros 129–136, 7,48–8,14 s. Estudio de estelas a 25 fps, cuadros 1–8. Trayectoria a 30 fps, cuadros 344–350.",
+        "observacion": "Se abre la diagonal con la pierna delantera flexionada. El arco sigue el filo y abre el grosor en el centro, con dos extremos en punta. El dibujo se extingue al volver a guardia. El arco abierto tiene varios surcos de distinto grosor. El espacio vacío entre dos de ellos separa las siluetas. La hoja quedaba alta en el lanzamiento aunque la onda luego bajaba.",
+        "adaptacion": "Encender las dos estrellas, cargar abajo y cortar con las piernas. Despegar la onda desde el filo a mitad del arco y dejarla viajar en el rumbo fijado. Bajar más durante el aviso y estirar el cuerpo al liberar la onda. Conservar el borde de contacto y añadir lenguas de fuego que se abren detrás. Liberar la onda al mismo nivel que el corte, con extensión completa.",
         "hitos": [
           [
             0,
@@ -399,10 +399,10 @@
       },
       "combo de guadaña": {
         "tipo": "ataque",
-        "fuente": "https://bbscdn.df.nexon.com/data6/commu/202208/180504_62e7974050fa1.gif · .preview/ritmo-0.mp4 · Ivan Boyko, Stylized Slashes and Ultimate VFX · https://cdn.dribbble.com/userupload/11564765/file/original-31e7c8ba1c72ad5cdc5cefd7fc854972.gif",
-        "tramo": "Guadaña desde 1,8 a 3,7 s en intervalos de 100 ms y secuencia del bastón entre 5,6 y 7,6 s. Estudio de estelas a 25 fps, cuadros 1–13.",
-        "observacion": "Tras una espera llegan la diagonal, un arco casi horizontal y un destello más largo. La luz tapa el tren inferior. En el bastón la salida lateral arma el siguiente cruce sin pasar por el reposo. Al desaparecer el barrido queda un hilo fino antes de entrar la siguiente diagonal.",
-        "adaptacion": "Encadenar las tres poses por sus guardias compartidas. Cambiar el orden a horizontal, diagonal y caída. Dejar al final la pausa de castigo. Unir las guardias extremas sin volver al centro. Orientar la estela de cada golpe con su propio plano de corte.",
+        "fuente": "https://bbscdn.df.nexon.com/data6/commu/202208/180504_62e7974050fa1.gif · .preview/ritmo-0.mp4 · Ivan Boyko, Stylized Slashes and Ultimate VFX · https://cdn.dribbble.com/userupload/11564765/file/original-31e7c8ba1c72ad5cdc5cefd7fc854972.gif · Baphomet · modelo.blend, versión 9a67560",
+        "tramo": "Guadaña desde 1,8 a 3,7 s en intervalos de 100 ms y secuencia del bastón entre 5,6 y 7,6 s. Estudio de estelas a 25 fps, cuadros 1–13. Trayectoria a 30 fps, cuadros 207–292.",
+        "observacion": "Tras una espera llegan la diagonal, un arco casi horizontal y un destello más largo. La luz tapa el tren inferior. En el bastón la salida lateral arma el siguiente cruce sin pasar por el reposo. Al desaparecer el barrido queda un hilo fino antes de entrar la siguiente diagonal. Los tres acentos se producían a alturas distintas y los codos permanecían flexionados.",
+        "adaptacion": "Encadenar las tres poses por sus guardias compartidas. Cambiar el orden a horizontal, diagonal y caída. Dejar al final la pausa de castigo. Unir las guardias extremas sin volver al centro. Orientar la estela de cada golpe con su propio plano de corte. Separar los tiempos de carga y extensión de los dos brazos, conservar la guardia compartida y recoger sólo tras cada acento.",
         "hitos": [
           [
             0,
@@ -462,6 +462,39 @@
             "Repartir el peso"
           ]
         ]
+      },
+      "paso de acecho": {
+        "tipo": "desplazamiento",
+        "fuente": "Orco chamán · modelos/orco-chaman/modelo.blend · .preview/pasos.json · .preview/ritmo-0.mp4",
+        "tramo": "225–256, dos ciclos de 16 cuadros a 30 fps. Cambio lateral del bastón entre 6,27 y 7,6 s.",
+        "observacion": "La pelvis sube de 90 a 96 cm al pasar sobre el apoyo. El tobillo libre sube hasta 33 cm y regresa al suelo antes del relevo. En el cambio de guardia se abre una rodilla y la otra recibe el peso.",
+        "adaptacion": "Trasladar el centro entre dos apoyos de pezuña sin suspensión. Adelantar primero el pie del lado de desplazamiento, conservar el pie cargado fijo en el mundo y contragirarlo al recoger. Asta a dos manos con balanceo corto de hombros.",
+        "hitos": [
+          [
+            0,
+            "Guardia"
+          ],
+          [
+            0.25,
+            "Recobro de la primera pezuña"
+          ],
+          [
+            0.48,
+            "Transferencia de peso"
+          ],
+          [
+            0.55,
+            "Despegue de la segunda"
+          ],
+          [
+            0.77,
+            "Paso de la cadera"
+          ],
+          [
+            1,
+            "Ambas plantas en apoyo"
+          ]
+        ]
       }
     },
     "planos": {
@@ -518,6 +551,20 @@
         ],
         "radio": 3.6,
         "vista": "Perfil"
+      },
+      "Paso de acecho": {
+        "pose": "paso de acecho",
+        "nodo": "Cadera",
+        "radio": 2.66,
+        "vista": "Perfil",
+        "fase": 0.25
+      },
+      "Contacto del filo": {
+        "pose": "verdugo",
+        "nodo": "Punto de impacto",
+        "radio": 1.06,
+        "vista": "Tres cuartos",
+        "fase": 0.59
       }
     }
   },
@@ -528,10 +575,12 @@
   ],
   "decisiones": [
     "La altura incluye el fuego. Para dar espacio al arma se adelanta la mano derecha y se separan las pezuñas. El filo queda siempre equipado.",
-    "El centro del Mirador es su puesto. Carga sobre las piernas y gira para cubrir la distancia corta. La media luna cubre la distancia larga.",
+    "Vuelve al centro del Mirador al perder el blanco. Puede moverse hasta 10 m del centro. Avanza, retrocede o cambia de flanco antes de plantar las pezuñas.",
+    "A escala doble busca 6,1 m de separación. Si lo siguen al retroceder abre el asta para acortar el arco. Fija la orientación de cada tajo al cargar. El primer contacto del bisel con cada blanco marca el destello y el daño. La onda y su corte comparten los blancos alcanzados.",
     "El terreno mueve cada apoyo por separado. Las piernas resuelven hasta el corvejón. Ambos brazos apuntan al mismo eje rígido.",
     "Mantener las estrellas de fuego en ámbar. Los ojos irradian turquesa y el parpadeo apaga el halo.",
-    "La estela nace del filo real y conserva el recorrido del golpe. Los trazos, la tinta y las chispas son visuales. La colisión de la onda usa el mismo frente que antes."
+    "La estela nace del filo real y conserva el recorrido del golpe. Los trazos, la tinta y las chispas son visuales. La colisión de la onda usa el mismo frente que antes.",
+    "Tres aros horizontales de cobre ceñidos a la cadera. Alargar muslos, piernas y espina sin alargar la cabeza ni el arma. La posición de combate es más alta y los codos buscan la extensión completa al pasar el filo por el frente."
   ],
   "medidas": {
     "ancho": [
@@ -539,8 +588,8 @@
       4.6
     ],
     "alto": [
-      3.52,
-      4.6
+      3.9,
+      4.9
     ],
     "fondo": [
       1.5,
@@ -551,7 +600,7 @@
     {
       "nombre": "Cintura",
       "pieza": "Pellejo",
-      "y": 1.88,
+      "y": 2.14,
       "ancho": [
         0.5,
         1.1
@@ -713,6 +762,15 @@
           "nodo": "Cadera",
           "eje": "y",
           "recorridoMin": 0.075
+        },
+        {
+          "nodo": "Punto de impacto",
+          "eje": "y",
+          "fase": 0.59,
+          "rango": [
+            -0.025,
+            0.075
+          ]
         }
       ],
       "anclajes": [
@@ -878,6 +936,30 @@
           "recorridoMin": 0.063
         }
       ]
+    },
+    "paso de acecho": {
+      "duracion": 0.8,
+      "fases": [
+        0,
+        0.25,
+        0.48,
+        0.55,
+        0.77,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "CascoL",
+          "eje": "y",
+          "recorridoMin": 0.14
+        },
+        {
+          "nodo": "CascoR",
+          "eje": "y",
+          "recorridoMin": 0.14
+        }
+      ],
+      "ciclo": true
     }
   },
   "presupuesto": {

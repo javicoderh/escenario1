@@ -5,14 +5,17 @@ en la escena de trabajo. El GLB conserva la jerarquía rígida en guardia
 y el juego resuelve las poses con el terreno de cada partida.
 """
 import json
+import sys
 from pathlib import Path
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 base = Path(__file__).resolve().parents[1]
 fuente = base / 'modelos/baphomet/modelo.blend'
+if '--lote' in sys.argv:
+    fuente = base.parent / '.preview/escenas/baphomet.blend'
 datos = json.loads((base.parent / '.preview/escenas/baphomet.json').read_text(encoding='utf8'))
-ficha = json.loads(fuente.with_name('ficha.json').read_text(encoding='utf8'))
+ficha = json.loads((base / 'modelos/baphomet/ficha.json').read_text(encoding='utf8'))
 bpy.ops.wm.open_mainfile(filepath=str(fuente),load_ui=False,use_scripts=False)
 scene = bpy.context.scene
 if bpy.data.objects.get('Rig de Baphomet'):
@@ -80,7 +83,7 @@ for i,p in enumerate(datos['piezas']):
         familia = 'Manos'
     elif nombre.startswith(('Cabeza','Ceja','Quijada','Oreja','Comisura','Parpado','Corona')):
         familia = 'Rostro'
-    elif nombre.startswith(('Asta','Engaste','Agarre','Punta','Ascua','Jirones')):
+    elif nombre.startswith(('Asta','Engaste','Agarre','Punta','Punto de impacto','Ascua','Jirones')):
         familia = 'Guadaña'
     elif nombre.startswith(('Crin','Barba','Nuca','Faldon','ColaTela')):
         familia = 'Melena y paños'

@@ -3,6 +3,7 @@ import {ISLAND,ISLAND_GRID,terrainHeight} from './island.js';
 import {albaGround,createLandmarks} from './alba-landmarks.js';
 import {albaPaint} from './alba-ink.js';
 import {SAKURA} from './sakura-lobo.js';
+import {prepareSakuraSpot} from './sakura-spot-view.js';
 import {crearModelo as crearSakura} from '../Fabrica de modelos/modelos/sakura-lobo/modelo.mjs';
 import {crearPetalos} from '../Fabrica de modelos/modelos/sakura-lobo/petalos.mjs';
 export function createIsland() {
@@ -24,8 +25,10 @@ export function createIsland() {
   for(let z=-339;z<=-305;z+=1.2)box(170,1.10,z,7,.3,1.08,wood);
   for(let z=-336;z<=-307;z+=8)for(const x of [167,173]){box(x,.2,z,.28,2.4,.28,wood);box(x,1.65,z,.38,.16,.38,trim);}
   const landmarks=createLandmarks(group);
-  let sakura,petalos;
-  return {group,update(visible,time=0,story){
+  let sakura,petalos,spot;
+  return {group,
+    get sakuraParts(){return group.visible&&spot?spot.parts:[];},
+    update(visible,time=0,story,actor,route){
     group.visible=visible;
     if(!visible)return;
     landmarks(time,story);
@@ -37,7 +40,11 @@ export function createIsland() {
       petalos.grupo.position.copy(sakura.grupo.position);
       petalos.grupo.rotation.copy(sakura.grupo.rotation);
       group.add(sakura.grupo,petalos.grupo);
+      sakura.listo.then(()=>{
+        if(sakura.grupo.parent===group)spot=prepareSakuraSpot(sakura);
+      });
     }
+    spot?.update(actor,route);
     sakura.posar('reposo',0,{tiempo:time});
     petalos.actualizar(time);
   },dispose(){

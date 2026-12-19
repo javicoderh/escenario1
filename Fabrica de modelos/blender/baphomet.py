@@ -17,6 +17,8 @@ from mathutils import Vector as V
 base = Path(__file__).resolve().parents[1]
 dir_modelo = base / 'modelos' / 'baphomet'
 fuente = dir_modelo / 'modelo.blend'
+if '--lote' in sys.argv:
+    fuente = base.parent / '.preview/escenas/baphomet.blend'
 if fuente.exists():
     raise FileExistsError(fuente)
 datos = json.loads((base.parent / '.preview/escenas/baphomet.json').read_text(encoding='utf8'))
@@ -124,14 +126,23 @@ class Superficie:
                   [(w*.54,w*.32),(w,w*.58),(w*.59,w*.27),(.002,.002)],c,n,
                   talla=lambda t,u:(.48+.83*t)*(.8+.33*cos(u*2*pi+.6)**4))
 
-    def aro(self,p,rx,rz,r,c,vertical=False,n=24):
+    def aro(self,p,rx,rz,r,c,*,vertical=False,n=24):
         x,y,z=p
         self.tubo([(x+rx*cos(a),y+rz*sin(a)*vertical,z+rz*sin(a)*(not vertical))
                    for a in [2*pi*j/n for j in range(n+1)]],r,c,7,tapas=False)
 
     def crear(self):
         geo=bpy.data.meshes.new(self.nombre)
-        geo.from_pydata(self.verts,[],self.caras)
+        # Los pivotes de cuerpo.mjs comparten estas proporciones. Z es el eje
+        # longitudinal de las mallas en Blender antes de rotar la articulación.
+        largo=1
+        if self.padre=='Espina':
+            largo=1.09
+        elif self.padre.startswith('Muslo'):
+            largo=.78/.719
+        elif self.padre.startswith('Rodilla'):
+            largo=.66/.605
+        geo.from_pydata([(x,y,z*largo) for x,y,z in self.verts],[],self.caras)
         geo.update()
         color=geo.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='POINT')
         color.data.foreach_set('color',[f for c in self.color for f in (*c,1)])
@@ -277,7 +288,7 @@ for l,s in lados:
                 [(.016,.006),(.073,.016),(.003,.003)],'39171a',10,guia=(0,1,0))
     aros=S('Oreja'+l,'Argollas'+l,'cobre',.0014)
     for j in range(3):
-        aros.aro((s*(.128+j*.056),-.057+.023*j,-.037),.026,.042,.008,oro,True,14)
+        aros.aro((s*(.128+j*.056),-.057+.023*j,-.037),.026,.042,.008,oro,vertical=True,n=14)
     for j in range(6):
         cara.mechon((s*.14,.085-j*.024,-.075),(s*(.351-.026*j),-.058-.048*j,-.129),
                     .065,rng.choice(pelo),s*.06)
@@ -335,7 +346,7 @@ def serpiente(m,camino,lado,r):
 cinto=S('Cadera','Hebilla','cobre',.0028)
 grabado=S('Cadera','Filigrana','cobre',.0015)
 for i in range(3):
-    cinto.aro((0,.012+i*.061,0),.376,.285,.047,'ac5629',38)
+    cinto.aro((0,.012+i*.061,0),.376,.285,.047,'ac5629',n=38)
 for l,s in lados:
     serpiente(cinto,[(s*.334*cos(a),.066+.103*sin(2*a),-.301-.044*cos(2*a)*s) for a in
                      [-.42+1.64*pi*k/32 for k in range(33)]],-s,.041)
@@ -412,7 +423,7 @@ punta.tubo([(0,-.924,0),(0,-1.012,0),(0,-1.26,0)],[.071,.1,.002],cobre,9)
 for y,r in [(-.986,.084),(-.913,.067),(-.114,.062),(-.056,.061),(.814,.066),(1.48,.092),(1.883,.108)]:
     punta.tubo([(0,y-.044,0),(0,y+.044,0)],r,cobre,14)
     for a in (-.046,.046):
-        punta.aro((0,y+a,0),r,r,.009,oro,False,16)
+        punta.aro((0,y+a,0),r,r,.009,oro,n=16)
 cobras=S('Asta','Cobras','cobre',.002)
 escamas=S('Asta','Escamas','cobre',.001)
 for s in (-1,1):
@@ -433,7 +444,7 @@ caja.tubo([(-.066,.053,0),(-.188,.082,0),(-.287,.021,0),(-.347,-.106,0)],
           [.071,.091,.054,.002],'ac5523',11,guia=(0,1,0))
 sello=S('Engaste','Sello','brasa',0)
 for s in (-1,1):
-    caja.aro((0,0,.089*s),.109,.108,.009,oro,True,16)
+    caja.aro((0,0,.089*s),.109,.108,.009,oro,vertical=True,n=16)
     estrella(sello,(0,0,.106*s),.099)
 
 def exterior(t):

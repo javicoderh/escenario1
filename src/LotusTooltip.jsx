@@ -5,6 +5,11 @@ import { necromancerEffectIcons } from './NecromancerEffectIcon.jsx';
 
 export function LotusTooltip({ hover }) {
   if (!hover) return null;
+  if(hover.sakura)return <div className="lotus-tooltip sakura-tooltip" role="tooltip" style={{left:hover.x,top:hover.y}}>
+    <strong>Sakura del lobo</strong>
+    <p>Mindfull Spot · <b>Spirit ×2</b></p>
+    <p>{hover.flying?'Haz clic para posarte en el lomo.':'Haz clic para acercarte. Sube con W y baja con S.'}</p>
+  </div>;
   if (hover.hp !== undefined) return <div className="lotus-tooltip" role="tooltip" style={{left:hover.x,top:hover.y}}>
     <strong>{hover.name}</strong>
     {hover.xp>0&&<p>Nivel {hover.level} · <b>+{hover.xp} XP</b></p>}

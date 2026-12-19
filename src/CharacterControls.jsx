@@ -15,10 +15,24 @@ export function CharacterControls({boatState,sceneRef,disabled,weapon}) {
     if(disabled || holding.current!==null)return;
     event.preventDefault();holding.current=event.pointerId;event.currentTarget.setPointerCapture(event.pointerId);sceneRef.current?.setVertical(value);
   }
-  const verticalButton=(label,code,value)=><button disabled={disabled} aria-label={label} title={`Mantener ${code} para ${label.toLowerCase()}`}
+  const verticalButton=(label,code,value)=><button key={code} disabled={disabled} aria-label={label} title={`Mantener ${code} para ${label.toLowerCase()}`}
     onPointerDown={e=>hold(e,value)} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
     onKeyDown={e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();sceneRef.current?.setVertical(value);}}}
     onKeyUp={e=>{if([' ','Enter'].includes(e.key))release();}} onBlur={release}><kbd>{code}</kbd>{label}</button>;
+  if(character?.sakura){
+    const state=character.sakura;
+    const name={approach:'Hacia las raíces',climb:'Escalada · '+Math.round(character.climbed*100)+' %',
+      landing:'Vuelo al lomo',focus:'Mindfull Spot · Spirit ×2',takeoff:'Despegando'}[state];
+    return <div className="character-controls sakura-controls" aria-label="Sakura del lobo">
+      <small>{name}</small>
+      <div className="character-flight-buttons">
+        {(state==='approach'||state==='climb')&&verticalButton('Trepar','W',1)}
+        {(state==='climb'||state==='focus')&&verticalButton('Bajar','S',-1)}
+        {state!=='takeoff'&&<button disabled={disabled} onClick={()=>sceneRef.current?.leaveSakura()}><kbd>F</kbd>Despegar</button>}
+      </div>
+      <button disabled={disabled} onClick={()=>sceneRef.current?.toggleCharacter()}><kbd>I</kbd>Volver al velero</button>
+    </div>;
+  }
   return <div className="character-controls" aria-label="Controles del personaje">
     <div className="character-travel-actions"><button disabled={disabled} className="character-board" onClick={()=>{release();sceneRef.current?.toggleCharacter();}}><kbd>I</kbd>{character?.returning?'Cancelar regreso':character?.active?'Volver al velero':'Desembarcar'}</button>
     {character?.active&&<button disabled={disabled} aria-pressed={character.running} onPointerDown={e=>e.preventDefault()} onClick={()=>sceneRef.current?.setRunning(!character.running)}><kbd>Shift</kbd>{character.onLand?'Esprint':'Inclinarse'}</button>}</div>

@@ -1,6 +1,8 @@
 import { stepBoat, relocateBoat } from './boat-motion.js';
 import { orbLanding } from './illusory-orb.js';
 import {SAKURA,nearSakura,sakuraObstacles} from './sakura-lobo.js';
+import {sakuraJourney,restoreSakura} from './sakura-route.js';
+import {groundHeight} from './island.js';
 import * as THREE from 'three';
 import { createShamanBody, GRAVITY, SHAMAN } from './physics/shaman-body.js';
 import dragonProfile from '../Fabrica de modelos/modelos/iguana-dragon/ficha.json' with {type:'json'};
@@ -41,7 +43,7 @@ export function createCharacterTravel(state, classId) {
     : classId === 'shaman' ? createShamanBody(state) : null;
   let pendingJump = null;
   let vessel = null, verticalSpeed = 0, flying = false, seaFloor = 0, boostBase = null, grounded=false;
-  let roll = null, returning = false, returnRoute = null;
+  let roll = null, returning = false, returnRoute = null, sakura=null;
   function cancelReturn() {
     if(returning) {
       state.destination=null;
@@ -52,7 +54,30 @@ export function createCharacterTravel(state, classId) {
   }
   const travel = {
     usesBodyPhysics: !!body,
-    get motion() { return vessel && !state.transit ? body?.view : null; },
+    get motion() { return vessel && !state.transit && !sakura ? body?.view : null; },
+    get sakura(){return sakura;},
+    get spot(){return sakura?.spot??null;},
+    visitSakura(hit,groundAt=groundHeight){
+      if(!vessel||state.transit||sakura||roll||(!grounded&&!flying))return false;
+      cancelReturn();
+      this.cancelCharge();
+      boostBase=null;verticalSpeed=0;
+      state.velocity.set(0,0,0);state.destination=null;
+      sakura=sakuraJourney(state,hit,flying,groundAt);
+      return true;
+    },
+    stepSakura(dt,input,takeOff=false){
+      if(!sakura||dt<=0)return;
+      if(takeOff)sakura.takeOff();
+      const exit=sakura.step(dt,THREE.MathUtils.clamp(input,-1,1));
+      flying=exit?exit==='air':sakura.flying;
+      grounded=exit?!flying:!!sakura.spot||sakura.mode==='approach';
+      verticalSpeed=state.velocity.y;
+      if(exit){
+        sakura=null;verticalSpeed=0;state.velocity.set(0,0,0);
+        body?.reset();
+      }
+    },
     get active() { return !!vessel; },
     get flying() { return flying; },
     get grounded(){return grounded;},
@@ -68,8 +93,10 @@ export function createCharacterTravel(state, classId) {
         heading: actor.heading,
         distance: actor.distance,
       });
-      return { player: snapshot(state), vessel: vessel ? snapshot(vessel) : null,
-        flying, grounded, seaFloor };
+      const player=snapshot(state);
+      if(sakura)player.position=sakura.safePosition.toArray();
+      return { player, vessel: vessel ? snapshot(vessel) : null,
+        flying, grounded:sakura?!flying:grounded, seaFloor, ...(sakura?.spot?{sakura:sakura.save()}:{}) };
     },
     restoreLocation(saved) {
       const valid = actor => Array.isArray(actor?.position) && actor.position.length === 3 &&
@@ -89,6 +116,7 @@ export function createCharacterTravel(state, classId) {
       state.radius = .55;
       flying = saved.flying === true;
       grounded = !flying && saved.grounded === true;
+      if(grounded)sakura=restoreSakura(state,saved.sakura,groundHeight);
       seaFloor = Number.isFinite(saved.seaFloor) ? Math.min(0, saved.seaFloor) : Math.min(0, vessel.position.y);
       body?.reset(flying && state.position.y === seaFloor);
     },
@@ -96,6 +124,7 @@ export function createCharacterTravel(state, classId) {
     get distanceToBoat() { return vessel ? state.position.distanceTo(vessel.position) : 0; },
     arrive(y) {
       if (!vessel) return;
+      sakura=null;
       cancelReturn();
       seaFloor=Math.min(0,y);verticalSpeed=0;boostBase=null;roll=null;grounded=false;flying=true;
       pendingJump=null;
@@ -127,7 +156,7 @@ export function createCharacterTravel(state, classId) {
       return {allowed:true,reason:'Vuelo rasante · Espacio da impulso · F sube · C baja · I vuelve al velero'};
     },
     jump(direction = null, heightMultiplier=1) {
-      if (!vessel || state.transit || roll || pendingJump || boostBase!==null || (!grounded && !flying)) return false;
+      if (!vessel || sakura || state.transit || roll || pendingJump || boostBase!==null || (!grounded && !flying)) return false;
       cancelReturn();
       if (body && grounded) {
         pendingJump={direction:direction && {x:direction.x,z:direction.z},heightMultiplier};
@@ -138,7 +167,7 @@ export function createCharacterTravel(state, classId) {
       return true;
     },
     step(input, dt, speed, lotuses, vertical=0, groundAt=()=>null, facing=null, mobility={},island=false) {
-      if (!vessel || !(dt>0)) return;
+      if (!vessel || sakura || !(dt>0)) return;
       if (!body) return move(input,dt,speed,lotuses,vertical,groundAt,facing,mobility,island);
       body.advance(dt, step => {
         move(input,step,speed,lotuses,vertical,groundAt,facing,mobility,island);
@@ -146,7 +175,7 @@ export function createCharacterTravel(state, classId) {
       });
     },
     reset() {
-      cancelReturn();vessel=null; verticalSpeed=0; flying=false;grounded=false;boostBase=null;roll=null;
+      cancelReturn();vessel=null;sakura=null; verticalSpeed=0; flying=false;grounded=false;boostBase=null;roll=null;
       pendingJump=null;body?.reset();delete state.actor;delete state.radius;
     },
   };

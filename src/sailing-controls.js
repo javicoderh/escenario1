@@ -21,6 +21,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   let yaw = state.heading + .25, pitch = .32, distance = 12, desiredDistance = 12;
   let surfaceHeight = 0, cameraHeight = 0, cameraTransfer = null;
   let shoulder=0;
+  let returnFromTree=false,frameSeat=false,climbOrbit=0;
   const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   const followTarget = new THREE.Vector3();
   const headOffset = new THREE.Vector3(0, 1.65, 0);
@@ -82,6 +83,12 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       focused?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])') ||
       event.ctrlKey || event.metaKey || event.altKey) return;
     if(state.transit){if(event.code==='Escape')stop();event.preventDefault();return;}
+    if(character.sakura){
+      if(['KeyW','KeyS','KeyF','KeyC'].includes(event.code)){
+        event.preventDefault();keys.add(event.code);
+      }
+      return;
+    }
     if((character.active||companion)&&['ShiftLeft','ShiftRight'].includes(event.code)){event.preventDefault();keys.add(event.code);return;}
     if ((character.active||companion) && ['Space','KeyF','KeyC'].includes(event.code)) {
       event.preventDefault();
@@ -109,7 +116,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     onStatus('Velero detenido · marca un destino o usa el timón');
   }
   function navigateTo(point) {
-    if (!enabled || !sailingActive || state.transit) return false;
+    if (!enabled || !sailingActive || state.transit || character.sakura) return false;
     if(companion){clear();companion.clear();setBoatDestination(companion.state,point);return true;}
     clear(); character.cancelReturn(); setBoatDestination(state, point);
     onStatus('Navegando al destino · usa el timón para cambiar el rumbo');
@@ -149,7 +156,9 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     if (!enabled || !dragging || event.pointerId !== lookGesture?.id) return;
     if (Math.hypot(event.clientX - lookGesture.x, event.clientY - lookGesture.y) > 8) lookGesture.moved = true;
     if (lookGesture.touch && !lookGesture.moved) return;
+    if(lookGesture.moved)frameSeat=false;
     yaw -= (event.clientX - lastX) * .006;
+    if(character.sakura?.mode==='climb')climbOrbit=yaw-state.heading;
     pitch = THREE.MathUtils.clamp(pitch + (event.clientY - lastY) * .004, .2, 1.2);
     lastX = event.clientX; lastY = event.clientY; idleLook = 0;
   };
@@ -198,7 +207,15 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     // Keep the camera-relative input basis stable while a key is held;
     // otherwise backward/sideways input and automatic yaw form a spiral.
     const autoFollow = !keys.size && !helm.lengthSq() && state.velocity.lengthSq() > .02;
-    if (!dragging && !orb.state.aiming && idleLook > 2.5 && (aimHeading!==null || autoFollow)) {
+    if(character.sakura?.mode==='climb'&&!dragging){
+      // Conservar el ángulo elegido respecto al pecho al rodear la raíz.
+      const turn=state.heading+climbOrbit-yaw;
+      yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-3.6*dt));
+    }else if(character.spot&&frameSeat&&!dragging){
+      yaw+=Math.atan2(-Math.sin(yaw),Math.cos(yaw))*(1-Math.exp(-4*dt));
+      pitch=THREE.MathUtils.damp(pitch,.23,5,dt);
+      if(Math.abs(Math.sin(yaw*.5))<.005&&Math.abs(pitch-.23)<.01)frameSeat=false;
+    }else if (!dragging && !orb.state.aiming && idleLook > 2.5 && (aimHeading!==null || autoFollow)) {
       const heading=aimHeading ?? state.heading;
       const difference = Math.atan2(Math.sin(heading - yaw), Math.cos(heading - yaw));
       yaw += difference * (1 - Math.exp(-(aimHeading!==null ? 4 : 1.8) * dt));
@@ -255,6 +272,18 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   }
   return {
     state, stop, holdGround, orb, navigateTo, character,
+    visitSakura(hit){
+      if(!enabled||!islandEnabled||companion||!character.visitSakura(hit,surfaceAt))return false;
+      clear();orb.dismiss();returnFromTree=false;
+      onStatus(character.flying?'Vuelo al lomo del sakura':'Hacia las raíces · W para trepar · S para bajar');
+      return true;
+    },
+    leaveSakura(){
+      if(!enabled||!character.sakura)return false;
+      character.sakura.takeOff();
+      canvas.focus();
+      return true;
+    },
     get manualMovement(){return !!(forwardInput() || sidewaysInput() || climbInput() || state.destination || character.returning || character.roll);},
     controlCompanion(value){
       if(companion===value)return;
@@ -266,6 +295,11 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     get running(){return sprinting();},
     get fastFlight(){return character.flying && this.running && !!(forwardInput() || sidewaysInput() || climbInput());},
     toggleCharacter() {
+      if(enabled&&character.sakura){
+        returnFromTree=true;
+        this.leaveSakura();
+        return {allowed:true,reason:'Despegando para volver al velero'};
+      }
       if(!enabled || !sailingActive)return {allowed:false,reason:'Reanuda la navegación para desembarcar.'};
       const aboard=!character.active;
       const result=character.toggle(currentLotuses);
@@ -273,7 +307,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       onStatus(result.reason);return result;
     },
     jump,
-    setVertical(value) { verticalInput=enabled && sailingActive && character.active ? Math.max(-1,Math.min(1,value)) : 0; },
+    setVertical(value) { verticalInput=enabled && (sailingActive||character.sakura) && character.active ? Math.max(-1,Math.min(1,value)) : 0; },
     transitionTo(landing) {
       if(state.transit)return false;
       stop();orb.dismiss();cameraTransfer=null;
@@ -304,12 +338,16 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     },
     getCameraState() { return { position: camera.position.toArray(), target: cameraTarget.toArray(),
       rotation: camera.quaternion.toArray(), transferring: !!cameraTransfer }; },
-    selectOrb() { if(state.transit)return;canvas.focus(); dragging = false; lookGesture = null; orb.select(); },
-    activateOrb() { if(state.transit)return;canvas.focus(); helm.set(0, 0); dragging = false; lookGesture = null; orb.activate(); },
+    selectOrb() { if(state.transit||character.sakura)return;canvas.focus(); dragging = false; lookGesture = null; orb.select(); },
+    activateOrb() { if(state.transit||character.sakura)return;canvas.focus(); helm.set(0, 0); dragging = false; lookGesture = null; orb.activate(); },
     cancelOrb() { orb.cancelAim(); onStatus('Apuntado cancelado'); },
-    teleportToOrb() { if(state.transit)return false;canvas.focus(); return orb.teleport(); },
+    teleportToOrb() { if(state.transit||character.sakura)return false;canvas.focus(); return orb.teleport(); },
     setSurfaceHeight(height) { surfaceHeight = height - (character.motion?.position.y ?? state.position.y); },
-    focus() { yaw = state.heading + .25; pitch = .32; idleLook = 0; updateCamera(1, true); },
+    focus() {
+      yaw=character.spot?0:state.heading+.25;pitch=character.spot?.23:.32;idleLook=0;
+      if(character.spot)desiredDistance=4.6;
+      updateCamera(1,true);
+    },
     returnToLotus(point) {
       character.reset();
       orb.dismiss();
@@ -325,7 +363,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     update(dt, speed = BOAT_SPEED, playing = true, lotuses = [], activeSeconds = dt, target = getAimPoint?.(), meditating=false, approach=null, mobility={},framing=0) {
       jumpHeight=mobility.jumpHeightMultiplier??1;
       sailingActive = playing && !(meditating && character.active);
-      orb.setEnabled(enabled && !meditating);
+      orb.setEnabled(enabled && !meditating && !character.sakura);
       aimPoint = target;
       currentLotuses = lotuses;
       if (!playing) { keys.clear();running=false; verticalInput=0; helm.set(0, 0); dragging = false; lookGesture = null; }
@@ -337,7 +375,27 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       const hadDestination = !!state.destination, wasReturning=character.returning;
       const inputScale = helm.lengthSq() ? Math.min(1,Math.hypot(input.x,input.z)) : 1;
       const manualSpeed = speed * inputScale;
-      if (sailingActive && state.transit) {
+      if(character.sakura){
+        const was=character.sakura.mode;
+        if(playing)character.stepSakura(dt,forwardInput()||verticalInput||-Number(keys.has('KeyC')),keys.has('KeyF'));
+        const mode=character.sakura?.mode;
+        if(mode!==was){
+          if(mode==='focus'){
+            frameSeat=true;desiredDistance=4.6;
+            onStatus('Mindfull Spot · Lomo del sakura · Shift para practicar Spirit');
+          }else if(mode==='climb'){
+            // Tres cuartos de frente, dejando visibles las dos manos.
+            climbOrbit=Math.PI-.74;
+            desiredDistance=4.75;
+            onStatus('Sakura · W para trepar · S para bajar · F para despegar');
+          }else if(!mode){
+            if(returnFromTree){
+              returnFromTree=false;clear();
+              onStatus(character.toggle(lotuses).reason);
+            }else onStatus(character.flying?'Vuelo libre':'Al pie del sakura');
+          }
+        }
+      }else if (sailingActive && state.transit) {
         const transit=state.transit;transit.elapsed=Math.min(transit.duration,transit.elapsed+dt);
         const u=transit.elapsed/transit.duration,s=u*u*(3-2*u);
         state.position.copy(transit.from).lerp(transit.to,s);

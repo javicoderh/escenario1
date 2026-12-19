@@ -281,7 +281,7 @@
   --edge:225 208 152;
   position:absolute; z-index:7; transform:translate(-50%,-100%);
   left:clamp(min(50%,130px),var(--focus-x,50%),max(50%,100% - 130px));
-  top:clamp(124px,var(--focus-y,50%),100% - 12px);
+  top:clamp(149px,var(--focus-y,50%),100% - 12px);
   width:min(236px,calc(100% - 24px)); padding:22px 18px 12px;
   border:1px solid rgb(var(--edge) / .55); border-radius:13px;
   color:#e6f2e8; text-align:center; touch-action:manipulation; user-select:none;
@@ -291,6 +291,16 @@
   transition:box-shadow .22s,border-color .22s;
 }
 .spirit-focus[hidden] { display:none; }
+.spirit-focus.on-sakura {
+  --light:255 166 197; --edge:252 201 218;
+  background:radial-gradient(ellipse at 50% 14%,#bf617840,transparent 72%),linear-gradient(155deg,#3d2034fa,#111b29fa);
+}
+.spirit-combo {
+  display:block; color:rgb(var(--edge)); font:600 11px/15px 'DM Sans',sans-serif;
+  margin:2px 0; font-variant-numeric:tabular-nums;
+}
+.sakura-controls small,.sakura-tooltip strong { color:#ffd7e7; }
+.sakura-controls .character-flight-buttons { grid-template-columns:repeat(auto-fit,minmax(54px,1fr)); }
 .spirit-attempt {
   position:absolute; inset:0; width:100%; height:100%; z-index:3;
   padding:0; border-radius:inherit; touch-action:manipulation;

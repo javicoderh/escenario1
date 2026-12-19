@@ -69,7 +69,7 @@ export function createDamageNumbers(){
       impact:null,contact:new THREE.Vector3(),offset:new THREE.Vector3()};
     pool.push(entry);return entry;
   }
-  return {group,show(object,damage,type,camera,{incoming=false,source=null,critical=null,point=null,aura=false,evaded=false}={}){
+  return {group,show(object,damage,type,camera,{incoming=false,source=null,contact=null,critical=null,point=null,aura=false,evaded=false}={}){
     const entry=pool.find(e=>!e.sprite.visible)??allocate();
     const {ctx,sprite,map}=entry;
     ctx.clearRect(0,0,192,80);ctx.textAlign='center';ctx.textBaseline='middle';
@@ -100,8 +100,11 @@ export function createDamageNumbers(){
       offset=[0,-.65,.65][lane%3];height=2.58+Math.floor(lane/3)*.39;
       if(!evaded) {
         entry.impact??=createImpact();
-        entry.contact.set(source?source.x-sprite.position.x:0,0,source?source.z-sprite.position.z:0).normalize().multiplyScalar(.32);
-        entry.contact.y=.98;
+        if(contact)entry.contact.copy(contact).sub(sprite.position);
+        else{
+          entry.contact.set(source?source.x-sprite.position.x:0,0,source?source.z-sprite.position.z:0).normalize().multiplyScalar(.32);
+          entry.contact.y=.98;
+        }
         entry.impact.position.copy(sprite.position).add(entry.contact);
         entry.impact.material.rotation=lane*.7;entry.impact.material.opacity=1;
         entry.impact.scale.setScalar(.62);entry.impact.visible=true;
