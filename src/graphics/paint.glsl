@@ -37,6 +37,7 @@ vec4 flReadGrain(vec3 view){
   return vec4(bump,shift);
 }
 
+// FL_CAUSTICS
 vec3 flPaint(vec3 paint,vec3 eyeNormal,vec3 eye){
   if(flActive<.5)return paint;
   vec3 N=normalize(eyeNormal),V=normalize(eye),L=mat3(viewMatrix)*flSun;
@@ -62,5 +63,6 @@ vec3 flPaint(vec3 paint,vec3 eyeNormal,vec3 eye){
     c+=flTint*dye*flThin*flScatter*wrap*pigment;
   }
   c+=flEdge*flTint*edge*(.085+.32*smoothstep(-.42,.45,lit))*pigment;
+  c+=flWaterLight(eye,N)*pigment;
   return max(c,vec3(0.));
 }

@@ -15,6 +15,11 @@ export const groups=[
     ['scatter','Dispersión subsuperficial',62],
     ['glow','Resplandor emisivo',48],
   ]],
+  ['Agua y atmósfera',[
+    ['reflection','Reflejo planar',88],
+    ['caustics','Cáusticas',75],
+    ['mist','Niebla volumétrica',52],
+  ]],
   ['Acabado anime',[
     ['ink','Delineado',100,160],
     ['cel','Bandas de sombra',85],
@@ -22,9 +27,9 @@ export const groups=[
 ];
 export const layers=groups.flatMap(([,items])=>items);
 export const profiles={
-  low:   {label:'Baja', shadowSize:512, shadowHz:12,aoSamples:4,glowDivisor:4},
-  medium:{label:'Media',shadowSize:1024,shadowHz:24,aoSamples:8,glowDivisor:3},
-  high:  {label:'Alta', shadowSize:2048,shadowHz:60,aoSamples:12,glowDivisor:2},
+  low:   {label:'Baja', shadowSize:512, shadowHz:12,aoSamples:4,glowDivisor:4,mirror:160,mirrorHz:10,fogSteps:4},
+  medium:{label:'Media',shadowSize:1024,shadowHz:24,aoSamples:8,glowDivisor:3,mirror:320,mirrorHz:16,fogSteps:7},
+  high:  {label:'Alta', shadowSize:2048,shadowHz:60,aoSamples:12,glowDivisor:2,mirror:512,mirrorHz:24,fogSteps:12},
 };
 const key='flamming-lottus.graphics.experimental.v1';
 export function graphicsSettings(input){

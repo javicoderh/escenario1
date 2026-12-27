@@ -2,6 +2,10 @@ import * as T from 'three';
 import paint from './paint.glsl?raw';
 import {strength} from './settings.js';
 import {grainMap,surfaceProfile} from './grain.js';
+import {OCEAN_GLSL} from '../ocean-waves.js';
+import caustics from './caustics.glsl?raw';
+
+const pigment=paint.replace('// FL_CAUSTICS',OCEAN_GLSL.replace('oceanSurface','flSwell')+caustics);
 
 const declarations=`
 uniform vec3 flSun;
@@ -70,7 +74,7 @@ function dress(shader,uniforms,standard,ink){
   const apply=standard?'outgoingLight=flPaint(outgoingLight,normal,vViewPosition);':
     'vec4 flDetail=flReadGrain(flView);gl_FragColor.rgb=flPaint(gl_FragColor.rgb,normalize(flNormal)+flDetail.xyz,flView);';
   shader.vertexShader=declarations+v;
-  shader.fragmentShader=paint+'\n'+f.replace(token,apply+'\n'+token);
+  shader.fragmentShader=pigment+'\n'+f.replace(token,apply+'\n'+token);
 }
 
 // Coeficientes de transmisión artística por superficie. Las máscaras de color
@@ -93,6 +97,7 @@ export function surfaceStyles(){
   const grain=grainMap();
   const uniforms={flSun:{value:new T.Vector3()},flTint:{value:new T.Color()},
     flGrain:{value:grain},flChannels:{value:new T.Vector3()},flScatter:{value:0},
+    flCaustics:{value:0},flWaterTime:{value:0},
     flActive:{value:1},flInk:{value:1},flEdge:{value:0},flBands:{value:0}};
   function prepare(m,mesh){
     if(!m)return false;
@@ -117,12 +122,14 @@ export function surfaceStyles(){
   }
   return {
     dispose(){grain.dispose();},
-    update(settings,sun,tint){
+    update(settings,sun,tint,time,night){
       uniforms.flActive.value=Number(settings.active);
       uniforms.flInk.value=settings.active?strength(settings,'ink'):1;
       uniforms.flEdge.value=strength(settings,'fresnel');
       uniforms.flBands.value=strength(settings,'cel');
       uniforms.flScatter.value=strength(settings,'scatter');
+      uniforms.flWaterTime.value=time;
+      uniforms.flCaustics.value=strength(settings,'caustics')*(1-.87*night)*T.MathUtils.smoothstep(sun.y,.02,.29);
       uniforms.flChannels.value.set(strength(settings,'noise'),strength(settings,'normals'),strength(settings,'roughness'));
       uniforms.flSun.value.copy(sun);
       uniforms.flTint.value.copy(tint);

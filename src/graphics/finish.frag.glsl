@@ -54,6 +54,7 @@ float ambientContact(vec3 view,vec3 normalView){
   return clamp(sum*3.4/float(flSamples),0.,.76);
 }
 
+// FL_AIR
 void main(){
   vec4 source=texture2D(flScene,flUv);
   float depth=texture2D(flDepth,flUv).x;
@@ -74,6 +75,7 @@ void main(){
       c*=mix(vec3(1.),vec3(.43,.5,.66),flShadowStrength*shade*smoothstep(.02,.38,facing));
     }
   }
+  c=flAir(c,world);
   if(flGlow>0.){
     vec3 halo=texture2D(flHalo,flUv).rgb;
     c+=flGlow*.53*halo/(vec3(1.)+c);

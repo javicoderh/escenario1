@@ -6,6 +6,8 @@ import {surfaceStyles} from './surfaces.js';
 import {emissiveGlow} from './glow.js';
 import vertexShader from './fullscreen.vert.glsl?raw';
 import fragmentShader from './finish.frag.glsl?raw';
+import mist from './mist.glsl?raw';
+import {FOREST} from '../forest.js';
 
 export function createGraphics(renderer,scene,camera,light,pond){
   const shadow=localShadows(renderer,scene),styles=surfaceStyles();
@@ -25,18 +27,28 @@ export function createGraphics(renderer,scene,camera,light,pond){
     flTexel:{value:1},flShadowStrength:{value:0},flAces:{value:1},
     flAo:{value:0},flSamples:{value:8},
     flHalo:{value:glow.texture},flGlow:{value:0},
+    flMist:{value:0},flTime:{value:0},flNight:{value:0},flSteps:{value:4},
+    flHaze:{value:scene.fog.color},flForest:{value:new T.Vector2(FOREST.x,FOREST.z)},
   };
-  const finish=new T.ShaderMaterial({uniforms:u,vertexShader,fragmentShader,depthWrite:false,depthTest:false});
+  const finish=new T.ShaderMaterial({uniforms:u,vertexShader,
+    fragmentShader:fragmentShader.replace('// FL_AIR',mist),depthWrite:false,depthTest:false});
   const screen=new FullScreenQuad(finish);
   let previous=null;
   function invalidate(){shadow.invalidate();pond.invalidate();}
   function draw(settings=defaults,time,focus){
     const now=performance.now(),profile=profiles[settings.quality];
-    if(settings!==previous){invalidate();previous=settings;}
+    if(settings!==previous){
+      pond.configure(settings.active?{
+        mirror:profile.mirror,hz:profile.mirrorHz,reflection:strength(settings,'reflection'),
+        rim:strength(settings,'fresnel'),clarity:strength(settings,'caustics'),
+        detail:['noise','normals','roughness'].map(id=>strength(settings,id)),
+      }:undefined);
+      invalidate();previous=settings;
+    }
     const night=light.sunDirection.y<0;
     sun.copy(night?light.moonDirection:light.sunDirection).normalize();
     tint.copy(night?moon:light.sunColor);
-    styles.update(settings,sun,tint);
+    styles.update(settings,sun,tint,time,light.night);
     if(!settings.active){
       renderer.render(scene,camera);
       return;
@@ -50,6 +62,10 @@ export function createGraphics(renderer,scene,camera,light,pond){
     u.flAo.value=strength(settings,'ao');
     u.flSamples.value=profile.aoSamples;
     u.flGlow.value=strength(settings,'glow');
+    u.flSteps.value=profile.fogSteps;
+    u.flTime.value=time;
+    u.flNight.value=light.night;
+    u.flMist.value=strength(settings,'mist');
     const refresh=u.flShadowStrength.value>0&&shadow.due(now,profile);
     scene.traverseVisible(mesh=>{
       if(styles.visit(mesh)&&refresh)shadow.include(mesh);
