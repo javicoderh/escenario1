@@ -11,6 +11,8 @@ uniform vec2 flPixel;
 uniform float flTexel;
 uniform float flShadowStrength;
 uniform float flAces;
+uniform sampler2D flHalo;
+uniform float flGlow;
 uniform float flAo;
 uniform int flSamples;
 
@@ -71,6 +73,10 @@ void main(){
       float shade=covered(world+N*(.023+.048*(1.-facing)));
       c*=mix(vec3(1.),vec3(.43,.5,.66),flShadowStrength*shade*smoothstep(.02,.38,facing));
     }
+  }
+  if(flGlow>0.){
+    vec3 halo=texture2D(flHalo,flUv).rgb;
+    c+=flGlow*.53*halo/(vec3(1.)+c);
   }
   gl_FragColor=vec4(c,source.a);
   #include <tonemapping_fragment>

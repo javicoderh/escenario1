@@ -3,6 +3,7 @@ import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import {graphicsSettings,profiles,strength} from './settings.js';
 import {localShadows} from './shadows.js';
 import {surfaceStyles} from './surfaces.js';
+import {emissiveGlow} from './glow.js';
 import vertexShader from './fullscreen.vert.glsl?raw';
 import fragmentShader from './finish.frag.glsl?raw';
 
@@ -15,6 +16,7 @@ export function createGraphics(renderer,scene,camera,light,pond){
     type:hdr?T.HalfFloatType:T.UnsignedByteType,depthTexture:new T.DepthTexture(1,1),
   });
   target.texture.name='Escena lineal';
+  const glow=emissiveGlow(renderer,target,hdr);
   const u={
     flScene:{value:target.texture},flDepth:{value:target.depthTexture},
     flShadow:{value:shadow.map.depthTexture},flLightMatrix:{value:shadow.matrix},
@@ -22,6 +24,7 @@ export function createGraphics(renderer,scene,camera,light,pond){
     flSun:{value:sun},flTint:{value:tint},flPixel:{value:new T.Vector2()},
     flTexel:{value:1},flShadowStrength:{value:0},flAces:{value:1},
     flAo:{value:0},flSamples:{value:8},
+    flHalo:{value:glow.texture},flGlow:{value:0},
   };
   const finish=new T.ShaderMaterial({uniforms:u,vertexShader,fragmentShader,depthWrite:false,depthTest:false});
   const screen=new FullScreenQuad(finish);
@@ -46,6 +49,7 @@ export function createGraphics(renderer,scene,camera,light,pond){
     u.flAces.value=strength(settings,'aces');
     u.flAo.value=strength(settings,'ao');
     u.flSamples.value=profile.aoSamples;
+    u.flGlow.value=strength(settings,'glow');
     const refresh=u.flShadowStrength.value>0&&shadow.due(now,profile);
     scene.traverseVisible(mesh=>{
       if(styles.visit(mesh)&&refresh)shadow.include(mesh);
@@ -58,10 +62,11 @@ export function createGraphics(renderer,scene,camera,light,pond){
       // aplica ACES una vez, incluso si el material ya tiene su propio brillo.
       renderer.setRenderTarget(target);
       renderer.render(scene,camera);
+      if(u.flGlow.value>0)glow.draw(profile.glowDivisor);
     }finally{renderer.setRenderTarget(output);}
     screen.render(renderer);
   }
   return {draw,invalidate,dispose(){
-    target.dispose();shadow.dispose();styles.dispose();finish.dispose();screen.dispose();
+    target.dispose();shadow.dispose();styles.dispose();glow.dispose();finish.dispose();screen.dispose();
   }};
 }

@@ -4,6 +4,8 @@ uniform float flActive;
 uniform float flEdge;
 uniform float flBands;
 uniform float flInk;
+uniform float flScatter;
+uniform float flThin;
 varying vec3 flView;
 varying vec3 flNormal;
 varying vec3 flLocal;
@@ -51,6 +53,14 @@ vec3 flPaint(vec3 paint,vec3 eyeNormal,vec3 eye){
   float threshold=mix(.915,.993,flGloss);
   c+=flTint*flGloss*.17*smoothstep(threshold-.013,threshold,spec)*pigment;
   c*=mix(vec3(1.),flTint,.26);
+  if(flThin*flScatter>0.){
+    vec3 front=dot(N,V)<0.?-N:N;
+    float back=smoothstep(-.22,.95,-dot(front,L));
+    float through=pow(max(0.,dot(-V,L)),3.);
+    float wrap=back*(.24+.76*through)*mix(1.,.59,facing);
+    vec3 dye=sqrt(clamp(paint,vec3(0.),vec3(1.)))*vec3(1.13,.78,.59);
+    c+=flTint*dye*flThin*flScatter*wrap*pigment;
+  }
   c+=flEdge*flTint*edge*(.085+.32*smoothstep(-.42,.45,lit))*pigment;
   return max(c,vec3(0.));
 }

@@ -46,6 +46,7 @@ function dress(shader,uniforms,standard,ink){
   let v=shader.vertexShader,f=shader.fragmentShader;
   if(ink){
     v=v.replace(/\bgrosor\s*\*/g,'flInk*grosor*')
+      .replace('float w=detalle.x*','float w=flInk*detalle.x*')
       .replace('normalize(transformedNormal).xy*width','normalize(transformedNormal).xy*width*flInk');
     shader.vertexShader='uniform float flInk;\n'+v;
     shader.fragmentShader='uniform float flInk;\n'+f.replace(main,m=>m+'\nif(flInk<.001)discard;\n');
@@ -72,16 +73,31 @@ function dress(shader,uniforms,standard,ink){
   shader.fragmentShader=paint+'\n'+f.replace(token,apply+'\n'+token);
 }
 
+// Coeficientes de transmisión artística por superficie. Las máscaras de color
+// preservan las vetas, nervaduras y zonas de tinta incluso a contraluz.
+function translucency(m,mesh){
+  if(m.userData.translucency!==undefined)return m.userData.translucency;
+  const d=m.defines??{};
+  if(d.VITRAL)return .91;
+  if(d.SACO)return .6;
+  if(d.AMBAR)return .36;
+  if(m.uniforms?.flores?.value||m.userData.glow)return .92;
+  if(m.uniforms?.apertura||m.vertexShader?.includes('vLeaf'))return .76;
+  if(mesh.isSkinnedMesh&&m.bumpMap)return .58;
+  if(mesh.isSkinnedMesh||/piel|oreja|hocico|membrana|pétalo/i.test(mesh.name))return .28;
+  return 0;
+}
+
 export function surfaceStyles(){
   const seen=new WeakMap();
   const grain=grainMap();
   const uniforms={flSun:{value:new T.Vector3()},flTint:{value:new T.Color()},
-    flGrain:{value:grain},flChannels:{value:new T.Vector3()},
+    flGrain:{value:grain},flChannels:{value:new T.Vector3()},flScatter:{value:0},
     flActive:{value:1},flInk:{value:1},flEdge:{value:0},flBands:{value:0}};
-  function prepare(m){
+  function prepare(m,mesh){
     if(!m)return false;
     if(seen.has(m))return seen.get(m);
-    const ink=m.isShaderMaterial&&(m.uniforms.grosor!==undefined||m.defines?.INK!==undefined);
+    const ink=m.isShaderMaterial&&(m.uniforms.grosor!==undefined||m.defines?.INK!==undefined||m.name==='tinta');
     const standard=m.isMeshStandardMaterial||m.isMeshPhongMaterial;
     const surface=m.isShaderMaterial&&!m.isRawShaderMaterial&&m.depthTest&&
       (m.depthWrite||m.name==='selva')&&m.blending===T.NormalBlending&&
@@ -90,7 +106,7 @@ export function surfaceStyles(){
     seen.set(m,solid);
     if(!(standard||ink||surface))return solid;
     const previous=m.onBeforeCompile,baseKey=m.customProgramCacheKey();
-    const local={...uniforms,flSurface:{value:surfaceProfile(m)}};
+    const local={...uniforms,flSurface:{value:surfaceProfile(m)},flThin:{value:translucency(m,mesh)}};
     m.onBeforeCompile=function(shader,renderer){
       previous.call(this,shader,renderer);
       dress(shader,local,standard,ink);
@@ -106,15 +122,16 @@ export function surfaceStyles(){
       uniforms.flInk.value=settings.active?strength(settings,'ink'):1;
       uniforms.flEdge.value=strength(settings,'fresnel');
       uniforms.flBands.value=strength(settings,'cel');
+      uniforms.flScatter.value=strength(settings,'scatter');
       uniforms.flChannels.value.set(strength(settings,'noise'),strength(settings,'normals'),strength(settings,'roughness'));
       uniforms.flSun.value.copy(sun);
       uniforms.flTint.value.copy(tint);
     },
     visit(mesh){
       if(!mesh.isMesh||mesh.isReflector||!mesh.geometry.attributes.normal)return false;
-      if(!Array.isArray(mesh.material))return prepare(mesh.material);
+      if(!Array.isArray(mesh.material))return prepare(mesh.material,mesh);
       let solid=false;
-      for(const m of mesh.material)solid=prepare(m)||solid;
+      for(const m of mesh.material)solid=prepare(m,mesh)||solid;
       return solid;
     }
   };
