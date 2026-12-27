@@ -31,10 +31,10 @@ Cada entrada separa ficha, lámina y modelo jugable. Para cerrar un modelo, apli
   - [ ] Cerrar la revisión física y visual del [modelo en partida](../Fabrica%20de%20modelos/ciclos/polilla-vitral.md).
 - [x] Ficha [M5 · Pantera de líquenes](#pantera-liquenes) · Nivel 21 · 3.100 HP
   - [x] [Lámina de Pantera de líquenes](../Fabrica%20de%20modelos/referencias/bosque/M5-pantera-liquenes.png)
-  - [ ] Crear el modelo 3D de Pantera de líquenes.
+  - [x] Crear el modelo 3D de Pantera de líquenes.
 - [x] Ficha [M6 · Ciervo del vaho](#ciervo-vaho) · Nivel 23 · 3.550 HP
   - [x] [Lámina de Ciervo del vaho](../Fabrica%20de%20modelos/referencias/bosque/M6-ciervo-vaho.png)
-  - [ ] Crear el modelo 3D de Ciervo del vaho.
+  - [x] Crear el modelo 3D de Ciervo del vaho.
 - [x] Ficha [M7 · Custodio de laterita](#custodio-laterita) · Nivel 25 · 5.100 HP
   - [x] [Lámina de Custodio de laterita](../Fabrica%20de%20modelos/referencias/bosque/M7-custodio-laterita.png)
   - [ ] Crear el modelo 3D de Custodio de laterita.
@@ -518,7 +518,7 @@ Tres panteras llevan los tres ovillos de Q5. Material de taller por baja · 1 fi
 
 ### Rig, física y animación
 
-- [ ] Permitir el deslizamiento de las escápulas sobre el tórax. Flexionar la columna y empujar con las patas traseras al soltar la rama. La cola pierde su anclaje desde la punta y compensa el giro. Las patas delanteras amortiguan la caída.
+- [x] Permitir el deslizamiento de las escápulas sobre el tórax. Flexionar la columna y empujar con las patas traseras al soltar la rama. La cola pierde su anclaje desde la punta y compensa el giro. Las patas delanteras amortiguan la caída.
 
 ### Dirección de arte
 
@@ -587,7 +587,7 @@ Se siguen dos ciervos hasta los surcos antes de abrir las puertas. Material de t
 
 ### Rig, física y animación
 
-- [ ] Coordinar el cuello y las orejas con la dirección de la mirada. Al frenar, cargar las patas delanteras, abrir los dos dedos de cada pezuña y dejar que el racimo de semillas siga hacia delante. Los surcos nacen bajo los cascos.
+- [x] Coordinar el cuello y las orejas con la dirección de la mirada. Al frenar, cargar las patas delanteras, abrir los dos dedos de cada pezuña y dejar que el racimo de semillas siga hacia delante. Los surcos nacen bajo los cascos.
 
 ### Dirección de arte
 

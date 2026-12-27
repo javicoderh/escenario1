@@ -6,12 +6,13 @@ const beam=(x,y,z,w,h,d,trim=false)=>({x,y,z,w,h,d,trim,
   box:new Box3().setFromCenterAndSize(new Vector3(x,y,z),new Vector3(w,h,d))});
 export const dockPosts=[],windowFrames=[];
 export const shelters=[],roofs=[];
-for(const id of ['M1','M3']){
+for(const id of ['M1','M3','M6']){
   for(const index of [1,id==='M1'?5:4]){
     const {x,z}=forestHome(id,index),y=forestHeight(x,z);
     shelters.push({x,y,z,species:id});
-    for(const side of [-1,1])roofs.push(beam(x+side*1.36,y+.96,z,.19,3.1,.2));
-    for(let j=-2;j<=2;j++)roofs.push(beam(x,y+2.59-.089*Math.abs(j),z+j*.51,3.28,.17,.54));
+    const h=id==='M6'?3.2:2.59;
+    for(const side of [-1,1])roofs.push(beam(x+side*1.36,y+h/2-.21,z,.19,h+.51,.2));
+    for(let j=-2;j<=2;j++)roofs.push(beam(x,y+h-.089*Math.abs(j),z+j*.51,3.28,.17,.54));
   }
 }
 for(const side of [-2.42,2.42])for(const dz of [-6,-2,2,6])

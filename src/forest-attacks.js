@@ -17,8 +17,19 @@ export const forestAttacks={
   roseton:{name:'Rosetón',type:'magic',damage:[48,48],times:[1.1,1.75],duration:3.95,radius:6,
     angle:45*deg,cooldown:7,power:.85},
   vuelco:{name:'Vuelco',duration:2.6,times:[]},
+  desgarro:{name:'Desgarro',type:'physical',damage:[78],times:[.38],duration:.88,angle:100*deg,reach:2.3,
+    power:1.16,blade:['BaseD1','TobilloD1'],stride:1.1,height:.71},
+  musgo:{name:'Salto de musgo',type:'physical',damage:[132],times:[.95],duration:2.1,length:9,radius:2,
+    takeoff:.45,lock:.45,cooldown:8,power:1.56},
+  testuz:{name:'Testuz',type:'physical',damage:[92],times:[.52],duration:1.17,angle:125*deg,reach:2.7,
+    power:1.28,blade:['Cabeza','PuntaD','PuntaI'],stride:.8,height:1.16},
+  cauce:{name:'Cauce doble',type:'magic',damage:[112],times:[1.05],duration:2.3,length:12,width:1.6,
+    speed:9,cooldown:8,power:1.12,lanes:2},
 };
-export const repertoire={M1:['topetazo','mecha'],M2:['tijera','tallo'],M3:['escupitajo','desborde'],M4:['aguja','roseton']};
+export const repertoire={
+  M1:['topetazo','mecha'],M2:['tijera','tallo'],M3:['escupitajo','desborde'],M4:['aguja','roseton'],
+  M5:['desgarro','musgo'],M6:['testuz','cauce'],
+};
 export const mud={radius:1.8,duration:3,multiplier:.8};
 export const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const yaw=(a,b)=>Math.atan2(a.x-b.x,a.z-b.z);

@@ -3,6 +3,8 @@ import {crearModelo as candil} from '../Fabrica de modelos/modelos/escarabajo-ca
 import {crearModelo as mantis} from '../Fabrica de modelos/modelos/mantis-bambu/modelo.mjs';
 import {crearModelo as sapo} from '../Fabrica de modelos/modelos/sapo-odre/modelo.mjs';
 import {crearModelo as polilla} from '../Fabrica de modelos/modelos/polilla-vitral/modelo.mjs';
+import {crearModelo as pantera} from '../Fabrica de modelos/modelos/pantera-liquenes/modelo.mjs';
+import {crearModelo as ciervo} from '../Fabrica de modelos/modelos/ciervo-vaho/modelo.mjs';
 import {createForestPopulation} from './forest-population.js';
 import {createForestCombat} from './forest-combat.js';
 import {forestAttacks,repertoire,distance} from './forest-attacks.js';
@@ -22,6 +24,8 @@ const species={
   M2:[mantis,.46,.24,2.12,'Caña',.22,-.075],
   M3:[sapo,.67,.33,1.43,'Lomo',.055,0],
   M4:[polilla,.72,.72,1.94,'Gorguera',.039,0],
+  M5:[pantera,.72,.36,1.68,'Pecho',.02,-.44],
+  M6:[ciervo,.74,.38,2.47,'Pecho',0,-.34],
 };
 
 export function createForestEncounter(combat,register,damage,save){
@@ -79,6 +83,7 @@ export function createForestEncounter(combat,register,damage,save){
         a.angry=true;return;
       }
       if(!population.resolve(e,huntNow()))return;
+      fight.cancel(a);
       a.remove?.();a.remove=null;a.live=false;a.angry=false;a.move=null;
       a.warning.hide();lamp?.hide();bar.sprite.visible=false;
       a.deathTime=.64;e.motion=null;e.action=null;
@@ -91,8 +96,8 @@ export function createForestEncounter(combat,register,damage,save){
   function update(active,dt,hero,choose,pet,allies,camera,occupants){
     group.visible=!!hero;
     if(!active||!dt)return;
+    if(!hero){fight.clear();return;}
     fight.step(dt,[hero,pet,...allies].filter(Boolean),pet);
-    if(!hero)return;
     if(actors.some(a=>a.enemy.hp<=0))population.update(huntNow(),occupants());
     const candidates=[];
     for(const a of actors){
@@ -113,6 +118,7 @@ export function createForestEncounter(combat,register,damage,save){
       body.visible=near;
       if(!near){
         a.warning.hide();a.lamp?.hide();a.angry=false;
+        fight.cancel(a);
         if(a.move||distance(e,e.home)>.3){
           a.move=null;e.motion=null;e.action=null;
           e.x=e.home.x;e.z=e.home.z;e.y=groundHeight(e.x,e.z)+(e.species==='M4'?2.8-e.centerY:0);

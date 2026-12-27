@@ -387,11 +387,11 @@ Velocidades en m/s. La primera es de patrulla y la segunda de persecución. El c
   - [x] **Aguja de luz** · 67 M · 0,52 / 0,58. Une las antenas. Una aguja de 0,2 m de radio viaja 15 m a 13 m/s. La interceptan los marcos de las ventanas.
   - [x] **Rosetón** · 48 M por pulso, máximo dos · 1,10 / 2,20 · CD 7 s. Cuatro sectores de 45° alternan con huecos de igual tamaño en 6 m de radio. Repite a los 0,65 s sin rotar. Termina en el suelo con las alas plegadas. Atacar desde un hueco. En patrulla vuela a 2,8 m, al disparar baja el tórax a 1,4 m.
 - [ ] **M5 · Pantera de líquenes.** Enseñar a identificar el punto de llegada en el follaje.
-  - [ ] **Desgarro** · 78 F · 0,38 / 0,50. Recoge el hombro opuesto y barre con una pata, 100° y 2,3 m. La cola señala hacia el lado seguro.
-  - [ ] **Salto de musgo** · 132 F · 0,95 / 1,15 · CD 8 s. Se suelta de la rama. Hojas blancas delimitan un disco de radio 2 m hasta a 9 m. Fija destino 0,5 s antes del impacto. Salir hacia el origen y castigar el aterrizaje.
+  - [x] **Desgarro** · 78 F · 0,38 / 0,50. Recoge el hombro opuesto y barre con una pata, 100° y 2,3 m. La cola señala hacia el lado seguro.
+  - [x] **Salto de musgo** · 132 F · 0,95 / 1,15 · CD 8 s. Se suelta de la rama. Hojas blancas delimitan un disco de radio 2 m hasta a 9 m. Fija destino 0,5 s antes del impacto. Salir hacia el origen y castigar el aterrizaje.
 - [ ] **M6 · Ciervo del vaho.** Presentar los surcos que usa Eira.
-  - [ ] **Testuz** · 92 F · 0,52 / 0,65. Las semillas se balancean. Asta de lado a lado, 125° y 2,7 m. Avanza 0,8 m con el pie delantero.
-  - [ ] **Cauce doble** · 112 M por descarga · 1,05 / 1,25 · CD 8 s. Dos líneas de 12 × 1,6 m separadas por una franja seca de 2,4 m. El agua avanza a 9 m/s. Una sola aplicación por blanco aunque cruce ambas líneas. Aprovechar el centro.
+  - [x] **Testuz** · 92 F · 0,52 / 0,65. Las semillas se balancean. Asta de lado a lado, 125° y 2,7 m. Avanza 0,8 m con el pie delantero.
+  - [x] **Cauce doble** · 112 M por descarga · 1,05 / 1,25 · CD 8 s. Dos líneas de 12 × 1,6 m separadas por una franja seca de 2,4 m. El agua avanza a 9 m/s. Una sola aplicación por blanco aunque cruce ambas líneas. Aprovechar el centro.
 - [ ] **M7 · Custodio de laterita.** Enseñar a provocar un fallo de un enemigo pesado.
   - [ ] **Martillo de esclusa** · 124 F · 0,75 / 0,95. El contrapeso sube antes de caer en un rectángulo de 3,6 × 2 m. El pie opuesto aguanta la inercia. Rodear la cadera.
   - [ ] **Rueda libre** · 160 F · 1,30 / 1,80 · CD 10 s. La cuerda de la rodilla se tensa y el brazo de madera recorre 270° en 0,85 s a 4,4 m de alcance. El cuarto trasero queda abierto. La rueda se frena al tocar un muro. Puede golpear a media altura.

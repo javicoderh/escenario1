@@ -38,7 +38,7 @@ export function patas(rig,pares){
     const a=rodilla.position.clone(),b=pie.position.clone(),inicial=origen.clone().add(base.position).add(a).add(b);
     const l=a.length(),m=b.length(),u=a.clone().normalize(),v=b.clone().normalize();
     const desfase=((i%2===1)===(s>0))?0:.5;
-    lista.push((fase,largo,apoyo,alzada,suelo,recoger,estirar)=>{
+    lista.push((fase,largo,apoyo,alzada,suelo,recoger,estirar,gesto)=>{
       const t=(fase+desfase)%1,aire=clamp((t-apoyo)/(1-apoyo),0,1);
       const z=largo*(t-apoyo*.5-subir(aire,0,1));
       const y=alzada*Math.sin(Math.PI*aire)**2;
@@ -47,6 +47,7 @@ export function patas(rig,pares){
       tobillo.z+=z+estirar*(i===pares?.37:-.15);
       tobillo.y+=y+clamp(h,-.25,.25)+recoger*(i===pares?.15:.23);
       tobillo.x*=1-.32*recoger;
+      gesto?.(tobillo,i,s,aire);
       eje.copy(tobillo).sub(centro.position).applyQuaternion(inv).sub(base.position);
       const d=clamp(eje.length(),Math.abs(l-m)+1e-5,l+m-1e-5);
       eje.normalize();
@@ -60,8 +61,8 @@ export function patas(rig,pares){
       rodilla.quaternion.premultiply(inversaBase.copy(base.quaternion).invert());
     });
   }
-  return (fase,largo,apoyo,altura,suelo,recoger=0,estirar=0)=>{
+  return (fase,largo,apoyo,altura,suelo,recoger=0,estirar=0,gesto)=>{
     inv.copy(centro.quaternion).invert();
-    for(const animar of lista)animar(fase,largo,apoyo,altura,suelo,recoger,estirar);
+    for(const animar of lista)animar(fase,largo,apoyo,altura,suelo,recoger,estirar,gesto);
   };
 }
