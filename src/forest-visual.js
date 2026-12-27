@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import {createLandscape} from './forest-landscape.js';
+import {createGroves} from './forest-groves.js';
+import {forestSolids} from './forest-solids.js';
 import {albaPaint} from './alba-ink.js';
 import {FOREST,THUMB_DOCK} from './forest.js';
 import {dockPosts,windowFrames,roofs} from './forest-cover.js';
@@ -8,6 +10,7 @@ export function createForest(){
   const group=new THREE.Group();
   group.name=FOREST.name;
   const land=createLandscape(group);
+  const solid=forestSolids(),groves=createGroves(group,solid);
 
   // El centro queda despejado para el desembarco. Agrupar los tablones y las amarras.
   const deck=[],ties=[],stamp=new THREE.Object3D();
@@ -25,5 +28,8 @@ export function createForest(){
     });
     group.add(batch);
   }
-  return {group,update:land.update,dispose:land.dispose};
+  return {group,update(camera,time,light,wind,settings){
+    land.update(camera,time,light);
+    groves(camera,time,light,wind,settings);
+  },dispose:land.dispose};
 }

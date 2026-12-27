@@ -161,7 +161,7 @@ export function surfaceStyles(shadow){
       uniforms.flTint.value.copy(tint);
     },
     visit(mesh){
-      if(!mesh.isMesh||mesh.isReflector||!mesh.geometry.attributes.normal)return false;
+      if(!mesh.isMesh||mesh.isReflector||!mesh.geometry.attributes.normal||mesh.userData.grass)return false;
       if(!Array.isArray(mesh.material))return prepare(mesh.material,mesh);
       let solid=false;
       for(const m of mesh.material)solid=prepare(m,mesh)||solid;
