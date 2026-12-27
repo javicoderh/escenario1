@@ -1,0 +1,38 @@
+// Las cifras del panel son porcentajes. Desactivar conserva el último ajuste.
+export const groups=[
+  ['Luz y color',[
+    ['shadows','Sombras suaves',80],
+    ['fresnel','Borde Fresnel',70],
+    ['aces','Tonos ACES',85],
+  ]],
+  ['Acabado anime',[
+    ['ink','Delineado',100,160],
+    ['cel','Bandas de sombra',85],
+  ]],
+];
+export const layers=groups.flatMap(([,items])=>items);
+export const profiles={
+  low:   {label:'Baja', shadowSize:512, shadowHz:12},
+  medium:{label:'Media',shadowSize:1024,shadowHz:24},
+  high:  {label:'Alta', shadowSize:2048,shadowHz:60},
+};
+const key='flamming-lottus.graphics.experimental.v1';
+export function graphicsSettings(input){
+  const quality=Object.hasOwn(profiles,input?.quality)?input.quality:'medium';
+  const values={},enabled={};
+  for(const [id,,initial,max=100] of layers){
+    const value=input?.values?.[id];
+    values[id]=Number.isFinite(value)?Math.max(0,Math.min(max,value)):initial;
+    enabled[id]=input?.enabled?.[id]!==false;
+  }
+  return {active:input?.active!==false,quality,values,enabled};
+}
+export function readGraphics(){
+  try{return graphicsSettings(JSON.parse(localStorage.getItem(key)));}catch{return graphicsSettings();}
+}
+export function saveGraphics(settings){
+  try{localStorage.setItem(key,JSON.stringify(settings));}catch{/* La sesión sigue en memoria. */}
+}
+export function strength(settings,id){
+  return settings.active&&settings.enabled[id]?settings.values[id]/100:0;
+}

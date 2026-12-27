@@ -1,0 +1,104 @@
+import * as T from 'three';
+import paint from './paint.glsl?raw';
+import {strength} from './settings.js';
+
+const declarations=`
+uniform vec3 flSun;
+uniform float flActive;
+uniform float flInk;
+varying vec3 flView;
+varying vec3 flNormal;
+varying vec3 flLocal;
+`;
+const capture=`
+  flLocal=position;
+  vec4 flPoint=vec4(position,1.);
+  vec3 flDirection=normal;
+  #ifdef USE_INSTANCING
+    flPoint=instanceMatrix*flPoint;
+    mat3 flAxes=mat3(instanceMatrix);
+    flDirection=flAxes*(normal/max(vec3(.000001),vec3(dot(flAxes[0],flAxes[0]),dot(flAxes[1],flAxes[1]),dot(flAxes[2],flAxes[2]))));
+  #endif
+  flView=-(modelViewMatrix*flPoint).xyz;
+  flNormal=normalMatrix*flDirection;
+`;
+
+// Las direcciones de autoría están en espacio de mundo salvo en los sombreadores
+// que comparan directamente con la normal de cámara. Preservar ambas referencias.
+function lightDirection(code){
+  for(const tuple of ['-.46,.86,.31','.45,.86,-.55','-0.4, 1.0, 0.3']){
+    const value='normalize(vec3('+tuple+'))';
+    code=code.replaceAll(value,'mix('+value+',flSun,flActive)');
+  }
+  for(const tuple of ['-.41,.83,.39','-.48,.78,.39','-.42,.8,.41','-.4,.82,.48','-.36,.76,.51']){
+    const value='normalize(vec3('+tuple+'))';
+    code=code.replaceAll(value,'mix('+value+',mat3(viewMatrix)*flSun,flActive)');
+  }
+  return code;
+}
+const main=/void\s+main\s*\(\s*(?:void)?\s*\)\s*\{/;
+function dress(shader,uniforms,standard,ink){
+  if(shader.vertexShader.includes('uniform float flInk;'))return;
+  Object.assign(shader.uniforms,uniforms);
+  let v=shader.vertexShader,f=shader.fragmentShader;
+  if(ink){
+    v=v.replace(/\bgrosor\s*\*/g,'flInk*grosor*')
+      .replace('normalize(transformedNormal).xy*width','normalize(transformedNormal).xy*width*flInk');
+    shader.vertexShader='uniform float flInk;\n'+v;
+    shader.fragmentShader='uniform float flInk;\n'+f.replace(main,m=>m+'\nif(flInk<.001)discard;\n');
+    return;
+  }
+  const token=standard?'#include <opaque_fragment>':'#include <colorspace_fragment>';
+  if(!f.includes(token)||!main.test(v))return;
+  v=lightDirection(v).replace(main,m=>m+'\n'+capture);
+  f=lightDirection(f)
+    .replace('lotusInkMask * 0.94','clamp(lotusInkMask * 0.94 * flInk,0.,1.)')
+    .replace('smoothstep(.27-aa,.27+aa,incidencia)','smoothstep(.27*flInk-aa,.27*flInk+aa,incidencia)');
+  const apply=standard?'outgoingLight=flPaint(outgoingLight,normal,vViewPosition);':
+    'gl_FragColor.rgb=flPaint(gl_FragColor.rgb,flNormal,flView);';
+  shader.vertexShader=declarations+v;
+  shader.fragmentShader=paint+'\n'+f.replace(token,apply+'\n'+token);
+}
+
+export function surfaceStyles(){
+  const seen=new WeakMap();
+  const uniforms={flSun:{value:new T.Vector3()},flTint:{value:new T.Color()},
+    flActive:{value:1},flInk:{value:1},flEdge:{value:0},flBands:{value:0}};
+  function prepare(m){
+    if(!m)return false;
+    if(seen.has(m))return seen.get(m);
+    const ink=m.isShaderMaterial&&(m.uniforms.grosor!==undefined||m.defines?.INK!==undefined);
+    const standard=m.isMeshStandardMaterial||m.isMeshPhongMaterial;
+    const surface=m.isShaderMaterial&&!m.isRawShaderMaterial&&m.depthTest&&
+      (m.depthWrite||m.name==='selva')&&m.blending===T.NormalBlending&&
+      m.fragmentShader.includes('#include <colorspace_fragment>');
+    const solid=!ink&&m.depthWrite&&m.depthTest&&!m.transparent&&m.visible&&m.side!==T.BackSide;
+    seen.set(m,solid);
+    if(!(standard||ink||surface))return solid;
+    const previous=m.onBeforeCompile,baseKey=m.customProgramCacheKey();
+    m.onBeforeCompile=function(shader,renderer){
+      previous.call(this,shader,renderer);
+      dress(shader,uniforms,standard,ink);
+    };
+    m.customProgramCacheKey=()=>baseKey+'-fl-paint-'+(ink?'ink':'surface');
+    m.needsUpdate=true;
+    return solid;
+  }
+  return {
+    update(settings,sun,tint){
+      uniforms.flActive.value=Number(settings.active);
+      uniforms.flInk.value=settings.active?strength(settings,'ink'):1;
+      uniforms.flEdge.value=strength(settings,'fresnel');
+      uniforms.flBands.value=strength(settings,'cel');
+      uniforms.flSun.value.copy(sun);
+      uniforms.flTint.value.copy(tint);
+    },
+    visit(mesh){
+      if(!mesh.isMesh||mesh.isReflector||!mesh.geometry.attributes.normal)return false;
+      if(!Array.isArray(mesh.material))return prepare(mesh.material);
+      let solid=false;
+      for(const m of mesh.material)solid=prepare(m)||solid;
+      return solid;
+    }
+  };
+}

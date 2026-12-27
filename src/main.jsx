@@ -4,6 +4,7 @@ import { Garden } from './Garden.jsx';
 import { WorldEditor } from './WorldEditor.jsx';
 import { SailingPanel } from './SailingPanel.jsx';
 import { AtmosphereControls } from './AtmosphereControls.jsx';
+import {readGraphics,saveGraphics} from './graphics/settings.js';
 import { TouchHelm } from './TouchHelm.jsx';
 import { CharacterControls } from './CharacterControls.jsx';
 import { CombatBar } from './CombatBar.jsx';
@@ -30,6 +31,8 @@ const palettes = { sakura: ['#f9c4ce','#df708f','#983c67'], ember: ['#ef3d2d','#
 
 function App({character,storage,onExit}){
   const [gameMenuOpen,setGameMenuOpen]=useState(false);
+  const [graphics,setGraphics]=useState(readGraphics);
+  useEffect(()=>{saveGraphics(graphics);},[graphics]);
   const className=CHARACTER_CLASSES[character.classId].name;
   const [palette,setPalette]=useState('ember'),[bloom,setBloom]=useState(.85),[speed,setSpeed]=useState(1),[playing,setPlaying]=useState(true),[skyMode,setSkyMode]=useState('cycle'),[ready,setReady]=useState(null),[info,setInfo]=useState(false),[sound,setSound]=useState(false);const sceneRef=useRef(),audioRef=useRef();
   const viewerRef=useRef(),fullscreenMusicRef=useRef();
@@ -124,8 +127,8 @@ function App({character,storage,onExit}){
     <section className="workspace"><div ref={viewerRef} className={`viewer ${boatState.character?.active?'character-active':''}`}>
       <div className="viewer-stage">
       <div className="viewer-top"><span><span className="status-dot"/> {editing?'ESCENARIO EN CONSTRUCCIÓN':navigating?(boatState.character?.active?(character.name.toLocaleUpperCase('es')+' · '+className.toLocaleUpperCase('es')):'AL TIMÓN · ESPÍRITU DE SEDA'):'JARDÍN EN VIVO'}</span><span className="edition">{editing?'R 1.000 m / Ø 2.000 m':navigating?'UN MAR / MIL CAMINOS':'SPECIMEN 001 / FLAMMING'}</span></div>
-      <GameMenu name={character.name} onJournal={()=>sceneRef.current?.showJournal()} onOpenChange={setGameMenuOpen} onExit={onExit}/>
-      <Garden classId={character.classId} storage={storage} {...{palette,bloom,speed,playing,skyMode,sceneRef,editing,navigating,layout,selection,flightSpeed,boatSpeed,onWorldProgress,onZoneUnlocked,mapOpen}} onWorldContent={setWorldContent} infoOpen={info} characterSheetOpen={!!characterSheet} suspended={gameMenuOpen||info||mapOpen||!!characterSheet} onReady={setReady} onCameraPosition={setCameraPosition} onFlightStatus={setFlightStatus} onBoatState={setBoatState} onSailingStatus={setSailingStatus}/>
+      <GameMenu name={character.name} onJournal={()=>sceneRef.current?.showJournal()} onOpenChange={setGameMenuOpen} onExit={onExit} {...{graphics,setGraphics,sceneRef}}/>
+      <Garden classId={character.classId} storage={storage} {...{graphics,palette,bloom,speed,playing,skyMode,sceneRef,editing,navigating,layout,selection,flightSpeed,boatSpeed,onWorldProgress,onZoneUnlocked,mapOpen}} onWorldContent={setWorldContent} infoOpen={info} characterSheetOpen={!!characterSheet} suspended={gameMenuOpen||info||mapOpen||!!characterSheet} onReady={setReady} onCameraPosition={setCameraPosition} onFlightStatus={setFlightStatus} onBoatState={setBoatState} onSailingStatus={setSailingStatus}/>
       {navigating && <TouchHelm sceneRef={sceneRef} disabled={!playing || info || mapOpen || !!boatState.transition}/>}
       {navigating && !mapOpen && <CharacterControls weapon={CHARACTER_CLASSES[character.classId].weapon} {...{boatState,sceneRef}} disabled={!playing || info || !!boatState.transition}/>}
       {navigating && !mapOpen && <Tutorial {...{boatState,sceneRef}} key={character.id} disabled={!playing||info||!!boatState.transition}/>}

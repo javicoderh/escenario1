@@ -1,0 +1,53 @@
+varying vec2 flUv;
+uniform sampler2D flScene;
+uniform sampler2D flDepth;
+uniform sampler2D flShadow;
+uniform mat4 flInverseProjection;
+uniform mat4 flCamera;
+uniform mat4 flLightMatrix;
+uniform vec3 flSun;
+uniform vec3 flTint;
+uniform vec2 flPixel;
+uniform float flTexel;
+uniform float flShadowStrength;
+uniform float flAces;
+
+vec3 viewPoint(vec2 uv,float depth){
+  vec4 p=flInverseProjection*vec4(uv*2.-1.,depth*2.-1.,1.);
+  return p.xyz/max(p.w,.000001);
+}
+
+float covered(vec3 world){
+  vec3 p=(flLightMatrix*vec4(world,1.)).xyz*.5+.5;
+  float fade=1.-smoothstep(.4,.496,max(abs(p.x-.5),abs(p.y-.5)));
+  if(fade<=0.||p.z<=0.||p.z>=1.)return 0.;
+  float bias=.00013+flTexel*.12;
+  vec2 offset=vec2(flTexel*.84,0.);
+  float s=2.*step(texture2D(flShadow,p.xy).r+bias,p.z);
+  s+=step(texture2D(flShadow,p.xy+offset.xy).r+bias,p.z);
+  s+=step(texture2D(flShadow,p.xy-offset.xy).r+bias,p.z);
+  s+=step(texture2D(flShadow,p.xy+offset.yx).r+bias,p.z);
+  s+=step(texture2D(flShadow,p.xy-offset.yx).r+bias,p.z);
+  return fade*s/6.;
+}
+
+void main(){
+  vec4 source=texture2D(flScene,flUv);
+  float depth=texture2D(flDepth,flUv).x;
+  vec3 view=viewPoint(flUv,depth);
+  vec3 world=(flCamera*vec4(view,1.)).xyz;
+  vec3 plane=cross(dFdx(world),dFdy(world));
+  vec3 N=plane*inversesqrt(max(1.e-16,dot(plane,plane)));
+  vec3 c=max(source.rgb,vec3(0.));
+  if(depth<1.){
+    if(flShadowStrength>0.){
+      float facing=max(dot(N,flSun),0.);
+      float shade=covered(world+N*(.023+.048*(1.-facing)));
+      c*=mix(vec3(1.),vec3(.43,.5,.66),flShadowStrength*shade*smoothstep(.02,.38,facing));
+    }
+  }
+  gl_FragColor=vec4(c,source.a);
+  #include <tonemapping_fragment>
+  gl_FragColor.rgb=mix(c,gl_FragColor.rgb,flAces);
+  #include <colorspace_fragment>
+}

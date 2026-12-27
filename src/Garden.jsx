@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createLivingLotus, createLotusTextureCache } from './lotus.js';
 import { createPond, WATER_LEVEL } from './pond.js';
 import { createAtmosphere } from './atmosphere.js';
+import {createGraphics} from './graphics/pipeline.js';
 import { createFreeCamera } from './free-camera.js';
 import { createWorldGuides, disposeMeshes } from './world-guides.js';
 import { LOTUS_SCALE, LOTUS_DIAMETER } from './lotus-scale.js';
@@ -446,6 +447,12 @@ export function Garden(props) {
     }
     const atmosphere = createAtmosphere(scene, options.current.skyMode);
     const pond = createPond(); scene.add(pond.surface);
+    const graphics=createGraphics(renderer,scene,camera,atmosphere.light,pond);
+    function drawGarden(){
+      const o=options.current;
+      renderer.info.reset();
+      graphics.draw(o.graphics,t,o.editing?null:o.navigating?sailing.state.position:controls.target);
+    }
     const wind = {};
     let t = 0, actorTime = 0, lastLotusHeight = 0;
     const lotusWater = {}, waterUp = new THREE.Vector3(0, 1, 0), lotusNormal = new THREE.Vector3();
@@ -928,7 +935,7 @@ export function Garden(props) {
       getSeaState: () => ({ time: t, boat: { x: boat.group.position.x, y: boat.group.position.y, z: boat.group.position.z,
         pitch: boat.group.rotation.x, roll: boat.group.rotation.z, heading: boat.group.rotation.y },
         waterHeight: oceanHeight(boat.group.position.x, boat.group.position.z, t) }),
-      capture: () => { pond.invalidate(); renderer.info.reset(); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); },
+      capture: () => { graphics.invalidate(); drawGarden(); return renderer.domElement.toDataURL('image/png'); },
     };
     let viewportWidth=0,viewportHeight=0,nextPixelRatio=maxPixelRatio,resizePending=false;
     const resize = () => {
@@ -946,7 +953,7 @@ export function Garden(props) {
     const resetTiming = () => { last = performance.now(); sampleTime = 0; sampleFrames = 0; stableWindows = 0; };
     document.addEventListener('visibilitychange', resetTiming);
     const onContextLost = event => { event.preventDefault(); contextLost = true; options.current.onReady(false); saveEnergy(); };
-    const onContextRestored = () => { contextLost = false; resetTiming(); pond.invalidate(); options.current.onReady(true); };
+    const onContextRestored = () => { contextLost = false; resetTiming(); graphics.invalidate(); options.current.onReady(true); };
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
     function animate(now) {
@@ -1327,7 +1334,7 @@ export function Garden(props) {
       if (controls.enabled) controls.update(dt); else if (editing) flight.update(dt, o.flightSpeed);
       pond.update(t,atmosphere.light,wind,simulationDt,opening,o.layout.lotus,camera);
       guides.update(o, camera);
-      renderer.info.reset(); renderer.render(scene, camera);
+      drawGarden();
       updateHover(now,o,!navigating || boatState.position.y===0);
       if (now - lastHud > 250) {
         if (editing) o.onCameraPosition({ x: camera.position.x, y: camera.position.y, z: camera.position.z }); lastHud = now;
@@ -1394,7 +1401,7 @@ export function Garden(props) {
       renderer.domElement.removeEventListener('pointerleave', clearHover);
       observer.disconnect(); sailing.dispose(); flight.dispose(); controls.dispose(); lotus.dispose(); deckLotus.dispose(); character.dispose(); boat.dispose(); pond.dispose();
       archery?.dispose();damageNumbers.dispose();heroBar.dispose();
-      disposeMeshes(scene); textureCache.dispose(); renderer.dispose(); el.removeChild(renderer.domElement); props.sceneRef.current = null;
+      graphics.dispose();disposeMeshes(scene); textureCache.dispose(); renderer.dispose(); el.removeChild(renderer.domElement); props.sceneRef.current = null;
     };
   }, []);
   return <><div ref={host} className="garden-canvas">

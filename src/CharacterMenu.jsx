@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import {GraphicsPanel} from './graphics/GraphicsPanel.jsx';
 import { ArrowRight, Flower2, Plus } from 'lucide-react';
 import * as THREE from 'three';
 import { createCharacter } from './character.js';
@@ -171,16 +172,21 @@ export function CharacterMenu({ characters, selectedId, onSelect, onCreate, onPl
   </div>;
 }
 
-export function GameMenu({ name, onOpenChange, onExit, onJournal }) {
+export function GameMenu({ name, onOpenChange, onExit, onJournal, graphics, setGraphics, sceneRef }) {
   const dialog = useRef(null);
+  const [settings,setSettings]=useState(false);
 
   return <>
     <button className="game-menu-launcher" onClick={() => { dialog.current.showModal(); onOpenChange(true); }}>Menú</button>
-    <dialog ref={dialog} className="modal game-menu" aria-label="Menú del personaje" onClose={() => onOpenChange(false)}>
+    <dialog ref={dialog} className={'modal game-menu'+(settings?' gfx-panel':'')} aria-label={settings?'Gráficos':'Menú del personaje'}
+      onClose={() => {setSettings(false);onOpenChange(false);}}>
+      {settings?<GraphicsPanel settings={graphics} change={setGraphics} sceneRef={sceneRef} close={()=>setSettings(false)}/>:<>
       <h2>{name}</h2>
       <button className="capture" onClick={() => dialog.current.close()}>Continuar</button>
+      <button className="character-secondary" onClick={()=>setSettings(true)}>Gráficos · Experimental</button>
       <button className="character-secondary" onClick={()=>{dialog.current.close();onJournal();}}>Diario → Misiones y tutoriales</button>
       <button className="character-secondary" onClick={onExit}>Salir del personaje</button>
+      </>}
     </dialog>
   </>;
 }
