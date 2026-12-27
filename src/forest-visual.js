@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {albaPaint} from './alba-ink.js';
-import {FOREST,THUMB_DOCK,forestHeight} from './forest.js';
+import {FOREST,FOREST_SCALE,THUMB_DOCK,forestHeight} from './forest.js';
 import {dockPosts,windowFrames,roofs} from './forest-cover.js';
 
 export function createForest(){
   const group=new THREE.Group();
   group.name=FOREST.name;
-  const land=new THREE.PlaneGeometry(300,280,200,186);
+  const land=new THREE.PlaneGeometry(300*FOREST_SCALE,280*FOREST_SCALE,200,186);
   land.rotateX(-Math.PI/2);
   const pos=land.attributes.position,colors=[];
   const beach=new THREE.Color('#d5af77'),jade=new THREE.Color('#397865'),shade=new THREE.Color('#163e3a');

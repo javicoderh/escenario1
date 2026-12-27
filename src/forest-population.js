@@ -1,4 +1,4 @@
-import {FOREST} from './forest.js';
+import {forestPoint} from './forest.js';
 import {FOREST_ENEMIES} from './hunt-catalog.js';
 import {deathOf,readRespawns} from './hunt-time.js';
 import {revive} from './respawn.js';
@@ -15,7 +15,8 @@ const guardians=['J1','J2'];
 export function forestHome(species,index=0){
   const [u,v]=centers[species],{count}=FOREST_ENEMIES[species];
   const angle=index*Math.PI*2/count,r=count>1?8:0;
-  return {x:FOREST.x+u+r*Math.cos(angle),z:FOREST.z+v+r*Math.sin(angle)};
+  const center=forestPoint(u,v);
+  return {x:center.x+r*Math.cos(angle),z:center.z+r*Math.sin(angle)};
 }
 
 export function readForestHunt(saved,now){

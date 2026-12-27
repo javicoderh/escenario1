@@ -1,6 +1,6 @@
 import { ZONES } from './world-zones.js';
 import { validContentId } from './world-content.js';
-import { discoverChart } from './world-discovery.js';
+import { CHART_SIZE,discoverChart } from './world-discovery.js';
 import { validLevel } from './world-levels.js';
 
 export const EXPLORATION_KEY = 'flamming-lottus-exploration-v1';
@@ -8,7 +8,7 @@ export const CHECKPOINT_RADIUS = 30;
 const ranks = { revealed: 1, visited: 2, completed: 3 };
 const validCheckpoint = id => /^zone-[1-8]-taker-1$/.test(id);
 export function emptyWorldProgress() {
-  return { version: 1, revealedZones: [], checkpoints: [], places: {}, charted: {}, lastCheckpoint: null };
+  return { version: 1, revealedZones: [], checkpoints: [], places: {}, chartSize:CHART_SIZE, charted: {}, lastCheckpoint: null };
 }
 export function parseWorldProgress(value) {
   const result = emptyWorldProgress();
@@ -24,7 +24,10 @@ export function parseWorldProgress(value) {
       if (validContentId(id) && Object.hasOwn(ranks, status)) result.places[id] = status;
   if (result.checkpoints.includes(value.lastCheckpoint)) result.lastCheckpoint = value.lastCheckpoint;
   if(value.charted && typeof value.charted==='object')for(const y of [-30,-15,0,15,30]){
-    if(Array.isArray(value.charted[y]))result.charted[y]=[...new Set(value.charted[y].filter(cell=>Number.isInteger(cell)&&cell>=0&&cell<400))].sort((a,b)=>a-b);
+    const size=value.chartSize===CHART_SIZE?CHART_SIZE:20,offset=(CHART_SIZE-size)/2;
+    if(Array.isArray(value.charted[y]))result.charted[y]=[...new Set(value.charted[y]
+      .filter(cell=>Number.isInteger(cell)&&cell>=0&&cell<size*size)
+      .map(cell=>(Math.floor(cell/size)+offset)*CHART_SIZE+cell%size+offset))].sort((a,b)=>a-b);
   }
   return result;
 }

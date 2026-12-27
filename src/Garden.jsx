@@ -37,7 +37,8 @@ import { createWingTrail } from './wing-trail.js';
 import {createIsland} from './island-visual.js';
 import {createForest} from './forest-visual.js';
 import {createForestEncounter} from './forest-encounter.js';
-import {FOREST,THUMB_DOCK,THUMB_MOORING,atForestMooring} from './forest.js';
+import {WORLD_RADIUS,NAVIGATION_RADIUS} from './world-limits.js';
+import {FOREST,FOREST_SCALE,THUMB_DOCK,THUMB_MOORING,atForestMooring,restoreForestLocation} from './forest.js';
 import {planSeaRoute,WEST_PASS} from './sea-route.js';
 import {createTrainingDummy} from './training-dummy.js';
 import {atAlbaDock,MOORING,terrainHeight,onPier,groundHeight,HUNTING_ZONES,islandObstacles} from './island.js';
@@ -109,7 +110,7 @@ export function Garden(props) {
     const scene = new THREE.Scene(); scene.add(field.group);
     const camera = new THREE.PerspectiveCamera(options.current.editing ? 65 : options.current.navigating ? 55 : 38, 1, .1, 24000); camera.layers.enable(1);
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true; controls.minDistance = LOTUS_SCALE; controls.maxDistance = 4000;
+    controls.enableDamping = true; controls.minDistance = LOTUS_SCALE; controls.maxDistance = WORLD_RADIUS*5;
     controls.maxPolarAngle = Math.PI; controls.enablePan = true;
     const flight = createFreeCamera(camera, renderer.domElement, message => options.current.onFlightStatus(message));
     const sailing = createSailingControls(camera, renderer.domElement, options.current.layout.lotus,
@@ -553,7 +554,7 @@ export function Garden(props) {
       if (key !== hoverKey) { hoverKey = key; setHover({ lotus: { ...item }, connected, x, y }); }
     }
     if(tutorial.boatUnlocked || savedProgress.location?.vessel)
-      sailing.character.restoreLocation(savedProgress.location);
+      sailing.character.restoreLocation(restoreForestLocation(savedProgress,tutorial.arrival));
     if(!tutorial.boatUnlocked && !sailing.character.active)sailing.startInAlba();
     if(sailing.character.active && combat.classId==='necromancer')attacking=true;
     if(!tutorial.boatUnlocked)options.current.onSailingStatus('Sigue las luces hacia la Pradera del Despertar.');
@@ -561,7 +562,7 @@ export function Garden(props) {
     function saveEnergy() {
       try { storage.setItem(ENERGY_KEY, JSON.stringify({ version:2, energy: resonance.energy, received:resonance.received, level:resonance.level,
         delivered: resonance.delivered, restored: resonance.restored,
-        location: sailing.character.saveLocation(),
+        forestVersion:2,location: sailing.character.saveLocation(),
         lotuses: Object.fromEntries(waterLotuses.map(item => [item.id, { energy: item.energy, signature: item.signature, refillLeft: item.refillLeft, waitForExit: item.waitForExit }])) })); } catch {}
     }
     window.addEventListener('pagehide', saveEnergy);
@@ -599,7 +600,7 @@ export function Garden(props) {
         new THREE.Vector3(p.x,p.y+swell+PAD_HEIGHT+LOTUS_CENTER*LOTUS_SCALE,p.z));
     }
     function overview() {
-      const distance = 1100 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.min(camera.aspect, 1);
+      const distance = (WORLD_RADIUS*1.1) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.min(camera.aspect, 1);
       pose(new THREE.Vector3(0, Math.min(distance, 3400), .01), new THREE.Vector3());
     }
     function goTo(p) {
@@ -902,7 +903,7 @@ export function Garden(props) {
       },
       requestMapDestination(point) {
         if (!options.current.navigating || !options.current.playing || options.current.infoOpen || contextLost) return false;
-        if (!Number.isFinite(point?.x) || !Number.isFinite(point?.z) || Math.hypot(point.x, point.z) > 997.5) return false;
+        if (!Number.isFinite(point?.x) || !Number.isFinite(point?.z) || Math.hypot(point.x, point.z) > NAVIGATION_RADIUS) return false;
         if (sailing.character.sakura || sailing.state.transit || (!sailing.character.onLand && (point.y ?? sailing.state.position.y)!==sailing.state.position.y)) return false;
         if (point.id && !visibleWorldContent(exploration, worldContent).some(item => item.id === point.id)) return false;
         if(!sailing.character.active && point.type==='dock'){
@@ -1114,7 +1115,7 @@ export function Garden(props) {
         scene.add(mirador.group);
       }
       mirador?.update(awake&&navigating,combatActive(),dt,hero,chooseVictim,pet.deployed?pet.state.position:null,skeletons?.positions,camera,spawnOccupants);
-      if(!woodland&&navigating&&hero&&Math.hypot(hero.x-FOREST.x,hero.z-FOREST.z)<190){
+      if(!woodland&&navigating&&hero&&Math.hypot(hero.x-FOREST.x,hero.z-FOREST.z)<190*FOREST_SCALE){
         woodland=createForestEncounter(combat,registerCombatTarget,damagePlayer,saveCombat);
         scene.add(woodland.group);
       }

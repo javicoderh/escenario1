@@ -1,3 +1,4 @@
+import {WORLD_RADIUS} from './world-limits.js';
 export const SOURCE_REFILL_SECONDS = 60;
 export const LOTUS_SIZES = {
   small: { diameter: 2, capacity: 10 }, 'small-mid': { diameter: 3, capacity: 20 },
@@ -22,7 +23,7 @@ export function createWaterLotus(value = {}) {
   const preset = LOTUS_SIZES[size], energyRole = value.energyRole === 'taker' ? 'taker' : 'giver';
   const capacity = finite(value.capacity, energyRole === 'giver' ? preset.capacity * 20 : preset.capacity, 1, 100000);
   return { id: String(value.id || 'water-lotus').slice(0, 80), name: String(value.name || 'Loto').slice(0, 60),
-    x: finite(value.x, 0, -1000, 1000), y: 0, z: finite(value.z, 0, -1000, 1000), visible: value.visible !== false,
+    x: finite(value.x, 0, -WORLD_RADIUS, WORLD_RADIUS), y: 0, z: finite(value.z, 0, -WORLD_RADIUS, WORLD_RADIUS), visible: value.visible !== false,
     energyRole, size, diameter: finite(value.diameter, preset.diameter, .5, 60),
     palette: ['ember','sakura','moon'].includes(value.palette) ? value.palette : 'ember', capacity,
     energy: finite(value.energy, energyRole === 'giver' ? capacity : 0, 0, capacity),

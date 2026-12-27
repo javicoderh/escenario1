@@ -1,7 +1,8 @@
 import { createWaterLotus } from './lotus-energy.js';
 import { seedWorld, MAX_WATER_LOTUSES } from './world-zones.js';
 import { parseWorldContent } from './world-content.js';
-export const WORLD_RADIUS = 1000;
+import {WORLD_RADIUS} from './world-limits.js';
+export {WORLD_RADIUS};
 export const GRID_STEP = 25;
 import { WORLD_LEVELS as LEVELS } from './world-levels.js';
 export { LEVELS };
