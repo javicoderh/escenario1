@@ -46,7 +46,7 @@ Cada entrada separa ficha, lámina y modelo jugable. Para cerrar un modelo, apli
   - [x] Crear el modelo 3D de Koru.
 - [x] Ficha [J2 · Eira, la de los cauces](#eira) · Nivel 23 · 18.500 HP
   - [x] [Lámina de Eira](../Fabrica%20de%20modelos/referencias/bosque/J2-eira.png)
-  - [ ] Crear el modelo 3D de Eira.
+  - [x] Crear el modelo 3D de Eira.
 - [x] Ficha [J3 · Baphomet, director del coro](#baphomet) · Nivel 22 · 58.400 HP
   - [x] [Lámina complementaria de Baphomet](../Fabrica%20de%20modelos/referencias/bosque/J3-baphomet.png) · Se conserva el modelo existente.
 - [x] Ficha [SAR · Sárak, la cigarra de las ocho voces](#sarak) · Relato sin combate
@@ -868,7 +868,7 @@ Al agotarse los HP se corta la cinta y la cierva acompaña a Iria. Reaparece com
 
 ### Rig, física y animación
 
-- [ ] Plegar las cuatro patas en suspensión y escalonar los dos apoyos al aterrizar. El cuello compensa la recepción y cada uno de los seis candiles oscila desde su anilla. La cinta sigue el tobillo posterior izquierdo.
+- [x] Plegar las cuatro patas en suspensión y escalonar los dos apoyos al aterrizar. El cuello compensa la recepción y cada uno de los seis candiles oscila desde su anilla. La cinta sigue el tobillo posterior izquierdo.
 
 ### Dirección de arte
 

@@ -1,0 +1,576 @@
+{
+  "nombre": "Eira, la de los cauces",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "frente": "-Z",
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "criatura",
+    "identidad": {
+      "personalidad": "Busca un apoyo seguro y protege el tobillo izquierdo.",
+      "silueta": "Cuello alto, astas abiertas como cauces y seis candiles.",
+      "rostro": "Pupila jade horizontal y perfil claro entre orejas rosadas.",
+      "superficie": "Manto crema y gris lluvia, motas claras y una cinta carmesí.",
+      "postura": "Dobla las cuatro patas en el salto y recibe en dos tiempos."
+    },
+    "criterios": [
+      "forma",
+      "rostro",
+      "integracion",
+      "recorrido",
+      "dinamica",
+      "detalle",
+      "ataque"
+    ],
+    "dinamica": {
+      "volumenes": [],
+      "inercia": []
+    },
+    "detalle": {
+      "media": 9,
+      "lejana": 19,
+      "omitir": []
+    },
+    "recorrido": {
+      "divisiones": 30,
+      "ejes": [],
+      "alcance": [],
+      "suelo": [
+        {
+          "piezas": [
+            "PieD1",
+            "PieD2",
+            "PieI1",
+            "PieI2"
+          ],
+          "margen": 0.025,
+          "acciones": [
+            "reposo",
+            "marcha",
+            "carrera"
+          ]
+        }
+      ]
+    },
+    "estudios": {
+      "reposo": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "wargo 1–121",
+        "observacion": "Respiración de baja amplitud y mirada lateral.",
+        "adaptacion": "Busca un apoyo seguro y protege el tobillo izquierdo.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.275,
+            "Transfiere peso"
+          ],
+          [
+            0.5,
+            "Inspira"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "marcha": {
+        "tipo": "desplazamiento",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "wargo 122–177",
+        "observacion": "En dos ciclos la frente oscila 3 cm, cada diagonal se despega por turno.",
+        "adaptacion": "Dobla las cuatro patas en el salto y recibe en dos tiempos.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.297,
+            "Transfiere peso"
+          ],
+          [
+            0.54,
+            "Cambia el apoyo"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "carrera": {
+        "tipo": "desplazamiento",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "wargo 280–305",
+        "observacion": "Oscila la grupa. La huella anterior sube 23 cm antes de volver al suelo.",
+        "adaptacion": "Flexionar el lomo y recoger los apoyos antes de la extensión.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.1925,
+            "Transfiere peso"
+          ],
+          [
+            0.35,
+            "Empuje"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "alerta": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 191–203",
+        "observacion": "Los extremos suben primero.",
+        "adaptacion": "Dirigir la mirada hacia la amenaza con la base plantada.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.22,
+            "Transfiere peso"
+          ],
+          [
+            0.4,
+            "Orienta"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "frenada": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 204–211",
+        "observacion": "Centro de 79 a 73 cm, recuperación en cuatro cuadros.",
+        "adaptacion": "Absorber el avance en el primer par de apoyos.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.2585,
+            "Transfiere peso"
+          ],
+          [
+            0.47,
+            "Carga"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "reaccion": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 212–218",
+        "observacion": "La hoja recoge seis centímetros de avance.",
+        "adaptacion": "Respuesta local del pecho separada del impulso de raíz.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.1375,
+            "Transfiere peso"
+          ],
+          [
+            0.25,
+            "Repliegue"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "derrota": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 219–238",
+        "observacion": "El centro baja mientras los extremos se separan.",
+        "adaptacion": "Desatar la cinta al ceder la grupa.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.451,
+            "Transfiere peso"
+          ],
+          [
+            0.82,
+            "Cede"
+          ],
+          [
+            1,
+            "Fin"
+          ]
+        ]
+      },
+      "asta": {
+        "tipo": "ataque",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "orco-chaman 129–160",
+        "observacion": "El pecho baja de 152 a 112 cm mientras la punta sigue avanzando.",
+        "adaptacion": "Abrir los cascos y extender la garganta entre las astas.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.22,
+            "Transfiere peso"
+          ],
+          [
+            0.4,
+            "Punta al frente"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "afluente": {
+        "tipo": "ataque",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "wargo 367–391 y 528–552",
+        "observacion": "Las manos llegan a 158 cm y reciben peso antes que la grupa.",
+        "adaptacion": "Plegar, levantar polvo al primer apoyo y descargar con el segundo.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.2433,
+            "Transfiere peso"
+          ],
+          [
+            0.4115,
+            "Primer casco"
+          ],
+          [
+            0.4423,
+            "Segundo casco"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "brazos": {
+        "tipo": "ataque",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "sapo-odre 145–219 y bronce 380–475",
+        "observacion": "El torso cede, luego el peso colgado sube y desciende con retraso.",
+        "adaptacion": "Cargar las seis luces por parejas y abrir los radios al bajar ambos cascos.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.2567,
+            "Transfiere peso"
+          ],
+          [
+            0.4667,
+            "Seis brazos"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "gota": {
+        "tipo": "ataque",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "bronce 476–530",
+        "observacion": "La mirada se desvía antes de bajar la frente.",
+        "adaptacion": "Elevar una semilla de la corona y apuntar al soltarla.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.2912,
+            "Transfiere peso"
+          ],
+          [
+            0.5294,
+            "Suelta la gota"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      }
+    },
+    "planos": {}
+  },
+  "rasgos": [
+    "Cuello alto, astas abiertas como cauces y seis candiles.",
+    "Pupila jade horizontal y perfil claro entre orejas rosadas.",
+    "Manto crema y gris lluvia, motas claras y una cinta carmesí."
+  ],
+  "decisiones": [
+    "310 kg. Frente −Z. Izquierda anatómica a la derecha en vista frontal.",
+    "1,95 m a la cruz y 3,65 m hasta las astas.",
+    "Punto móvil en Pecho. Dobla las cuatro patas en el salto y recibe en dos tiempos."
+  ],
+  "medidas": {
+    "ancho": [2.902,3.958],
+    "alto": [3.263,4.45],
+    "fondo": [2.54,3.463]
+  },
+  "cortes": [],
+  "acabado": "Pigmento por vértice, UV, iluminación de selva, veta, emisión y contorno GLSL sobre las superficies del GLB.",
+  "persistentes": [
+    "Pecho"
+  ],
+  "poses": {
+    "reposo": {
+      "duracion": 2.4,
+      "fases": [
+        0,
+        0.275,
+        0.5,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.5,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "marcha": {
+      "duracion": 0.72,
+      "fases": [
+        0,
+        0.297,
+        0.54,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.54,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "carrera": {
+      "duracion": 0.44,
+      "fases": [
+        0,
+        0.1925,
+        0.35,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.35,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "alerta": {
+      "duracion": 0.4,
+      "fases": [
+        0,
+        0.22,
+        0.4,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.4,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "frenada": {
+      "duracion": 0.24,
+      "fases": [
+        0,
+        0.2585,
+        0.47,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.47,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "reaccion": {
+      "duracion": 0.2,
+      "fases": [
+        0,
+        0.1375,
+        0.25,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.25,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "derrota": {
+      "duracion": 0.64,
+      "fases": [
+        0,
+        0.451,
+        0.82,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.82,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "asta": {
+      "duracion": 1.25,
+      "fases": [
+        0,
+        0.22,
+        0.4,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.4,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "afluente": {
+      "duracion": 2.6,
+      "fases": [
+        0,
+        0.2433,
+        0.4115,
+        0.4423,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.4423,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "brazos": {
+      "duracion": 3,
+      "fases": [
+        0,
+        0.2567,
+        0.4667,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.4667,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "gota": {
+      "duracion": 1.7,
+      "fases": [
+        0,
+        0.2912,
+        0.5294,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.5294,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    }
+  },
+  "presupuesto": {
+    "triangulos": 92000,
+    "pasadas": 124,
+    "materiales": 16,
+    "geometrias": 62
+  }
+}

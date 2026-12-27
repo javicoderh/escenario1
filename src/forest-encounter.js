@@ -9,6 +9,8 @@ import {crearModelo as custodio} from '../Fabrica de modelos/modelos/custodio-la
 import {crearModelo as ninfa} from '../Fabrica de modelos/modelos/ninfa-muda/modelo.mjs';
 import {crearModelo as koru} from '../Fabrica de modelos/modelos/koru/modelo.mjs';
 import {restoreDam} from './forest-dam.js';
+import {crearModelo as eira} from '../Fabrica de modelos/modelos/eira/modelo.mjs';
+import {riverMirage} from './forest-channels.js';
 import {createForestPopulation} from './forest-population.js';
 import {createForestCombat} from './forest-combat.js';
 import {forestAttacks,repertoire,distance} from './forest-attacks.js';
@@ -33,6 +35,7 @@ const species={
   M7:[custodio,.96,.54,3.22,'Pectoral',.51,0],
   M8:[ninfa,.51,.29,1.7,'Torax',.06,-.21],
   J1:[koru,1.1,.5,3.28,'Pecho',.08,-.61],
+  J2:[eira,.72,.44,3.98,'Pecho',0,-.47],
 };
 
 export function createForestEncounter(combat,register,damage,save,awardHunt){
@@ -50,7 +53,8 @@ export function createForestEncounter(combat,register,damage,save,awardHunt){
       attackInterval:spec.interval,attackDamage:forestAttacks[repertoire[id][0]].damage[0],xp:spec.xp});
     const a={enemy:e,model,bar,lamp,cover:nearest??e.home,walkStride:walk*e.walk,runStride:run*e.run,
       ready:false,live:false,warning:groundMark(group,id==='J1'?15:id==='M1'||id==='M4'?6.1:4.6)};
-    e.guardian=id==='J1';
+    e.guardian=id==='J1'||id==='J2';
+    if(id==='J2')a.mirage=riverMirage(group);
     a.release=()=>{
       if(!a.live||e.hp<=0)return;
       e.hp=0;
@@ -172,7 +176,7 @@ export function createForestEncounter(combat,register,damage,save,awardHunt){
   return {group,update,speedAt:fight.speedAt,dispose(){
     closed=true;
     for(const a of actors){
-      a.remove?.();a.bar.dispose();a.model.grupo.removeFromParent();a.model.liberar();
+      a.mirage?.dispose();a.remove?.();a.bar.dispose();a.model.grupo.removeFromParent();a.model.liberar();
     }
     group.removeFromParent();disposeMeshes(group);
   }};

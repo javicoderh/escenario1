@@ -534,10 +534,10 @@ Las nuevas láminas usan el encargo común del apartado 05. Añadir una vista de
 
 - [x] **[Referencia de Eira](03-FICHAS-DEL-BESTIARIO.md#eira).** Cierva viva de 1,95 m a la cruz, 3,65 m hasta las astas y 310 kg. Pelaje de crema a gris lluvia, largas patas oscuras, garganta de pelo rizado y pupila horizontal jade. Seis candiles de semilla cuelgan de las astas huecas como gotas pesadas. Una cinta roja atada al tobillo denuncia una antigua herida. Mostrar salto con patas plegadas, aterrizaje asimétrico, interior de un asta y reflejo invertido. Diferenciarla de A4 por la calidez del pelaje, los candiles y la escala.
 - [ ] **Patio de T3.** Tres canales a ras del suelo y dos plataformas secas. Los reflejos señalan la siguiente carrera. Cada salto termina en una zona que se alcanza caminando.
-- [ ] **Aguja de asta** · 102 F · 0,50 / 0,75. Dos patas se abren y la testuz avanza por un corredor de 4,2 × 1,6 m. Dejar pasar la punta y entrar junto al cuello.
-- [ ] **Salto del afluente** · 158 F · 1,15 / 1,45 · CD 8 s. Salta hasta 11 m y aterriza en un radio de 3,4 m. El primer casco produce polvo. El segundo activa el impacto. Un reguero de semillas anticipa la dirección.
-- [ ] **Seis brazos de agua** · 126 M · 1,40 / 1,60 · CD 10 s. Seis radios de 16 × 1,8 m se iluminan de dos en dos y descargan juntos a 11 m/s. Un impacto por blanco. Un corredor despejado apunta al costado de la cierva.
-- [ ] **Gota al cielo** · 99 M · 0,90 / 0,80 · CD 6 s. Una semilla se eleva, fija la posición del blanco y sale a 15 m/s, radio 0,45 m, recorrido máximo 26 m. Volar perpendicular a la línea de polen.
+- [x] **Aguja de asta** · 102 F · 0,50 / 0,75. Dos patas se abren y la testuz avanza por un corredor de 4,2 × 1,6 m. Dejar pasar la punta y entrar junto al cuello.
+- [x] **Salto del afluente** · 158 F · 1,15 / 1,45 · CD 8 s. Salta hasta 11 m y aterriza en un radio de 3,4 m. El primer casco produce polvo. El segundo activa el impacto. Un reguero de semillas anticipa la dirección.
+- [x] **Seis brazos de agua** · 126 M · 1,40 / 1,60 · CD 10 s. Seis radios de 16 × 1,8 m se iluminan de dos en dos y descargan juntos a 11 m/s. Un impacto por blanco. Un corredor despejado apunta al costado de la cierva.
+- [x] **Gota al cielo** · 99 M · 0,90 / 0,80 · CD 6 s. Una semilla se eleva, fija la posición del blanco y sale a 15 m/s, radio 0,45 m, recorrido máximo 26 m. Volar perpendicular a la línea de polen.
 - [ ] **Secuencia.** Aguja → salto → seis brazos. Gota reemplaza a la aguja si el blanco se aleja más de 8 m. Al 50 % de HP los reflejos de los canales secos imitan el salto con 0,6 s de retraso. Solo la figura con cinta arroja sombra, desplaza agua y hace daño. A cero HP se corta la cinta y Eira guía a Iria hacia el asiento de A4.
 
 ### J3 · Baphomet · Isla II · nivel propio 22 · 58.400 HP

@@ -23,6 +23,7 @@ export function createForestCombat(group,damage){
   let clock=0,bursts=[],victims=[],pet;
   const currents=createCurrents(group,hit);
   function cancel(actor){
+    actor.mirage?.hide();
     actor.move?.release?.();
     if(actor.move?.lines)currents.release(actor.move);
   }
@@ -41,6 +42,7 @@ export function createForestCombat(group,damage){
     const dir=m.mark.clone().sub(p).normalize();
     const mesh=missile(group,m.id==='escupitajo'||m.id==='chorro');
     if(m.id==='chorro')mesh.scale.set(2.33,2.33,5);
+    if(m.id==='gota')mesh.scale.set(6,6,1.34);
     mesh.position.copy(p);mesh.lookAt(m.mark);
     shots.push({e,a,dir,mesh,left:a.length});
   }
@@ -128,7 +130,7 @@ export function createForestCombat(group,damage){
     if(id==='mecha'||id==='dique')mark.set(origin,y,a.length,2,phase,a.width);
     if(a.box)mark.set(origin,y,a.length,2,phase,a.width);
     if(id==='tallo')mark.set(m.cut,y,.35,4,phase,a.width);
-    if(id==='desborde'||id==='musgo')mark.set(m.landing,y,a.radius,id==='musgo'?9:0,phase);
+    if(id==='desborde'||id==='musgo'||id==='afluente')mark.set(m.landing,y,a.radius,id==='musgo'?9:0,phase);
     if(id==='roseton')mark.set(origin,y,a.radius,3,phase,0,a.angle);
   }
   function area(actor,m,i){
@@ -146,7 +148,7 @@ export function createForestCombat(group,damage){
       const p=point(v);p.y+=id==='tallo'?.79:.16;
       hit(e,a,i,v,p,point(v).sub(center).setY(0).normalize());
     }
-    if(id==='desborde'||id==='musgo')bursts.push(flare(group,center,id==='desborde'));
+    if(id==='desborde'||id==='musgo'||id==='afluente')bursts.push(flare(group,center,id!=='musgo'));
   }
   // Usar el hueso para situar la estela y el borde del barrido para el contacto.
   // El sector queda fijado al comienzo. Se barre de extremo a extremo incluso
@@ -242,6 +244,11 @@ export function createForestCombat(group,damage){
     const m=actor.move,{id,a}=m,e=actor.enemy,before=m.t;
     const t=m.t=Math.min(a.duration,before+dt);
     if(a.lanes)currents.warn(m,before);
+    if(id==='afluente'){
+      actor.mirage.update(m,e.hp<=e.maxHp*.5);
+      if(before<1.07&&t>=1.07)bursts.push(flare(group,m.landing,false));
+    }
+    if(id==='gota'&&before<.6&&target)m.mark.copy(target).y+=target===pet?.65:.87;
     if(id==='rueda')wheel(group,actor,m,before,victims,hit,bursts);
     if(id==='muda')burrow(actor,m,place);
     if(id==='mecha'||id==='dique'){
@@ -347,7 +354,10 @@ export function createForestCombat(group,damage){
       const cd=actor.cooldowns;
       actor.high=high?actor.high+dt:0;
       let move;
-      if(actor.high>=.7&&!cd.chorro&&d<=attacks.chorro.length)move='chorro';
+      if(id==='J2'){
+        move=['asta','afluente','brazos'][actor.sequence];
+        if((move==='asta'&&d>8)||actor.high>=.7)move='gota';
+      }else if(actor.high>=.7&&!cd.chorro&&d<=attacks.chorro.length)move='chorro';
       else if(actor.returning){
         if(distance(e,e.home)>.65){walk(actor,e.home,dt,true);return;}
         actor.returning=false;
@@ -366,6 +376,7 @@ export function createForestCombat(group,damage){
       if(move==='cornada')actor.sequence++;
       if(move==='chorro'&&actor.sequence===2)actor.sequence++;
       if(move==='dique')actor.sequence=0;
+      if(id==='J2'&&(move!=='gota'||actor.sequence===0))actor.sequence=(actor.sequence+1)%3;
       actor.look=0;prepare(actor,move,target);advance(actor,dt,target);return;
     }
     const outOfReach=high&&(id==='M1'||id==='M6'||id==='M7'&&hitHeight(target)>1.94||id==='M3'&&Math.hypot(d,target.y-e.y)>a.length);

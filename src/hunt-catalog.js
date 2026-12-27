@@ -24,7 +24,8 @@ export const FOREST_ENEMIES={
     mass:64,radius:.78,centerY:.66,walk:1.5,run:4.9,interval:1.55,alert:13,leash:24},
   J1:{count:1,hp:11500,name:'Koru',level:17,xp:1800,armor:17,resistance:10,
     mass:1180,radius:1.18,centerY:1.5,walk:1,run:4.8,interval:2.1,alert:14,leash:22},
-  J2:{count:1,hp:18500,name:'Eira',level:23,xp:2400},
+  J2:{count:1,hp:18500,name:'Eira',level:23,xp:2400,armor:18,resistance:18,
+    mass:310,radius:.81,centerY:1.57,walk:1.9,run:6.2,interval:1.7,alert:16,leash:26},
   J3:BAPHOMET,
 };
 

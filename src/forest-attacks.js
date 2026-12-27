@@ -39,12 +39,21 @@ export const forestAttacks={
   chorro:{name:'Chorro del cuerno',type:'magic',damage:[92],times:[.95],duration:2.05,
     length:22,radius:.7,speed:14,cooldown:6,muzzle:'PuntaD',power:1.16},
   choque:{name:'Yugo expuesto',times:[],duration:3},
+  asta:{name:'Aguja de asta',type:'physical',damage:[102],times:[.5],duration:1.25,box:true,
+    length:4.2,width:1.6,height:1.78,tool:'PuntaD',power:1.32},
+  afluente:{name:'Salto del afluente',type:'physical',damage:[158],times:[1.15],duration:2.6,
+    takeoff:.4,length:11,radius:3.4,cooldown:8,power:1.83},
+  brazos:{name:'Seis brazos de agua',type:'magic',damage:[126],times:[1.4],duration:3,
+    length:16,width:1.8,speed:11,lanes:6,cooldown:10,power:1.33},
+  gota:{name:'Gota al cielo',type:'magic',damage:[99],times:[.9],duration:1.7,
+    length:26,speed:15,radius:.45,muzzle:'Semilla',cooldown:6,power:1.18},
 };
 export const repertoire={
   M1:['topetazo','mecha'],M2:['tijera','tallo'],M3:['escupitajo','desborde'],M4:['aguja','roseton'],
   M5:['desgarro','musgo'],M6:['testuz','cauce'],
   M7:['martillo','rueda'],M8:['palas','muda'],
   J1:['cornada','dique','chorro'],
+  J2:['asta','afluente','brazos','gota'],
 };
 export const mud={radius:1.8,duration:3,multiplier:.8};
 export const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
