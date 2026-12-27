@@ -12,7 +12,7 @@ import { isCharted } from './world-discovery.js';
 
 import {ALBA,albaLevel} from './alba.js';
 import {huntXp,trainingAdvice} from './island-story.js';
-import {THUMB_DOCK} from './forest.js';
+import {THUMB_DOCK,FOREST} from './forest.js';
 import {WEST_PASS} from './sea-route.js';
 import {HUNTING_ZONES} from './island.js';
 
@@ -68,11 +68,12 @@ export function WorldMap({ boatState, exploration, content, initialId, paused, s
     const result = onTravel(selectedId);
     if (!result?.allowed) setMessage(result?.reason || 'No se pudo completar el viaje.');
   }
-  const target = selected || water;
+  const toForest=!boatState.character?.active&&(selected?.type==='temple'||selected?.id===FOREST.id);
+  const target = toForest?{...THUMB_DOCK,type:'dock',y:0}:selected||water;
   const focus=selected??boatState,span=240/zoom;
   const corner=v=>Math.max(0,Math.min(240-span,120+v/MAP_UNIT-span/2));
   const pin=zoom===1 ? .48 : 1/zoom;
-  const dockRoute=selected?.id===THUMB_DOCK.id && !boatState.character?.active && boatState.z>WEST_PASS.z;
+  const dockRoute=target?.id===THUMB_DOCK.id && !boatState.character?.active && boatState.z>WEST_PASS.z;
   const via=dockRoute?' L'+(120+WEST_PASS.x/MAP_UNIT)+' '+(120+WEST_PASS.z/MAP_UNIT):'';
   return createPortal(<div className="world-map-overlay" onPointerDown={event => event.stopPropagation()}>
     <section ref={dialog} className="atlas" role="dialog" aria-modal="true" aria-labelledby="atlas-title" onKeyDown={event => event.stopPropagation()}>
@@ -127,7 +128,7 @@ export function WorldMap({ boatState, exploration, content, initialId, paused, s
               {combat&&` · +${huntXp(ALBA[hunt],combat.level,combat.trainingXp)} XP por baja`}
               {boatState.combat?.story?.chapter===hunt?' · Capítulo actual':boatState.combat?.story?.chapter>hunt?' · Recuerdo recuperado':''}</p>}
             {selected && ['cyclone','whirlpool'].includes(selected.type) && <p>Conecta con {levelName(selected.destinationY)}. Acércate a 20 m y pulsa E o el botón del acceso.</p>}
-            {target && <button className="atlas-route" disabled={routeBlocked} onClick={() => { if (!onNavigate(target)) setMessage('No se pudo marcar una ruta libre en este nivel.'); }}><Navigation size={14}/>Marcar rumbo</button>}
+            {target && <button className="atlas-route" disabled={routeBlocked} onClick={() => { if (!onNavigate(target)) setMessage('No se pudo marcar una ruta libre en este nivel.'); }}><Navigation size={14}/>{toForest?'Navegar al Embarcadero del Pulgar':'Marcar rumbo'}</button>}
             {target && layerY!==playerLevel && <small>Estás en {levelName(playerLevel)}. Usa un ciclón o remolino para llegar a este nivel.</small>}
             {selected?.type === 'great-lotus' && <><button className="atlas-travel" disabled={!travel.allowed} onClick={travelNow}><Flower2 size={15}/>Viajar al checkpoint</button><small>{travel.reason}</small></>}
             {target && <small>{dockRoute?'Rodea el Alba por el oeste. El velero puede llegar sin carga.':selected?.type==='dock'?'Los muelles tienen una ruta de aproximación.':'El rumbo directo puede encontrar obstáculos.'}</small>}

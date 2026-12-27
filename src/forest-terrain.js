@@ -60,6 +60,13 @@ function relief(x,z){
     h=mix(y,h,ramp(r,r+19,d));
   }
   if(abs(u+45)<9&&abs(v-23)<6)h=mix(h,10.25,1-ramp(2.1,6,abs(v-23)));
+  // Terraza norte de la caldera y eje de la escalinata ceremonial.
+  const north=-(v+14)*FOREST_SCALE;
+  if(north>28&&north<89&&abs(u)<11){
+    const grade=max(0,min(1,(north-31)/15));
+    const cut=(1-ramp(16,33,abs(u)*FOREST_SCALE))*(1-ramp(69,89,north));
+    h=mix(h,12+grade*5.4,cut);
+  }
   if(abs(u)>31){
     const stream=riverSection(rivers[Number(u>0)],v);
     if(stream){

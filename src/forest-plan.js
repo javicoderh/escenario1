@@ -26,8 +26,8 @@ export const FOREST_OBSTACLES=[...FOREST_COAST,...Array.from({length:6},(_,i)=>(
 export const CALDERA=forestPoint(0,-14);
 export const BRIDGE=forestPoint(-45,23);
 export const SHRINES=[
-  ['Lluvia Guardada',-77,-41,14],['Cristal Llovido',55,-25,18.8],
-  ['Astas Huecas',27,-83,31],['Última Barca',-36,-95,33],
+  ['Lluvia Guardada',16,11,2,'#277469'],['Cristal Llovido',13,16,2,'#405684'],
+  ['Astas Huecas',22,14,2,'#397061'],['Última Barca',18,18,3,'#343043'],
 ];
 export const SITES={
   T1:[-77,-41,14,15],T2:[55,-25,18.8,15],T3:[27,-83,31,18],T4:[-36,-95,33,18],
@@ -36,6 +36,13 @@ export const SITES={
   J1:[-77,-34,14,18],J2:[27,-75,31,20],J3:[0,-14,12,32],
 };
 export const sites=Object.fromEntries(Object.entries(SITES).map(([name,[u,v,y,r]])=>[name,{...forestPoint(u,v),y,r}]));
+export const floors=SHRINES.map(([,w,d],i)=>({...sites['T'+(i+1)],w,d,h:.36}));
+floors.push({...sites.E2,w:13,d:9,h:.58},{...sites.E4,w:9,d:6,h:.33});
+FOREST_CONTENT.push(...SHRINES.map(([name],i)=>({
+  ...sites['T'+(i+1)],y:0,id:'zone-1-temple-'+(i+1),type:'temple',name,
+  zoneId:1,reveal:'zone',available:true,visitRadius:13,
+})),{...CALDERA,y:0,id:'zone-1-temple-caldera',name:'Patio de la Caldera',
+  type:'temple',zoneId:1,reveal:'zone',available:true,visitRadius:29});
 export const paths=[
   [[-124,76],[-119,70],[-105,67],[-93,60],[-80,52],[-87,39],[-82,31],[-96,9],[-91,-13],[-97,-24],[-77,-34],[-77,-41]],
   [[-101,64],[-87,82],[-77,96],[-61,82],[-68,62],[-52,43],[-55,23],[-35,23],[-11,18],[0,1],[0,-14]],

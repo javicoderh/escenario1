@@ -906,8 +906,8 @@ export function Garden(props) {
         if (!Number.isFinite(point?.x) || !Number.isFinite(point?.z) || Math.hypot(point.x, point.z) > NAVIGATION_RADIUS) return false;
         if (sailing.character.sakura || sailing.state.transit || (!sailing.character.onLand && (point.y ?? sailing.state.position.y)!==sailing.state.position.y)) return false;
         if (point.id && !visibleWorldContent(exploration, worldContent).some(item => item.id === point.id)) return false;
-        if(!sailing.character.active && point.type==='dock'){
-          const target=point.id===THUMB_DOCK.id?THUMB_MOORING:point.id==='zone-1-dock-alba'?MOORING:point;
+        if(!sailing.character.active && (point.type==='dock'||point.type==='temple'||point.id===FOREST.id)){
+          const target=point.id===THUMB_DOCK.id||point.type==='temple'||point.id===FOREST.id?THUMB_MOORING:point.id==='zone-1-dock-alba'?MOORING:point;
           const course=planSeaRoute(sailing.state.position,target,waterLotuses);
           if(!course)return false;
           cancelCombatOrder();pendingDestination={course};return true;

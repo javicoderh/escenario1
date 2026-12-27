@@ -6,6 +6,7 @@ import { FOREST_CONTENT } from './forest.js';
 import { ISLAND_CONTENT } from './island.js';
 
 export const CONTENT_TYPES = {
+  temple: {label:'Santuarios',singular:'Santuario',symbol:'⛩'},
   island: { label: 'Islas', singular: 'Isla', symbol: '▲' },
   dock: { label: 'Muelles', singular: 'Muelle', symbol: '⚓' },
   dungeon: { label: 'Dungeons', singular: 'Dungeon', symbol: '▣' },

@@ -1,10 +1,13 @@
-import {THUMB_DOCK,THUMB_MOORING,forestPoint,BRIDGE} from './forest-plan.js';
+import {THUMB_DOCK,THUMB_MOORING,forestPoint,BRIDGE,floors} from './forest-plan.js';
 import {forestHeight} from './forest-terrain.js';
 export * from './forest-plan.js';
 export {forestHeight};
 
 export function forestGround(x,z){
   const land=forestHeight(x,z);
+  if(land!==null)for(const p of floors){
+    if(Math.abs(x-p.x)<=p.w/2&&Math.abs(z-p.z)<=p.d/2)return p.y+p.h;
+  }
   if(Math.abs(x-THUMB_DOCK.x)<=2.5 && Math.abs(z-THUMB_DOCK.z)<=7.5)
     return Math.max(1.25,land??0);
   const dx=Math.abs(x-BRIDGE.x);

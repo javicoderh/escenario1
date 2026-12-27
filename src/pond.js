@@ -229,6 +229,7 @@ export function createPond() {
   const lastSunDirection = new THREE.Vector3();
   let lastReflection = -Infinity, dirty = true, lastTime = -1, lastNight = -1;
   surface.onBeforeRender = function(renderer, scene, camera) {
+    if(camera.userData.inlandMirror)return;
     if(surface.material.uniforms.uMirror.value<=0)return;
     if (camera.matrixWorld.elements[13] <= WATER_LEVEL) {
       dirty = true; lastReflection = -Infinity;
