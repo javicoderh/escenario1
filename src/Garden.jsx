@@ -334,7 +334,7 @@ export function Garden(props) {
       return tutorialTarget(currentStep(),waterLotuses,{...sailing.state.position,
         onFoot:sailing.character.active,charge:resonance.energy/boatStats(resonance).capacity});
     }
-    const island=createIsland(),forest=createForest();scene.add(island.group,forest);
+    const island=createIsland(),forest=createForest();scene.add(island.group,forest.group);
     const dummy=createTrainingDummy(registerCombatTarget);
     scene.add(dummy.group);
     function registerCombatTarget(object, target) {
@@ -1180,7 +1180,7 @@ export function Garden(props) {
       const atForest=!onFoot&&atForestMooring(boatState.position);
       const objective=tracking?storyTarget(combat.story,hero,targets):null;
       island.update(navigating||editing,actorTime,combat.story);
-      forest.visible=navigating||editing;
+      forest.group.visible=navigating||editing;
       const west=step==='V7'&&!onFoot&&boatState.position.z>WEST_PASS.z+5;
       const guideTarget=objective || (step==='V7'&&boatState.destination) || (west?WEST_PASS:lessonTarget());
       route.visible=navigating&&!!guideTarget;
@@ -1338,6 +1338,7 @@ export function Garden(props) {
       if (camera.position.y < WATER_LEVEL) { scene.fog.color.set('#092c3c'); scene.fog.density = navigating ? .009 : .00065; }
       if (controls.enabled) controls.update(dt); else if (editing) flight.update(dt, o.flightSpeed);
       pond.update(t,atmosphere.light,wind,simulationDt,opening,o.layout.lotus,camera);
+      if(forest.group.visible)forest.update(camera,t,atmosphere.light,wind,o.graphics);
       guides.update(o, camera);
       drawGarden();
       updateHover(now,o,!navigating || boatState.position.y===0);
@@ -1406,7 +1407,7 @@ export function Garden(props) {
       renderer.domElement.removeEventListener('pointerleave', clearHover);
       observer.disconnect(); sailing.dispose(); flight.dispose(); controls.dispose(); lotus.dispose(); deckLotus.dispose(); character.dispose(); boat.dispose(); pond.dispose();
       archery?.dispose();damageNumbers.dispose();heroBar.dispose();
-      graphics.dispose();disposeMeshes(scene); textureCache.dispose(); renderer.dispose(); el.removeChild(renderer.domElement); props.sceneRef.current = null;
+      forest.dispose();graphics.dispose();disposeMeshes(scene); textureCache.dispose(); renderer.dispose(); el.removeChild(renderer.domElement); props.sceneRef.current = null;
     };
   }, []);
   return <><div ref={host} className="garden-canvas">
