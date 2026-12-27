@@ -38,7 +38,7 @@ export function createOrbControls(camera, canvas, boat, onStatus, onTeleport, on
     const displacement = relocateBoat(boat, landing);
     state.boatSignal = senseLotuses(boat.position, lotuses);
     dismissOrb(state); onTeleport(displacement);
-    notify(); onStatus(`Salto etéreo · recarga de ${ORB_COOLDOWN} s`);
+    onChange(orbSnapshot(state),'teleport'); onStatus(`Salto etéreo · recarga de ${ORB_COOLDOWN} s`);
     return true;
   }
   // Resolve the direction from the actual click, using the current camera and
@@ -49,12 +49,14 @@ export function createOrbControls(camera, canvas, boat, onStatus, onTeleport, on
     plane.constant = -(boat.position.y || 0);
     pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
     camera.updateMatrixWorld(); ray.setFromCamera(pointer, camera);
-    if (!ray.ray.intersectPlane(plane, target)) {
+    const chest=boat.actor==='character'&&combat?.aim?.(ray);
+    if(chest)target.copy(chest);
+    else if (!ray.ray.intersectPlane(plane, target)) {
       onStatus('Apunta hacia tu nivel, debajo del horizonte'); return false;
     }
     if (Math.hypot(target.x - boat.position.x, target.z - boat.position.z) < .01) return false;
     if (combat && !combat.canLaunch()) return false;
-    if (!launchOrb(state, buildOrbPath(boat.position, target))) return false;
+    if (!launchOrb(state, buildOrbPath(boat.position, target,0,undefined,chest))) return false;
     combat?.launched();
     if (canvas.style) canvas.style.cursor = '';
     notify(); onStatus('Orbe ilusorio en vuelo · pulsa el icono o R para transportarte');

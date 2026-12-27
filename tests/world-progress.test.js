@@ -26,7 +26,7 @@ test('zone identities and onboarding are stable while existing world coordinates
 
 test('catalog validates all content types, sector assignments, duplicate IDs, and preserves editor anchors',()=>{
   const points=Object.keys(CONTENT_TYPES).filter(type=>type!=='great-lotus').map((type,i)=>place({id:`zone-1-place-${i}`,type,...(['cyclone','whirlpool'].includes(type)?{destinationY:type==='cyclone'?15:-15}:{})}));
-  assert.equal(parseWorldContent(points).length,7);
+  assert.equal(parseWorldContent(points).length,8);
   assert.equal(parseWorldContent([points[0],points[0],place({id:'constructor'}),place({zoneId:8}),place({x:9999}),place({y:2}),null]).length,1);
   const layout={...emptyLayout(),pointsOfInterest:points,markers:[{id:'anchor',name:'Referencia',x:0,y:0,z:0,kind:'anchor'}]};
   const recovered=parseLayout(JSON.parse(JSON.stringify(layout)));
@@ -34,13 +34,15 @@ test('catalog validates all content types, sector assignments, duplicate IDs, an
   assert.equal(buildWorldContent(recovered).some(point=>point.id==='anchor'),false);
 });
 
-test('only actual visible sea-level great lotuses become checkpoints; reserved islands are hidden',()=>{
+test('only actual visible sea-level great lotuses become checkpoints; only the Alba coast is known initially',()=>{
   const {lotuses}=world();
   lotuses.find(item=>item.id==='zone-2-taker-1').visible=false;
   lotuses.find(item=>item.id==='zone-3-taker-1').y=15;
   const content=buildWorldContent({...emptyLayout(),lotuses});
   assert.equal(content.filter(point=>point.type==='great-lotus').length,6);
-  assert.equal(visibleWorldContent(emptyWorldProgress(),content).some(point=>point.id==='zone-1-island-tutorial'),false);
+  assert.equal(visibleWorldContent(emptyWorldProgress(),content).some(point=>point.id==='zone-1-island-tutorial'),true);
+  assert.ok(visibleWorldContent(emptyWorldProgress(),content).some(point=>point.id==='zone-1-dock-alba'));
+  assert.ok(!visibleWorldContent(emptyWorldProgress(),content).some(point=>point.type==='hunting-zone'));
 });
 
 test('restoring a great lotus reveals exactly its zone and checkpoint once without visiting/completing its destinations',()=>{
@@ -60,11 +62,11 @@ test('restoring a great lotus reveals exactly its zone and checkpoint once witho
   assert.deepEqual(initial,emptyWorldProgress(),'progress operations do not mutate their input');
 });
 
-test('exploration reveals and visits individual points while secrets ignore general zone reveal',()=>{
+test('exploration reveals and visits individual points and the illuminated sector reveals secret locations without completing them',()=>{
   const secret=place({id:'zone-1-treasure-secret',type:'treasure',reveal:'secret'});
   const {content,lotuses}=world([secret]);lotuses.find(item=>item.id==='zone-1-taker-1').energy=160;
   let progress=updateWorldProgress(emptyWorldProgress(),content,lotuses,null).progress;
-  assert.equal(placeStatus(progress,secret),'hidden');
+  assert.equal(placeStatus(progress,secret),'revealed');
   assert.equal(updateWorldProgress(progress,content,lotuses,{x:secret.x,y:50,z:secret.z}).progress,progress);
   progress=updateWorldProgress(progress,content,lotuses,{x:secret.x+25,y:0,z:secret.z}).progress;
   assert.equal(placeStatus(progress,secret),'revealed');

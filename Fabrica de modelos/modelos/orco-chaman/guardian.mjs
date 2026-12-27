@@ -1,7 +1,8 @@
 import {cadenaAla,lineaAla} from '../../lib/alas.mjs';
 import * as THREE from 'three';
 import {articulacion as pivot} from '../../lib/construccion.mjs';
-import {crearModelo as crearEspiritu} from '../guardian-espectral/modelo.mjs';
+import {crearModelo as crearEspiritu,duracionAparicion} from '../guardian-espectral/modelo.mjs';
+import {crearArrastre,crearEncaje,orbita} from '../guardian-espectral/vuelo.mjs';
 import {auraJade} from '../guardian-espectral/materiales.mjs';
 import {entradaAro} from './baston-runico.mjs';
 import {oro, jade, tinta, marfil, v} from './piezas.mjs';
@@ -151,6 +152,8 @@ export function crearGuardian(grupo,rig,foco,t) {
   const anillo=pivot(foco,'Sello de posesión',0,0,0);
   const runas=pivot(grupo,'Sellos de tránsito',0,0,0);
   const destino=v(0,0,0), origen=v(0,0,0);
+  const arrastre=crearArrastre(grupo),encajar=crearEncaje();
+  let inicio=null,armaAnterior=null,progresoAnterior=0,soltando=false;
   const chispas=[];
   for(let i=0;i<12;i++){
     const a=tau*i/12;
@@ -164,19 +167,31 @@ export function crearGuardian(grupo,rig,foco,t) {
   const halo=new THREE.Mesh(new THREE.SphereGeometry(.13,16,10),
     new THREE.MeshBasicMaterial({color:0x49ffde,transparent:true,opacity:.24,depthWrite:false,blending:THREE.AdditiveBlending}));
   anillo.add(halo);
-  return function actualizar(time,progress,fusion,weapon) {
+  return function actualizar({time,dt,possession:progress=0,fusion=0,weapon='staff',flight=0,swing,reaccion}) {
+    // Al desequipar, salir de la última posición de la pieza anterior.
+    // El foco ya apunta a la pieza nueva cuando se resuelve esta pose.
+    if(!dt || !progress || progress>progresoAnterior)soltando=false;
+    else if(weapon!==armaAnterior && progress<progresoAnterior)soltando=true;
+    if(!soltando)armaAnterior=weapon;
+    progresoAnterior=progress;
     const haciaPecho=fusion>0;
-    const haciaAro=weapon==='staff' && progress>0;
+    const haciaAro=armaAnterior==='staff' && progress>0;
+    if(dt!=null && inicio==null)inicio=time-(progress||fusion?duracionAparicion:0);
+    const aparicion=dt==null?1:THREE.MathUtils.clamp((time-inicio)/duracionAparicion,0,1);
     const a=time*1.56+.25;
     const b=haciaPecho?smoothstep(fusion,.04,entrada):smoothstep(progress,.04,haciaAro ? entradaAro : .91);
     const vuelo=Math.sin(Math.PI*b);
-    const y=rig.Hips.position.y+.76+.11*Math.sin(2*a);
-    origen.set(.94*Math.cos(a),y-.49*Math.max(0,-Math.sin(a))**5,.73*Math.sin(a));
-    grupo.worldToLocal((haciaPecho?rig.Chest:foco).getWorldPosition(destino));
+    const abrir=Math.max(flight*.65,Math.sin(Math.PI*(swing?.phase??0))**2);
+    orbita(origen,a,rig.Hips.position,abrir);
+    const retardo=arrastre(origen,rig.Hips.position.y,time,dt);
+    const ladeo=THREE.MathUtils.clamp(-(retardo.x*Math.cos(a)+retardo.z*Math.sin(a))/.16
+      +.45*(reaccion?.x??0),-1,1)*(1-b);
+    origen.add(retardo);
+    if(!soltando)grupo.worldToLocal((haciaPecho?rig.Chest:foco).getWorldPosition(destino));
     alma.position.lerpVectors(origen,destino,b);
     if(haciaPecho) {
       // Recoge la órbita en espiral y conserva el volumen hasta alcanzar el torso.
-      alma.position.y+=vuelo*.24;
+      alma.position.y+=vuelo*(.24-.19*smoothstep(b,.35,.84));
       alma.position.x-=vuelo*.22*Math.sin(a);
       alma.position.z+=vuelo*.22*Math.cos(a);
     } else {
@@ -185,13 +200,15 @@ export function crearGuardian(grupo,rig,foco,t) {
       alma.position.z-=vuelo*.46;
     }
     // Mira en el sentido de la órbita. La coleta queda detrás al avanzar.
-    alma.rotation.set(-.09+.06*Math.sin(a),Math.PI-a-(haciaAro?0:tau*b),.08*Math.sin(a)+.39*vuelo);
-    if(haciaAro) {
-      // El guardián sigue siendo el mismo objeto. Su frente queda en el plano del aro.
-      const ajuste=smoothstep(progress,.3,entradaAro);
+    alma.rotation.set(-.09+.06*Math.sin(a),Math.PI-a-(haciaAro?0:tau*b),.08*Math.sin(a)+.39*vuelo+.17*ladeo);
+    const ajuste=haciaAro?smoothstep(progress,.3,entradaAro):0;
+    if(haciaAro && !soltando){
       grupo.getWorldQuaternion(inversa).invert();
       foco.getWorldQuaternion(rotacionAro).premultiply(inversa);
-      alma.quaternion.slerp(rotacionAro,ajuste);
+    }
+    encajar(alma.quaternion,rotacionAro,ajuste,time);
+    if(haciaAro) {
+      // El guardián sigue siendo el mismo objeto. Su frente queda en el plano del aro.
       alma.scale.setScalar(1-.5*ajuste);
       espiritu.grupo.position.y=-.09+.035*ajuste;
     } else {
@@ -199,10 +216,10 @@ export function crearGuardian(grupo,rig,foco,t) {
       alma.scale.setScalar(Math.max(.0001,1-smoothstep(b,haciaPecho ? .69 : .23,1)));
     }
     alma.visible=haciaAro || b<1;
-    if(alma.visible) espiritu.animar(time);
+    if(alma.visible) espiritu.animar(time,ladeo,vuelo,aparicion);
     aura(time,fusion);
-    auraArma(time,haciaAro?progress:0);
-    anillo.visible=!haciaAro && progress>.62;
+    auraArma(time,haciaAro&&!soltando?progress:0);
+    anillo.visible=!haciaAro && !soltando && progress>.62;
     anillo.rotation.z=time*1.53;
     anillo.scale.setScalar(Math.max(.001,smoothstep(progress,.62,.94))*(1+.06*Math.sin(6*time)+.88*vuelo));
     runas.visible=!haciaPecho && vuelo>.02;
@@ -213,14 +230,16 @@ export function crearGuardian(grupo,rig,foco,t) {
       n.visible=haciaAro ? progress<entradaAro : alma.visible || !haciaPecho;
       if(!n.visible) continue;
       const u=(i+1)/12, angle=a-u*.69;
-      n.position.set(.94*Math.cos(angle),y-.16-.43*u+.05*Math.sin(6*time+i),.73*Math.sin(angle));
+      orbita(n.position,angle,rig.Hips.position,abrir).addScaledVector(retardo,1+.38*u);
+      n.position.y+=-.16-.43*u+.05*Math.sin(6*time+i);
       n.position.lerp(alma.position,smoothstep(haciaPecho?fusion:progress,0,.3));
       const radius=.22*vuelo+(haciaPecho?0:.072*b);
       n.position.x+=radius*Math.cos(i+8*time);
       n.position.z+=radius*Math.sin(i+8*time);
       n.position.y+=b*(u-.5)*((haciaPecho?0:.36)+vuelo);
       const escala=haciaAro?1-smoothstep(progress,.58,entradaAro):haciaPecho?alma.scale.x:1;
-      n.scale.setScalar((1.08-u*.79)*(.84+.14*Math.sin(i+time*7))*escala);
+      const despliegue=smoothstep(aparicion,u*.42,.58+u*.42);
+      n.scale.setScalar(Math.max(.0001,(1.08-u*.79)*(.84+.14*Math.sin(i+time*7))*escala*despliegue));
     }
   };
 }

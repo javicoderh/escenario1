@@ -7,6 +7,17 @@ export function SailingPanel({ character, boatState, boatSpeed, setBoatSpeed, sc
   const compass = ['N','NE','E','SE','S','SO','O','NO'];
   const heading = ((boatState.heading * 180 / Math.PI) % 360 + 360) % 360;
   const energy = boatState.energy || { charge: 0, connected: false, secondsRemaining: 0, distance: null };
+  if(!boatState.tutorial?.boatUnlocked)return <aside className="sailing-panel">
+    <div className="eyebrow">ISLA DEL ALBA</div>
+    <h2>{character.name}</h2>
+    <p className="sailing-description">Sigue las luces para recuperar los recuerdos de Sira. El diario indica el próximo objetivo.</p>
+    <p className="editor-hint">WASD o timón para moverte · Espacio para saltar · Shift para correr · F y C para volar o aterrizar</p>
+    <ZoneMap boatState={boatState} sceneRef={sceneRef} exploration={exploration} onOpenMap={onOpenMap} content={worldContent}/>
+    <div className="editor-actions"><button onClick={()=>sceneRef.current?.stopBoat()}>Detenerme</button><button onClick={()=>sceneRef.current?.focusBoat()}>Centrar cámara</button></div>
+    <div className="editor-section"><div className="editor-section-title">Atmósfera</div><AtmosphereControls mode={skyMode} onChange={setSkyMode}/></div>
+    <p className="editor-hint" role="status">{status}</p>
+    <button className="capture" onClick={onSave}>Guardar este instante <span>↗</span></button>
+  </aside>;
   return <aside className="sailing-panel">
     <div className="eyebrow">{boatState.character?.active?'TU PERSONAJE':'TU VELERO'}</div><h2>{boatState.character?.active?character.name:'Espíritu de seda'}</h2>
     <p className="sailing-description">{boatState.character?.active?`${character.name} puede volar sobre el mar y explorar la isla a pie.`:`${character.name} descansa junto al loto con las alas desplegadas. Pulsa I para anclar y emprender el vuelo.`}</p>
@@ -19,7 +30,7 @@ export function SailingPanel({ character, boatState, boatSpeed, setBoatSpeed, sc
       <div className="energy-track" role="progressbar" aria-label="Carga del loto de cubierta" aria-valuenow={Math.round(energy.charge*100)} aria-valuemin={0} aria-valuemax={100}><span style={{width:`${energy.charge*100}%`}}/></div>
       <p>{energy.connected ? `${energy.role === 'giver' ? 'Recibiendo de' : 'Restaurando'} ${energy.name}` : energy.charge > 0 ? `Autonomía restante: ${Math.ceil(energy.secondsRemaining)} s` : 'Busca un loto de color para cargar'}</p>
       <small>Entregado: {(energy.delivered || 0).toFixed(1)} u · Restaurados: {energy.restored || 0}</small>
-      <small>{energy.nextThreshold ? `Siguiente nivel: ${energy.nextThreshold} u entregadas` : 'Nivel máximo'} · Autonomía completa: {energy.autonomy || 40} s</small>
+      <small>{energy.nextThreshold ? `Carga acumulada · ${energy.received.toFixed(1)} / ${energy.nextThreshold} u` : 'Nivel máximo'} · Autonomía completa de {Math.round(energy.autonomy || 40)} s</small>
     </section>
     <ZoneMap boatState={boatState} sceneRef={sceneRef} exploration={exploration} onOpenMap={onOpenMap} content={worldContent}/>
     <section className="editor-section"><div className="editor-section-title">Lotos más cercanos</div>

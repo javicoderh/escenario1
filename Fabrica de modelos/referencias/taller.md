@@ -112,6 +112,8 @@ combinaciones: {
 
 ## Poses y encuadres
 
+Cuando la fase 0,5 separa dos tramos de distinta duración, `tiempoFaseMedia` indica los segundos desde el inicio hasta esa fase. Debe ser mayor que cero y menor que `duracion`. En el [disparo del lobo](../modelos/lobo-de-sombras/ficha.json), la fase 0,5 llega a los 0,65 s de un total de 1,05 s. Al omitir este campo, el reloj avanza de manera uniforme.
+
 `ciclo` conserva el reloj de pelo, órbitas y efectos al cerrar un paso. `mantener` deja la fase en 1 y permite que la luz siga animada. Elige uno por pose. `estados` declara piezas visibles y ocultas por fase. `persistentes` conserva la identidad del nodo y sus recursos. `anclajes` mide la distancia entre dos pivotes en el espacio de la escena, incluso si uno se oculta al llegar. En el chamán, el zorro queda a menos de un milímetro del engaste.
 
 ```json

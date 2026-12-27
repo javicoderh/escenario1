@@ -1,0 +1,28 @@
+import {RESPAWN_SECONDS} from './hunt-time.js';
+import {ALBA_ENEMIES} from './alba.js';
+
+// El identificador histórico de Baphomet se mantiene para el combate y las partidas anteriores.
+export const BAPHOMET={id:'echo',name:'Baphomet',level:22,scale:2,hp:58400,damage:115,
+  count:1,attackRate:5,respawnSeconds:RESPAWN_SECONDS,armor:20,resistance:16,xp:33600};
+
+export const FOREST_ENEMIES={
+  M1:{count:9,hp:1450,name:'Escarabajo candil',level:13,xp:340},
+  M2:{count:7,hp:1850,name:'Mantis de bambú',level:15,xp:410},
+  M3:{count:6,hp:2450,name:'Sapo odre',level:17,xp:600},
+  M4:{count:9,hp:2150,name:'Polilla vitral',level:19,xp:480},
+  M5:{count:6,hp:3100,name:'Pantera de líquenes',level:21,xp:690},
+  M6:{count:6,hp:3550,name:'Ciervo del vaho',level:23,xp:740},
+  M7:{count:5,hp:5100,name:'Custodio de laterita',level:25,xp:920},
+  M8:{count:7,hp:4700,name:'Ninfa de la muda',level:27,xp:1100},
+  J1:{count:1,hp:11500,name:'Koru',level:17,xp:1800},
+  J2:{count:1,hp:18500,name:'Eira',level:23,xp:2400},
+  J3:BAPHOMET,
+};
+
+export const HUNT_CATALOG={
+  ...ALBA_ENEMIES,J0:ALBA_ENEMIES.bronce,...FOREST_ENEMIES,
+  echo:BAPHOMET,baphomet:BAPHOMET,
+};
+
+// Entregas de historia. No se multiplican por el entrenamiento ni por el desfase de nivel.
+export const FOREST_REWARDS={Q1:500,Q2:700,Q3:800,Q4:900,Q5:1000,Q6:1100,Q7:1300,Q8:1600,Q9:1200};

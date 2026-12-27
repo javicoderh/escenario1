@@ -6,10 +6,11 @@ import { MAX_WATER_LOTUSES } from './world-zones.js';
 // All leaves share one draw call, independently of flower detail or energy.
 export function createLilyPads() {
   const segments = 48, rings = 8, positions = [0, 0, 0], indices = [];
-  const start = .16, arc = Math.PI * 2 - start * 2;
+  const tau=Math.PI*2;
   for (let ring = 1; ring <= rings; ring++) {
     for (let i = 0; i <= segments; i++) {
-      const angle = start + i / segments * arc;
+      const gap=.16*THREE.MathUtils.smoothstep(ring/rings,.58,1);
+      const angle = gap + i / segments * (tau-gap*2);
       const radius = ring / rings * .5 * (1 + .025 * Math.sin(angle * 7));
       positions.push(Math.cos(angle) * radius, Math.sin(angle) * radius, 0);
     }
@@ -44,20 +45,42 @@ export function createLilyPads() {
     fragmentShader: `
       varying vec2 vLeaf;
       varying float vLight;
+      vec3 dew(vec3 leaf,vec2 p,float r){
+        vec2 q=p/r;
+        float d=length(q);
+        float aa=max(fwidth(d),.025);
+        float edge=1.-smoothstep(1.-aa,1.+aa,d);
+        float shadow=1.-smoothstep(.68,1.25,length(q-vec2(.15,-.21)));
+        vec3 water=mix(leaf*.57,vec3(.52,.93,.61),smoothstep(.01,.91,-q.y));
+        water+=vec3(.65,.87,.69)*smoothstep(.77,.97,d);
+        water+=vec3(1.)*(1.-smoothstep(.09,.24,length(q-vec2(-.37,.44))));
+        return mix(leaf*(1.-shadow*.52),water,edge);
+      }
       void main() {
-        float radius = length(vLeaf) * 2.0;
-        float angle = atan(vLeaf.y, vLeaf.x);
-        float veins = 1.0 - smoothstep(0.008, 0.026, abs(sin(angle * 7.0)) * radius);
-        float rim = smoothstep(0.89, 1.0, radius);
-        vec3 color = mix(vec3(0.055, 0.16, 0.105), vec3(0.19, 0.34, 0.16), 1.0 - radius * 0.55);
-        color += veins * vec3(0.055, 0.085, 0.025) * smoothstep(0.04, 0.2, radius);
-        color = mix(color, vec3(0.10, 0.23, 0.12), rim);
-        gl_FragColor = vec4(color * (0.65 + 0.35 * vLight), 1.0);
+        vec2 p=vLeaf*2.;
+        float radius=length(p);
+        float angle=atan(p.y,p.x);
+        float t=radius/(1.+.025*sin(angle*7.));
+        float vein=abs(sin(angle*7.+.05*sin(t*5.)))*t;
+        float band=sin(angle*14.+sin(t*6.)*.45)*.07+sin(27.*p.x+4.*cos(8.*p.y))*.025;
+        float k=clamp(.18+t*.72+band+.11*p.x,0.,1.);
+        vec3 col=mix(vec3(.006,.066,.047),vec3(.018,.25,.067),k);
+        col+=vec3(.092,.126,.002)*smoothstep(.72,.76,k);
+        col+=vec3(.18,.19,.025)*(1.-smoothstep(.006,.025+fwidth(vein),vein))*smoothstep(.035,.18,t);
+        float notch=abs(angle)-.16*smoothstep(.58,1.,t);
+        float border=min(1.-t,t>.58?notch:1.);
+        col=mix(vec3(.42,.65,.085),col,smoothstep(.012,.035,border));
+        col=mix(vec3(.008,.021,.006),col,smoothstep(.003,.013,border));
+        col*=.65+.35*vLight;
+        col=dew(col,p-vec2(-.13,-.58),.084);
+        col=dew(col,p-vec2(.46,.48),.046);
+        col=dew(col,p-vec2(.52,.59),.037);
+        gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   });
-  const mesh = new THREE.InstancedMesh(geometry, material, (MAX_WATER_LOTUSES + 1) * 3);
+  const mesh = new THREE.InstancedMesh(geometry, material, MAX_WATER_LOTUSES + 1);
   mesh.name = 'Nenúfares sobre el oleaje';
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.frustumCulled = false;
@@ -73,15 +96,11 @@ export function createLilyPads() {
       for (const item of lotuses.slice(0, MAX_WATER_LOTUSES + 1)) {
         if (!item.visible) continue;
         const angle = item.x * .17 + item.z * .11;
-        for (let leaf = 0; leaf < 3; leaf++) {
-          const direction = angle + leaf * 2.4;
-          const offset = leaf ? item.diameter * .42 : 0;
-          dummy.position.set(item.x + Math.cos(direction) * offset, item.y + .025 + leaf * .006, item.z + Math.sin(direction) * offset);
-          dummy.quaternion.copy(yaw.setFromAxisAngle(up, direction)).multiply(flat);
-          const size = item.diameter * (leaf ? .55 : .95);
-          dummy.scale.set(size, size, 1);
-          dummy.updateMatrix(); mesh.setMatrixAt(index++, dummy.matrix);
-        }
+        dummy.position.set(item.x,item.y+.027,item.z);
+        dummy.quaternion.copy(yaw.setFromAxisAngle(up,angle)).multiply(flat);
+        const size=item.diameter*.95;
+        dummy.scale.set(size,size,1);
+        dummy.updateMatrix(); mesh.setMatrixAt(index++,dummy.matrix);
       }
       mesh.count = index;
       mesh.instanceMatrix.needsUpdate = true;

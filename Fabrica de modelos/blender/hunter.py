@@ -61,7 +61,11 @@ def integrar(fuente, archivo, *, malla, orientar, animar):
     for i,(nombre,ruta) in enumerate(ficha['laminas'].items()):
         if nombre == 'Diseño anterior' or 'Lámina · '+nombre in escena.objects:
             continue
-        imagen = bpy.data.images.load(str(fuente.parents[2]/'referencias'/ruta), check_existing=True)
+        carpeta = fuente.parents[2]/'referencias'
+        archivo = carpeta/ruta
+        if not archivo.is_file():
+            archivo = carpeta/'Referencias ya usadas'/ruta
+        imagen = bpy.data.images.load(str(archivo), check_existing=True)
         imagen.filepath = bpy.path.relpath(imagen.filepath)
         hoja = bpy.data.objects.new('Lámina · '+nombre,None)
         escena.collection.objects.link(hoja)

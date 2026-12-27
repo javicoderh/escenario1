@@ -10,7 +10,8 @@ export const rostro=()=>material('rostro');
 export const esmalte=()=>material('esmalte');
 export const esmalteRunico=()=>material('baston');
 export const fuego=()=>material('fuego',{
-  side:THREE.BackSide,transparent:true,depthWrite:false,uniforms:{tiempo:{value:0}},
+  side:THREE.BackSide,transparent:true,depthWrite:false,
+  uniforms:{tiempo:{value:0},deriva:{value:0},impulso:{value:0}},
 });
 const aura=defines=>material('fusion',{
   defines,

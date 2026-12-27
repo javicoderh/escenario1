@@ -33,10 +33,10 @@
     "estudios": {
       "caminata": {
         "tipo": "desplazamiento",
-        "fuente": "modelos/orco-chaman/modelo.blend",
-        "tramo": "225–256",
-        "observacion": "Doble apoyo. El tobillo avanza mientras se retrasa la mano del mismo lado.",
-        "adaptacion": "Conservar oposición, ajustar al ancho de las botas y al peso de la trenza.",
+        "fuente": "modelos/orco-chaman/modelo.blend · modelos/nigromante/modelo.blend",
+        "tramo": "225–256 del chamán y 122–153 de la elfa a 30 fps",
+        "observacion": "Doble apoyo. El tobillo avanza mientras se retrasa la mano del mismo lado. En la elfa, la trenza llega a oscilar unos 9 cm hacia el costado.",
+        "adaptacion": "Conservar oposición, amortiguar el balanceo de la trenza alrededor del eje de la espalda y respetar el ancho de las botas.",
         "hitos": [
           [
             0,
@@ -62,10 +62,10 @@
       },
       "sprint": {
         "tipo": "desplazamiento",
-        "fuente": "modelos/orco-chaman/modelo.blend",
-        "tramo": "257–284",
+        "fuente": "modelos/orco-chaman/modelo.blend · modelos/nigromante/modelo.blend",
+        "tramo": "257–284 del chamán y 154–181 de la elfa a 30 fps",
         "observacion": "En media fase el tobillo derecho alcanza 71 cm y la mano contraria bombea junto al pecho.",
-        "adaptacion": "Bajar el torso, plegar el codo y despejar faldones.",
+        "adaptacion": "Bajar el torso, amortiguar la trenza al cambiar de apoyo y despejar faldones.",
         "hitos": [
           [
             0,
@@ -91,10 +91,10 @@
       },
       "vuelo": {
         "tipo": "desplazamiento",
-        "fuente": "modelos/orco-chaman/modelo.mjs",
-        "tramo": "vuelo · 0 a 1",
-        "observacion": "La raíz inicia la elevación y las puntas suben con retraso.",
-        "adaptacion": "Extender membranas entre radios. El punto extremo usa las coordenadas de la pluma exterior.",
+        "fuente": "modelos/orco-chaman/modelo.mjs · modelos/nigromante/modelo.blend",
+        "tramo": "Vuelo de la elfa 182–277 a 30 fps",
+        "observacion": "La raíz inicia la elevación y las puntas suben con retraso. La trenza se desvía hacia la izquierda al girar la cabeza.",
+        "adaptacion": "Extender membranas entre radios. Mantener el balanceo de la trenza alrededor de la espalda al girar la cabeza.",
         "hitos": [
           [
             0,
@@ -117,9 +117,9 @@
       "ánima": {
         "tipo": "ataque",
         "fuente": "modelos/nigromante/modelo.blend · Elfa oscura nigromante en pose de combate.png · modelos/orco-chaman/modelo.blend",
-        "tramo": "Guardia original 1 y ánima 278–297. Estocada del chamán 129–159.",
-        "observacion": "En la escena original el codo queda encima de la muñeca en guardia y al cargar. En la vista lateral de la lámina, la mano adelantada queda más alta que el codo. En la estocada la cadera precede al avance del foco.",
-        "adaptacion": "Apoyar el peso delante, adelantar el hombro de la varita y extender la mano desde abajo. Recoger el antebrazo después de la descarga.",
+        "tramo": "Guardia original 1 y ánima 278–297. Estocada del chamán 129–159. Revisión en modelo.blend del expediente, cuadros 278–297 a 30 fps con medios cuadros.",
+        "observacion": "En la escena original el codo queda encima de la muñeca en guardia y al cargar. En la vista lateral de la lámina, la mano adelantada queda más alta que el codo. En la estocada la cadera precede al avance del foco. El foco pasa de 106 cm de avance en 289,5 a 28 cm en 297. En los últimos cinco cuadros el foco vuelve a quedar por encima de la mano.",
+        "adaptacion": "Apoyar el peso delante, adelantar el hombro de la varita y extender la mano desde abajo. Recoger el antebrazo después de la descarga. Separar la recogida de la mano del vuelo. Si se pierde el blanco, terminar el vuelo hacia la última posición conocida sin generar un impacto. Al cancelar la carga, disipar la tensión de la mano durante 160 ms.",
         "hitos": [
           [
             0,
@@ -165,10 +165,10 @@
         "hitos":[[0,"Guardia"],[0.36,"Punto alto"],[0.6,"Descenso"],[0.72,"Descarga"],[0.8,"Amortiguación"],[1,"Guardia"]]
       },
       "equipo guardado": {
-        "tipo":"transición","fuente":"modelos/orco-chaman/modelo.blend · Escudo necrómano de alma violeta.png · Varita nigromántica larga en seis vistas.png",
-        "tramo":"Bastón guardado 289–319 y vistas de perfil y dorso de las dos láminas",
+        "tipo":"transición","fuente":"modelos/nigromante/modelo.blend · modelos/orco-chaman/modelo.blend · Escudo necrómano de alma violeta.png · Varita nigromántica larga en seis vistas.png",
+        "tramo":"Equipo guardado 482–501, bastón guardado 289–319 y vistas de perfil y dorso de las dos láminas",
         "observacion":"El bastón pasa por fuera del hombro. En el dorso del escudo hay dos correas y la punta inferior es más larga que las dos esquinas superiores.",
-        "adaptacion":"Desviar la trenza, pasar la varita en diagonal y superponer el escudo con las correas hacia la espalda.",
+        "adaptacion":"La varita pasa primero y la trenza se aparta antes de recibir el escudo. Repartir el descenso de las manos a lo largo de cada recorrido y conservar el apoyo al meditar.",
         "hitos":[[0,"En mano"],[0.3,"Paso lateral"],[0.62,"Varita encajada"],[0.83,"Giro del escudo"],[1,"Escudo sobre la varita"]]
       },
       "alzar": {
@@ -286,6 +286,46 @@
             "Soltar"
           ]
         ]
+      },
+      "giro": {
+        "tipo": "desplazamiento",
+        "fuente": "modelos/iguana-dragon/modelo.blend y modelos/nigromante/modelo.blend · curvas previas a esta vuelta, 30 Hz",
+        "tramo": "Iguana 696–713 y nigromante 154–181 y 482–501",
+        "observacion": "La bota derecha se alza de 0,16 a 0,23 m antes del relevo izquierdo. La altura de cadera apenas cambia.",
+        "adaptacion": "Conducir la mirada por encima del escudo y retrasar el lado de la varita.",
+        "hitos": [[0,"Base"],[0.24,"Abrir"],[0.5,"Transferir"],[0.75,"Recoger el otro pie"],[1,"Orientar"]]
+      },
+      "salto": {
+        "tipo": "desplazamiento",
+        "fuente": "modelos/iguana-dragon/modelo.blend y modelos/nigromante/modelo.blend · curvas previas a esta vuelta, 30 Hz",
+        "tramo": "Iguana 626–657 y nigromante 154–181 y 482–501",
+        "observacion": "La pelvis pasa de 0,97 a 2,70 m en la muestra del segundo tercio. El pie sube con retraso y se abre al final.",
+        "adaptacion": "Elevar primero la rodilla izquierda, cerrar el codo de la varita y mantener el escudo junto al cuerpo.",
+        "hitos": [[0,"Base"],[0.067,"Cargar"],[0.13,"Despegar"],[0.565,"Suspender"],[0.88,"Extender"],[1,"Apoyar"]]
+      },
+      "aterrizaje": {
+        "tipo": "transición",
+        "fuente": "modelos/iguana-dragon/modelo.blend y modelos/nigromante/modelo.blend · curvas previas a esta vuelta, 30 Hz",
+        "tramo": "Iguana 658–671 y nigromante 154–181 y 482–501",
+        "observacion": "La planta se asienta en el primer tercio. La pelvis sigue hasta 0,85 m y recupera 0,96 m.",
+        "adaptacion": "Extender antes del suelo y dejar que varita y manto acompañen la compresión y el regreso a guardia.",
+        "hitos": [[0,"Extender"],[0.2,"Plantar"],[0.46,"Amortiguar"],[0.75,"Rearmar"],[1,"Recuperar"]]
+      },
+      "mortal direccional": {
+        "tipo": "desplazamiento",
+        "fuente": "modelos/iguana-dragon/modelo.blend y modelos/nigromante/modelo.blend · curvas previas a esta vuelta, 30 Hz",
+        "tramo": "Iguana 672–695 y nigromante 154–181 y 482–501",
+        "observacion": "La pelvis termina a 2,19 m y el tobillo a 1,50 m. La última muestra aún está suspendida.",
+        "adaptacion": "Recoger alas y rodillas, rotar sobre el eje del desplazamiento y abrir antes de apoyar. Coordinar varita y manto con la salida.",
+        "hitos": [[0,"Despegar"],[0.16,"Plegar"],[0.41,"Invertir"],[0.72,"Abrir"],[0.825,"Extender"],[1,"Apoyar"]]
+      },
+      "reacción al golpe": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y modelo.blend del expediente. Apoyos en https://wisc.pb.unizin.org/kines531/chapter/posture-balance/ y https://www.mdpi.com/2306-5354/10/12/1398. modelos/nigromante/modelo.blend",
+        "tramo": "Blender 552–565 a 30 fps con medios cuadros. Láminas 41-6 A y B y figura 5 A y B. Revisión en modelo.blend del expediente, cuadros 520–551, 552–565 y 566–593 a 30 fps con medios cuadros.",
+        "observacion": "Entre 555 y 558 la pelvis baja de 96 a 83 cm. El pecho se va 2 cm a la izquierda y la mano derecha se mantiene 5 cm sobre la izquierda. Las láminas distinguen la inclinación en bloque y la flexión de cadera sobre los apoyos. La recepción de Blender aporta la postura y el reparto del peso. La pelvis baja 13 cm en 100 ms a partir de 555 y el tobillo sigue a 16 cm. El tobillo izquierdo pasa por encima de la pelvis en 579,5 y recupera la altura inicial en 593.",
+        "adaptacion": "Cargar el costado del escudo y mantener alta la mano de la varita. Dejar que la trenza siga al cuello. Mezclar la flexión durante esos 100 ms y recuperar la respuesta del hombro del escudo al abrir el mortal.",
+        "hitos": [[0,"Contacto"],[0.131,"Ceder con el hombro del escudo"],[0.234,"Bajar las rodillas con el pecho protegido"],[0.61,"Recuperar la vertical de la varita"],[1,"Enlazar con el movimiento en curso"]]
       }
     },
     "planos": {
@@ -570,7 +610,32 @@
     "ánima lateral": {"duracion":0.64,"fases":[0,0.32,0.56,0.72,0.82,1],"controles":[{"nodo":"Foco de la varita","eje":"x","recorridoMin":0.12}]},
     "ánima ascendente": {"duracion":0.64,"fases":[0,0.31,0.57,0.72,0.81,1],"controles":[{"nodo":"Foco de la varita","eje":"y","recorridoMin":0.12}]},
     "ánima descendente": {"duracion":0.64,"fases":[0,0.36,0.6,0.72,0.8,1],"controles":[{"nodo":"Foco de la varita","eje":"y","recorridoMin":0.12}]},
-    "equipo guardado": {"duracion":0.64,"mantener":true,"fases":[0,0.3,0.62,0.83,1],"anclajes":[{"nodo":"Varita de ánimas","destino":"Soporte de la varita","fase":1,"rango":[0,0.001]},{"nodo":"Escudo de hueso","destino":"Soporte del escudo","fase":1,"rango":[0,0.001]}]}
+    "equipo guardado": {"duracion":0.64,"mantener":true,"fases":[0,0.3,0.62,0.83,1],"anclajes":[{"nodo":"Varita de ánimas","destino":"Soporte de la varita","fase":1,"rango":[0,0.001]},{"nodo":"Escudo de hueso","destino":"Soporte del escudo","fase":1,"rango":[0,0.001]}]},
+    "giro": {
+      "duracion": 0.57,
+      "fases": [0,0.24,0.5,0.75,1],
+      "controles": [{"nodo":"FootL","origen":"Hips","eje":"y","recorridoMin":0.065},{"nodo":"FootR","origen":"Hips","eje":"y","recorridoMin":0.065}]
+    },
+    "salto": {
+      "duracion": 1.04,
+      "fases": [0,0.067,0.13,0.565,0.88,1],
+      "controles": [{"nodo":"Hips","eje":"y","recorridoMin":1.8}]
+    },
+    "aterrizaje": {
+      "duracion": 0.43,
+      "fases": [0,0.2,0.46,0.75,1],
+      "controles": [{"nodo":"Hips","eje":"y","recorridoMin":0.49}]
+    },
+    "mortal direccional": {
+      "duracion": 0.91,
+      "fases": [0,0.16,0.41,0.72,0.825,1],
+      "controles": [{"nodo":"Hips","eje":"y","recorridoMin":1.8}]
+    },
+    "reacción al golpe": {
+      "duracion": 0.65,
+      "fases": [0,0.131,0.234,0.61,1],
+      "controles": []
+    }
   },
   "presupuesto": {
     "triangulos": 155000,

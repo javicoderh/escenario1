@@ -1,6 +1,14 @@
 import {Euler,MathUtils,Quaternion,Vector3} from 'three';
 
 export const ataquesVarita=['ánima','ánima lateral','ánima ascendente','ánima descendente'];
+// La altura y la desviación multiplican el tiempo de vuelo. Las cuatro
+// curvas vuelven al eje de la varita al llegar al blanco.
+export const vuelosAnima=[
+  {altura:.86,lado:0,empuje:.86,elevacion:0},
+  {altura:.44,lado:1.25,empuje:.78,elevacion:.05},
+  {altura:-.32,lado:0,empuje:.82,elevacion:.36},
+  {altura:1.56,lado:0,empuje:1.08,elevacion:0},
+];
 const {smoothstep:ss,lerp}=MathUtils;
 const abajo=new Vector3(0,-1,0);
 const palma=new Quaternion().setFromAxisAngle(new Vector3(1,0,0),Math.PI/2);
@@ -89,12 +97,13 @@ export function crearGuardia(r,obj){
     }
     const inclinacion=Math.max(-1.05,pitch+vertical+.27*subida-.41*salida);
     giro.setFromEuler(euler.set(inclinacion,lateral,roll-.69*arco,'YXZ'));
+    // Soltar el agarre de forma gradual durante el recorrido de cada pieza.
     brazo('L',-1,avance+.032*vaiven+.09*apoyo+.61*subida-.16*descenso+.27*salida,
-      apertura-.56*arco,recoger*(1-ss(varita,.25,.83)),.12*salida+.19*Math.sin(Math.PI*lanzar));
+      apertura-.56*arco,recoger*(1-ss(varita,.08,.95)),.12*salida+.19*Math.sin(Math.PI*lanzar));
     guardar(cetro,funda,-1,varita);
     giro.setFromEuler(euler.set(.09+.06*vaiven,-.29+.36*pacto,-.08-.11*subida));
     brazo('R',1,.16+.04*vaiven-.1*apoyo+.31*pacto+.09*lanzar,
-      .57-1.19*pacto+.19*subida,recoger*(1-ss(escudo,.25,.83)),.18*pacto);
+      .57-1.19*pacto+.19*subida,recoger*(1-ss(escudo,.08,.95)),.18*pacto);
     guardar(defensa,broche,1,escudo);
     for(const [i,llama] of [obj.fuego,obj.brasas].entries()){
       llama.rotation.z=.12*Math.sin(tiempo*6+i);

@@ -7,19 +7,166 @@
     "Coraza de lajas ocres superpuestas, con musgo entre las placas.",
     "Cuatro patas anchas con garras cortas y cola larga rematada en una maza de roca."
   ],
-  "medidas": {"ancho":[2.65,2.95],"alto":[3.75,4.05],"fondo":[8.8,9.0]},
-  "cortes": [{"nombre":"cuello por encima de los hombros","y":2.60,"ancho":[0.70,1.05]}],
+  "medidas": {
+    "ancho": [2.65,2.95],
+    "alto": [3.75,4.05],
+    "fondo": [8.8,9]
+  },
+  "cortes": [
+    {
+      "nombre": "cuello por encima de los hombros",
+      "y": 2.6,
+      "ancho": [0.7,1.05]
+    }
+  ],
   "acabado": "Superficie mate con el perfil y la vista superior de la lámina proyectados sobre los volúmenes. La coraza, las garras, la mandíbula y el cuerno tienen relieve propio.",
   "poses": {
-    "reposo": {"fases":[0,0.25,0.5,0.75,1],"controles":[
-      {"nodo":"Boca","eje":"y","recorridoMin":0.035},
-      {"nodo":"Huella del pisotón","eje":"y","fase":0,"rango":[0,0.03]}]},
-    "disparo": {"fases":[0,0.33,0.5,0.75,1],"controles":[
-      {"nodo":"Boca","eje":"z","recorridoMin":0.45},
-      {"nodo":"Boca","eje":"y","fase":0.5,"rango":[2.45,2.65]}]},
-    "pisoton": {"fases":[0,0.25,0.38,0.5,1],"controles":[
-      {"nodo":"Huella del pisotón","eje":"y","fase":0.38,"rango":[1.1,1.3]},
-      {"nodo":"Huella del pisotón","eje":"y","fase":0.5,"rango":[0,0.03]}]}
+    "reposo": {
+      "duracion": 2.941,
+      "ciclo": true,
+      "fases": [0,0.25,0.5,0.75,1],
+      "controles": [
+        {
+          "nodo": "Boca",
+          "eje": "y",
+          "recorridoMin": 0.035
+        },
+        {
+          "nodo": "Huella del pisotón",
+          "eje": "y",
+          "fase": 0,
+          "rango": [0,0.03]
+        }
+      ]
+    },
+    "disparo": {
+      "duracion": 0.725,
+      "tiempoFaseMedia": 0.45,
+      "fases": [0,0.33,0.335,0.5,0.575,0.66,0.7,1],
+      "controles": [
+        {
+          "nodo": "Boca",
+          "eje": "z",
+          "recorridoMin": 0.45
+        },
+        {
+          "nodo": "Boca",
+          "eje": "y",
+          "fase": 0.5,
+          "rango": [2.45,2.65]
+        }
+      ]
+    },
+    "pisoton": {
+      "duracion": 0.85,
+      "tiempoFaseMedia": 0.575,
+      "fases": [0,0.25,0.38,0.5,0.62,0.7,1],
+      "controles": [
+        {
+          "nodo": "Huella del pisotón",
+          "eje": "y",
+          "fase": 0.38,
+          "rango": [1.1,1.3]
+        },
+        {
+          "nodo": "Huella del pisotón",
+          "eje": "y",
+          "fase": 0.5,
+          "rango": [0,0.03]
+        }
+      ]
+    },
+    "reacción al golpe": {
+      "duracion":0.9,
+      "fases":[0,0.16,0.25,0.45,0.72,1],
+      "controles":[{"nodo":"Coraza","eje":"y","recorridoMin":0.05}]
+    }
   },
-  "presupuesto":{"pasadas":16,"geometrias":16,"materiales":2,"triangulos":15000}
+  "presupuesto": {
+    "pasadas": 16,
+    "geometrias": 16,
+    "materiales": 2,
+    "triangulos": 15000
+  },
+  "estandar": {
+    "recorrido":{"suelo":[{"piezas":["Suela 0","Suela 1","Suela 2","Suela 3","Piedra de la maza"],"margen":0.001}]},
+    "estudios": {
+      "reposo": {
+        "tipo":"gesto",
+        "fuente":"referencia.png y modelo.mjs de ambas variantes antes de la vuelta 2",
+        "tramo":"Perfil y vista inferior. Dos ciclos de 120 intervalos.",
+        "observacion":"La boca oscila de 3,238 a 3,281 m. La maza se desplaza lateralmente 9,4 cm a cada lado. Las garras quedan 2 cm por encima del plano.",
+        "adaptacion":"Mantener el cuello erguido y el balanceo, adaptar los cuatro apoyos a la pendiente y reservar altura para la maza.",
+        "hitos":[[0,"Guardia"],[0.25,"Elevar el cuello"],[0.75,"Exhalar"],[1,"Recuperar"]]
+      },
+      "disparo": {
+        "tipo": "ataque",
+        "fuente": "modelos/dragon-de-arenisca/modelo.mjs y modelos/iguana-dragon/modelo.blend · descarga del aliento",
+        "tramo": "Etapa 11 en 60 intervalos. Vuelta 1 en 120 intervalos por variante. Iguana 298–340 a 30 fps y medios cuadros.",
+        "observacion": "En el primer estudio la boca retrocedía 34 cm. Antes de la vuelta 2 pasa de Z −2,507 a −3,051 m al lanzar. En 0,575 la maza penetra 12,6 cm en el plano en ambas variantes. El desplazamiento lateral de 28 cm llega en 0,61 y 0,70. La iguana adelanta la boca 68 cm entre 301 y 307 y recoge 25 cm hasta 310.",
+        "adaptacion": "Fijar el rumbo al 67 % de la preparación y soltar desde la boca. Conservar la inercia de la roca, bajar el pecho y levantar la maza al acercarse al terreno. Retrasar la cola lunar.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.33,
+            "Máxima carga"
+          ],
+          [0.335,"Fijar el blanco"],
+          [
+            0.5,
+            "Salida del proyectil"
+          ],
+          [
+            0.66,
+            "Absorción"
+          ],
+          [0.7,"Freno de la maza lunar"],
+          [
+            1,
+            "Guardia"
+          ]
+        ]
+      },
+      "pisoton": {
+        "tipo": "ataque",
+        "fuente": "modelos/dragon-de-arenisca/modelo.mjs y modelos/iguana-dragon/modelo.blend · Stomp",
+        "tramo": "Etapa 11 en 60 intervalos. Vuelta 1 en 120 intervalos por variante. Iguana 714–746 a 30 fps y medios cuadros.",
+        "observacion": "La huella supera 1,14 m en el primer estudio. En la vuelta 1 alcanza 1,208 m en 0,375 y baja a 2 cm en 0,50. En 729 la iguana levanta un tobillo a 84 cm y conserva el otro a 16 cm. En 735 ambos tocan y la pelvis cae a 76 cm.",
+        "adaptacion": "Cargar el costado derecho y levantar el pie delantero izquierdo. Fijar las otras tres plantas y hacer nacer la onda en el contacto real. Flexionar tras el golpe y compensar con la cola.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.38,
+            "Máxima carga"
+          ],
+          [
+            0.5,
+            "Huella en el suelo"
+          ],
+          [
+            0.62,
+            "Absorción"
+          ],
+          [
+            1,
+            "Guardia"
+          ]
+        ]
+      },
+      "reacción al golpe": {
+        "tipo":"gesto",
+        "fuente":"modelos/iguana-dragon/modelo.blend · recepción y src/impact-motion.js",
+        "tramo":"658–671 a 30 fps y medios cuadros. Comparación de la respuesta de 360 y 460 kg.",
+        "observacion":"Entre 661 y 664 la pelvis baja 14 cm y Cola6 pasa de 25 a 11 cm con los pies fijos. El giro anterior del grupo del dragón también inclinaba los cuatro apoyos.",
+        "adaptacion":"Ceder con la coraza, compensar cuello y maza en sentidos opuestos y respetar la huella incluso bajo empuje lateral.",
+        "hitos":[[0,"Contacto"],[0.16,"Ceder sobre los hombros"],[0.25,"Compensar con la maza"],[0.45,"Recuperar el eje"],[1,"Guardia"]]
+      }
+    }
+  }
 }

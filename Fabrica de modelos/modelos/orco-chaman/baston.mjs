@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {articulacion as pivot} from '../../lib/construccion.mjs';
 import {oro, tinta, v} from './piezas.mjs';
 import {centroAro,crearBastonRunico,entradaAro} from './baston-runico.mjs';
+import {compensarBrazo} from '../../lib/acrobacia.mjs';
 import {cerrarMano} from './brazos.mjs';
 import {crearBraceo} from './locomocion.mjs';
 import {anclaje,guia} from './bandolera.mjs';
@@ -23,19 +24,27 @@ export function reaccionAlContacto(swing,fase){
   const edad=swing.bodyPhase-swing.contactPhase;
   swing.phase=swing.contactPhase-swing.recoil*smoothstep(edad,0,.1);
   swing.release=smoothstep(swing.bodyPhase,swing.contactPhase+.06,1);
+  if(swing.blocked&&swing.weapon==='staff'){
+    // El aro rebota primero. El pecho absorbe el esfuerzo algo más tarde.
+    const u=edad/(1-swing.contactPhase);
+    swing.rebote=smoothstep(u,0,.19)*(1-smoothstep(u,.19,.63));
+    swing.freno=smoothstep(u,.05,.31)*(1-smoothstep(u,.31,.92));
+    swing.release=smoothstep(u,.08,.84);
+  }
 }
 
-export function gestoDeMesa(accion,fase){
+export function gestoDeMesa(accion,fase,estado){
   const secuencia=accion===combo;
   const i=secuencia?Math.min(serie.length-1,Math.floor(fase*serie.length)):0;
   const variant=secuencia?serie[i]:ataques.indexOf(accion);
   if(variant<0)return null;
   const f=secuencia?fase*serie.length-i:fase;
-  const swing={variant,phase:f,elapsed:f,weapon:'staff',struck:secuencia && f>=.5};
+  const swing={variant,phase:f,elapsed:f,weapon:'staff',struck:!!(secuencia||estado?.contacto)&&f>=.5,
+    blocked:estado?.contacto==='bloqueo'};
   if(secuencia)swing.secuencia={nombre:combo,indice:i,total:serie.length};
   if(i>0)swing.entrada={variante:serie[i-1],peso:1};
   if(swing.struck){
-    Object.assign(swing,{freezeStart:.5,contactPhase:.5,hold:variant===indiceRemate ? .076 : .051,recoil:.043});
+    Object.assign(swing,{freezeStart:.5,contactPhase:.5,hold:secuencia?(variant===indiceRemate ? .076 : .051):.038,recoil:.043});
     reaccionAlContacto(swing,f);
   }
   return swing;
@@ -85,7 +94,7 @@ export function guardiaDeEnlace(swing,enlace){
   const f=swing.bodyPhase??swing.phase;
   if(f<.3&&swing.entrada)return {variante:swing.entrada.variante,
     peso:swing.entrada.peso*(1-smoothstep(f,.035,.3))};
-  if(swing.struck&&f>.69&&swing.variant!==indiceRemate)
+  if(swing.struck&&!swing.blocked&&f>.69&&swing.variant!==indiceRemate)
     return {variante:swing.variant,peso:smoothstep(f,.69,1)};
   return null;
 }
@@ -108,6 +117,14 @@ export function girarTorso(rig,swing,enlace){
   rig.Spine.rotation.x-=[.21,.39,.205,.41,.235][i]*impulso;
   rig.Head.rotation.x+=.21*impulso;
   rig.Spine.rotation.z+=vuelta*[.215,-.08,-.32,.06,.19][i];
+  if(swing.freno){
+    // Recoger el hombro sin perder de vista al rival ni mover las sandalias.
+    const lado=i===2?1:-1;
+    rig.Spine.rotation.x+=.13*swing.freno;
+    rig.Chest.rotation.y+=lado*.18*swing.freno;
+    rig.Head.rotation.x-=.1*swing.freno;
+    rig.Head.rotation.y-=lado*.15*swing.freno;
+  }
 }
 
 function construirArma(rig,t){
@@ -251,7 +268,7 @@ export function crearManejo(rig,t) {
     return out.lerpVectors(u<1?a:b,u<1?b:c,t*t*(3-2*t))
       .addScaledVector(tangente,u<1?t*t*(t-1):t*(1-t)**2);
   }
-  function animar({time,stance=0,step=0,lotus=0,swing,weapon='staff',staffStow=0,possession=0,flight=0,marcha},enlace) {
+  function animar({time,stance=0,step=0,lotus=0,swing,weapon='staff',staffStow=0,possession=0,flight=0,marcha,acrobacia},enlace) {
     const dosManos=weapon==='staff'||weapon==='greatsword';
     arma.visible=!!weapon;
     baston.visible=weapon==='staff';
@@ -298,6 +315,14 @@ export function crearManejo(rig,t) {
       if(i===0||i===2||remate) eje.z-=.55*Math.sin(Math.PI*clamp((avance-.30)/.20,0,2))**2;
       centro.lerp(guardiaCentro,1-preparar*(1-volver));
       eje.lerp(guardiaEje,1-preparar*(1-volver)).normalize();
+      if(swing.rebote){
+        // El mango conserva el agarre a dos manos. Resolver los límites de
+        // hombro y suelo sobre esta postura, antes de colocar los dedos.
+        centro.z+=.085*swing.rebote;
+        centro.y+=.046*swing.rebote;
+        eje.y+=.19*swing.rebote;
+        eje.normalize();
+      }
     } else {
       centro.lerp(destino.set(-.185,-.143,-.405),carga);
       eje.lerp(destino.set(-.38,.89,-.24),carga).normalize();
@@ -339,6 +364,7 @@ export function crearManejo(rig,t) {
       if(!weapon && !swing) agarre.copy(libre);
       brazos[i](libre.lerp(agarre,peso),eje,arma.quaternion,weapon?peso:0,!weapon && !!swing && i===0);
       if(marcha) bracear(i===0?'L':'R',s,marcha,weapon?1-peso:1);
+      compensarBrazo(rig,i===0?'L':'R',s,acrobacia,'shaman',weapon?1-peso:1);
     }
     // Al llevarlo en la espalda el guardián mira hacia fuera.
     if(guardar>0) arma.rotateY(Math.PI*smoothstep(guardar,.4,1));

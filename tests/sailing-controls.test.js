@@ -3,6 +3,35 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createSailingControls } from '../src/sailing-controls.js';
 import { RUN_SPEED, SPRINT_SPEED } from '../src/character-motion.js';
+import {ALBA_START,MOORING,groundHeight} from '../src/island.js';
+import {createRubySlimes,readHunt} from '../src/ruby-hunt.js';
+
+test('las cuatro clases despiertan a salvo y sin acceso al velero ni al orbe',()=>{
+  const doc=globalThis.document,win=globalThis.window;
+  globalThis.document=new EventTarget();globalThis.window=new EventTarget();
+  try{
+    for(const id of ['archer','necromancer','dragon','shaman']){
+      const camera=new THREE.PerspectiveCamera(), canvas=new EventTarget();
+      canvas.focus=()=>{};
+      const controls=createSailingControls(camera,canvas,{x:0,z:0},()=>{},undefined,undefined,undefined,canvas,id);
+      controls.setIslandEnabled(true);controls.setBoatUnlocked(false);
+      controls.startInAlba();controls.setEnabled(true);controls.update(1/60);
+      const {x,y,z}=controls.state.position;
+      assert.deepEqual({x,z},ALBA_START);
+      assert.ok(controls.character.grounded && controls.character.active);
+      assert.ok(Math.abs(y-groundHeight(x,z))<.05);
+      assert.ok(camera.position.z>z && Math.abs(camera.position.x-x)<.1);
+      for(const enemy of createRubySlimes(readHunt(null,0)))assert.ok(Math.hypot(enemy.x-x,enemy.z-z)>6);
+      controls.selectOrb();assert.equal(controls.orb.state.aiming,false);
+      assert.equal(controls.toggleCharacter().allowed,false);
+      controls.returnToLotus({x:0,z:0});assert.ok(controls.character.grounded);
+      controls.boardAtDock(new THREE.Vector3(MOORING.x,0,MOORING.z));controls.update(1/60);
+      assert.equal(controls.character.active,false);
+      controls.selectOrb();assert.equal(controls.orb.state.aiming,true);
+      controls.dispose();
+    }
+  }finally{globalThis.document=doc;globalThis.window=win;}
+});
 
 test('wheel and touch zoom frame the head up close and restore boat limits on return',()=>{
   const previousDocument=globalThis.document,previousWindow=globalThis.window;

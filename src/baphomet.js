@@ -1,18 +1,20 @@
+import {deathOf,huntNow} from './hunt-time.js';
+import {revive} from './respawn.js';
 import * as THREE from 'three';
 import {crearModelo,bordeGuadana,duraciones,soltarLuna} from '../Fabrica de modelos/modelos/baphomet/modelo.mjs';
 import {crearEstela,crearMediaLuna,ventanas} from '../Fabrica de modelos/modelos/baphomet/cortes.mjs';
 import {avancePaso} from '../Fabrica de modelos/modelos/baphomet/cuerpo.mjs';
 import {createHealthBar} from './combat-visuals.js';
-import {HUNTING_ZONES,terrainHeight} from './island.js';
+import {forestGround} from './forest.js';
+import {forestHome} from './forest-population.js';
 import {stepImpact} from './impact-motion.js';
 import {moveBoatWithCollisions} from './boat-motion.js';
 import {bellFrameObstacles} from './bell-frame.js';
-import {ALBA_ENEMIES} from './alba.js';
-
-const boss=ALBA_ENEMIES.echo;
-const attackDuration=name=>duraciones[name]/boss.attackRate;
-const initialWait=.52/boss.attackRate;
+export {createMirador} from './bronce.js';
+import {BAPHOMET} from './hunt-catalog.js';
+import {bindTorso,hasTorso} from './torso-contact.js';
 const multipliers={siega:1,retorno:.86,verdugo:1.55,'media luna':1.5};
+const pushes={siega:1.12,retorno:.88,verdugo:1.82,'media luna':1.45};
 const magic='media luna';
 const vector=()=>new THREE.Vector3();
 const points=n=>Array.from({length:n},vector);
@@ -39,7 +41,13 @@ function contactTime(a,b,p,r){
   return entryTime(speed+dy*dy,dot+h*dy,distance+h*h);
 }
 
-export function createBaphomet(combat,register,damagePlayer,save,renderer=null,now=()=>Date.now()/1000){
+export function createBaphomet(...args){
+  return createEncounter(BAPHOMET,...args);
+}
+
+function createEncounter(boss,combat,register,damagePlayer,save,renderer=null,now=huntNow){
+  const attackDuration=name=>duraciones[name]/boss.attackRate;
+  const initialWait=.52/boss.attackRate;
   const group=new THREE.Group(),bar=createHealthBar();
   const texture=renderer?new THREE.TextureLoader().load(new URL('../Fabrica de modelos/modelos/baphomet/referencia.png',import.meta.url).href):null;
   if(texture){
@@ -50,32 +58,34 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
   const {scale}=boss;
   body.scale.setScalar(scale);
   const trail=crearEstela(),moons=[];
-  const {x,z}=HUNTING_ZONES[7];
-  const enemy={x,z,y:terrainHeight(x,z),mass:390,maxHp:boss.hp,hp:combat.baphometRespawnAt?0:boss.hp,attackDamage:boss.damage,
+  const home=forestHome('J3');
+  const {x,z}=home;
+  const timer='baphometRespawnAt';
+  const enemy={index:0,x,z,y:forestGround(x,z),mass:390,maxHp:boss.hp,hp:combat[timer]?0:boss.hp,attackDamage:boss.damage,
     attackInterval:attackDuration('siega'),species:boss.id,armor:boss.armor,resistance:boss.resistance,
     xp:boss.xp,radius:1.07*scale,centerY:1.82*scale};
   body.name=boss.name;
   body.position.copy(enemy);body.rotation.y=-.65;
-  bar.sprite.position.y=4.43;bar.sprite.scale.set(2.4,.19,1);bar.sprite.name='Vida de Baphomet';
+  bar.sprite.position.y=4.43;bar.sprite.scale.set(2.4,.19,1);bar.sprite.name='Vida de '+boss.name;
   body.add(bar.sprite);
   group.add(body,trail.mesh);
   group.visible=false;
   let unregister=null,engaged=false,action=null,elapsed=0,wait=initialWait,time=0,impact=0;
   let pivot=null,stride=null,steps=0,flank=0,side=1,range,bearing=0;
   let nextMoon=false,victims=[],hits=new Set();
-  const aim=vector(),direction=vector();
+  const aim=vector(),direction=vector(),reaction=vector().set(0,0,1);
   const before=points(bordeGuadana.length),after=points(before.length);
   // Las pezuñas y la punta se resuelven en metros del rig. El terreno está en metros de la isla.
   const localGround=(x,z)=>{
     const c=Math.cos(body.rotation.y),s=Math.sin(body.rotation.y);
-    const ground=terrainHeight(enemy.x+scale*(c*x+s*z),enemy.z+scale*(c*z-s*x));
+    const ground=forestGround(enemy.x+scale*(c*x+s*z),enemy.z+scale*(c*z-s*x));
     return ground==null?0:(ground-enemy.y+(enemy.motion?.offset.y??0))/scale;
   };
   function sample(out){
     const {Engaste}=model.rig;
     for(let i=0;i<bordeGuadana.length;i++)out[i].copy(bordeGuadana[i]).applyMatrix4(Engaste.matrixWorld);
   }
-  function strike(start,end,struck,factor,type,radius){
+  function strike(start,end,struck,gesture,radius){
     for(const p of victims){
       if(!p||struck.has(p))continue;
       let first=Infinity,index=-1;
@@ -86,7 +96,10 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
       if(index===-1)continue;
       struck.add(p);
       const point=vector().lerpVectors(start[index],end[index],first);
-      damagePlayer(Math.round(boss.damage*factor),type,enemy,p,point);
+      const force=vector().subVectors(end[index],start[index]);
+      if(gesture==='verdugo')force.set(p.x-enemy.x,0,p.z-enemy.z);
+      damagePlayer(Math.round(boss.damage*multipliers[gesture]),gesture===magic?'magic':'physical',
+        enemy,p,point,{gesture,direction:force,power:pushes[gesture]});
     }
   }
   // Una segunda media luna puede salir mientras la anterior sigue en vuelo.
@@ -98,16 +111,16 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
       moons.push(moon);group.add(moon.mesh);
     }
     moon.hits=hits;
-    moon.soltar(after[6],aim,direction,terrainHeight);
+    moon.soltar(after[6],aim,direction,forestGround);
   }
   function advanceMoons(dt){
     for(const moon of moons)if(moon.mesh.visible){
-      moon.avanzar(dt,terrainHeight,(a,b)=>strike(a,b,moon.hits,multipliers[magic],'magic',.48));
+      moon.avanzar(dt,forestGround,(a,b)=>strike(a,b,moon.hits,magic,.48));
     }
   }
   function pose(name,phase,dt){
     model.posar(name,phase,{tiempo:time,delta:dt,suelo:localGround,
-      estado:{impacto:impact,giro:pivot?.angle,camino:stride?.camino,distancia:range,rumbo:bearing}});
+      estado:{impacto:impact,empuje:reaction,giro:pivot?.angle,camino:stride?.camino,distancia:range,rumbo:bearing}});
   }
   const turnTo=(tx,tz)=>{
     const delta=Math.atan2(enemy.x-tx,enemy.z-tz)-body.rotation.y;
@@ -115,17 +128,16 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
   };
   // El arco horizontal cruza el frente entre 2.75 y 3.36 m del rig.
   // El remate baja por esa misma franja, con el codo ya extendido.
-  const reach=3.05*scale,patrol=HUNTING_ZONES[7].radius-2*scale;
+  const reach=3.05*scale,patrol=10;
   const walker={position:vector(),velocity:vector(),radius:enemy.radius},delta=vector();
-  function frameStep(dx,dz,velocity){
+  function frameStep(dx,dz){
     const start=body.position;
     delta.set(dx,0,dz);
     const boxes=bellFrameObstacles(start,start.y,enemy.radius,2*enemy.centerY,delta.length());
     if(!boxes.length)return delta;
     walker.position.copy(start);
-    walker.velocity.copy(velocity??delta);
+    walker.velocity.copy(delta);
     moveBoatWithCollisions(walker,delta,[],boxes);
-    if(velocity)velocity.copy(walker.velocity);
     return delta.subVectors(walker.position,start);
   }
   function planStep(target){
@@ -146,7 +158,7 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
     if(length<.01)return false;
     const k=Math.min(1,scale/length);
     dx*=k;dz*=k;
-    // Mantenerlo en la explanada del Mirador incluso al retroceder.
+    // Limitar los pasos al radio de patrulla alrededor del origen de J3.
     const radius=Math.hypot(ox+dx-x,oz+dz-z);
     if(radius>patrol){
       dx=x+(ox+dx-x)*patrol/radius-ox;
@@ -173,7 +185,7 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
     const advance=avancePaso(stride.t)-avancePaso(t);
     const step=frameStep(dx*advance,dz*advance);
     enemy.x+=step.x;enemy.z+=step.z;
-    enemy.y=terrainHeight(enemy.x,enemy.z)+(enemy.motion?.offset.y??0);
+    enemy.y=forestGround(enemy.x,enemy.z)+(enemy.motion?.offset.y??0);
     body.position.copy(enemy);
     if(stride.t<1){
       pose('paso de acecho',stride.t,dt);
@@ -219,9 +231,9 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
     }
     pose(action,phase,dt);
     sample(after);
-    if(phase>=move.from&&old<move.to){
-      strike(before,after,hits,multipliers[action],luna?'magic':'physical',.52);
-      if(luna&&old<soltarLuna&&phase>=soltarLuna)launchMoon();
+    if(phase>move.from+1e-8&&old<move.to-1e-8){
+      strike(before,after,hits,action,.52);
+      if(luna&&old<soltarLuna-1e-8&&phase>=soltarLuna-1e-8)launchMoon();
     }
     trail.registrar(action,phase,model.rig.Engaste.matrixWorld,model.rig['Punto de impacto'].position);
     trail.dibujar(action,phase,duraciones[action]);
@@ -233,10 +245,20 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
     action=null;wait=(luna?.84:.66)/boss.attackRate;
   }
 
-  enemy.onHit=()=>{
-    if(enemy.hp>0){engaged=true;impact=1;return;}
-    if(combat.baphometRespawnAt)return;
-    combat.baphometRespawnAt=now()+boss.respawnSeconds;
+  enemy.onHit=(_damage,_hp,contact,secondary)=>{
+    if(enemy.hp>0){
+      engaged=true;
+      if(!secondary){
+        const incoming=contact?.direction??contact?.velocity;
+        reaction.set(incoming?.x??0,0,incoming?.z??1);
+        if(reaction.lengthSq()<.0001)reaction.set(0,0,1);
+        reaction.normalize().applyQuaternion(body.quaternion.clone().invert());
+        impact=clamp(contact?.power??1,.5,1.3);
+      }
+      return;
+    }
+    if(combat[timer])return;
+    combat[timer]=deathOf(enemy,now()).respawnAt;
     unregister?.();unregister=null;
     group.visible=body.visible=false;
     trail.reiniciar();
@@ -248,33 +270,26 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
     save(combat);
   };
 
-  function respawn(){
-    combat.baphometRespawnAt=0;
-    Object.assign(enemy,{x,y:terrainHeight(x,z),z,hp:boss.hp,motion:null});
+  function respawn(actors){
+    if(!revive(enemy,home,actors))return;
+    combat[timer]=0;
     body.position.copy(enemy);body.rotation.y=-.65;body.visible=true;
     model.dinamica?.reiniciar();
     if(model.rig)pose('reposo',0,0);
   }
 
   return {group,ready:model.listo,
-    update(visible,active,dt,hero,chooseTarget,pet=null,allies=[],camera=null){
-      if(visible&&active&&enemy.hp<=0&&now()>=combat.baphometRespawnAt)respawn();
+    update(visible,active,dt,hero,chooseTarget,pet=null,allies=[],camera=null,occupants){
+      if(visible&&active&&enemy.hp<=0&&now()>=combat[timer])respawn(occupants?.()??[hero,pet,...allies]);
       group.visible=visible&&enemy.hp>0;
       if(!group.visible)return;
+      if(model.rig&&!hasTorso(body))bindTorso(body,model.rig);
       unregister??=register(body,enemy);
       bar.update(enemy.hp,enemy.maxHp);
       if(!model.rig||!active||dt<=0)return;
       if(camera)model.detalle.actualizar(camera);
       if(enemy.motion){
         stepImpact(enemy,dt);
-        const dx=enemy.x-body.position.x,dz=enemy.z-body.position.z;
-        const step=frameStep(dx,dz,enemy.motion?.velocity);
-        if(enemy.motion){
-          enemy.motion.offset.x+=step.x-dx;
-          enemy.motion.offset.z+=step.z-dz;
-        }
-        enemy.x=body.position.x+step.x;enemy.z=body.position.z+step.z;
-        enemy.y=terrainHeight(enemy.x,enemy.z)+(enemy.motion?.offset.y??0);
         body.position.copy(enemy);
       }
       victims=[hero,pet,...(allies??[])].filter(Boolean);
@@ -290,8 +305,13 @@ export function createBaphomet(combat,register,damagePlayer,save,renderer=null,n
         if(!pivot&&rate>0&&!(enemy.dragonStun>0)){
           const untilChange=action?attackDuration(action)-elapsed:stride?(1-stride.t)*stride.duration:wait;
           if(action){
-            const toAccent=attackDuration(action)*ventanas[action].acento-elapsed;
-            if(toAccent>1e-8)step=Math.min(step,toAccent/rate);
+            const move=ventanas[action];
+            const stopAt=f=>{
+              const left=attackDuration(action)*f-elapsed;
+              if(left>1e-8)step=Math.min(step,left/rate);
+            };
+            stopAt(move.from);stopAt(move.acento);stopAt(move.to);
+            if(action===magic)stopAt(soltarLuna);
           }
           if(untilChange>1e-8)step=Math.min(step,untilChange/rate);
         }

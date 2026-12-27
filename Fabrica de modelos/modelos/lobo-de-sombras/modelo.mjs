@@ -1,7 +1,21 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {articulacion, volumen} from '../../lib/construccion.mjs';
+import {variantesReaccion} from '../../lib/reaccion.mjs';
 import {disposeMeshes} from '../../../src/world-guides.js';
+
+const {smoothstep,clamp}=THREE.MathUtils;
+const tau=2*Math.PI;
+const down=new THREE.Vector3(0,-1,0);
+
+// En la mesa se recorre el retorno amortiguado de un impacto aislado.
+// En partida manda el desplazamiento que queda al resolver las colisiones.
+function reaccionDeMesa(phase,estado){
+  const [x,z]=estado?.empujeLocal??[.8,.6];
+  const u=phase*.8*8.2;
+  const weight=u*Math.exp(1-u)*(1-smoothstep(phase,.65,1));
+  return {x:x*weight,z:z*weight};
+}
 
 export function crearModelo({juvenil=false}={}) {
   const grupo=new THREE.Group();
@@ -49,11 +63,14 @@ export function crearModelo({juvenil=false}={}) {
         [side*(.07+i*.072),.31+i*.053,-.65+i*.10],.35,.32);
     }
     for(const front of [true,false]){
-      const leg=articulacion(grupo,(front?'pata-delantera-':'pata-trasera-')+side,side*.28,.56,front?-.42:.48);
+      const suffix=(front?'delantera-':'trasera-')+side,x=side*.28,z=front?-.42:.48;
+      const leg=articulacion(grupo,'pata-'+suffix,x,.56,z);
+      const apoyo=(front?'delantera-':'trasera-')+(side<0?'izquierda':'derecha');
+      const foot=articulacion(grupo,'zarpa-'+apoyo,x,.11,z-.055);
       oval(leg,coal,0,-.14,.02,front?.133:.188,.29,.19);
-      oval(leg,fur,0,-.45,-.055,.145,.11,.196);
-      for(let toe=-1;toe<=1;toe++)oval(leg,fur,toe*.069,-.459,-.174,.055,.084,.070);
-      legs.push({leg,sign:front?side:-side});
+      oval(foot,fur,0,0,0,.145,.11,.196);
+      for(let toe=-1;toe<=1;toe++)oval(foot,fur,toe*.069,-.009,-.119,.055,.084,.070);
+      legs.push({leg,foot,x,z,front,sign:front?side:-side});
     }
   }
   lock(tail,coal,[0,0,0],[.03,-.13,.86],.52,.61);
@@ -91,22 +108,54 @@ export function crearModelo({juvenil=false}={}) {
       pivot.remove(mesh);
     }
     for(const [paint,pieces] of batches){
-      pivot.add(new THREE.Mesh(mergeGeometries(pieces),paint));
+      const mesh=new THREE.Mesh(mergeGeometries(pieces),paint);
+      if(pivot.name.startsWith('zarpa-'))mesh.name=pivot.name.replace('zarpa-','almohadilla-');
+      pivot.add(mesh);
       for(const piece of pieces)piece.dispose();
     }
   }
   sphere.dispose();tuft.dispose();
-  function posar(action,phase){
-    const cycle=phase*2*Math.PI;
-    const charge=action==='disparo'?Math.sin(Math.PI*phase):0;
-    const stride=action==='trote'?1:0;
-    body.position.y=.018*Math.sin(cycle)+.025*stride*Math.cos(cycle*2)-.07*charge;
-    head.rotation.x=-.035*Math.sin(cycle)-.24*charge;
-    head.rotation.z=.034*Math.sin(cycle-.8);
-    tail.rotation.y=.29*Math.sin(cycle-.5);
-    tail.rotation.x=-.12+.13*Math.sin(cycle)+.20*charge;
-    for(const {leg,sign} of legs)leg.rotation.x=sign*(.40*stride*Math.sin(cycle)+.12*charge);
+  const axis=new THREE.Vector3();
+  function posar(action,phase,options={}){
+    const cycle=(options.respiro??phase)*tau;
+    const beat=(a,b,c)=>action==='disparo'?smoothstep(phase,a,b)*(1-smoothstep(phase,b,c)):0;
+    const coil=beat(0,.32,.5),snap=beat(.32,.5,.71),brake=beat(.5,.66,1);
+    const planted=action==='disparo'?smoothstep(phase,0,.24)*(1-smoothstep(phase,.73,1)):0;
+    const stride=(options.paso??Number(action==='trote'))*(1-planted);
+    const step=options.fasePaso??phase;
+    const breath=Math.sin(cycle)*(1-planted);
+    const reaction=action==='reacción al golpe'?reaccionDeMesa(phase,options.estado):options.reaccion;
+    const side=clamp(reaction?.x??0,-1,1),back=clamp(reaction?.z??0,-1,1);
+    const load=Math.min(1,Math.hypot(side,back))*(1-snap);
+    const turn=(options.giro??0)*(1-planted);
+    const sway=.023*stride*Math.sin(tau*step);
+    body.position.set(sway+.042*side*(1-snap),
+      .018*breath+.025*stride*Math.cos(tau*step*2)-.155*coil-.07*snap+.055*brake-.068*load,
+      .105*coil-.14*snap+.06*brake+.035*back*(1-snap));
+    body.rotation.set((.095*back-.045*load)*(1-snap),-.065*side*(1-snap),-.17*side*(1-snap)+.09*turn);
+    head.rotation.x=-.035*breath-.27*coil+.08*snap+.13*brake-.075*back*(1-snap)
+      +(options.elevacion??0)*snap;
+    head.position.z=-.61+.06*coil-.10*snap;
+    head.rotation.z=.034*Math.sin(cycle-.8)*(1-planted)-.65*body.rotation.z;
+    tail.rotation.y=.29*Math.sin(cycle-.5)*(1-planted)+.29*coil-.24*beat(.41,.61,.96)-.48*side-.32*turn;
+    tail.rotation.x=-.12+.13*breath+.32*coil-.19*brake+.18*load;
+    for(const {leg,foot,x,z,front,sign} of legs){
+      const u=(step+(sign>0?0:.5))%1;
+      const lift=u<.5?Math.sin(tau*u)**2:0;
+      // La almohadilla se mantiene horizontal mientras el hombro y la
+      // grupa ceden. En partida los pasos siguen el giro sobre el terreno.
+      foot.position.set(x,.11+(front?.108:.091)*lift*stride,
+        z-.055+(options.apoyar?0:.16*stride*Math.cos(tau*u)));
+      options.apoyar?.(foot,lift*stride);
+      leg.position.set(x+body.position.x*.72,.56+body.position.y*(front?.72:.49)+x*body.rotation.z,
+        z+body.position.z*(front?.68:.44));
+      axis.subVectors(foot.position,leg.position);
+      leg.scale.y=axis.length()/.45;
+      leg.quaternion.setFromUnitVectors(down,axis.normalize());
+    }
   }
   posar('reposo',0);
-  return {grupo,posar,hocico:muzzle,liberar(){disposeMeshes(grupo);}};
+  const nucleo=body.children.find(child=>child.isMesh && child.material===fur);
+  return {grupo,posar,hocico:muzzle,pecho:body,nucleo,combinaciones:{'reacción al golpe':variantesReaccion},
+    liberar(){disposeMeshes(grupo);}};
 }

@@ -6,6 +6,7 @@ import {groundHeight} from '../src/island.js';
 import {createBoatState,moveBoatWithCollisions} from '../src/boat-motion.js';
 import {createCharacterTravel} from '../src/character-motion.js';
 import {createBaphomet} from '../src/baphomet.js';
+import {forestHome} from '../src/forest-population.js';
 import {createCombat} from '../src/combat.js';
 import {applyImpulse} from '../src/impact-motion.js';
 
@@ -74,7 +75,7 @@ test('una posición guardada dentro del poste se recupera sin bloquear la salida
   assert.ok(!bellFrameBlocks(p,.55,2.15));
 });
 
-test('Baphomet frena ante el marco durante la persecución y el empuje, y sigue atacando',async()=>{
+test('Baphomet ignora el Mirador y vuelve a J3 tras perseguir y recibir un empuje en la caldera',async()=>{
   let boss,body;
   const hits=[];
   const encounter=createBaphomet(createCombat(),(model,enemy)=>{
@@ -84,19 +85,25 @@ test('Baphomet frena ante el marco durante la persecución y el empuje, y sigue 
   try{
     await encounter.ready;
     encounter.update(true,true,0,null);
-    const direction=new Vector3(BELL.x+2.6-boss.x,0,BELL.z-boss.z).normalize();
+    const home=forestHome('J3'),bell=new Vector3(BELL.x,BELL.base,BELL.z);
+    const direction=new Vector3(-Math.sin(body.rotation.y),0,-Math.cos(body.rotation.y));
     const hero=body.position.clone().addScaledVector(direction,18);
     hero.y=groundHeight(hero.x,hero.z);
     boss.onHit();
-    let closest=Infinity;
+    let farthest=0;
     for(let i=0;i<140;i++){
       if(i===100)applyImpulse(boss,{velocity:direction.clone().multiplyScalar(5)});
       encounter.update(true,true,.05,hero);
       assert.ok(!bellFrameBlocks(boss,boss.radius,2*boss.centerY));
       assert.equal(body.position.z,boss.z);
-      closest=Math.min(closest,Math.hypot(boss.x-BELL.x-2.6,boss.z-BELL.z));
+      const distance=Math.hypot(boss.x-home.x,boss.z-home.z);
+      if(!boss.motion)assert.ok(distance<=10.001);
+      farthest=Math.max(farthest,distance);
     }
-    assert.ok(closest>boss.radius+.42&&closest<3.6);
+    assert.ok(farthest>5);
     assert.ok(hits.includes('magic'));
+    for(let i=0;i<200;i++)encounter.update(true,true,.05,bell);
+    assert.ok(Math.hypot(boss.x-home.x,boss.z-home.z)<.01);
+    assert.equal(boss.y,groundHeight(boss.x,boss.z));
   }finally{encounter.dispose();}
 });

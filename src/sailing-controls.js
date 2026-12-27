@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createBoatState, setBoatDestination, stepBoat, relocateBoat, BOAT_SPEED } from './boat-motion.js';
 import { createOrbControls } from './orb-controls.js';
 import { createCharacterTravel, RUN_SPEED, SPRINT_SPEED } from './character-motion.js';
-import { groundHeight, islandObstacles } from './island.js';
+import { ALBA_START, MOORING, groundHeight, islandObstacles } from './island.js';
 import { supportHeight } from './physics/shaman-feet.js';
 
 export const TELEPORT_CAMERA_SPEED = 130;
@@ -14,7 +14,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   const character = createCharacterTravel(state, classId);
   const surfaceAt = character.usesBodyPhysics ? supportHeight : groundHeight;
   let verticalInput = 0, currentLotuses = [];
-  let islandEnabled=false,running=false,jumpHeight=1;
+  let islandEnabled=false,running=false,jumpHeight=1,boatUnlocked=true;
   const raycaster = new THREE.Raycaster(), sea = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const hit = new THREE.Vector3(), mouse = new THREE.Vector2(), cameraTarget = new THREE.Vector3(), desiredCamera = new THREE.Vector3();
   let enabled = false, dragging = false, lastX = 0, lastY = 0, idleLook = 10;
@@ -27,7 +27,8 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   const headOffset = new THREE.Vector3(0, 1.65, 0);
   const helm = new THREE.Vector2();
   let aimPoint = null;
-  let companion=null;
+  let combatFlight=false;
+  let companion=null,waypoints=[];
   const forwardInput = () => Number(keys.has('KeyW')) - Number(keys.has('KeyS')) - helm.y;
   const sidewaysInput = () => Number(keys.has('KeyD')) - Number(keys.has('KeyA')) + helm.x;
   const sprinting = () => running || keys.has('ShiftLeft') || keys.has('ShiftRight');
@@ -106,6 +107,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   };
   const keyup = event => keys.delete(event.code);
   function holdGround() {
+    waypoints=[];
     character.cancelCharge();
     character.cancelReturn(); state.destination = null; state.velocity.set(0, 0, 0);
   }
@@ -113,11 +115,12 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     holdGround();
     clear();
     companion?.clear();
-    onStatus('Velero detenido · marca un destino o usa el timón');
+    onStatus(character.active?'Usa WASD o el timón para moverte':'Velero detenido · marca un destino o usa el timón');
   }
   function navigateTo(point) {
     if (!enabled || !sailingActive || state.transit || character.sakura) return false;
     if(companion){clear();companion.clear();setBoatDestination(companion.state,point);return true;}
+    waypoints=[];
     clear(); character.cancelReturn(); setBoatDestination(state, point);
     onStatus('Navegando al destino · usa el timón para cambiar el rumbo');
     return true;
@@ -283,6 +286,11 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   }
   return {
     state, stop, holdGround, orb, navigateTo, character,
+    followRoute(points){
+      if(!points?.length||character.active||!navigateTo(points[0]))return false;
+      state.velocity.set(0,0,0);
+      waypoints=points.slice(1);return true;
+    },
     visitSakura(hit){
       if(!enabled||!islandEnabled||companion||!character.visitSakura(hit,surfaceAt))return false;
       clear();orb.dismiss();returnFromTree=false;
@@ -302,10 +310,35 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       companion?.clear();companion=value;
     },
     setIslandEnabled(value){islandEnabled=value;},
+    setBoatUnlocked(value){
+      boatUnlocked=value;
+      if(!value){orb.dismiss();orb.setEnabled(false);returnFromTree=false;}
+    },
+    startInAlba(){
+      clear();orb.dismiss();cameraTransfer=null;companion=null;
+      const {x,z}=ALBA_START;
+      character.restoreLocation({
+        player:{position:[x,surfaceAt(x,z),z],heading:0},
+        vessel:{position:[MOORING.x,0,MOORING.z],heading:Math.PI},
+        grounded:true,flying:false,
+      });
+      surfaceHeight=0;
+      this.focus();
+    },
+    boardAtDock(landing){
+      clear();orb.dismiss();cameraTransfer=null;companion=null;
+      character.reset();
+      relocateBoat(state,landing);
+      state.heading=Math.PI;
+      state.distance=0;surfaceHeight=0;
+      this.setBoatUnlocked(true);
+      this.focus();
+    },
     setRunning(value){running=enabled&&sailingActive&&!!value;},
     get running(){return sprinting();},
     get fastFlight(){return character.flying && this.running && !!(forwardInput() || sidewaysInput() || climbInput());},
     toggleCharacter() {
+      if(!boatUnlocked)return {allowed:false,reason:'Sigue el diario del Alba.'};
       if(enabled&&character.sakura){
         returnFromTree=true;
         this.leaveSakura();
@@ -355,11 +388,12 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     teleportToOrb() { if(state.transit||character.sakura)return false;canvas.focus(); return orb.teleport(); },
     setSurfaceHeight(height) { surfaceHeight = height - (character.motion?.position.y ?? state.position.y); },
     focus() {
-      yaw=character.spot?0:state.heading+.25;pitch=character.spot?.23:.32;idleLook=0;
+      yaw=character.spot?0:state.heading+(character.active?0:.25);pitch=character.spot?.23:.32;idleLook=0;
       if(character.spot)desiredDistance=4.6;
       updateCamera(1,true);
     },
     returnToLotus(point) {
+      if(!boatUnlocked)return this.startInAlba();
       character.reset();
       orb.dismiss();
       const initial = createBoatState(point); Object.assign(state, initial); stop(); this.focus();
@@ -369,12 +403,13 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       enabled = value;
       if ((!value && preserveMovement) || (value && preservedMovement)) clear(); else stop();
       preservedMovement = !value && preserveMovement;
-      orb.setEnabled(value);
+      orb.setEnabled(value && boatUnlocked);
     },
     update(dt, speed = BOAT_SPEED, playing = true, lotuses = [], activeSeconds = dt, target = getAimPoint?.(), meditating=false, approach=null, mobility={},framing=0) {
       jumpHeight=mobility.jumpHeightMultiplier??1;
       sailingActive = playing && !(meditating && character.active);
-      orb.setEnabled(enabled && !meditating && !character.sakura);
+      if(!character.active || character.sakura || state.transit)combatFlight=false;
+      orb.setEnabled(boatUnlocked && enabled && !meditating && !character.sakura);
       aimPoint = target;
       currentLotuses = lotuses;
       if (!playing) { keys.clear();running=false; verticalInput=0; helm.set(0, 0); dragging = false; lookGesture = null; }
@@ -416,8 +451,11 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
         const u=transit.elapsed/transit.duration,s=u*u*(3-2*u);
         state.position.copy(transit.from).lerp(transit.to,s);
         if(u>=1){state.position.copy(transit.to);state.transit=null;character.arrive(state.position.y);}
-      } else if (sailingActive && companion) {
-        companion.move(movementDirection(yaw),dt,this.running,lotuses);
+      } else if (playing && character.active && (meditating || companion)) {
+        if(sailingActive && companion)companion.move(movementDirection(yaw),dt,this.running,lotuses);
+        // The hero can be hit while holding a stance or controlling the wargo.
+        if(character.recoiling && !state.transit)
+          character.step({x:0,z:0},dt,0,lotuses,0,islandEnabled?surfaceAt:()=>null,state.heading,mobility,islandEnabled);
       } else if (sailingActive && character.active) {
         const groundSpeed=(this.running ? SPRINT_SPEED : RUN_SPEED)*inputScale*(mobility.groundSpeedMultiplier??1);
         const flightMultiplier=character.flying ? (this.running ? 3 : 1)*(mobility.flightSpeedMultiplier??1) : 1;
@@ -425,11 +463,25 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
         const pace=character.onLand ? groundSpeed : manualSpeed*flightMultiplier;
         const descend=chase && character.flying && islandEnabled &&
           (groundHeight(state.position.x,state.position.z)!==null || state.position.y>approach.groundY+.1);
+        // Una entrada alta emplea la misma preparación, batido y frenada que F/C.
+        // Devolver al suelo únicamente al combatiente que despegó al acercarse.
+        if(this.manualMovement||character.returning)combatFlight=false;
+        let vertical=descend ? -1 : climbInput()*flightMultiplier;
+        if(chase && approach.flightY!=null){
+          const dy=approach.flightY-state.position.y;
+          if(character.grounded && dy>.18)combatFlight=true;
+          vertical=Math.abs(dy)<.045?0:THREE.MathUtils.clamp(dy*.94,-1,1);
+        }else if(combatFlight){
+          if(character.grounded||groundHeight(state.position.x,state.position.z)===null)combatFlight=false;
+          else vertical=-1;
+        }
         character.step(chase ? approach : input,dt,chase ? Math.min(pace,approach.speed) : pace,lotuses,
-          descend ? -1 : climbInput()*flightMultiplier,
+          vertical,
           (x,z)=>islandEnabled?surfaceAt(x,z):null,aimHeading,mobility,islandEnabled);
       }
       else if (sailingActive) stepBoat(state, input, dt, manualSpeed, navigationObstacles);
+      if(input.x||input.z||state.blocked||character.active||!hadDestination)waypoints=[];
+      if(hadDestination&&!state.destination&&waypoints.length)setBoatDestination(state,waypoints.shift());
       if(wasReturning && !character.active) onStatus('A bordo · I para anclar y desembarcar');
       else if (!wasReturning && hadDestination && !state.destination && !input.x && !input.z) onStatus(state.blocked
         ? 'Un loto bloquea el rumbo · marca otro destino o usa el timón para rodearlo'

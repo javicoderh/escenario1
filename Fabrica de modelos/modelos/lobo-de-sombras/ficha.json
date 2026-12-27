@@ -1,1 +1,134 @@
-{"nombre":"Cachorro de lobo de sombras","referencia":"referencia.png","frente":"-Z","rasgos":["Orejas altas, ojos violeta y hocico corto","Cuatro patas, melena en capas y cola curvada"],"medidas":{"ancho":[1.08,1.30],"alto":[1.63,1.9],"fondo":[2.75,3.15]},"acabado":"Pelaje carbón y amatista con mechones volumétricos y ojos luminosos.","poses":{"reposo":{"fases":[0,0.25,0.75,1],"controles":[{"nodo":"cuerpo","eje":"y","recorridoMin":0.03}]},"trote":{"fases":[0,0.25,0.75,1],"controles":[{"nodo":"hocico","eje":"y","recorridoMin":0.03}]},"disparo":{"fases":[0,0.5,1],"controles":[{"nodo":"cuerpo","eje":"y","fase":0.5,"rango":[-0.071,-0.069]}]}},"presupuesto":{"triangulos":18500,"pasadas":30}}
+{
+  "nombre": "Cachorro de lobo de sombras",
+  "referencia": "referencia.png",
+  "frente": "-Z",
+  "rasgos": [
+    "Orejas altas, ojos violeta y hocico corto",
+    "Cuatro patas, melena en capas y cola curvada"
+  ],
+  "medidas": {
+    "ancho": [1.08,1.3],
+    "alto": [1.63,1.9],
+    "fondo": [2.75,3.15]
+  },
+  "acabado": "Pelaje carbón y amatista con mechones volumétricos y ojos luminosos.",
+  "poses": {
+    "reposo": {
+      "duracion": 2.174,
+      "ciclo": true,
+      "fases": [0,0.25,0.75,1],
+      "controles": [
+        {
+          "nodo": "cuerpo",
+          "eje": "y",
+          "recorridoMin": 0.03
+        }
+      ]
+    },
+    "trote": {
+      "duracion": 0.56,
+      "ciclo": true,
+      "fases": [0,0.25,0.75,1],
+      "controles": [
+        {"nodo":"zarpa-delantera-derecha","eje":"y","fase":0.25,"rango":[0.217,0.219]},
+        {"nodo":"zarpa-trasera-izquierda","eje":"y","fase":0.25,"rango":[0.2,0.202]},
+        {"nodo":"zarpa-delantera-izquierda","eje":"y","fase":0.25,"rango":[0.109,0.111]},
+        {"nodo":"zarpa-trasera-derecha","eje":"y","fase":0.25,"rango":[0.109,0.111]},
+        {"nodo":"zarpa-delantera-izquierda","eje":"y","fase":0.75,"rango":[0.217,0.219]},
+        {"nodo":"zarpa-trasera-derecha","eje":"y","fase":0.75,"rango":[0.2,0.202]},
+        {
+          "nodo": "hocico",
+          "eje": "y",
+          "recorridoMin": 0.03
+        }
+      ]
+    },
+    "disparo": {
+      "duracion": 1.05,
+      "tiempoFaseMedia": 0.65,
+      "fases": [0,0.32,0.37,0.5,0.66,1],
+      "controles": [
+        {"nodo":"hocico","eje":"z","fase":0.5,"rango":[-1.52,-1.49]},
+        {"nodo":"hocico","eje":"y","fase":0.5,"rango":[0.88,0.91]},
+        {
+          "nodo": "cuerpo",
+          "eje": "y",
+          "fase": 0.5,
+          "rango": [-0.071,-0.069]
+        }
+      ]
+    },
+    "reacción al golpe": {
+      "duracion": 0.8,
+      "fases": [0,0.152,0.32,0.65,1],
+      "controles": [{"nodo":"cuerpo","eje":"y","recorridoMin":0.04}]
+    }
+  },
+  "presupuesto": {
+    "triangulos": 18500,
+    "pasadas": 30
+  },
+  "estandar": {
+    "recorrido": {
+      "suelo": [
+        {"piezas":["almohadilla-delantera-izquierda","almohadilla-delantera-derecha","almohadilla-trasera-izquierda","almohadilla-trasera-derecha"],"margen":0.001}
+      ]
+    },
+    "estudios": {
+      "reposo": {
+        "tipo":"gesto",
+        "fuente":"referencia.png y modelo.mjs del expediente, antes de la vuelta 2",
+        "tramo":"Dos ciclos en 120 intervalos por ciclo. Frente y perfil de la lámina.",
+        "observacion":"El cuerpo sube y baja 1,8 cm respecto al origen. El hocico queda entre 90,5 y 91,5 cm. El balanceo lateral de la cola alcanza su extremo después del cuarto de ciclo.",
+        "adaptacion":"Conservar la respiración durante la entrada y salida del disparo. Apoyar las cuatro almohadillas a la altura de la ladera.",
+        "hitos":[[0,"Base"],[0.25,"Subir el pecho"],[0.5,"Cruzar el centro"],[0.75,"Soltar el peso"],[1,"Recuperar el eje"]]
+      },
+      "trote": {
+        "tipo":"desplazamiento",
+        "fuente":"modelo.mjs del expediente y modelos/wargo/modelo.blend",
+        "tramo":"Dos vueltas del trote procedural en 120 intervalos por ciclo. Wargo, cuadros 246–279 a 30 fps y medios cuadros.",
+        "observacion":"En el modelo original, a un cuarto del ciclo una pata baja 1,2 cm bajo el plano y la otra despega 4,2 cm. En 250 el wargo eleva la delantera derecha y la trasera izquierda a 21 y 19 cm. En 258 intercambia el apoyo y baja el pecho 3 cm.",
+        "adaptacion":"Separar las almohadillas del giro de las patas. Hacer pasos diagonales cortos para cambiar de rumbo y recobrar el puesto tras un empuje. Frenar antes de la suelta.",
+        "hitos":[[0,"Repartir el peso"],[0.25,"Elevar derecha anterior e izquierda posterior"],[0.5,"Cambiar de apoyo"],[0.75,"Elevar la otra diagonal"],[1,"Volver a cuatro apoyos"]]
+      },
+      "disparo": {
+        "tipo": "ataque",
+        "fuente": "modelos/lobo-de-sombras/modelo.mjs · posar antes de la etapa 11 y antes de la vuelta 2. src/shadow-wolves.js",
+        "tramo": "Disparo · fases 0 a 1 en 60 intervalos y en medios pasos para la vuelta 2",
+        "observacion": "En el primer estudio el hocico bajaba de 0,91 a 0,69 m y retrocedía 5 cm al soltar. Tras la primera vuelta, en fase 0,317 se recoge a 1,027 m de la raíz y 0,584 m de alto. En 0,50 sale a 1,508 m y 0,892 m de alto. La cola se eleva todavía en 0,658.",
+        "adaptacion": "Fijar la marca a 481 ms de la entrada. Sostener las cuatro patas y soltar desde el hocico a 650 ms. Separar el recorrido del proyectil del giro de vuelta y retomar el paso en 400 ms.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.32,
+            "Máxima carga"
+          ],
+          [0.37,"Fijar el blanco"],
+          [
+            0.5,
+            "Salida del proyectil"
+          ],
+          [
+            0.66,
+            "Absorción"
+          ],
+          [
+            1,
+            "Guardia"
+          ]
+        ]
+      },
+      "reacción al golpe": {
+        "tipo":"gesto",
+        "fuente":"modelos/wargo/modelo.blend · caída de garras, modelos/wargo/cuerpo.mjs y src/impact-motion.js",
+        "tramo":"Cuadros 528–552 a 30 fps y medios cuadros. Respuesta lateral del lomo y la cola en el módulo del wargo.",
+        "observacion":"En 544 las zarpas posteriores del wargo ya están a 9 cm y las delanteras siguen altas. En 548 el pecho queda por debajo de la grupa. El controlador del lobo inclinaba también las patas al recibir el empuje.",
+        "adaptacion":"Proyectar el empuje en el eje del cuerpo, cargar las patas, compensar la cabeza y abrir la cola hacia el lado opuesto. Conservar el punto de suelta durante el disparo.",
+        "hitos":[[0,"Recibir"],[0.152,"Ceder con el pecho"],[0.32,"Compensar con la cola"],[0.65,"Recoger las patas"],[1,"Guardia"]]
+      }
+    }
+  }
+}

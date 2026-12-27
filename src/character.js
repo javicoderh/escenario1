@@ -1,8 +1,10 @@
 import * as THREE from 'three';
+import {crearTransicion,cierreMortal} from '../Fabrica de modelos/lib/acrobacia.mjs';
+import {crearTransicionReaccion} from '../Fabrica de modelos/lib/reaccion.mjs';
 import {climbSakura} from './sakura-climb.js';
 import {crearModelo as createHunter} from '../Fabrica de modelos/modelos/blood-elf-hunter/modelo.mjs';
 import {crearModelo as createNecromancer} from '../Fabrica de modelos/modelos/nigromante/modelo.mjs';
-import {duracionGesto} from '../Fabrica de modelos/lib/elfas.mjs';
+import {duracionGesto,sueltaTriple} from '../Fabrica de modelos/lib/elfas.mjs';
 import { createLotusPose } from './character-lotus-pose.js';
 import { JUMP_SPEED, RUN_SPEED, SPRINT_SPEED } from './character-motion.js';
 import { crearModelo as createShaman } from '../Fabrica de modelos/modelos/orco-chaman/modelo.mjs';
@@ -69,12 +71,13 @@ export function createCharacter(renderer, classId = 'archer') {
   rig.ThighL.rotation.order=rig.ThighR.rotation.order='ZXY';
   group.userData={entityId:'player',entityType:'character'};
   const restY=shaman?rig.Hips.position.y:1;
-  const rollAxis=new THREE.Vector3(),rollRotation=new THREE.Quaternion();
+  const rollAxis=new THREE.Vector3(),transicion=crearTransicion();
+  const mezclarImpacto=crearTransicionReaccion();
   const poseLotus=createLotusPose(rig);
   let gesture=null,elapsed=0;
   let draw=0, lotusProgress=0, staffStow=0, sprint=0;
   let time=null, lastHeading=null, flight=0, jump=0, gait=0, phase=0, beat=0, bank=0;
-  let athletic=0, wasJumping=false, landingTime=1, streamlining=0;
+  let athletic=0, streamlining=0;
   return {group,
     ready:actor.listo,
     playSkill(id){
@@ -85,32 +88,39 @@ export function createCharacter(renderer, classId = 'archer') {
     get staffInHand(){return staffStow===0;},
     get wandReady(){return !necromancer || staffStow===0;},
     get inLotusPose() { return lotusProgress>0; },
-    update(t,{mindfocus=false,seated=false,speed=0,velocity=null,heading=0,grounded=false,jumping=false,verticalSpeed=0,attacking=false,
-      shooting=false,secondShot=false,castVariant=0,tension=0,recoil=0,aimPoint=null,fastFlight=false,parkourRoll=null,weapon='staff',staffStowed=false,possession=0,fusion=0,
-      firePhase=0,groundSpeedMultiplier=1,swing=null,enlace=null,focusPower=0,motion=null,journey=null}={}) {
+    update(t,{mindfocus=false,seated=false,speed=0,velocity=null,heading=0,grounded=false,jumping=false,verticalSpeed=0,arrival=Infinity,attacking=false,
+      shooting=false,secondShot=false,releasingVolley=false,castVariant=0,tension=0,recoil=0,aimPoint=null,fastFlight=false,parkourRoll=null,weapon='staff',staffStowed=false,possession=0,fusion=0,
+      firePhase=0,groundSpeedMultiplier=1,swing=null,enlace=null,focusPower=0,motion=null,journey=null,impactAtHeading}={}) {
       const first=time===null, dt=first?0:clamp(t-time,0,.1);
       if(!first && dt===0)return;
       time=t;
       lotusProgress=journey?.lotus??clamp(lotusProgress+dt*(mindfocus?1/1.55:-1/1.25),0,1);
       const drawTarget=Number((attacking&&!seated)||shooting);
       draw=first?drawTarget:clamp(draw+Math.sign(drawTarget-draw)*Math.min(Math.abs(drawTarget-draw),dt*3),0,1);
-      const progress=parkourRoll?.progress ?? 0;
-      const curl=motion ? smoothstep(progress,.035,.22)*(1-smoothstep(progress,.73,.98)) :
-        smoothstep(progress,0,.15)*(1-smoothstep(progress,.84,1));
+      const progress=parkourRoll?.visualProgress??parkourRoll?.progress??0;
+      const curl=cierreMortal(progress);
+      // El barrido del bastón puede interpolar el rumbo dentro de un cuadro.
+      const golpe=seated||journey||lotusProgress>0 ? null :
+        impactAtHeading?.(2*Math.atan2(group.quaternion.y,group.quaternion.w));
+      const reaccion=mezclarImpacto(golpe,dt,grounded,curl);
       const stance=smoothstep(draw,0,1)*(1-curl);
       const airborne=!(grounded||seated||jumping||journey?.mode==='climb');
       const fast=Number(airborne && fastFlight && !parkourRoll);
       streamlining=first?fast:damp(streamlining,fast,7,dt);
-      const rollPhase=smoothstep(progress,.12,.87);
       const gaitTarget=grounded&&!seated?smoothstep(speed,.02,1.0):0;
       flight=first?Number(airborne):damp(flight,Number(airborne),6,dt);
       jump=first?Number(jumping):damp(jump,Number(jumping),12,dt);
       const groundPose=Number(!seated && (grounded || jumping));
       athletic=first?groundPose:damp(athletic,groundPose,10,dt);
-      landingTime=grounded&&wasJumping ? 0 : landingTime+dt;
-      wasJumping=jumping;
-      const landingPhase=Math.min(1,landingTime/.29);
-      const compression=motion?.compression ?? Math.sin(Math.PI*landingPhase)*(1-landingPhase)*.14;
+      const sin=Math.sin(heading), cos=Math.cos(heading);
+      if(parkourRoll){
+        const {x,z}=parkourRoll.direction;
+        rollAxis.set(z*cos+x*sin,0,z*sin-x*cos).normalize();
+      }
+      const turn=lastHeading===null?0:Math.atan2(Math.sin(heading-lastHeading),Math.cos(heading-lastHeading));
+      const acrobacia=transicion({dt,delta:turn,grounded,jumping,speed,verticalSpeed,arrival,motion,
+        activo:!seated&&!journey&&!lotusProgress&&!swing,mortal:parkourRoll,eje:parkourRoll?rollAxis:null});
+      const compression=motion?.compression??acrobacia?.compresion??0;
       const tuck=jumping ? 1-smoothstep(Math.abs(verticalSpeed),0,JUMP_SPEED) : 0;
       gait=first?gaitTarget:damp(gait,gaitTarget,10,dt);
       const stepSpeed=grounded?speed/groundSpeedMultiplier:speed;
@@ -126,13 +136,11 @@ export function createCharacter(renderer, classId = 'archer') {
       const wingStroke=lerp(.26+.085*gait+.16*jump,.64-.055*glide,flight)*(1-curl);
       const downstroke=Math.sin(beat)+.10*Math.sin(2*beat-.3);
       const wristBeat=Math.sin(beat-.68), tipBeat=Math.sin(beat-1.22);
-      const turn=lastHeading===null?0:Math.atan2(Math.sin(heading-lastHeading),Math.cos(heading-lastHeading));
       bank=damp(bank,dt?clamp(turn/dt*.1,-.26,.26):0,5,dt);
       lastHeading=heading;
       const support=motion?.support ?? lerp(.55,.44,pace);
       const stride=Math.min(.408+.045*pace,speed*support/(2*cadence))*gait;
       // Express actual travel in the archer's frame, including sideways and reverse steps.
-      const sin=Math.sin(heading), cos=Math.cos(heading);
       const moving=velocity && speed>.015;
       const forward=moving ? -(sin*velocity.x+cos*velocity.z)/speed : 1;
       const lateral=moving ? (cos*velocity.x-sin*velocity.z)/speed : 0;
@@ -167,19 +175,15 @@ export function createCharacter(renderer, classId = 'archer') {
         rig.Spine.rotation.x-=.08*guard;
       }
       rig.Chest.rotation.x=-.38*curl;
+      rig.Chest.rotation.z=0;
       rig.Head.rotation.set(-rig.Hips.rotation.x*.62-.74*curl,.032*Math.sin(t*.71),-rig.Hips.rotation.z*.5);
       if(shaman) {
         rig.Head.rotation.y+=.24*staffGuard;
         rig.Head.rotation.x+=.10*staffGuard;
       }
       if(necromancer) rig.Head.rotation.y-=.23;
-      if(parkourRoll){
-        // Convert the fixed world-space tumble axis into the target-facing body frame.
-        const {x,z}=parkourRoll.direction;
-        rollAxis.set(z*cos+x*sin,0,z*sin-x*cos);
-        rig.Hips.quaternion.premultiply(rollRotation.setFromAxisAngle(rollAxis,TAU*rollPhase));
-      }
-      const extension=motion ? Math.max(motion.reach,motion.push)*(1-curl) : 0;
+      const push=motion?.push??acrobacia?.impulso??0,reach=motion?.reach??acrobacia?.extension??0;
+      const extension=Math.max(reach,push)*(1-curl);
       const legs={stride,gait:gait*(1-extension),flight:flight*(1-extension),jump,pelvisDrop,shift,roll,beat,support,tuck,pace,
         forward:Math.cos(hipYaw)*forward-Math.sin(hipYaw)*lateral,
         lateral:Math.cos(hipYaw)*lateral+Math.sin(hipYaw)*forward,
@@ -194,12 +198,9 @@ export function createCharacter(renderer, classId = 'archer') {
           thigh.rotation.x=lerp(thigh.rotation.x,.15-rig.Hips.rotation.x,extension);
           thigh.rotation.z=lerp(thigh.rotation.z,sign*.075,extension);
           shin.rotation.x=lerp(shin.rotation.x,-.28,extension);
-          ankle.rotation.x=lerp(ankle.rotation.x,.13-.31*motion.push-.12*motion.reach,extension);
+          ankle.rotation.x=lerp(ankle.rotation.x,.13-.31*push-.12*reach,extension);
         }
-        rig['Thigh'+side].rotation.x=lerp(rig['Thigh'+side].rotation.x-.15*streamlining,2.54+sign*.06,curl);
-        rig['Thigh'+side].rotation.z=lerp(rig['Thigh'+side].rotation.z,sign*.25,curl);
-        rig['Shin'+side].rotation.x=lerp(rig['Shin'+side].rotation.x,-2.69,curl);
-        rig['Foot'+side].rotation.x=lerp(rig['Foot'+side].rotation.x,-.55,curl);
+        rig['Thigh'+side].rotation.x-=.15*streamlining;
         const swing=Math.cos(TAU*legPhase)*gait*forward;
         const followingSwing=Math.cos(TAU*legPhase-.44)*gait;
         const bow=side==='L';
@@ -220,14 +221,12 @@ export function createCharacter(renderer, classId = 'archer') {
         // The open shoulder leads each stroke. The wrist and trailing tips
         // reverse in sequence, so the membrane flexes through the turn.
         rig['WingArm'+side].rotation.set(-.14-flight*(.16+.30*glide),
-          -sign*(.16+.14*wingStroke*Math.cos(beat-.35)+.27*streamlining+1.12*curl),
+          -sign*(.16+.14*wingStroke*Math.cos(beat-.35)+.27*streamlining),
           sign*(.11+wingStroke*downstroke+.025*gait*Math.sin(TAU*legPhase-.48)));
         rig['WingWrist'+side].rotation.set(.08*wingStroke*Math.cos(beat-.68),
-          -sign*(.055+.20*wingStroke*wristBeat+.85*curl),sign*.32*wingStroke*wristBeat);
+          -sign*(.055+.20*wingStroke*wristBeat),sign*.32*wingStroke*wristBeat);
         rig['WingFingers'+side].rotation.set(.13*wingStroke*Math.cos(beat-1.22),
-          -sign*(.22*wingStroke*tipBeat+.65*curl),sign*.24*wingStroke*tipBeat);
-        // Compress the long spars as the membrane pleats against the back.
-        rig['WingArm'+side].scale.setScalar(1-.48*curl);
+          -sign*(.22*wingStroke*tipBeat),sign*.24*wingStroke*tipBeat);
         if(shaman) {
           rig['WingArm'+side].rotation.y-=sign*.42*staffGuard;
           rig['WingArm'+side].rotation.z-=sign*.19*staffGuard;
@@ -261,8 +260,8 @@ export function createCharacter(renderer, classId = 'archer') {
           rig.Spine.rotation.z-=motion.lean*lateral;
           feet.plant(group,motion,speed,forward,lateral,stance,sprint,swing,dt);
         } : null;
-        shaman.animar({time:t,flight,ground:groundPose*(1-jump)*(1-gait*.91),step:stepSway,stance,lotus:lotusProgress,weapon,staffStow,possession,fusion,firePhase,swing,enlace,marcha,batido,apoyar});
-        climbSakura(rig,journey);
+        shaman.animar({time:t,dt,journey,flight,ground:groundPose*(1-jump)*(1-gait*.91),step:stepSway,stance,lotus:lotusProgress,weapon,staffStow,possession,fusion,firePhase,swing,enlace,marcha,batido,apoyar,acrobacia,
+          reaccion,apoyoImpacto:1-gait*.48});
         return;
       }
       if(necromancer){
@@ -274,10 +273,11 @@ export function createCharacter(renderer, classId = 'archer') {
         elapsed+=dt;
         if(elapsed>=duracionGesto[gesture]||mindfocus)gesture=null;
       }
-      elf.animar({time:t,phase,gait:gait*athletic*(1-flight)*(1-jump)*(1-curl)*(1-lotusProgress)*(1-.48*stance),
+      elf.animar({time:t,phase,beat,gait:gait*athletic*(1-flight)*(1-jump)*(1-curl)*(1-lotusProgress)*(1-.48*stance),
         sprint,forward,largo:clamp(speed*.55/(.84*cadence),.26,1),stance,tension,recoil,flight,curl,focusPower,
-        variante:castVariant,guardado:staffStow,
-        lotus:lotusProgress,aimPoint,gesto:gesture,progreso:gesture?elapsed/duracionGesto[gesture]:0,segunda:secondShot});
+        variante:castVariant,guardado:staffStow,acrobacia,reaccion,apoyoImpacto:1-gait*.65,
+        lotus:lotusProgress,aimPoint,gesto:releasingVolley?'tripleShot':gesture,
+        progreso:releasingVolley?sueltaTriple:gesture?elapsed/duracionGesto[gesture]:0,segunda:secondShot});
       climbSakura(rig,journey);
     },
     getLinkPosition(target) { return rig.HandL.localToWorld(target.set(0,0,-.018)); },
@@ -290,9 +290,6 @@ export function createCharacter(renderer, classId = 'archer') {
       return (shaman.foco.parent.visible ? shaman.foco : rig.HandL).getWorldPosition(target);
     },
     getProjectileOrigin(target) { return actor.foco.getWorldPosition(target); },
-    getVolleyOrigin(target) {
-      return draw>.95?actor.foco.getWorldPosition(target):rig.Chest.localToWorld(target.set(-.07,.06,-.32));
-    },
     getNockPosition(target) { return rig.BowNock?.getWorldPosition(target); },
     getHeadPosition(target) { return rig.Head.getWorldPosition(target); },
     sampleWingEdges(points) {

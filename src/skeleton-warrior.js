@@ -30,14 +30,18 @@ export function createWarriorModels(){
     const gate=sello(mesh,'Umbral de la cripta');
     gate.grupo.rotation.x=-Math.PI/2;gate.grupo.position.y=.032;
     let openedAt=null;
-    function pose(time,stride,swing,rising,guard=0,style=0){
+    function pose(time,stride,swing,rising,guard=0,style=0,leaping=false,reaction=null){
       if(rising>0 && (openedAt===null||time-openedAt>1.2))openedAt=time;
       const f=openedAt===null?1:THREE.MathUtils.clamp((time-openedAt)/1.2,0,1);
       const strength=THREE.MathUtils.smoothstep(f,0,.1)*(1-THREE.MathUtils.smoothstep(f,.28,1));
       gate.actualizar('alzar',time,strength,.48+.34*strength,1.52);
-      animate(time,stride*(1-rising),swing,rising,guard,style);
+      animate(time,stride*(1-rising),swing,rising,guard,style,undefined,leaping,reaction);
     }
     return {mesh,pose,anchor:rig.Acento,impactPoint:()=>rig.Acento.getWorldPosition(contact),
+      edge(segment){
+        rig.Espada.localToWorld(segment.start.set(0,-.11,0));
+        rig.Acento.getWorldPosition(segment.end);
+      },
       dispose(){
         mesh.removeFromParent();units.delete(unit);skeleton.dispose();disposeMeshes(gate.grupo);
       }};

@@ -65,14 +65,24 @@ test('map rendering stays bounded while traveling and empty flowers remain visib
     const batches=field.group.children.filter(object=>object.isInstancedMesh);
     assert.equal(batches.length,3);
     assert.ok(batches.slice(0,2).every(batch=>batch.count===lotuses.length));
-    assert.equal(batches[2].count,lotuses.length*3);
+    assert.equal(batches[2].count,lotuses.length);
     const receiverIndex=lotuses.findIndex(item=>item.energyRole==='taker');
     const matrix=new THREE.Matrix4();batches[0].getMatrixAt(receiverIndex,matrix);
     assert.ok(new THREE.Vector3().setFromMatrixScale(matrix).length()>0);
     assert.equal(batches[1].geometry.attributes.aPower.getX(receiverIndex),0);
     lotuses[receiverIndex].energy=lotuses[receiverIndex].capacity/2;
     field.update(lotuses,camera,now/1000,now+2000);
-    assert.equal(batches[1].geometry.attributes.aPower.getX(receiverIndex),.5);
+    // La apertura sigue la carga. El halo del Gran Loto se enciende solo al completarlo.
+    const charge=batches[0].geometry.attributes.carga, glow=batches[1].geometry.attributes.aPower;
+    assert.equal(charge.getX(receiverIndex),.5);
+    assert.equal(glow.getX(receiverIndex),0);
+    lotuses[receiverIndex].energy=lotuses[receiverIndex].capacity;
+    lotuses[0].energy=0;
+    field.update(lotuses,camera,now/1000,now+3000);
+    assert.equal(charge.getX(receiverIndex),1);
+    assert.ok(Math.abs(glow.getX(receiverIndex)-2.4)<1e-6);
+    assert.equal(charge.getX(0),0);
+    assert.equal(glow.getX(0),0);
     const lights=[];field.group.traverse(object=>{if(object.isLight)lights.push(object);});assert.equal(lights.length,0);
   } finally {
     field.dispose();cache.dispose();

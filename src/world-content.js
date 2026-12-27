@@ -1,10 +1,12 @@
 import { ZONES, zoneAt } from './world-zones.js';
 import { seededPassages } from './world-passages.js';
 import { validLevel } from './world-levels.js';
+import { FOREST_CONTENT } from './forest.js';
 import { ISLAND_CONTENT } from './island.js';
 
 export const CONTENT_TYPES = {
   island: { label: 'Islas', singular: 'Isla', symbol: '▲' },
+  dock: { label: 'Muelles', singular: 'Muelle', symbol: '⚓' },
   dungeon: { label: 'Dungeons', singular: 'Dungeon', symbol: '▣' },
   'hunting-zone': { label: 'Zonas de caza', singular: 'Zona de caza', symbol: '⚔' },
   treasure: { label: 'Tesoros', singular: 'Tesoro', symbol: '◆' },
@@ -15,10 +17,6 @@ export const CONTENT_TYPES = {
 };
 export const validContentId = id => typeof id === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(id)
   && !['constructor', 'prototype'].includes(id);
-
-// Reserved destinations stay out of the playable map until their world content exists.
-export const RESERVED_CONTENT = [{ id: 'zone-1-island-tutorial', zoneId: 1, type: 'island',
-  name: 'Isla del Alba', x: 96, y: 0, z: -230, reveal: 'initial', available: false }];
 
 export function parseWorldContent(values) {
   const ids = new Set();
@@ -40,7 +38,7 @@ export function parseWorldContent(values) {
     ...(['cyclone','whirlpool'].includes(item.type) ? {destinationY:item.destinationY} : {}) }));
 }
 
-export function buildWorldContent(layout, {islandRevealed=false}={}) {
+export function buildWorldContent(layout) {
   const lotuses = (layout.lotuses || []).filter(item => item.visible !== false && item.y === 0);
   const checkpoints = ZONES.flatMap(zone => {
     const lotus = lotuses.find(item => item.id === `zone-${zone.id}-taker-1` && item.energyRole === 'taker');
@@ -48,5 +46,5 @@ export function buildWorldContent(layout, {islandRevealed=false}={}) {
       x: lotus.x, y: 0, z: lotus.z, diameter: lotus.diameter, reveal: 'initial', available: true,
       discoveryRadius: 30, visitRadius: 30 }] : [];
   });
-  return [...checkpoints, ...parseWorldContent([...ISLAND_CONTENT.map(p=>({...p,available:islandRevealed})),...(Array.isArray(layout.pointsOfInterest) ? layout.pointsOfInterest : []), ...seededPassages()])];
+  return [...checkpoints, ...parseWorldContent([...ISLAND_CONTENT,...FOREST_CONTENT,...(Array.isArray(layout.pointsOfInterest) ? layout.pointsOfInterest : []), ...seededPassages()])];
 }

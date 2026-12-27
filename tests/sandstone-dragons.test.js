@@ -21,8 +21,8 @@ test('two isolated dragons in hunting zone four throw three rocks then strike ea
     assert.equal(targets.size,2);
     const [dragon,other]=targets,zone=HUNTING_ZONES[3];
     for(const member of targets){
-      assert.equal(member.hp,2350);
-      assert.equal(member.xp,1700);
+      assert.equal(member.hp,880);
+      assert.equal(member.xp,280);
       assert.ok(Math.hypot(member.x-zone.x,member.z-zone.z)<zone.radius);
     }
     assert.ok(Math.abs(Math.hypot(dragon.x-other.x,dragon.z-other.z)-26)<1e-8);
@@ -31,22 +31,22 @@ test('two isolated dragons in hunting zone four throw three rocks then strike ea
     for(const v of [hero,pet])v.y=terrainHeight(v.x,v.z);
     const waves=encounter.group.children.filter(child=>child.name==='Onda de choque');
     for(let frame=0;frame<650 && !waves[0].visible;frame++)tick(hero,pet);
-    assert.deepEqual(hits.map(h=>+h[0].toFixed(2)),[58,58,58]);
+    assert.deepEqual(hits.map(h=>+h[0].toFixed(2)),[34,34,34]);
     for(let i=1;i<3;i++)assert.ok(Math.abs(hitTimes[i]-hitTimes[i-1]-1.35)<.026);
     assert.ok(waves[0].visible);
     const before=waves[0].geometry.attributes.position.version;
     for(let i=0;i<60;i++)tick(hero,pet,false);
     assert.equal(waves[0].geometry.attributes.position.version,before);
     for(let i=0;i<65;i++)tick(hero,pet);
-    assert.deepEqual(hits.slice(3).map(h=>+h[0].toFixed(2)),[87,87]);
+    assert.deepEqual(hits.slice(3).map(h=>+h[0].toFixed(2)),[51,51]);
     assert.deepEqual(new Set(hits.slice(3).map(h=>h[3])),new Set([pet,hero]));
     assert.deepEqual(hits.map(([,type])=>type),['physical','physical','physical','magic','magic']);
     assert.ok(hits.every(([, ,source])=>source===dragon));
     dragon.hp=0;dragon.onHit();
     assert.deepEqual([...targets],[other]);
-    assert.deepEqual(combat.dragonRespawns,[130,0]);
-    now=129.99;tick(null,null);assert.equal(targets.size,1);
-    now=130;tick(null,null);assert.equal(targets.size,2);assert.equal(dragon.hp,2350);
+    assert.deepEqual(combat.dragonRespawns,[115,0]);
+    now=114.99;tick(null,null);assert.equal(targets.size,1);
+    now=115;tick(null,null);assert.equal(targets.size,2);assert.equal(dragon.hp,880);
   }finally{encounter.dispose();}
 });
 
@@ -73,9 +73,9 @@ test('lunar dragons use zone seven, independent stats and a 12% faster attack ca
   const original=measure(createSandstoneDragons,HUNTING_ZONES[3],2);
   const lunar=measure(createLunarDragons,HUNTING_ZONES[6],4);
   assert.equal(lunar.name,'Dragón lunar');
-  assert.equal(lunar.enemy.hp,4300);
-  assert.equal(lunar.enemy.xp,1600);
-  assert.equal(lunar.damage,82);
+  assert.equal(lunar.enemy.hp,1650);
+  assert.equal(lunar.enemy.xp,315);
+  assert.equal(lunar.damage,46);
   assert.ok(Math.abs(lunar.period-original.period/1.12)<.055);
 });
 
@@ -96,7 +96,7 @@ test('a sidestep evades a thrown rock and a flying target clears the shockwave',
     assert.ok(wave.visible);
     hero.y+=3;
     for(let i=0;i<65;i++)tick(hero);
-    assert.ok(hits.every(([amount])=>+amount.toFixed(2)===58));
+    assert.ok(hits.every(([amount])=>+amount.toFixed(2)===34));
   }finally{encounter.dispose();}
 });
 

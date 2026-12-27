@@ -3,6 +3,9 @@ export const STOMP_RADIUS=7, STOMP_SPEED=15, STOMP_SLOW_DURATION=3;
 export const stompDamage=(rank,int=0)=>36+13*rank+int;
 export const stompSlow=rank=>34+rank;
 export const CLAW_STUN=2, SLOW_DURATION=4, STORM_DURATION=10*60;
+// Tolerancia en segundos para los relojes de pose, ataque y descarga.
+export const DRAGON_TIME_EPSILON=1e-9;
+export const BREATH_DURATION=1.6, BREATH_STAGGER=.05;
 export const BREATH_PULSES=[.3,.45,.6,.75];
 export const stunChance=rank=>rank>0?5+rank-1:0;
 export const tongueSlow=rank=>29+rank;
@@ -15,10 +18,10 @@ export const DRAGON_SKILLS={
     description:'Golpea al objetivo seleccionado a 8 m. Sin objetivo, pulsa el atajo y haz clic en un enemigo. Reduce movimiento y velocidad de ataque durante 4 s.',
     effect:'Impacto',power:(rank,int)=>tongueDamage(rank,int)+' físico · −'+tongueSlow(rank)+' % a ambas velocidades'},
   stomp:{name:'Stomp',minLevel:2,maxRank:20,cost:18,cooldown:7,range:STOMP_RADIUS,
-    description:'En tierra, levanta la rodilla y golpea el suelo. La onda alcanza a cada enemigo a 7 m una vez y reduce su velocidad de movimiento y ataque durante 3 s.',
+    description:'Golpea el suelo y genera una onda de 7 m. Cada enemigo recibe un impacto que lo empuja hacia fuera, lo eleva y reduce su velocidad de movimiento y ataque durante 3 s. Los enemigos pesados se desplazan menos.',
     effect:'Onda de choque',power:(rank,int)=>stompDamage(rank,int)+' físico · −'+stompSlow(rank)+' % de velocidad'},
   aliento:{name:'Aliento de tormenta',minLevel:6,maxRank:10,cost:32,cooldown:9,range:BREATH_RANGE,
-    description:'Cuatro descargas desde la boca. Cada pulso azota hasta a cuatro enemigos al azar en un radio de 16 m. Un enemigo puede recibir los cuatro pulsos.',
+    description:'Cuatro pulsos en un radio de 16 m. Cada pulso golpea a un máximo de cuatro enemigos, uno por uno y en orden aleatorio. Los rayos recorren todos los blancos disponibles antes de repetir.',
     effect:'Daño mágico por los cuatro pulsos',power:breathDamage},
   garras:{name:'Garras eléctricas',minLevel:6,maxRank:10,passive:true,bindable:false,
     description:'Añade daño mágico de rayo a cada zarpazo. Una descarga puede aturdir durante 2 s. Cada rango suma un punto porcentual.',
@@ -37,8 +40,14 @@ export function learnDragonSkills(state){
   }
 }
 
+// Descartar el residuo del último cuadro, igual que en el reloj de ataque.
+function remaining(seconds,dt){
+  const left=seconds-dt;
+  return left<DRAGON_TIME_EPSILON?0:left;
+}
+
 export function stepDragon(state,dt){
   for(const key of Object.keys(state.dragonCooldowns))
-    state.dragonCooldowns[key]=Math.max(0,state.dragonCooldowns[key]-dt);
-  state.stormTime=state.hp>0?Math.max(0,state.stormTime-dt):0;
+    state.dragonCooldowns[key]=remaining(state.dragonCooldowns[key],dt);
+  state.stormTime=state.hp>0?remaining(state.stormTime,dt):0;
 }

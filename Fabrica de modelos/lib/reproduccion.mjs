@@ -1,13 +1,24 @@
+// El acento de la fase 0,5 puede separar una carga larga de un retorno corto.
+// Usar el mismo reloj al arrastrar el cursor y al reanudar la reproducción.
+export function tiempoDeFase({duracion=1,tiempoFaseMedia},fase){
+  if(tiempoFaseMedia==null)return fase*duracion;
+  return fase<=.5?2*fase*tiempoFaseMedia:tiempoFaseMedia+(2*fase-1)*(duracion-tiempoFaseMedia);
+}
+
 // La posición del cursor y el reloj de los efectos se separan al mantener una pose.
-export function muestraEnTiempo({duracion=1,mantener=false,ciclo=false},segundos) {
+export function muestraEnTiempo({duracion=1,mantener=false,ciclo=false,tiempoFaseMedia},segundos) {
   if(mantener && segundos>=duracion)return {fase:1,extra:segundos-duracion};
   const resto=segundos%duracion;
-  return {fase:resto/duracion,extra:ciclo?segundos-resto:0};
+  let fase=resto/duracion;
+  if(tiempoFaseMedia!=null)fase=resto<=tiempoFaseMedia
+    ? .5*resto/tiempoFaseMedia
+    : .5+.5*(resto-tiempoFaseMedia)/(duracion-tiempoFaseMedia);
+  return {fase,extra:ciclo?segundos-resto:0};
 }
 
 export function aplicarFase(modelo,ficha,accion,fase,extra=0,combinacion='',controles) {
-  const {duracion,mantener}=ficha.poses[accion];
-  const opciones=duracion || mantener || controles ? {...controles,tiempo:fase*(duracion??1)+extra} : undefined;
+  const pose=ficha.poses[accion];
+  const opciones=pose.duracion || pose.mantener || controles ? {...controles,tiempo:tiempoDeFase(pose,fase)+extra} : undefined;
   if(!combinacion)return modelo.posar(accion,fase,opciones);
   const estado=modelo.combinaciones?.[accion]?.[combinacion];
   if(!estado)throw Error('Combinación desconocida · '+accion+' · '+combinacion);

@@ -1,0 +1,92 @@
+{
+  "nombre": "Loto de agua",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "frente": "-Z",
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "equipo",
+    "identidad": {
+      "silueta": "Capullo fusiforme, copa de tres coronas y estrella de marfil en la misma planta.",
+      "materiales": "Tinta ciruela sobre pétalos nacarados, filamentos y copa de oro. Sépalos de jade.",
+      "anclaje": "El pie del tallo sigue la normal del agua o el anclaje del velero.",
+      "uso": "Abrir y cerrar en proporción a la carga. Las flores de una zona iluminada conservan la apertura."
+    },
+    "criterios": [
+      "forma",
+      "manos",
+      "efectos",
+      "integracion",
+      "dinamica",
+      "detalle"
+    ],
+    "dinamica": {
+      "volumenes": [],
+      "inercia": []
+    },
+    "detalle": {
+      "media": 6,
+      "lejana": 14,
+      "omitir": []
+    },
+    "recorrido": {
+      "divisiones": 30,
+      "ejes": [],
+      "alcance": [],
+      "suelo": []
+    },
+    "estudios": {
+      "apertura": {
+        "tipo": "transición",
+        "fuente": "modelos/loto-de-agua/modelo.blend · Corolas y Receptáculo de oro",
+        "tramo": "Fotogramas 1 a 61 a 30 fps",
+        "observacion": "La corola pasa de 1,96 m de ancho a 3,76 m en el cuadro 31 y a 6,57 m en el 61. Las puntas bajan al abrirse y dejan a la vista el receptáculo.",
+        "adaptacion": "Usar el tallo como punto de apoyo y comprobar las tres superficies del taller antes de aplicar la escala de juego.",
+        "hitos": [[0,"Capullo"],[0.5,"Copa intermedia"],[1,"Corola abierta"]]
+      }
+    },
+    "planos": {}
+  },
+  "rasgos": [
+    "Tres estados consecutivos vistos en tres cuartos desde arriba. La hoja verde tiene una muesca y tres gotas.",
+    "La lámina muestra tres aperturas y un centro de semillas y estambres de oro."
+  ],
+  "decisiones": [
+    "Mantener el marfil cálido de la flor abierta también en el capullo y la fase intermedia.",
+    "Flor de referencia de 2 m de diámetro en el juego. La escala procede del nivel y la clase de loto.",
+    "Tres coronas de nueve, nueve y siete pétalos. Cada lámina tiene nervio, reverso, torsión y flexión propios.",
+    "Las hojas flotantes se dibujan en el mar. En cubierta se conserva la unión al mástil."
+  ],
+  "medidas": {
+    "ancho": [6.5, 6.64],
+    "alto": [3.55, 3.63],
+    "fondo": [6.35, 6.5]
+  },
+  "cortes": [],
+  "acabado": "Perfiles abiertos y cerrados en Blender. Color de pétalo, venas, gotas, halo y arcos de luz en GLSL.",
+  "persistentes": ["Tallo y sépalos", "Receptáculo de oro"],
+  "poses": {
+    "reposo": {
+      "fases": [0, 1],
+      "estados": [
+        {"fase":0,"visibles":["Abierto","Receptáculo de oro","Tallo y sépalos"],"ocultos":["Capullo","Intermedio"]}
+      ]
+    },
+    "apertura": {
+      "duracion": 2,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "estados": [
+        {"fase":0,"visibles":["Capullo"],"ocultos":["Intermedio","Abierto"]},
+        {"fase":0.5,"visibles":["Intermedio"],"ocultos":["Capullo","Abierto"]},
+        {"fase":1,"visibles":["Abierto"],"ocultos":["Capullo","Intermedio"]}
+      ]
+    }
+  },
+  "presupuesto": {"triangulos":22500,"pasadas":3,"materiales":3}
+}

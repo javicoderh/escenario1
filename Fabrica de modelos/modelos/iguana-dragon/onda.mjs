@@ -1,5 +1,6 @@
 import {BufferAttribute,BufferGeometry,Mesh,DoubleSide,AdditiveBlending} from 'three';
 import {supportHeight} from '../../../src/physics/shaman-feet.js';
+import {groundPath} from '../../../src/physics/ground-wave.js';
 
 // El frente del anillo sigue la misma distancia barrida que recibe el daño.
 // Dos crestas y una cola transparente se adaptan al suelo del muelle o isla.
@@ -8,6 +9,8 @@ export function crearOnda(grupo,materiales){
   const n=perfiles.length,vertices=(tramos+1)*n,indices=[],angulos=[];
   const geo=new BufferGeometry(),pos=new BufferAttribute(new Float32Array(3*vertices),3);
   const uv=new BufferAttribute(new Float32Array(2*vertices),2);
+  const visible=new BufferAttribute(new Float32Array(vertices),1);
+  geo.setAttribute('apoyo',visible);
   for(let j=0;j<=tramos;j++){
     const a=j*2*Math.PI/tramos;
     angulos.push([Math.cos(a),Math.sin(a)]);
@@ -35,13 +38,15 @@ export function crearOnda(grupo,materiales){
     m.matrixAutoUpdate=false;m.matrix.copy(inversa);m.matrixWorldNeedsUpdate=true;
     for(let j=0;j<=tramos;j++){
       const [dx,dz]=angulos[j];
+      const connected=!onda.terrain || groundPath(origin,dx,dz,radius)!=null;
       for(let k=0;k<n;k++){
         const [atraso,altura]=perfiles[k],r=Math.max(.001,radius+atraso);
         const x=origin.x+dx*r,z=origin.z+dz*r,y=supportHeight(x,z);
+        visible.setX(j*n+k,connected?1:0);
         const cresta=k===2?.095*Math.sin(2*Math.PI*j*17/tramos-radius*3):0;
         pos.setXYZ(j*n+k,x,(y??origin.y)+altura+cresta,z);
       }
     }
-    pos.needsUpdate=true;
+    pos.needsUpdate=visible.needsUpdate=true;
   };
 }

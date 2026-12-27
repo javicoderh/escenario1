@@ -1,6 +1,6 @@
 import {elfa} from './cuerpo.mjs';
 import {crearAnima} from './anima.mjs';
-import {ataquesVarita} from './guardia.mjs';
+import {ataquesVarita,vuelosAnima} from './guardia.mjs';
 
 const glsl=import.meta.env?import.meta.glob('./shaders/*.glsl',{eager:true,query:'?raw',import:'default'}):null;
 export function crearModelo({original=false}={}){
@@ -27,7 +27,10 @@ export function crearModelo({original=false}={}){
         if(!t)posar(accion,f,opts);
         actor.grupo.worldToLocal(actor.foco.getWorldPosition(cometa.position));
         cometa.position.z-=t*2.35;
-        cometa.position.y+=.08*Math.sin(t*Math.PI);
+        const vuelo=vuelosAnima[ataquesVarita.indexOf(accion)];
+        const arco=4*t*(1-t)*.18;
+        cometa.position.x-=vuelo.lado*arco;
+        cometa.position.y+=vuelo.altura*arco;
       }else cometa.position.set(0,1,0);
       cometa.scale.setScalar(lanzar?Math.max(.00001,Math.min(1,(f-.48)/.24,(1-f)*14)):.00001);
       if(!original)cometa.getObjectByName('Velo de ánima').material.uniforms.reloj.value=opts?.tiempo??f*.64;

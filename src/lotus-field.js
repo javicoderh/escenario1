@@ -4,6 +4,7 @@ import { LOTUS_REFERENCE_DIAMETER } from './lotus-scale.js';
 import { MAX_WATER_LOTUSES } from './world-zones.js';
 import { disposeMeshes } from './world-guides.js';
 import { sampleOcean } from './ocean-waves.js';
+import { corolasLejanas } from '../Fabrica de modelos/modelos/loto-de-agua/distancia.mjs';
 import { createLilyPads } from './lily-pads.js';
 
 export const MAX_DETAILED_LOTUSES = 3;
@@ -22,13 +23,7 @@ export function selectDetailedLotuses(lotuses, position, previous = [], budget =
 // nearby animated models; sailing never accumulates skeletons or point lights.
 export function createLotusField(renderer, textureCache) {
   const group = new THREE.Group(); group.name = 'Instanced water lotuses';
-  const shape = new THREE.Shape();
-  for (let i=0; i<=36; i++) {
-    const angle=i/36*Math.PI*2, radius=i%2 ? .22 : .5;
-    if (!i) shape.moveTo(Math.cos(angle)*radius, Math.sin(angle)*radius);
-    else shape.lineTo(Math.cos(angle)*radius, Math.sin(angle)*radius);
-  }
-  const flowers = new THREE.InstancedMesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ side:THREE.DoubleSide }), MAX_WATER_LOTUSES);
+  const {mesh:flowers,charge}=corolasLejanas(MAX_WATER_LOTUSES);
   flowers.instanceMatrix.setUsage(THREE.DynamicDrawUsage); flowers.frustumCulled=false; flowers.count=0; group.add(flowers);
   const haloGeometry = new THREE.PlaneGeometry(1,1);
   const powers = new THREE.InstancedBufferAttribute(new Float32Array(MAX_WATER_LOTUSES),1).setUsage(THREE.DynamicDrawUsage);
@@ -48,7 +43,7 @@ export function createLotusField(renderer, textureCache) {
   const pool=Array.from({length:MAX_DETAILED_LOTUSES},()=>({ flower:null, palette:null, group:new THREE.Group(), id:null }));
   pool.forEach(slot=>group.add(slot.group));
   const colors={ember:new THREE.Color('#ef633e'),sakura:new THREE.Color('#eca3bd'),moon:new THREE.Color('#b7b1ee')};
-  const gray=new THREE.Color('#b0b0b0'), color=new THREE.Color(), dummy=new THREE.Object3D();
+  const ivory=new THREE.Color('#fff1df'), dummy=new THREE.Object3D();
   const frustum=new THREE.Frustum(), matrix=new THREE.Matrix4(), sphere=new THREE.Sphere();
   const water = {}, up = new THREE.Vector3(0, 1, 0), waterNormal = new THREE.Vector3();
   const flat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
@@ -79,7 +74,8 @@ export function createLotusField(renderer, textureCache) {
       }
       const used=new Set(); assignments=[];
       for(const item of selected) {
-        let slot=pool.find(entry=>!used.has(entry) && entry.flower && entry.palette===item.palette);
+        let slot=pool.find(entry=>!used.has(entry) && entry.id===item.id && entry.palette===item.palette)
+          ??pool.find(entry=>!used.has(entry) && entry.flower && entry.palette===item.palette);
         if(!slot) {
           if(now-lastBuild<200) continue;
           const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
@@ -99,7 +95,7 @@ export function createLotusField(renderer, textureCache) {
           const item=slot.item,power=item.energy/item.capacity;
           const restored=item.energyRole==='taker' && power>=1-1e-8;
           floatOnWater(slot.group,item,time); slot.group.scale.setScalar(item.diameter/LOTUS_REFERENCE_DIAMETER);
-          slot.flower.setSaturation(restored ? 1.15 : power); slot.flower.update(time,.85,power,restored);
+          slot.flower.update(time,power,item.energyRole==='giver'||restored ? power : 0,restored,item.id);
         }
         lastPose=now;
       }
@@ -110,17 +106,18 @@ export function createLotusField(renderer, textureCache) {
         for(let i=0;i<flowers.count;i++) {
           const item=lotuses[i],power=item.energy/item.capacity, visible=item.visible && item.id !== heroId && !detailed.has(item.id);
           const restored=item.energyRole==='taker' && power>=1-1e-8;
-          floatOnWater(dummy,item,time,.04,true); dummy.scale.setScalar(visible?item.diameter:0);
+          floatOnWater(dummy,item,time); dummy.scale.setScalar(visible?item.diameter:0);
           dummy.updateMatrix(); flowers.setMatrixAt(i,dummy.matrix);
-          color.copy(gray).lerp(colors[item.palette],power); flowers.setColorAt(i,color);
-          if(restored) { color.offsetHSL(0,.15,.05); flowers.setColorAt(i,color); }
+          charge.setX(i,power);
+          flowers.setColorAt(i,ivory);
+          dummy.quaternion.multiply(flat);
           dummy.position.y+=.02; dummy.scale.setScalar(visible?item.diameter*1.5:0); dummy.updateMatrix(); halos.setMatrixAt(i,dummy.matrix);
-          halos.setColorAt(i,colors[item.palette]); powers.setX(i,visible?power*(restored?2.4:1):0);
+          halos.setColorAt(i,colors[item.palette]); powers.setX(i,visible && (item.energyRole==='giver'||restored)?power*(restored?2.4:1):0);
         }
         flowers.instanceMatrix.needsUpdate=true; halos.instanceMatrix.needsUpdate=true;
         if(flowers.instanceColor) flowers.instanceColor.needsUpdate=true;
         if(halos.instanceColor) halos.instanceColor.needsUpdate=true;
-        powers.needsUpdate=true; lastInstances=now;
+        powers.needsUpdate=charge.needsUpdate=true; lastInstances=now;
       }
     },
     dispose(){pool.forEach(disposeSlot); disposeMeshes(group); group.clear();},

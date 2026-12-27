@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CENTRO } from '../Fabrica de modelos/modelos/loto-de-agua/cuerpo.mjs';
 import { createLivingLotus } from './lotus.js';
 import { LOTUS_SCALE, LOTUS_DIAMETER } from './lotus-scale.js';
 
@@ -12,13 +13,13 @@ export function createBoatLotus(renderer, palette, options = {}) {
   const group = new THREE.Group();
   group.name = 'Loto de cubierta — receptor';
   group.userData = { entityId: 'deck-lotus', entityType: 'lotus', role: 'receiver', diameter: DECK_LOTUS_DIAMETER };
-  const flower = createLivingLotus(palette, renderer, scale, { ...options, powerControlled: true });
+  const flower = createLivingLotus(palette, renderer, scale, { ...options, powerControlled: true, electric: false });
   flower.group.scale.setScalar(scale); group.add(flower.group);
   return {
     group,
-    update(time, charge) { flower.setSaturation(charge); flower.update(time, .78, charge); group.userData.charge = charge; },
+    update(time, charge) { flower.setSaturation(charge); flower.update(time, charge, charge); group.userData.charge = charge; },
     getLinkPosition(target) {
-      return flower.group.localToWorld(target.set(0, .72, 0));
+      return flower.group.localToWorld(target.set(0, CENTRO, 0));
     },
     dispose: flower.dispose,
   };

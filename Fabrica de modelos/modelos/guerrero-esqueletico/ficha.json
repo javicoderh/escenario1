@@ -26,10 +26,10 @@
     "estudios": {
       "carrera": {
         "tipo": "desplazamiento",
-        "fuente": "modelos/orco-chaman/modelo.blend",
-        "tramo": "257–284",
-        "observacion": "Hay vuelo y recogida de rodilla.",
-        "adaptacion": "Acortar el gesto de manos y dejar arrastrar el manto.",
+        "fuente": "modelos/orco-chaman/modelo.blend y modelos/guerrero-esqueletico/modelo.blend",
+        "tramo": "257–284 del chamán y 122–147 del guerrero a 30 fps con medios cuadros.",
+        "observacion": "Hay vuelo y recogida de rodilla. En 122 el pie derecho toca a Z −0,34 m. En 129 el izquierdo adelanta hasta −0,33 m. El escudo se mantiene del lado negativo de Z.",
+        "adaptacion": "Acortar el gesto de manos y dejar arrastrar el manto. Orientar el eje local −Z hacia el objetivo al seguirlo.",
         "hitos": [
           [
             0,
@@ -80,10 +80,10 @@
       },
       "media luna": {
         "tipo": "ataque",
-        "fuente": "modelos/orco-chaman/modelo.blend",
-        "tramo": "33–63",
-        "observacion": "Arco lateral, el pecho acaba de girar después de cambiar el apoyo.",
-        "adaptacion": "Asentar los pies y marcar el acento de juego en el 56 % sin perder la guardia.",
+        "fuente": "modelos/orco-chaman/modelo.blend y modelos/guerrero-esqueletico/modelo.blend",
+        "tramo": "33–63 del chamán y 185–212 del guerrero a 30 fps con medios cuadros. Revisión en modelo.blend del expediente, cuadros 185–212 a 30 fps con medios cuadros.",
+        "observacion": "Arco lateral, el pecho acaba de girar después de cambiar el apoyo. En 200 la punta alcanza Z −1,05 m antes de cruzar de derecha a izquierda. La mano derecha retrocede de 56 a 11 cm de avance entre 200 y 212.",
+        "adaptacion": "Asentar los pies y marcar el acento de juego en el 56 % sin perder la guardia. Después del corte conservar la vuelta a guardia aunque el rival se aleje.",
         "hitos": [
           [
             0,
@@ -109,10 +109,10 @@
       },
       "caída": {
         "tipo": "ataque",
-        "fuente": "modelos/orco-chaman/modelo.blend",
-        "tramo": "65–95",
-        "observacion": "El peso desciende junto al acento y rebota.",
-        "adaptacion": "Asentar los pies y marcar el acento de juego en el 56 % sin perder la guardia.",
+        "fuente": "modelos/orco-chaman/modelo.blend y modelos/guerrero-esqueletico/modelo.blend",
+        "tramo": "65–95 del chamán y 213–240 del guerrero a 30 fps con medios cuadros. Revisión en modelo.blend del expediente, cuadros 213–240 a 30 fps con medios cuadros.",
+        "observacion": "El peso desciende junto al acento y rebota. La punta pasa de Z +0,16 m en 220 a −0,94 m en 228. La mano derecha baja de 140 a 77 cm entre 221 y 228. En 240 vuelve a 83 cm.",
+        "adaptacion": "Asentar los pies y marcar el acento de juego en el 56 % sin perder la guardia. Completar la recogida antes de volver a perseguir al rival.",
         "hitos": [
           [
             0,
@@ -138,10 +138,10 @@
       },
       "ascenso": {
         "tipo": "ataque",
-        "fuente": "modelos/orco-chaman/modelo.blend",
-        "tramo": "97–127",
-        "observacion": "Las piernas se pliegan antes de la subida y la cabeza acompaña.",
-        "adaptacion": "Asentar los pies y marcar el acento de juego en el 56 % sin perder la guardia.",
+        "fuente": "modelos/orco-chaman/modelo.blend y modelos/guerrero-esqueletico/modelo.blend",
+        "tramo": "97–127 del chamán y 241–268 del guerrero a 30 fps con medios cuadros. Revisión en modelo.blend del expediente, cuadros 241–268 a 30 fps con medios cuadros.",
+        "observacion": "Las piernas se pliegan antes de la subida y la cabeza acompaña. La punta asciende desde 0,51 m en 256 con Z −0,84 m hasta 1,56 m en 259. Al salir del contacto, la mano sube de 84 a 133 cm entre 256 y 260,5 y vuelve a 83 cm en 268.",
+        "adaptacion": "Asentar los pies y marcar el acento de juego en el 56 % sin perder la guardia. Reservar el final del ciclo para bajar la espada antes de elegir otro objetivo.",
         "hitos": [
           [
             0,
@@ -164,6 +164,22 @@
             "Guardia"
           ]
         ]
+      },
+      "salto con espada": {
+        "tipo": "ataque",
+        "fuente": "modelos/guerrero-esqueletico/modelo.blend · 30 Hz y src/torso-contact.js · leapWeight",
+        "tramo": "122–147, 148–184, 241–268 y 269–296 a 30 fps con medios cuadros. Revisión en modelo.blend del expediente, cuadros 269–296 a 30 fps con medios cuadros.",
+        "observacion": "La pelvis se eleva al salir de la tierra y desciende cerca de 14 cm al cargar el ascenso. El pie derecho se recoge hasta 28 cm al correr. El pie izquierdo desciende de 142 a 11 cm entre 284 y 296.",
+        "adaptacion": "Recoger las piernas en oposición a la espada, girar las costillas hacia el blanco y amortiguar con la rodilla adelantada. Alinear −Z antes del despegue y mantener el filo en su posición prevista al 56 %. Conservar el aterrizaje aunque se pierda el blanco durante el salto.",
+        "hitos": [[0,"Guardia"],[0.12,"Rechazo"],[0.38,"Agrupar"],[0.56,"Corte"],[0.81,"Buscar suelo"],[0.96,"Apoyar"],[1,"Guardia"]]
+      },
+      "reacción al golpe": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y modelo.blend del expediente. Apoyos en https://wisc.pb.unizin.org/kines531/chapter/posture-balance/ y https://www.mdpi.com/2306-5354/10/12/1398",
+        "tramo": "Blender 269–296 a 30 fps con medios cuadros. Láminas 41-6 A y B y figura 5 A y B.",
+        "observacion": "Al llegar a 295 los pies vuelven a 10 cm. Las costillas bajan a 85 cm y el escudo a 89 cm. La mano de espada queda 17 cm por debajo del escudo. Las láminas distinguen la inclinación en bloque y la flexión de cadera sobre los apoyos. La recepción de Blender aporta la postura y el reparto del peso.",
+        "adaptacion": "Contrarrotar las costillas y el cráneo y recoger el escudo sobre el costado izquierdo. Mantener el codo de la espada independiente durante el corte.",
+        "hitos": [[0,"Contacto"],[0.1,"Ceder con las costillas"],[0.188,"Recoger el escudo junto al costado"],[0.61,"Alinear el cráneo y recuperar la guardia"],[1,"Enlazar con el movimiento en curso"]]
       }
     },
     "planos": {
@@ -345,6 +361,16 @@
           "recorridoMin": 0.012
         }
       ]
+    },
+    "salto con espada": {
+      "duracion": 0.9,
+      "fases": [0,0.12,0.38,0.56,0.81,0.96,1],
+      "controles": [{"nodo":"Pelvis","eje":"y","recorridoMin":0.9}]
+    },
+    "reacción al golpe": {
+      "duracion": 0.65,
+      "fases": [0,0.1,0.188,0.61,1],
+      "controles": []
     }
   },
   "presupuesto": {

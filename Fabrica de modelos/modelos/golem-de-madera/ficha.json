@@ -1,1 +1,99 @@
-{"nombre":"Gólem de madera","referencia":"referencia.png","frente":"-Z","rasgos":["Silueta maciza con hombros de tronco seccionado y antebrazos largos","Placas de corteza en V, musgo y núcleo ámbar"],"medidas":{"ancho":[3.1,3.5],"alto":[3.2,3.5],"fondo":[1.1,1.4]},"acabado":"Corteza facetada, anillos de crecimiento, musgo y núcleo luminoso.","poses":{"reposo":{"fases":[0,0.25,0.75,1],"controles":[{"nodo":"torso","eje":"y","recorridoMin":0.05}]},"disparo":{"fases":[0,0.5,1],"controles":[{"nodo":"núcleo","eje":"y","recorridoMin":0.05}]}}}
+{
+  "nombre": "Gólem de madera",
+  "referencia": "referencia.png",
+  "frente": "-Z",
+  "rasgos": [
+    "Silueta maciza con hombros de tronco seccionado y antebrazos largos",
+    "Placas de corteza en V, musgo y núcleo ámbar"
+  ],
+  "medidas": {
+    "ancho": [3.1,3.5],
+    "alto": [3.2,3.5],
+    "fondo": [1.1,1.4]
+  },
+  "acabado": "Corteza facetada, anillos de crecimiento, musgo y núcleo luminoso.",
+  "poses": {
+    "reposo": {
+      "duracion": 2.174,
+      "ciclo": true,
+      "fases": [0,0.25,0.75,1],
+      "controles": [
+        {
+          "nodo": "torso",
+          "eje": "y",
+          "recorridoMin": 0.05
+        }
+      ]
+    },
+    "disparo": {
+      "duracion": 1.05,
+      "tiempoFaseMedia": 0.65,
+      "fases": [0,0.32,0.5,0.61,0.67,0.81,1],
+      "controles": [
+        {"nodo":"núcleo","eje":"z","fase":0.5,"rango":[-0.84,-0.80]},
+        {"nodo":"núcleo","eje":"y","fase":0.5,"rango":[2.24,2.28]},
+        {"nodo":"Pie derecho","eje":"y","fase":0.5,"rango":[0.149,0.151]},
+        {"nodo":"Pie izquierdo","eje":"y","fase":0.5,"rango":[0.149,0.151]},
+        {
+          "nodo": "núcleo",
+          "eje": "y",
+          "recorridoMin": 0.05
+        }
+      ]
+    },
+    "reacción al golpe": {
+      "duracion":0.9,
+      "fases":[0,0.15,0.22,0.42,0.72,1],
+      "controles":[{"nodo":"torso","eje":"y","recorridoMin":0.06}]
+    }
+  },
+  "estandar": {
+    "recorrido":{"suelo":[{"piezas":["Base izquierda","Base derecha"],"margen":0.001}]},
+    "estudios": {
+      "reposo": {
+        "tipo":"gesto",
+        "fuente":"referencia.png y modelo.mjs de madera y obsidiana antes de la vuelta 2",
+        "tramo":"Dos ciclos en 120 intervalos cada uno. Frente, perfil y planta de la lámina.",
+        "observacion":"El núcleo recorre 2,393–2,447 m de altura. La base ancha de cada pierna queda 1 cm sobre el plano y el antebrazo oscila con el torso.",
+        "adaptacion":"Separar las bases del torso. Recuperar el peso tras girar sin cortar la respiración y conservar las placas en V alrededor del núcleo.",
+        "hitos":[[0,"Guardia"],[0.25,"Elevar hombros"],[0.75,"Bajar el bloque"],[1,"Recobrar"]]
+      },
+      "disparo": {
+        "tipo": "ataque",
+        "fuente": "modelos/golem-de-madera/modelo.mjs y modelos/iguana-dragon/modelo.blend · apertura de Cuerpo de tormenta",
+        "tramo": "Etapa 11 en 60 intervalos. Ambas variantes antes de la vuelta 2 en 120 intervalos. Iguana 342–365 a 30 fps y medios cuadros.",
+        "observacion": "En el primer estudio el núcleo bajaba de 2,42 a 2,36 m sin recorrido frontal. En la vuelta 1 pasa de Z −0,444 a −0,818 m entre 0,317 y 0,50. La altura del torso en 0,608 es 1,965 m en madera y 1,929 m en obsidiana. En 348–357 la mano derecha de la iguana abre de 13 a 81 cm con los dos tobillos a 16 cm.",
+        "adaptacion": "Cargar sobre ambas piernas al fijar el tiro. Dar a la madera una apertura amplia con retraso de codos y a la obsidiana una extensión más corta con dos frenadas. Conservar el punto de salida y la cadencia de cada una.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.32,
+            "Fijar el blanco y tensar los hombros"
+          ],
+          [
+            0.5,
+            "Salida del proyectil"
+          ],
+          [0.61,"Frenar la obsidiana"],
+          [0.67,"Absorber con la madera"],
+          [0.81,"Segundo acento de obsidiana"],
+          [
+            1,
+            "Guardia"
+          ]
+        ]
+      },
+      "reacción al golpe": {
+        "tipo":"gesto",
+        "fuente":"modelos/iguana-dragon/modelo.blend · recepción y src/impact-motion.js · resorte del enemigo",
+        "tramo":"658–671 a 30 fps y medios cuadros. Empuje aislado sobre 135 y 250 kg.",
+        "observacion":"En 661–664 la pelvis baja de 97 a 83 cm, los tobillos permanecen a 16 cm. La inclinación anterior del grupo arrastraba las dos plantas.",
+        "adaptacion":"Cargar el apoyo receptor, inclinar el tronco y contrarrestar con el brazo libre. Proyectar el desplazamiento sobre el rumbo actual. Madera cede más y obsidiana corta antes el retorno.",
+        "hitos":[[0,"Contacto"],[0.15,"Ceder sobre los apoyos"],[0.22,"Recoger los codos"],[0.42,"Enderezar"],[1,"Guardia"]]
+      }
+    }
+  }
+}

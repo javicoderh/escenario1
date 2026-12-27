@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {ALBA,ALBA_ENDINGS,albaLevel} from './alba.js';
+import {ALBA,ALBA_ENDINGS} from './alba.js';
 import {HUNTING_ZONES,ISLAND,terrainHeight} from './island.js';
 import {RITUAL_RADIUS,VESTIGES} from './island-story.js';
 import {createSoftPointsMaterial} from './soft-points.js';
@@ -41,22 +41,6 @@ export function albaGround(x,z){
   return color.lerp(road,.72*(1-ease(path,.65,2.6))).multiplyScalar(.96+.09*noise);
 }
 
-function signpost(group,zone,i){
-  const canvas=document.createElement('canvas');
-  canvas.width=512;canvas.height=112;
-  const ctx=canvas.getContext('2d');
-  ctx.fillStyle='#102a31da';ctx.beginPath();ctx.roundRect(4,4,504,104,22);ctx.fill();
-  ctx.textAlign='center';ctx.fillStyle=ALBA[i].light;ctx.font='bold 24px sans-serif';
-  ctx.fillText('0'+(i+1)+'    ·    NIVEL '+albaLevel(i)+' – '+albaLevel(i+1),256,40);
-  ctx.fillStyle='#fff7dc';ctx.font='bold 32px sans-serif';ctx.fillText(zone.name,256,83,472);
-  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
-  const sign=new THREE.Sprite(new THREE.SpriteMaterial({map,depthWrite:false}));
-  const {x,z}=zone;
-  sign.position.set(x,terrainHeight(x,z)+(i===7?7:5.7),z);
-  sign.scale.set(7.2,1.575,1);group.add(sign);
-  return sign;
-}
-
 // Instanciar por geometría permite salpicar los bordes sin un dibujo por brizna.
 export function createLandmarks(group){
   const batches={stone:[],timber:[],needle:[],crown:[],crystal:[]};
@@ -69,9 +53,8 @@ export function createLandmarks(group){
     batches[kind].push({matrix:object.matrix.clone(),color:new THREE.Color(color)});
   }
 
-  const signs=[],motes=[],hues=[];
+  const motes=[],hues=[];
   for(const [i,zone] of HUNTING_ZONES.entries()){
-    signs.push(signpost(group,zone,i));
     const {id,light}=ALBA[i],tint=new THREE.Color(light);
     const angle=Math.atan2(zone.z-ISLAND.z,zone.x-ISLAND.x);
     for(let j=0;j<38;j++){
@@ -166,7 +149,6 @@ export function createLandmarks(group){
     fireflies.material.color.set(ending?.color??'#ffffff');
     bell.material.uniforms.base.value.set(ending?.color??'#df9952');
     bell.rotation.z=story?.ending==='bell'?.17*Math.sin(2*time):0;
-    signs.forEach((sign,i)=>{sign.material.opacity=i===story?.chapter?1:.63;});
     beacon.visible=!!stage&&story.kills>=stage.quota;
     if(!beacon.visible)return;
     if(lastSite!==story.chapter){

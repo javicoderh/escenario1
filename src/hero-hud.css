@@ -6,43 +6,97 @@
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse, transparent 55%, #09120d44);
 }
-.navigation-mode .navigation-dock {
-  width: min(550px, calc(100% - 32px)); bottom: 10px;
-  display: grid; grid-template-columns: 3fr 2fr; align-items: end; gap: 8px;
+.navigation-mode .flight-help { bottom:14px; }
+.navigation-mode .game-menu-launcher { top:12px; right:18px; }
+.navigation-mode .viewer-top .edition { display:none; }
+.navigation-mode .viewer-stage .navigation-layer { top:113px; right:125px; pointer-events:none; }
+.navigation-mode .viewer-stage .viewer-tools { top:54px; right:18px; }
+.navigation-mode .viewer-stage .world-map-launcher { top:104px; }
+.navigation-mode .viewer-stage .passage-control { top:auto; bottom:54px; }
+.navigation-mode .viewer { min-height:730px; }
+.navigation-mode .character-controls { top:155px; gap:6px; }
+@media (pointer:coarse), (max-width:760px) {
+  .navigation-mode .viewer { min-height:820px; }
+  .navigation-mode .flight-help { display:none; }
+  .touch-helm-wrap, .touch-boat-actions { bottom:12px; }
+  .navigation-mode .character-flight-buttons button { flex-direction:row; min-height:34px; }
 }
-.navigation-dock .orb-hud { padding: 0; gap: 10px; }
-.navigation-dock .energy-hud { padding: 9px 11px; }
-.navigation-dock .energy-hud > span { margin-bottom: 5px; }
-.navigation-dock .stamina-track { margin-top: 5px; height: 8px; }
-.navigation-dock .energy-hud small { margin-top: 4px; }
-.navigation-mode .flight-help { bottom: 120px; }
-@media (pointer: coarse), (max-width: 760px) {
-  .navigation-mode .flight-help { bottom: 275px; }
-  .touch-helm-wrap, .touch-boat-actions { bottom: 120px; }
+@media (max-width:550px) {
+  .navigation-mode .viewer-stage .viewer-top { display:none; }
+  .navigation-mode .viewer-stage .game-menu-launcher { top:7px; right:9px; min-height:36px; }
+  .navigation-mode .viewer-stage .viewer-tools { top:48px; right:9px; }
+  .navigation-mode .viewer-stage .world-map-launcher { top:97px; right:9px; min-height:36px; }
+  .navigation-mode .viewer-stage .navigation-layer { top:140px; right:10px; }
+  .navigation-mode .viewer-stage .navigation-layer small { display:inline; margin-left:4px; }
+  .navigation-mode .character-controls { right:7px; top:163px; width:128px; }
+  .navigation-mode .viewer-stage .passage-control { top:auto; bottom:135px; left:8px; max-width:46%; }
+  .navigation-mode .viewer-stage .zone-entry { display:none; }
+  .navigation-mode .character-controls kbd { display:none; }
+  .navigation-mode .character-controls button { padding:4px; font-size:9px; gap:3px; min-height:38px; }
+  .character-travel-actions,.character-combat-actions,.character-flight-buttons { width:100%; }
+  .navigation-mode .character-controls button { flex:1; }
+  .navigation-mode .character-controls > button { width:100%; }
+  .viewer-stage .alba-journal { top:7px; left:7px; width:calc(100% - 128px); max-height:min(147px,32%); padding:6px 8px; line-height:1.32; scrollbar-width:thin; }
+  .viewer-stage .journal-toolbar { gap:3px; position:sticky; top:-6px; background:#0d262f; padding:4px 0; }
+  .viewer-stage .journal-toolbar .alba-heading { flex:1 1 72px; }
+  .viewer-stage .journal-toolbar > button:not(.alba-heading) { padding:4px; min-height:34px; }
+  .viewer-stage .alba-journal p { margin:4px 0; }
+  .viewer-stage .alba-goal { padding-top:4px; }
 }
-@media (max-width: 550px) {
-  .navigation-mode .navigation-dock { display: flex; flex-direction: column; align-items: stretch; gap: 4px; bottom: 6px; }
-  .navigation-dock .orb-hud { min-height: 65px; padding-inline: 6px; }
-  .navigation-dock .orb-readout { padding: 5px 8px; }
-  .navigation-dock .orb-sensor + .orb-sensor { margin-top: 3px; }
-  .navigation-dock .orb-title { margin: 0; }
-  .navigation-dock .orb-status { margin-bottom: 3px; }
-  .navigation-dock .energy-hud { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; padding: 5px 8px; }
-  .navigation-dock .energy-hud > span, .navigation-dock .energy-hud small { margin: 0; align-self: center; font-size: 9px; }
-  .navigation-dock .energy-hud-label { font-size: 10px; }
-  .navigation-dock .energy-hud-label b { font-size: 10px; }
-  .navigation-dock .stamina-track { margin: 0; align-self: center; }
-  .navigation-dock .orb-action-name { top: calc(100% + 1px); font-size: 8px; }
-  .navigation-mode .viewer:has(.tutorial-banner) .character-controls { top: 210px; }
-  .navigation-mode .viewer.character-active:has(.tutorial-banner) .character-controls { top: 197px; }
-  .navigation-mode .character-flight-buttons button { flex-direction: row; min-height: 34px; }
+@media (max-height:520px) {
+  .navigation-mode .viewer:fullscreen { min-height:0; }
+  .viewer:fullscreen .character-controls { top:55px; }
+  .viewer:fullscreen .touch-helm-wrap,.viewer:fullscreen .touch-boat-actions { bottom:10px; }
 }
-@media (max-height: 520px) {
-  .navigation-mode .viewer:fullscreen { min-height: 0; }
-  .viewer:fullscreen .navigation-dock { display: flex; flex-direction: row; align-items: end; width: min(490px, calc(100% - 260px)); }
-  .viewer:fullscreen .navigation-dock .orb-hud { flex: 1; min-width: 0; }
-  .viewer:fullscreen .navigation-dock .energy-hud { width: 30%; }
-  .viewer:fullscreen .touch-helm-wrap, .viewer:fullscreen .touch-boat-actions { bottom: 10px; }
+
+.voyage-row,.loot-strip,.alba-tracker,.vessel-stats,.loot-strip div {
+  display:flex; align-items:center; min-width:0;
+}
+.voyage-row,.loot-strip { max-width:1180px; margin:auto; padding:0 17px; gap:14px; border-top:1px solid var(--line); }
+.voyage-row { height:82px; }
+.voyage-row .orb-hud { min-height:0; flex:1; min-width:0; max-width:300px; gap:10px; padding:0 4px; }
+.voyage-row .orb-title,.voyage-row .orb-status { margin:0 0 3px; }
+.voyage-row .orb-readout { padding:4px 7px; }
+.voyage-row .orb-sensor+.orb-sensor { margin-top:3px; }
+.voyage-row .orb-sensor>span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.voyage-row .orb-action-name { display:none; }
+.voyage-row .orb-tooltip { left:auto; right:-66px; }
+.vessel-stats { display:grid; grid-template-columns:1fr 1fr; flex:1; gap:6px 16px; font-size:11px; }
+.vessel-stats label { display:flex; flex-wrap:wrap; justify-content:space-between; gap:5px; }
+.vessel-stats small { grid-column:1/-1; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.vessel-stats progress,.alba-tracker progress { width:100%; height:8px; accent-color:#63dcbb; }
+.vessel-stats label+label progress,.alba-tracker progress { accent-color:var(--gold); }
+.alba-tracker { gap:15px; width:100%; font-size:12px; color:var(--muted); }
+.alba-tracker strong { color:var(--gold); }
+.alba-tracker progress { flex:1; min-width:30px; }
+.alba-tracker button,.loot-strip button { cursor:pointer; color:var(--gold); border:0; background:none; padding:6px 0; font:inherit; font-weight:600; }
+.loot-strip { height:34px; background:#08152a69; font-size:11px; }
+.loot-strip div { overflow-x:auto; gap:16px; white-space:nowrap; }
+.loot-strip i { color:var(--gold); font-style:normal; margin-right:4px; }
+@container (max-width:650px) {
+  .voyage-row,.loot-strip { padding-inline:9px; gap:8px; }
+  .voyage-row .orb-hud { flex:1.15; }
+  .voyage-row .orb-status { font-size:8px; }
+  .voyage-row .orb-title { font-size:10px; }
+  .voyage-row .orb-sensor { gap:2px; }
+  .voyage-row .orb-sensor small { width:auto; }
+  .vessel-stats { grid-template-columns:1fr; font-size:9px; gap:4px; }
+  .vessel-stats label { gap:1px; }
+  .alba-tracker { display:grid; grid-template-columns:1fr auto; font-size:11px; gap:4px 12px; }
+  .alba-tracker button { grid-column:2; grid-row:1/4; }
+}
+@container (max-width:370px) {
+  .voyage-row .orb-sense { display:none; }
+  .voyage-row .orb-sensor { justify-content:space-between; }
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .viewer:fullscreen .hero-console { display:flex; gap:6px; padding:4px 8px; }
+  .viewer:fullscreen .hero-console .hero-portrait { width:40px; height:40px; }
+  .viewer:fullscreen .hero-stats,.viewer:fullscreen .hero-slots { flex:1; }
+  .viewer:fullscreen .hero-context:empty,.viewer:fullscreen .hero-role,.viewer:fullscreen .slot-label { display:none; }
+  .viewer:fullscreen .voyage-row { height:66px; }
+  .viewer:fullscreen .loot-strip { height:26px; }
+  .viewer:fullscreen .alba-journal { inset:50px auto auto 132px; max-height:calc(100% - 58px); }
 }
 
 .hero-hud, .hero-sheet {
@@ -81,7 +135,7 @@
 }
 .hero-xp-ring i {
   display: block; height: 100%; border-radius: 50%; border: 2px solid #1f231e;
-  background: url('../Hoja de referencia de elfa alada.png') 83.9% 54.6% / 1396.36% auto no-repeat;
+  background: url('../Fabrica de modelos/referencias/Referencias ya usadas/Hoja de referencia de elfa alada.png') 83.9% 54.6% / 1396.36% auto no-repeat;
   box-shadow: inset 0 0 8px #291c26aa;
 }
 .hero-portrait[data-class="necromancer"] .hero-xp-ring i {
@@ -164,7 +218,12 @@
 .hero-commands .hero-pet-auto { justify-self: start; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; }
 .hero-commands .hero-pet-auto[aria-pressed="true"] { color: #ffe1a3; border-color: #ffe1a3; }
 .hero-allocate { justify-self: start; padding: 3px 5px; font-size: 10px; }
-.hero-context { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 8px; border-bottom: 1px solid var(--line); font-size: 11px; }
+.hero-context { display:flex; align-items:center; gap:8px; height:36px; padding:0 12px; overflow-x:auto; white-space:nowrap; font-size:11px; border-bottom:1px solid var(--line); }
+.hero-context .corpse-actions { display:flex; align-items:center; gap:5px; }
+.hero-context .hunt-xp { color:#f4da97; font-weight:600; }
+.hero-context > * { flex-shrink:0; }
+.hero-context > :first-child { margin-left:auto; }
+.hero-context > :last-child { margin-right:auto; }
 .hero-context button { padding: 4px 7px; }
 .hero-hud button:disabled, .hero-sheet button:disabled { opacity: .5; cursor: default; }
 .hero-hud button:focus-visible, .hero-sheet :is(button,select):focus-visible { outline: 2px solid #fae2aa; outline-offset: 2px; }

@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Vector3} from 'three';
-import {ALBA,ALBA_ENDINGS,xpAtLevel} from '../src/alba.js';
+import {ALBA,ALBA_ENDINGS} from '../src/alba.js';
 import {HUNTING_ZONES,terrainHeight} from '../src/island.js';
+import {forestGround} from '../src/forest.js';
+import {createForestPopulation} from '../src/forest-population.js';
 import {VESTIGES,storyKill,storyTarget,huntXp,resolveChapter,readStory} from '../src/island-story.js';
 import {characterStorage} from '../src/character-profiles.js';
 import {createCombat,combatStats,grantCombatXp,readCombat,saveCombat} from '../src/combat.js';
@@ -10,10 +12,11 @@ import {proficiencyStats,spiritPointsForLevel} from '../src/proficiencies.js';
 import {createEcho} from '../src/sandstone-dragons.js';
 
 for(const ending of Object.keys(ALBA_ENDINGS)){
-  test('44 bajas y ocho recuerdos llevan al nivel 30 con final '+ending,()=>{
+  test('44 bajas obligatorias y 30 opcionales llevan al nivel 13 con final '+ending,()=>{
     const db=new Map(),storage={getItem:key=>db.get(key),setItem:(key,value)=>db.set(key,value)};
     let hero=createCombat({},'dragon'),kills=0;
     for(const [i,stage] of ALBA.entries()){
+      if(i===7)assert.equal(hero.xp,12100);
       const site=VESTIGES[i],zone=HUNTING_ZONES[i],enemy={species:stage.id,xp:stage.xp,hp:stage.hp,...zone};
       const targets=new Map([[{},enemy]]);
       assert.ok(terrainHeight(site.x,site.z)>0);
@@ -22,28 +25,30 @@ for(const ending of Object.keys(ALBA_ENDINGS)){
       assert.equal(hero.story.kills,0);
       assert.equal(storyTarget(hero.story,site,targets),enemy);
       assert.equal(resolveChapter(hero.story,site,true,true,ending),0);
-      for(let j=0;j<stage.quota;j++){
+      const extras=[0,2,4,4,6,7,7,0];
+      for(let j=0;j<stage.quota+extras[i];j++){
         storyKill(hero.story,stage.id);
         grantCombatXp(hero,huntXp(enemy,hero.level,0),storage);
         kills++;
       }
       hero=readCombat(storage,'dragon');
+      assert.equal(hero.story.kills,stage.quota);
       assert.equal(storyTarget(hero.story,site,targets),site);
       assert.equal(resolveChapter(hero.story,site,false,true,ending),0);
       assert.equal(resolveChapter(hero.story,{x:0,z:0},true,true,ending),0);
       if(stage.focus)assert.equal(resolveChapter(hero.story,site,true,false,ending),0);
-      if(stage.id==='echo')assert.equal(resolveChapter(hero.story,site,true,true,'otro'),0);
+      if(stage.id==='bronce')assert.equal(resolveChapter(hero.story,site,true,true,'otro'),0);
       const reward=resolveChapter(hero.story,site,true,true,ending);
       assert.equal(resolveChapter(hero.story,site,true,true,ending),0);
       grantCombatXp(hero,reward,storage);
-      if(stage.id==='echo')assert.equal(reward,8700);
-      else assert.equal(hero.xp,xpAtLevel(4+3*i));
+      assert.equal(reward,[120,220,300,350,400,475,520,500][i]);
+      assert.equal(hero.xp,[360,1035,2295,4325,5625,8115,12100,14400][i]);
     }
-    assert.equal(kills,44);
-    assert.equal(hero.xp,86400);
-    assert.equal(hero.level,30);
-    assert.equal(hero.points,42);
-    assert.equal(hero.attributePoints,145);
+    assert.equal(kills,74);
+    assert.equal(hero.xp,14400);
+    assert.equal(hero.level,13);
+    assert.equal(hero.points,17);
+    assert.equal(hero.attributePoints,60);
     assert.equal(readCombat(storage,'dragon').story.ending,ending);
     assert.equal(storyTarget(hero.story,null,null),null);
   });
@@ -70,11 +75,11 @@ test('los bonos se saturan y el entrenamiento da hasta un 10 % de XP por enemigo
   assert.ok(stats.auraDefense<30 && stats.auraDefense>20);
   assert.ok(stats.range<=18);
   assert.equal(proficiencyStats({spirit:25},'spirit').bonuses.auraDamage,3);
-  assert.equal(huntXp({species:'wolf',xp:300},4,stats.trainingXp),330);
-  assert.ok(huntXp({species:'wolf',xp:300},25,stats.trainingXp)<60);
+  assert.equal(huntXp({species:'wolf',xp:65},4,stats.trainingXp),72);
+  assert.equal(huntXp({species:'wolf',xp:65},25,stats.trainingXp),7);
 });
 
-test('Baphomet reaparece con toda su vida en el Mirador diez segundos después de cada baja',()=>{
+test('Baphomet reaparece en el punto J3 del bosque quince segundos después de cada baja',()=>{
   const targets=new Map(),hero=createCombat();
   let now=100;
   const echo=createEcho(hero,(object,enemy)=>{
@@ -97,10 +102,12 @@ test('Baphomet reaparece con toda su vida en el Mirador diez segundos después d
     assert.equal(boss.attackInterval,1.24/5);
     assert.equal(huntXp(boss,22,0),33600);
     assert.equal(huntXp(boss,25,10),36960);
-    assert.equal(boss.x,HUNTING_ZONES[7].x);
-    assert.equal(boss.z,HUNTING_ZONES[7].z);
+    const {home}=createForestPopulation(hero).members.find(member=>member.species==='J3');
+    assert.deepEqual(home,{x:300,z:-734});
+    assert.deepEqual({x:boss.x,z:boss.z},home);
+    assert.equal(boss.y,forestGround(home.x,home.z));
     const {x,y,z}=boss;
-    for(const deadline of [110,120]){
+    for(const deadline of [115,130]){
       boss.x+=.3;boss.z-=.2;
       boss.hp=0;
       boss.onHit();
@@ -132,7 +139,7 @@ test('la guadaña acelerada mantiene tres contactos y una media luna a 20 FPS',a
     await echo.ready;
     echo.update(true,true,0,null);
     const x=enemy.x-Math.sin(body.rotation.y)*6.1,z=enemy.z-Math.cos(body.rotation.y)*6.1;
-    const hero=new Vector3(x,terrainHeight(x,z),z);
+    const hero=new Vector3(x,forestGround(x,z),z);
     for(let i=0;i<16;i++)echo.update(true,true,.05,hero);
     assert.deepEqual(hits,[[115,'physical'],[99,'physical'],[178,'physical']]);
     for(let i=0;i<24;i++)echo.update(true,true,.05,hero);

@@ -39,11 +39,14 @@ export function OrbIcon({ jaunt = false }) {
 
 export function OrbHUD({ characterName, boatState, sceneRef, playing, suspended }) {
   const orb = boatState.orb || { aiming: false, active: false, cooldown: 0, signal: null };
-  const unavailable = !playing || suspended;
+  const reason=!playing || suspended?'En pausa':!boatState.combat.hp?'Sin vida':
+    boatState.character.sakura?'Sal del sakura':boatState.character.mindfocus?'Sal de Mind Focus':
+    !orb.active&&boatState.combat.classId==='archer'&&boatState.combat.mana<12?'Requiere 12 de maná':'';
+  const unavailable=!!reason;
   const urgent = orb.active && orb.flightRemaining <= 1.5;
-  const status = unavailable ? 'En pausa' : orb.active ? 'Pulsa el orbe para saltar' : orb.aiming ? 'Clic o toque en el escenario para lanzar' : orb.cooldown > 0 ? 'Recuperando energía' : 'Selecciona y haz clic para lanzar';
+  const status = unavailable ? reason : orb.active ? 'Pulsa el orbe para saltar' : orb.aiming ? 'Toca el agua · H cancela' : orb.cooldown > 0 ? 'Recargando' : 'Listo · T para apuntar';
   const castDisabled = unavailable || orb.cooldown > 0;
-  const action = orb.active ? 'Saltar' : orb.aiming ? 'Listo' : orb.cooldown > 0 ? 'Recarga' : 'Orbe';
+  const action = orb.active ? 'Saltar' : orb.aiming ? 'Cancelar' : orb.cooldown > 0 ? 'Recarga' : 'Orbe';
   const actionLabel = orb.active ? 'Teletransportarse al orbe' : orb.aiming ? 'Cancelar apuntado del orbe' : 'Apuntar orbe ilusorio';
   return <section className={`orb-hud ${orb.active ? 'orb-in-flight' : ''} ${orb.aiming ? 'orb-aiming' : ''} ${orb.cooldown > 0 ? 'orb-cooling' : ''} ${unavailable ? 'orb-paused' : ''} ${urgent ? 'orb-urgent' : ''}`} aria-label="Habilidades y detección de energía">
     <div className="orb-actions" onPointerDown={event=>event.preventDefault()}>
@@ -61,7 +64,7 @@ export function OrbHUD({ characterName, boatState, sceneRef, playing, suspended 
         {(orb.active || orb.cooldown > 0) && <span className={`orb-timer ${orb.cooldown > 0 ? 'cooling' : ''}`} aria-hidden="true">{(orb.active ? orb.flightRemaining : orb.cooldown).toFixed(1)} s</span>}
         <span className="orb-tooltip" id="orb-cast-help" role="tooltip"><strong>{orb.active ? 'Salto etéreo' : 'Orbe ilusorio'}</strong><span>{orb.active ? 'Pulsa para transportarte al orbe. También puedes usar R.' : 'Selecciona con T o este icono y haz clic o toca el escenario: el orbe viaja en esa dirección. H o una segunda pulsación del icono cancela.'}</span><span>{ORB_RANGE} m · recarga de {ORB_COOLDOWN} s</span></span>
       </div>
-      {orb.aiming && <button className="orb-cancel" aria-label="Cancelar acción del orbe" title="H · cancelar acción" onClick={()=>sceneRef.current?.cancelOrb()}><span aria-hidden="true">×</span><small>Cancelar</small></button>}
+
     </div>
     <div className="orb-readout">
       <strong className="orb-title">{orb.active ? 'Salto etéreo' : 'Orbe ilusorio'}</strong>

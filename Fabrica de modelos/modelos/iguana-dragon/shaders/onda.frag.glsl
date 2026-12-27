@@ -1,4 +1,5 @@
 varying vec2 vUv;
+varying float vApoyo;
 uniform float fase;
 void main(){
   float a=vUv.x*6.2831853;
@@ -8,6 +9,6 @@ void main(){
   vec3 base=mix(vec3(.015,.42,.38),vec3(1.,.44,.03),vUv.y);
   vec3 c=mix(base,vec3(1.,.93,.53),cresta);
   float alfa=(.28+.72*cresta+.53*vetas)*smoothstep(0.,.34,vUv.y)*(1.-smoothstep(.77,1.,vUv.y));
-  gl_FragColor=vec4(c,alfa*(1.-smoothstep(.78,1.,fase)));
+  gl_FragColor=vec4(c,alfa*vApoyo*(1.-smoothstep(.78,1.,fase)));
   #include <colorspace_fragment>
 }

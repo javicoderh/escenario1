@@ -436,10 +436,10 @@
       },
       "orientar guardia": {
         "tipo": "gesto",
-        "fuente": ".preview/ritmo-0.mp4 · estudio de bastón del orco chamán",
-        "tramo": "6,27–7,60 s, 16 posiciones a 12 muestras por segundo.",
-        "observacion": "Al llevar el arma al costado se estira una rodilla y pivota el pie opuesto. Los dos pies vuelven a estar abiertos cuando el bastón cruza por delante.",
-        "adaptacion": "Para un giro corto de guardia, retrasar la segunda pezuña medio gesto. Cada una se mueve mientras la otra sostiene el cuerpo y la hoja se queda en guardia.",
+        "fuente": ".preview/ritmo-0.mp4 · estudio de bastón del orco chamán y modelos/baphomet/modelo.blend",
+        "tramo": "6,27–7,60 s, 16 posiciones a 12 muestras por segundo. Guardia 487–501 y siega 193–230 a 30 fps, con medios cuadros.",
+        "observacion": "Al llevar el arma al costado se estira una rodilla y pivota el pie opuesto. Los dos pies vuelven a estar abiertos cuando el bastón cruza por delante. En 487 la perilla cubre el esternón y los bíceps cubren los flancos. En 495 la piel queda expuesta de frente y por la izquierda, y el manto por la derecha.",
+        "adaptacion": "Para un giro corto de guardia, retrasar la segunda pezuña medio gesto. Cada una se mueve mientras la otra sostiene el cuerpo y la hoja se queda en guardia. Buscar una entrada al pecho a alturas locales 0,6395, 0,55 y 0,46. Si están cubiertas, el arma debe chocar con la primera defensa.",
         "hitos": [
           [
             0,
@@ -625,7 +625,10 @@
         0.75,
         1
       ],
-      "controles": [],
+      "controles": [
+        {"nodo":"Cadera","eje":"y","recorridoMin":0.02},
+        {"nodo":"Punta","eje":"y","recorridoMin":0.09}
+      ],
       "estados": [],
       "ciclo": true
     },

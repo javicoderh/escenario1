@@ -1,0 +1,844 @@
+{
+  "nombre": "Bronce, el cangrejo campanero",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "frente": "-Z",
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "criatura",
+    "identidad": {
+      "personalidad": "Vigila el pecio a regañadientes. Mira arriba cuando la campana lo obliga a golpear.",
+      "silueta": "Escudo bajo de ocho apoyos, una sola campana alta y una pinza derecha desmesurada.",
+      "rostro": "Dos ojos de ámbar sobre varas coral, visera estrellada y cuatro palpos cerrados en pico.",
+      "superficie": "Placas de índigo sobre quitina roja, mellas de cobre y bronce con costras de verdín.",
+      "postura": "Descansa abierto. Afirma la izquierda y eleva la mitad derecha al armar el corte."
+    },
+    "criterios": [
+      "forma",
+      "rostro",
+      "integracion",
+      "recorrido",
+      "dinamica",
+      "detalle",
+      "ataque",
+      "marcha",
+      "efectos"
+    ],
+    "dinamica": {
+      "volumenes": [],
+      "inercia": [
+        {
+          "nodo": "Campana",
+          "punta": [
+            0,
+            0.92,
+            0
+          ],
+          "rigidez": 116,
+          "amortiguacion": 14,
+          "limite": 0.15
+        }
+      ],
+      "cuerpo": {
+        "nodo": "Raiz",
+        "masa": 520,
+        "gravedad": 18,
+        "apoyos": [
+          {
+            "nodo": "PuntaD1",
+            "puntos": [
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "nodo": "PuntaD2",
+            "puntos": [
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "nodo": "PuntaD3",
+            "puntos": [
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "nodo": "PuntaD4",
+            "puntos": [
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "nodo": "PuntaI1",
+            "puntos": [
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "nodo": "PuntaI2",
+            "puntos": [
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "nodo": "PuntaI3",
+            "puntos": [
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "nodo": "PuntaI4",
+            "puntos": [
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "detalle": {
+      "media": 8,
+      "lejana": 20,
+      "omitir": [
+        "Remaches",
+        "Algas"
+      ]
+    },
+    "recorrido": {
+      "divisiones": 45,
+      "ejes": [],
+      "alcance": [],
+      "suelo": [
+        {
+          "piezas": [
+            "DactiloD1",
+            "DactiloD2",
+            "DactiloD3",
+            "DactiloD4",
+            "DactiloI1",
+            "DactiloI2",
+            "DactiloI3",
+            "DactiloI4"
+          ],
+          "margen": 0.003
+        }
+      ]
+    },
+    "estudios": {
+      "pinza": {
+        "tipo": "ataque",
+        "fuente": "referencia.png · J0, cuarta fila, seis viñetas de perfil y planta inferior · modelo.blend y modelo.glb de Bronce",
+        "tramo": "Apoyo, pliegue, alza, apertura, cuchillada y salida baja. Blender 98–152, con medios fotogramas en el cruce.",
+        "observacion": "La pinza chica toca antes del alza. La grande queda abierta por encima del ojo, cruza hacia delante y cierra al bajar. La campana acompaña con retraso. FiloD pasa de 46,7° a la derecha en 117,5 a 34,9° a la izquierda en 126,5. La tenaza sobresale del escudo al girar.",
+        "adaptacion": "Mantener ocho puntas en el suelo y la bisagra izquierda fuera del balanceo. Aviso de 0,325 s, corte de 95° en 0,15 s y vuelta en 0,425 s. Orientar antes del aviso, fijar el sector y resolver el contacto con el volumen del blanco. Usar el escudo para la separación de la iguana.",
+        "hitos": [
+          [
+            0,
+            "Guardia"
+          ],
+          [
+            0.12,
+            "Apoya la izquierda"
+          ],
+          [
+            0.3611,
+            "Pinza alta"
+          ],
+          [
+            0.44,
+            "Cruza abierta"
+          ],
+          [
+            0.5278,
+            "Cierra a ras de suelo"
+          ],
+          [
+            0.7,
+            "Recoge"
+          ],
+          [
+            1,
+            "Guardia"
+          ]
+        ]
+      },
+      "caminata": {
+        "tipo": "desplazamiento",
+        "fuente": "Martinez, Full y Koehl (1998), figuras 6–8 · https://polypedal.berkeley.edu/publications/051_Martinez_UnderwaterPuntingbyanIntertidalCrab_JExpBiol_1998.pdf#page=8",
+        "tramo": "Registro en tierra, de 0 a 2 s. Contactos por par y huellas en planta.",
+        "observacion": "Los apoyos contiguos se relevan con solape. La excursión lateral del extremo es mucho mayor que la longitudinal. La rodilla alta deja mover el dáctilo debajo del caparazón.",
+        "adaptacion": "Dos tétradas cruzadas con un 56 % de apoyo por pata. Un ciclo recorre 0,63 m en 0,70 s a la derecha. El soporte inclina la campana al cambiar el peso.",
+        "hitos": [
+          [
+            0,
+            "Recibe D1, I2, D3, I4"
+          ],
+          [
+            0.06,
+            "Despega el grupo opuesto"
+          ],
+          [
+            0.28,
+            "Dáctilos libres al frente"
+          ],
+          [
+            0.5,
+            "Recibe I1, D2, I3, D4"
+          ],
+          [
+            0.56,
+            "Despega el primer grupo"
+          ],
+          [
+            0.78,
+            "Pasa por el centro"
+          ],
+          [
+            1,
+            "Renueva la base"
+          ]
+        ]
+      },
+      "trote": {
+        "tipo": "desplazamiento",
+        "fuente": "Herreid y Full, fig. 10.11B · https://polypedal.berkeley.edu/publications/014_Herreid_EnergeticsandLocomotion_BioloftheLandCrab_1988.pdf#page=36",
+        "tramo": "Comparativa de marcha y carrera. Bronce 153–174, iguana 154–181.",
+        "observacion": "La oscilación vertical coincide con el impulso en carrera. La punta de Bronce pasa bajo la rodilla.",
+        "adaptacion": "Acortar el apoyo y aumentar la amplitud a 0,875 m para perseguir a 3,5 m/s.",
+        "hitos": [
+          [
+            0,
+            "Apoyo derecho"
+          ],
+          [
+            0.25,
+            "Empuje"
+          ],
+          [
+            0.5,
+            "Cambio"
+          ],
+          [
+            0.75,
+            "Paso"
+          ],
+          [
+            1,
+            "Retorno"
+          ]
+        ]
+      },
+      "carrera": {
+        "tipo": "ataque",
+        "fuente": "Herreid y Full, fig. 10.11B · https://polypedal.berkeley.edu/publications/014_Herreid_EnergeticsandLocomotion_BioloftheLandCrab_1988.pdf#page=36 · referencia.png · J0",
+        "tramo": "Figura 10.11B y viñetas inferiores de frenada. modelo.blend de Bronce, cuadros 184–303 y recepción en 304–379.",
+        "observacion": "El centro rebota dos veces por zancada. En la lámina se recogen las puntas, la campana se inclina y queda un apoyo ancho. El tórax se desplaza 5,5 cm en sentido opuesto a la salida en 204 y cae hacia el lado de carga al recibir el choque.",
+        "adaptacion": "Plegar ojos al fijar la dirección. Ocho ciclos de 1,125 m con breve suspensión durante el cruce de 9 m. Detectar el contacto del costado delantero dentro de la franja de 2,4 m. Frenar con las patas abiertas.",
+        "hitos": [
+          [
+            0,
+            "Mira"
+          ],
+          [
+            0.17,
+            "Fija y repliega"
+          ],
+          [
+            0.27848101265822783,
+            "Despega"
+          ],
+          [
+            0.418,
+            "Cruza"
+          ],
+          [
+            0.6582278481012658,
+            "Frena"
+          ],
+          [
+            0.76,
+            "Asienta"
+          ],
+          [
+            1,
+            "Guardia"
+          ]
+        ]
+      },
+      "choque": {
+        "tipo": "transición",
+        "fuente": "referencia.png · J0",
+        "tramo": "Tres viñetas inferiores de recepción y planta de ocho apoyos.",
+        "observacion": "Al ceder, la masa se inclina hasta casi tocar el suelo y el soporte de la campana arrastra al asa.",
+        "adaptacion": "Cortar la traslación contra el poste y dejar a Bronce ladeado y vulnerable.",
+        "hitos": [
+          [
+            0,
+            "Impacto"
+          ],
+          [
+            0.12,
+            "Cede"
+          ],
+          [
+            0.64,
+            "Aturdido"
+          ],
+          [
+            0.88,
+            "Se levanta"
+          ],
+          [
+            1,
+            "Guardia"
+          ]
+        ]
+      },
+      "campanada": {
+        "tipo": "ataque",
+        "fuente": "FX-bosque.png · J0, primera columna inferior · iguana-dragon/modelo.blend",
+        "tramo": "Stomp 714–746 y ondas concéntricas de bronce.",
+        "observacion": "En 730 el pie queda en alto. En 738 ya tocó mientras el pecho termina de caer. Los arcos dorados se cortan entre bancos de espuma.",
+        "adaptacion": "Transferir la caída al asiento de la campana tras mirar arriba. Lanzar el anillo con un sector abierto alineado con la grieta.",
+        "hitos": [
+          [
+            0,
+            "Mira arriba"
+          ],
+          [
+            0.28,
+            "Eleva"
+          ],
+          [
+            0.4285714285714286,
+            "Golpea"
+          ],
+          [
+            0.53,
+            "Rebota"
+          ],
+          [
+            0.85,
+            "Disipa"
+          ],
+          [
+            1,
+            "Guarda"
+          ]
+        ]
+      },
+      "chorro": {
+        "tipo": "ataque",
+        "fuente": "referencia.png · J0 · iguana-dragon/modelo.blend",
+        "tramo": "Pinza izquierda. Aliento 292–340, con salida entre 304 y 316.",
+        "observacion": "El emisor avanza desde 0,29 hasta 0,58 m y vuelve a su sitio sin mover el pie.",
+        "adaptacion": "Alzar el brazo izquierdo, abrir la mordaza, apuntar desde el hueco y absorber el retroceso.",
+        "hitos": [
+          [
+            0,
+            "Localiza"
+          ],
+          [
+            0.25,
+            "Abre"
+          ],
+          [
+            0.5,
+            "Descarga"
+          ],
+          [
+            0.6,
+            "Retrocede"
+          ],
+          [
+            1,
+            "Cierra"
+          ]
+        ]
+      },
+      "liberacion": {
+        "tipo": "transición",
+        "fuente": "referencia.png · J0",
+        "tramo": "Tercera fila, asiento lleno, campana desprendida y alojamiento vacío. Bronce 98–152.",
+        "observacion": "El aro de apoyo y la boca de la campana quedan separados. En la recepción el cuerpo baja antes de recuperar su altura.",
+        "adaptacion": "Romper el anclaje, levantar la campana, soltar la placa y dejar al animal alejarse sin la carga.",
+        "hitos": [
+          [
+            0,
+            "Suelta"
+          ],
+          [
+            0.23,
+            "Se separa"
+          ],
+          [
+            0.42,
+            "Se rompe"
+          ],
+          [
+            0.62,
+            "Recupera apoyo"
+          ],
+          [
+            1,
+            "Libre"
+          ]
+        ]
+      }
+    },
+    "planos": {
+      "Mirada": {
+        "nodo": "Frente",
+        "radio": 0.54,
+        "centro": [
+          0,
+          0.08,
+          0
+        ],
+        "vista": "Tres cuartos",
+        "pose": "reposo",
+        "fase": 0.25
+      },
+      "Campana": {
+        "nodo": "Campana",
+        "radio": 0.89,
+        "centro": [
+          0,
+          0.48,
+          0
+        ],
+        "vista": "Frente",
+        "pose": "reposo",
+        "fase": 0
+      },
+      "Barrido": {
+        "nodo": "Raiz",
+        "radio": 3.3,
+        "centro": [
+          0,
+          1,
+          -0.5
+        ],
+        "vista": "Tres cuartos",
+        "pose": "pinza",
+        "fase": 0.44
+      },
+      "Apoyos": {
+        "nodo": "Raiz",
+        "radio": 2.86,
+        "centro": [
+          0,
+          0.73,
+          0
+        ],
+        "vista": "Dorso",
+        "pose": "caminata",
+        "fase": 0.28
+      },
+      "Carrera": {
+        "nodo": "Raiz",
+        "radio": 3.25,
+        "centro": [
+          0,
+          0.94,
+          0
+        ],
+        "vista": "Frente",
+        "pose": "carrera",
+        "fase": 0.42
+      },
+      "Sal": {
+        "nodo": "MunecaI",
+        "radio": 1.25,
+        "centro": [
+          0,
+          0.05,
+          -0.25
+        ],
+        "vista": "Tres cuartos",
+        "pose": "chorro",
+        "fase": 0.5
+      },
+      "Liberacion": {
+        "nodo": "Raiz",
+        "radio": 3.45,
+        "centro": [
+          0,
+          1.2,
+          0
+        ],
+        "vista": "Tres cuartos",
+        "pose": "liberacion",
+        "fase": 0.27
+      },
+      "Octava": {
+        "nodo": "Raiz",
+        "radio": 10.4,
+        "centro": [
+          0,
+          0.2,
+          0
+        ],
+        "vista": "Tres cuartos",
+        "pose": "campanada",
+        "fase": 0.845
+      },
+      "Carga": {
+        "nodo": "Raiz",
+        "radio": 6.8,
+        "centro": [
+          3.4,
+          0.6,
+          0
+        ],
+        "vista": "Frente",
+        "pose": "carrera",
+        "fase": 0.21
+      },
+      "Chorro": {
+        "nodo": "Raiz",
+        "radio": 5.6,
+        "centro": [
+          0,
+          1,
+          -3.4
+        ],
+        "vista": "Perfil",
+        "pose": "chorro",
+        "fase": 0.67
+      }
+    }
+  },
+  "rasgos": [
+    "La tenaza derecha aparece a la izquierda del espectador.",
+    "El labio de la campana se abre hacia abajo. Dos estrellas de cinco puntas enlazan frente y pecio.",
+    "Los ocho dáctilos forman un abanico y dejan libre el vientre articulado."
+  ],
+  "decisiones": [
+    "Separar el asiento de la campana de su boca hueca.",
+    "Anclar la pinza pequeña por separado y llevar la grande por encima del ojo hasta el cruce.",
+    "Reservar el verde mate para las costras y el verde oliva brillante para las algas."
+  ],
+  "medidas": {
+    "ancho": [
+      4.91,
+      5.04
+    ],
+    "alto": [
+      2.34,
+      2.48
+    ],
+    "fondo": [
+      4.53,
+      4.68
+    ]
+  },
+  "cortes": [],
+  "acabado": "Tinta berenjena, tres planos de luz, doble brillo en cobre y manchas mates en la campana.",
+  "persistentes": [
+    "Escudo",
+    "Vientre",
+    "TenazaD",
+    "TenazaI"
+  ],
+  "poses": {
+    "reposo": {
+      "duracion": 3.2,
+      "ciclo": true,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "Frente",
+          "eje": "y",
+          "recorridoMin": 0.01
+        }
+      ],
+      "estados": [
+        {
+          "fase": 0,
+          "visibles": [
+            "Escudo",
+            "Bronce"
+          ]
+        }
+      ]
+    },
+    "pinza": {
+      "duracion": 0.9,
+      "fases": [
+        0,
+        0.12,
+        0.25,
+        0.3611,
+        0.44,
+        0.5278,
+        0.7,
+        0.85,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "FiloD",
+          "eje": "x",
+          "recorridoMin": 1.5
+        },
+        {
+          "nodo": "FiloD",
+          "eje": "y",
+          "recorridoMin": 0.7
+        }
+      ],
+      "estados": [
+        {
+          "fase": 0.44,
+          "visibles": [
+            "TenazaD",
+            "Bronce"
+          ]
+        }
+      ]
+    },
+    "caminata": {
+      "duracion": 0.7,
+      "ciclo": true,
+      "fases": [
+        0,
+        0.06,
+        0.28,
+        0.5,
+        0.56,
+        0.78,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "PuntaD1",
+          "eje": "x",
+          "recorridoMin": 0.32
+        },
+        {
+          "nodo": "PuntaI2",
+          "eje": "y",
+          "recorridoMin": 0.095
+        },
+        {
+          "nodo": "PuntaI1",
+          "eje": "y",
+          "recorridoMin": 0.095
+        }
+      ],
+      "estados": [
+        {
+          "fase": 0.5,
+          "visibles": [
+            "DactiloD2",
+            "DactiloI4"
+          ]
+        }
+      ]
+    },
+    "trote": {
+      "duracion": 0.25,
+      "ciclo": true,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "PuntaI2",
+          "eje": "x",
+          "recorridoMin": 0.23
+        }
+      ],
+      "estados": [
+        {
+          "fase": 0.5,
+          "visibles": [
+            "Escudo",
+            "GanchoI"
+          ]
+        }
+      ]
+    },
+    "carrera": {
+      "duracion": 1.975,
+      "fases": [
+        0,
+        0.17,
+        0.27848101265822783,
+        0.418,
+        0.6582278481012658,
+        0.76,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "OjoD",
+          "eje": "y",
+          "recorridoMin": 0.014
+        }
+      ],
+      "estados": [
+        {
+          "fase": 0.5,
+          "visibles": [
+            "Escudo",
+            "GanchoI"
+          ]
+        }
+      ]
+    },
+    "choque": {
+      "duracion": 2.5,
+      "fases": [
+        0,
+        0.12,
+        0.64,
+        0.88,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "Torax",
+          "eje": "y",
+          "recorridoMin": 0.09
+        }
+      ],
+      "estados": [
+        {
+          "fase": 0.5,
+          "visibles": [
+            "Escudo",
+            "GanchoI"
+          ]
+        }
+      ]
+    },
+    "campanada": {
+      "duracion": 1.575,
+      "fases": [
+        0,
+        0.28,
+        0.4285714285714286,
+        0.53,
+        0.85,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "Campana",
+          "eje": "y",
+          "recorridoMin": 0.13
+        }
+      ],
+      "estados": [
+        {
+          "fase": 0.5,
+          "visibles": [
+            "Escudo",
+            "GanchoI"
+          ]
+        }
+      ]
+    },
+    "chorro": {
+      "duracion": 0.9,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.6,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "FiloI",
+          "eje": "y",
+          "recorridoMin": 0.25
+        }
+      ],
+      "estados": [
+        {
+          "fase": 0.5,
+          "visibles": [
+            "Escudo",
+            "GanchoI"
+          ]
+        }
+      ]
+    },
+    "liberacion": {
+      "duracion": 2.4,
+      "fases": [
+        0,
+        0.23,
+        0.42,
+        0.62,
+        1
+      ],
+      "controles": [
+        {
+          "nodo": "Campana",
+          "eje": "y",
+          "recorridoMin": 0.65
+        }
+      ],
+      "estados": [
+        {
+          "fase": 0.5,
+          "visibles": [
+            "Escudo",
+            "GanchoI"
+          ]
+        }
+      ]
+    }
+  },
+  "presupuesto": {
+    "triangulos": 74500,
+    "pasadas": 148,
+    "materiales": 12,
+    "geometrias": 70
+  }
+}

@@ -20,7 +20,7 @@ export function createShamanBody(state, mass = SHAMAN.mass) {
   const delta = new Vector3(), before = new Vector3(), previous = new Vector3();
   const view = { position: new Vector3(), heading: 0, phase: 0, beat: 0,
     support: .55, cadence: 1, flightPower: 0, flare: 0, compression: 0,
-    lean: 0, offset: 0, generation: 0, push: 0, landing: 0 };
+    lean: 0, offset: 0, generation: 0, push: 0, landing: 0, landingAge: 1 };
   let accumulator, phase, beat, cadence, support, power, flare, load;
   let heave, heaveVelocity, clearance, landingAge, landingDepth, lean, takeoffAge, reach;
   let lastPhase, lastBeat, lastOffset, lastHeave, lastHeading, charge, lastCharge, flying, grounded;
@@ -65,6 +65,7 @@ export function createShamanBody(state, mass = SHAMAN.mass) {
     const u = windup > 0 ? 1 - windup / LOAD : 0;
     view.push = Math.max(smoothstep(u, .52, 1), 1-smoothstep(takeoffAge,0,.095));
     view.reach = reach;
+    view.landingAge = landingAge;
     view.landing = Math.sin(Math.PI * f) * (1-f) * 1.7;
     view.compression = landingDepth * Math.sin(Math.PI * f) * (1 - f)
       + .115 * Math.sin(Math.PI * u) - .067 * view.push;

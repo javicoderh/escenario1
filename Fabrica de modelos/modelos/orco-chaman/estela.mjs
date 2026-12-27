@@ -31,24 +31,25 @@ export function registrarPaso(rastro,marco,fase){
 }
 
 // La mesa de poses admite saltos de tiempo y reproducción en reversa.
-export function recorridoGesto(modelo,accion,secuencia){
+export function recorridoGesto(modelo,accion,secuencia,estado){
   const muestras=[];
   const ruta={accion,muestras,baston:true};
+  const contacto=!!(secuencia||estado?.contacto);
   for(let f=3;f<=fin;f++){
     const fase=f/cuadros;
     if(secuencia)modelo.posar(secuencia.nombre,(secuencia.indice+fase)/secuencia.total);
-    else modelo.posar(accion,fase);
+    else modelo.posar(accion,fase,{estado});
     modelo.foco.updateWorldMatrix(true,false);
-    if(!secuencia || fase<=.5)registrarPaso(ruta,modelo.foco.matrixWorld,fase);
+    if(!contacto || fase<=.5)registrarPaso(ruta,modelo.foco.matrixWorld,fase);
     if(f<inicio)continue;
     const posicion=new THREE.Vector3(),giro=new THREE.Quaternion(),escala=new THREE.Vector3();
     modelo.foco.matrixWorld.decompose(posicion,giro,escala);
     muestras.push({posicion,giro,escala});
   }
-  if(secuencia){
+  if(contacto){
     const centro=muestras[15-inicio].posicion;
     ruta.impacto={point:centro,direction:centro.clone().sub(muestras[14-inicio].posicion).normalize(),
-      variant:ataques.indexOf(accion),strength:1};
+      variant:ataques.indexOf(accion),strength:1,blocked:estado?.contacto==='bloqueo'};
   }
   return ruta;
 }

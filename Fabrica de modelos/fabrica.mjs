@@ -9,6 +9,7 @@ import {describirAviso} from './lib/recorrido.mjs';
 import {aplicarFase} from './lib/reproduccion.mjs';
 import {crearEstandar,estudio,revisarEstandar,referente,criterios} from './lib/estandar.mjs';
 import {fotogramas} from './lib/locomocion.mjs';
+import {ciclo} from './lib/ciclo.mjs';
 
 const base=path.dirname(fileURLToPath(import.meta.url)), modelos=path.join(base,'modelos');
 const etapas=['ficha','silueta','poses','recorrido','acabado','todo'];
@@ -20,6 +21,7 @@ const ayuda=`Desde la raíz del proyecto:
   node "Fabrica de modelos/fabrica.mjs" registrar <id> "nombre de la acción"
   node "Fabrica de modelos/fabrica.mjs" preparar <id> <desplazamiento|ataque|transición|gesto> "nombre de la acción"
   node "Fabrica de modelos/fabrica.mjs" plan <id>
+  node "Fabrica de modelos/fabrica.mjs" ciclo [<id> [iniciar]]
   node "Fabrica de modelos/fabrica.mjs" revisar <id> [${etapas.join('|')}]`;
 
 function expediente(carpeta,id) {
@@ -169,8 +171,12 @@ export async function revisar(carpeta,id,etapa='todo') {
     errores.push('ficha.referencia · usa la lámina del expediente');
   else try{await access(path.join(dir,ficha.referencia),constants.R_OK);}catch{errores.push('ficha.referencia · falta '+ficha.referencia);}
   if(!errores.length)for(const [nombre,archivo] of Object.entries(ficha.laminas??{})){
-    try{await access(path.join(carpeta,'..','referencias',archivo),constants.R_OK);}
-    catch{errores.push('ficha.laminas · '+nombre+' · falta '+archivo);}
+    const referencias=path.join(carpeta,'..','referencias');
+    try{await access(path.join(referencias,archivo),constants.R_OK);}
+    catch{
+      try{await access(path.join(referencias,'Referencias ya usadas',archivo),constants.R_OK);}
+      catch{errores.push('ficha.laminas · '+nombre+' · falta '+archivo);}
+    }
   }
   if(errores.length || etapa==='ficha')return {errores};
   const {crearModelo}=await import(pathToFileURL(path.join(dir,'modelo.mjs')).href);
@@ -211,6 +217,7 @@ async function main([comando,id,argumento,...extras]){
     return plan(id);
   }
   if(comando==='plan'&&id&&!argumento)return plan(id);
+  if(comando==='ciclo')return ciclo(base,id,argumento);
   if(comando==='preparar'){
     console.log('Estudio creado en '+await preparar(modelos,id,argumento,extras[0]));
     return plan(id);

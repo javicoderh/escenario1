@@ -1,18 +1,22 @@
 import * as T from 'three';
 import {movimiento,secuencia} from './combo.mjs';
 import {crearOnda} from './onda.mjs';
-import {IMPACTO_STOMP} from './combate.mjs';
-import {STOMP_RADIUS,STOMP_SPEED} from '../../../src/dragon.js';
+import {prepararTormenta} from './tormenta.mjs';
+import {IMPACTO_STOMP,pulsoAliento} from './combate.mjs';
+import {STOMP_RADIUS,STOMP_SPEED,BREATH_DURATION,BREATH_PULSES,BREATH_STAGGER} from '../../../src/dragon.js';
 
 // Las ramas comparten un búfer. El shader abre cada cinta perpendicular a la vista.
 export function electricidad(grupo,rig,materiales){
-  const max=6144,geo=new T.BufferGeometry(),indices=[];
+  // Reservar 1024 vértices para el cuerpo sin restarlos a las estelas ni a los impactos.
+  const max=6144+1024,geo=new T.BufferGeometry(),indices=[];
   const mostrarOnda=crearOnda(grupo,materiales);
   function buffer(nombre,n){
     const a=new T.BufferAttribute(new Float32Array(max*n),n).setUsage(T.DynamicDrawUsage);
     geo.setAttribute(nombre,a);return a;
   }
   const pos=buffer('position',3),dir=buffer('siguiente',3),ancho=buffer('ancho',1),lado=buffer('lado',1);
+  const azul=new T.BufferAttribute(new Uint8Array(max),1,true).setUsage(T.DynamicDrawUsage);
+  geo.setAttribute('azul',azul);
   for(let i=0;i<max;i++)lado.setX(i,i%2?1:-1);
   const mat=materiales('descarga',{transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending});
   mat.forceSinglePass=true;
@@ -48,10 +52,12 @@ export function electricidad(grupo,rig,materiales){
   const indice=new T.BufferAttribute(new Uint16Array(max*3),1).setUsage(T.DynamicDrawUsage);
   geo.setIndex(indice);
   const estelas=new Map();
-  return (accion,f,{tiempo=f,carga=0,electrica=true,descargas=[],direccion,impacto,bursts=[],onda,rayos,enJuego=false}={})=>{
-    const activo=accion==='tormenta'?Math.max(carga,Math.sin(Math.PI*f)):carga;
+  const descargar=prepararTormenta(rig,inversa,arco);
+  return (accion,f,{tiempo=f,carga=0,electrica=true,descargas=[],direccion,impacto,edadImpacto=0,bursts=[],onda,rayos,enJuego=false}={})=>{
+    const activo=carga;
+    const destello=accion==='tormenta'?T.MathUtils.smoothstep(f,.3,.5)*(1-T.MathUtils.smoothstep(f,.53,.76)):0;
     [accion,f]=movimiento(accion,f);
-    const ladoGolpe=secuencia.find(g=>g.id===accion)?.mano;
+    const garra=secuencia.find(g=>g.id===accion),ladoGolpe=garra?.mano;
     const soplo=accion==='aliento'&&f>.06&&f<.93;
     m.visible=false;
     if(!ladoGolpe)estelas.clear();
@@ -65,23 +71,25 @@ export function electricidad(grupo,rig,materiales){
     grupo.updateWorldMatrix(true,true);
     inversa.copy(grupo.matrixWorld).invert();
     count=indices.length=0;seed=Math.floor(tiempo*26)+17;
+    if(activo)descargar(tiempo,activo,destello);
     if(activo||soplo){
-      arco(nodo('CuernoL'),nodo('CuernoR'),.026,.22);
+      const brillo=soplo?1:activo*(1.36+.62*destello);
+      arco(nodo('CuernoL'),nodo('CuernoR'),.026*brillo,.22);
       for(const id of ['L','R']){
-        arco(nodo('Cuerno'+id),nodo('Abanico'+id),.032,.17);
-        arco(nodo('Abanico'+id),nodo('PuntaAla'+id),.036,.18,14);
+        arco(nodo('Cuerno'+id),nodo('Abanico'+id),.032*brillo,.17);
+        arco(nodo('Abanico'+id),nodo('PuntaAla'+id),.036*brillo,.18,14);
         if(soplo)arco(nodo('Cuerno'+id),nodo('Boca'),.021,.1);
       }
     }
     for(const id of ['L','R']){
       const mano=nodo('Hand'+id);
-      if(activo)arco(nodo('UpperArm'+id),mano,.041*activo,.24);
+      if(activo)arco(nodo('UpperArm'+id),mano,(.041+.024*destello)*activo,.24);
       const golpea=ladoGolpe==='ambas'||id===ladoGolpe;
-      const fuerza=activo?1.35:electrica?1:.63;
+      const fuerza=T.MathUtils.lerp(electrica?1:.63,1.35,activo);
       if(activo||electrica||golpea){
         // Desde el brazal hasta cada uña, con un arco transversal entre dedos.
         const pulso=.68+.32*Math.sin(19*tiempo+(id==='L'?0:2));
-        const potencia=fuerza*(golpea||activo?1:pulso*.61);
+        const potencia=golpea?fuerza:T.MathUtils.lerp(electrica?pulso*.61:0,1.35,activo);
         const puntas=[0,1,2,3].map(j=>nodo('Uña'+j+id));
         const codo=nodo('Forearm'+id);
         const dorso=mano.clone().lerp(codo,.49);
@@ -96,17 +104,26 @@ export function electricidad(grupo,rig,materiales){
           if(golpea&&f>.26&&f<.82){
             const llave=accion+j+id,historia=estelas.get(llave)??[];
             const ultimo=historia.at(-1);
-            if(ultimo&&(f<ultimo.f||tiempo-ultimo.t>.13))historia.length=0;
+            if(ultimo&&(f<ultimo.f||tiempo<ultimo.t||tiempo-ultimo.t>.13))historia.length=0;
+            const vida=ladoGolpe==='ambas' ? .145 : .105;
             if(!historia.length||tiempo>ultimo.t)historia.push({f,t:tiempo,p:punta.clone().applyMatrix4(grupo.matrixWorld)});
-            while(historia.length>8||tiempo-historia[0].t>.115)historia.shift();
+            while(historia.length>1&&tiempo-historia[1].t>=vida)historia.shift();
+            // Conservar ambos extremos y reservar espacio para las descargas.
+            if(historia.length>24)historia.splice(1,1);
             estelas.set(llave,historia);
             for(let i=1;i<historia.length;i++){
-              arco(local(historia[i-1].p),local(historia[i].p),.043*potencia*i/historia.length,.056,3);
+              const anterior=historia[i-1],actual=historia[i];
+              const recorrido=anterior.p.distanceTo(actual.p);
+              if(recorrido<.002)continue;
+              const peso=1-T.MathUtils.smoothstep(tiempo-actual.t,0,vida);
+              const inicio=local(anterior.p),fin=local(actual.p);
+              if(tiempo-anterior.t>vida)inicio.lerp(fin,(tiempo-vida-anterior.t)/(actual.t-anterior.t));
+              arco(inicio,fin,.038*garra.fuerza*potencia*peso,.044,3);
             }
           }
         }
       }
-      if(golpea&&f>.28&&f<.76){
+      if(golpea&&!impacto&&f>.28&&f<.76){
         const filo=nodo('Uña1'+id);
         for(let j=0;j<3;j++){
           const extremo=filo.clone().add(new T.Vector3((id==='L'?-1:1)*.49,.2+j*.096,.21));
@@ -114,22 +131,51 @@ export function electricidad(grupo,rig,materiales){
         }
       }
     }
-    if(soplo&&f>.24){
+    // Solo el cuerpo y sus garras cambian de color. Los rayos del aliento,
+    // las defensas y los impactos conservan sus propias señales.
+    const finCuerpo=count;
+    if(soplo&&f>.1){
       const origen=nodo('Boca'),eje=direccion?direccion.clone().transformDirection(inversa):new T.Vector3(0,-.09,-1);
       const derecha=new T.Vector3().crossVectors(eje,new T.Vector3(0,1,0)).normalize();
-      const u=T.MathUtils.smoothstep(f,.24,.3)*(1-T.MathUtils.smoothstep(f,.78,.93));
-      const acento=1+.32*Math.cos((f-.3)*Math.PI*2/.15);
+      const arriba=new T.Vector3().crossVectors(derecha,eje).normalize();
+      const s=T.MathUtils.smoothstep;
+      const cargaBoca=s(f,.1,.23)*(1-s(f,.259,.302));
+      const u=s(f,.25,.3)*(1-s(f,.847,.93));
+      const pulso=pulsoAliento(f),acento=.41+.86*pulso;
       const salida=origen.clone().addScaledVector(eje,.64*u);
-      arco(origen,salida,.23*acento*u,.10,7);
-      const blancos=rayos?.length?rayos.map(local):[];
-      if(!blancos.length){
-        // En vacío, el rayo se disipa delante del hocico. La mesa muestra
-        // las cuatro trayectorias aunque no haya criaturas en la escena.
-        for(const j of enJuego?[0]:[-2,-1,1,2]){
-          blancos.push(salida.clone().addScaledVector(eje,(enJuego?2:6)*u).addScaledVector(derecha,j*2.4*u));
+      // Las puntas convergen mientras sostiene el aire. Un destello
+      // transversal marca cada latigazo sin cubrir los ojos.
+      const foco=origen.clone().addScaledVector(eje,.19+.23*u);
+      if(cargaBoca){
+        for(let j=0;j<6;j++){
+          const ang=j*Math.PI/3+f*8,radio=.58-.43*cargaBoca;
+          const p=foco.clone().addScaledVector(derecha,Math.cos(ang)*radio).addScaledVector(arriba,Math.sin(ang)*radio);
+          arco(foco,p,.041*cargaBoca,.088,5);
         }
       }
-      for(const [j,fin] of blancos.entries()){
+      const brillo=.46*cargaBoca+pulso;
+      for(const signo of [-1,1]){
+        arco(foco,foco.clone().addScaledVector(derecha,signo*.63*brillo),.068*brillo,0,1);
+        arco(foco,foco.clone().addScaledVector(arriba,signo*.27*brillo),.041*brillo,0,1);
+      }
+      arco(origen,salida,.23*acento*u,.10,7);
+      const blancos=[];
+      if(enJuego){
+        for(const {point,phase} of rayos??[])blancos.push({fin:local(point),fase:phase});
+        if(!blancos.length&&u)blancos.push({fin:salida.clone().addScaledVector(eje,2*u),fase:f});
+      }else{
+        // En el taller, repetir la misma secuencia al recorrer la línea de tiempo.
+        const fase=BREATH_PULSES.findLast(p=>p<=f);
+        if(fase!=null)for(const [j,lado] of [-1,2,-2,1].entries()){
+          blancos.push({fin:salida.clone().addScaledVector(eje,6).addScaledVector(derecha,lado*2.4),
+            fase:fase+j*BREATH_STAGGER/BREATH_DURATION});
+        }
+      }
+      for(const [j,{fin,fase}] of blancos.entries()){
+        // La rama anterior se afina mientras la siguiente golpea.
+        const edad=(f-fase)*BREATH_DURATION;
+        if(edad<0||edad>=.105)continue;
+        const peso=u*(1-s(edad,.012,.105));
         const tramo=fin.distanceTo(salida);
         const nudo=salida.clone().lerp(fin,.38);
         const lado=j%2===0?1:-1;
@@ -137,20 +183,36 @@ export function electricidad(grupo,rig,materiales){
         nudo.x+=lado*(.28+Math.min(1.2,tramo*.09));
         // Un blanco detrás recibe el arco por encima de la cresta.
         if(fin.z>origen.z)nudo.y=Math.max(nudo.y,origen.y+1.26);
-        const grosor=.163*acento*u;
+        const grosor=(.138+.038*pulso)*peso;
         arco(salida,nudo,grosor,.49,13);
         arco(nudo,fin,.84*grosor,.76,22);
         if(fin.z<=origen.z)arco(salida,fin,.28*grosor,1.04,18);
         for(let k=1;k<4;k++){
           const raiz=nudo.clone().lerp(fin,k*.2);
           const punta=raiz.clone().add(new T.Vector3(ruido()*2,ruido()*1.5,ruido()*2));
-          arco(raiz,punta,.041*u,.37,9);
+          arco(raiz,punta,.041*peso,.37,9);
         }
       }
     }
-    if(impacto&&ladoGolpe)for(const id of ladoGolpe==='ambas'?['L','R']:[ladoGolpe]){
-      const p=local(impacto);
-      for(let j=0;j<3;j++)arco(nodo('Uña'+j+id),p,electrica?.059:.034,.19,8);
+    if(impacto&&ladoGolpe){
+      // Incluso en tijera la descarga sale de una sola punta. La defensa
+      // devuelve un abanico corto hacia la mano, sin estallido en el pecho.
+      const p=local(impacto.point),punta=nodo(impacto.tip);
+      const u=T.MathUtils.clamp(edadImpacto/.1,0,1);
+      const peso=1-T.MathUtils.smoothstep(u,.15,1);
+      const distancia=punta.distanceTo(p);
+      if(distancia>.002&&distancia<.55)
+        arco(punta,p,(electrica?.058:.034)*peso,Math.min(.085,distancia*.3),5);
+      if(impacto.blocked){
+        const normal=impacto.normal.clone().transformDirection(inversa);
+        const lado=new T.Vector3(0,Math.abs(normal.y)>.9?0:1,Math.abs(normal.y)>.9?1:0);
+        lado.cross(normal).normalize();
+        for(let j=-2;j<=2;j++){
+          const eje=normal.clone().addScaledVector(lado,j*.58).normalize();
+          const largo=(.32+.09*(j%2))*(.35+.65*u);
+          arco(p.clone().addScaledVector(eje,u*largo),p.clone().addScaledVector(eje,largo),.031*peso,.028,3);
+        }
+      }
     }
     for(const {point,scale,time} of bursts){
       const p=local(point),progreso=1-time/.23;
@@ -173,8 +235,10 @@ export function electricidad(grupo,rig,materiales){
       }
     }
     if(!count)return;
+    azul.array.fill(activo?255:0,0,finCuerpo);
+    azul.array.fill(0,finCuerpo,count);
     indice.array.set(indices);
-    for(const attr of [indice,pos,dir,ancho])attr.needsUpdate=true;
+    for(const attr of [indice,pos,dir,ancho,azul])attr.needsUpdate=true;
     geo.setDrawRange(0,indices.length);m.visible=true;
   };
 }

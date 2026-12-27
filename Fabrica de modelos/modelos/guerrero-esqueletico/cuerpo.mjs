@@ -1,6 +1,8 @@
 import {figura,lados,pulso,ss,tau} from '../../lib/figura.mjs';
+import {leapWeight} from '../../../src/torso-contact.js';
 import {craneo} from '../../lib/insignias.mjs';
 import {sello} from '../../lib/ritos.mjs';
+import {flexionarPierna,muestraReaccion,variantesReaccion} from '../../lib/reaccion.mjs';
 
 const hueso=0xead6bc,sombra=0xb39681,metal=0x665262,borde=0xc19c88,cuero=0x38242e;
 const tela=0x59203f,vino=0x852b51,oro=0xf4ce96,luz=0x52ffc0;
@@ -93,13 +95,20 @@ export function animador(r){
     [[1.94,-.21,.14],[.88,.09,-.21],[-.11,.33,.06]],
     [[-.58,.3,-.04],[.92,-.15,.24],[1.62,-.54,.48]],
   ];
-  return function pose(time,stride,swing,rising,guard=0,style=0,fase=time*2.32){
+  return function pose(time,stride,swing,rising,guard=0,style=0,fase=time*2.32,salto=false,reaccion=null){
     const ritmo=fase*tau,f=1-rising,carga=pulso(swing,0,.32,.56),acento=pulso(swing,.32,.56,.75),eco=pulso(swing,.56,.75,1);
     const giro=j=>frases[style][0][j]*carga+frases[style][1][j]*acento+frases[style][2][j]*eco;
     const emerge=ss(f,0,.75),alza=ss(f,.34,.89),mirada=ss(f,.58,.96);
     const resorte=pulso(f,.35,.78,1);
     const pulsoPaso=Math.sin(ritmo)*stride;
-    const baja=.094*carga+.053*acento+.042*guard;
+    // El controlador calcula el alcance con el corte en 0,56. Sólo el tren
+    // inferior puede conservar una corrección de pose durante ese contacto.
+    const impulso=salto?pulso(swing,0,.095,.21):0;
+    const subir=salto?pulso(swing,.12,.36,.56):0;
+    const aire=salto?leapWeight(swing,.56):0;
+    const caer=salto?pulso(swing,.56,.78,.94):0;
+    const recibir=salto?pulso(swing,.89,.96,1):0;
+    const baja=(style===2?.148:.094)*carga+.053*acento+.042*guard+(style===1?.056:.014)*eco;
     r.Pelvis.position.set(.015*pulsoPaso-.051*carga+.042*eco,.802+.009*Math.sin(3*time)*(1-stride)-baja-.045*stride*Math.cos(2*ritmo)-.92*(1-emerge)+.041*resorte,.074*carga-.119*acento);
     r.Pelvis.rotation.set(-.18*stride-.32*(1-emerge),.116*pulsoPaso-.15*guard+.32*giro(1),.05*pulsoPaso);
     r.Costillas.position.y=.166-.223*(1-alza);
@@ -116,15 +125,45 @@ export function animador(r){
     r.BrazoL.rotation.set(.12+.37*guard+.26*pulsoPaso-.17*eco,.08,-.32-.36*resorte);
     r.CodoL.rotation.set(.86+.32*guard-.11*pulsoPaso,0,.15);
     r.Escudo.rotation.set(-.98-.69*guard-.15*pulsoPaso,.14,.12);
+    // El escudo contrapesa la hoja. El brazo de la espada se recoge
+    // después del contacto, antes de levantar otra vez la guardia.
+    r.BrazoL.rotation.z-=.19*carga+.24*acento;
+    r.Escudo.rotation.y+=.34*carga-.3*eco;
+    r.Costillas.rotation.y+=(style===0?.18:-.07)*eco;
+    r.ManoR.rotation.x+=(style===2?.18:-.12)*eco;
+    r.BrazoR.rotation.x-=(style===1?.23:.08)*eco;
+    r.Pelvis.position.y-=.066*impulso+.086*recibir;
+    r.Pelvis.rotation.y+=(style===1?-.33:.43)*(subir-.72*caer);
+    r.Costillas.rotation.y-=(style===1?-.18:.27)*(subir-.62*caer);
+    r.Costillas.rotation.x+=.18*subir-.22*recibir;
+    r.BrazoL.rotation.z-=.36*subir+.19*caer;
+    r.Harapos.rotation.x-=.24*aire;
     for(const [id,s] of lados){
       const a=ritmo+(s<0?Math.PI:0),paso=Math.cos(a)*stride;
       const recobro=Math.max(0,-Math.sin(a))*stride;
-      const rodilla=.41+.83*recobro+.4*baja*5+.34*guard+.9*(1-emerge);
+      const rodilla=.41+.83*recobro+.4*baja*5+.34*guard+.9*(1-emerge)
+        +(.92-.19*s)*aire+.35*impulso+.47*recibir;
       const muslo=r['Muslo'+id],pie=r['Pie'+id];
-      muslo.rotation.set(.5*rodilla+.69*paso+s*(.22*guard+.17*acento),0,s*(.135+.16*guard));
+      muslo.rotation.set(.5*rodilla+.69*paso+s*(.22*guard+.17*acento-.54*aire+.38*caer),0,s*(.135+.16*guard));
       r['Rodilla'+id].rotation.x=-rodilla;
-      pie.rotation.x=rodilla-muslo.rotation.x-.49*recobro;
+      pie.rotation.x=rodilla-muslo.rotation.x-.49*recobro-.55*aire;
       r['Brazo'+id].position.x=s*(.191+.16*(1-alza));
+    }
+    if(reaccion){
+      // La mano del escudo puede cerrarse durante el corte. La columna
+      // devuelve el eje del filo a su trayectoria al alcanzar la fase 0,56.
+      const {x,z,carga:peso,lado}=reaccion;
+      const libre=(1-acento)*alza;
+      const flexion=.052*peso*libre*(1-aire)*(1-.65*stride);
+      r.Pelvis.position.y-=flexion;
+      for(const [id] of lados)flexionarPierna(r['Muslo'+id],r['Rodilla'+id],r['Pie'+id],flexion);
+      r.Costillas.rotation.x+=.21*z*libre;
+      r.Costillas.rotation.z-=.22*x*libre;
+      r.Costillas.rotation.y+=.15*lado*libre;
+      r['Cráneo'].rotation.z+=.16*x*libre;
+      r['Cráneo'].rotation.x-=.17*z*libre;
+      r.CodoL.rotation.x+=.36*peso*alza;
+      r.Escudo.rotation.y-=.26*lado*alza;
     }
   };
 }
@@ -134,12 +173,14 @@ export function guerrero({id,url,glsl,original}){
   const t=figura('Guerrero de la cripta');anatomia(t);
   const animar=animador(t.rig);
   let fx;
-  function posar(a,f,{tiempo=f*4}={}){
-    const i=golpes.indexOf(a),rise=a==='alzar'?1-f:0;
-    animar(tiempo,Number(a==='carrera'),i<0?0:f,rise,Number(i>=0),Math.max(0,i),f);
+  function posar(a,f,{tiempo=f*4,estado}={}){
+    const salto=a==='salto con espada',i=salto?2:golpes.indexOf(a),rise=a==='alzar'?1-f:0;
+    const reaccion=muestraReaccion(a,f,'skeleton',estado);
+    animar(tiempo,Number(a==='carrera'),i<0?0:f,rise,Number(i>=0||!!reaccion),Math.max(0,i),f,salto,reaccion);
+    if(salto)t.rig.Pelvis.position.y+=1.1*leapWeight(f,.56);
     fx?.actualizar('alzar',tiempo,Math.sin(Math.PI*rise),.68,1.35);
   }
-  const actor=t.terminar({id,url,glsl,original,posar,extras:{animar},perfil:n=>[n==='Cráneo'?.003:.0038,0]});
+  const actor=t.terminar({id,url,glsl,original,posar,extras:{animar,combinaciones:{'reacción al golpe':variantesReaccion}},perfil:n=>[n==='Cráneo'?.003:.0038,0]});
   if(!original){
     fx=sello(t.grupo,'Puerta de la cripta');
     fx.grupo.rotation.x=-Math.PI/2;fx.grupo.position.y=.02;

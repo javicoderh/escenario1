@@ -12,7 +12,7 @@ export function LotusTooltip({ hover }) {
   </div>;
   if (hover.hp !== undefined) return <div className="lotus-tooltip" role="tooltip" style={{left:hover.x,top:hover.y}}>
     <strong>{hover.name}</strong>
-    {hover.xp>0&&<p>Nivel {hover.level} · <b>+{hover.xp} XP</b></p>}
+    {hover.xp>0&&<p>Nivel {hover.level} · <b>+{hover.xp} XP</b>{hover.gap>0&&' · Reducción por nivel'}</p>}
     {hover.training ? <p>Entrenamiento · <b>Vida infinita</b></p> : <>
       <p>Vida <b>{hover.hp} / {hover.maxHp} HP</b></p>
       <div className="energy-track"><span style={{width:`${100*hover.hp/hover.maxHp}%`}}/></div>
@@ -39,6 +39,7 @@ export function LotusTooltip({ hover }) {
     <strong>{lotus.name}</strong>
     <p>{giver ? 'Carga restante' : 'Carga recibida'} <b>{lotus.energy.toFixed(1)} / {lotus.capacity} u</b></p>
     <div className="energy-track"><span style={{width:`${percent}%`}}/></div>
+    {giver && !connected && !complete && <p>Recarga completa en <b>{Math.ceil(lotus.refillLeft ?? 60)} s</b></p>}
     <small>{!giver && complete ? 'Loto restaurado · Objetivo completo' : connected ? `${giver ? 'Entregando' : 'Recibiendo'} ${lotus.rate} u/s` : `${percent}% · ${giver ? 'Entrega' : 'Recibe'} hasta ${lotus.rate} u/s`}</small>
   </div>;
 }

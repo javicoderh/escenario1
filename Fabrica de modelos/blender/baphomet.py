@@ -42,7 +42,7 @@ for p in datos['piezas']:
     puente['animar'](obj, p)
 for cuadro, nombre in datos['marcas']:
     escena.timeline_markers.new(nombre, frame=cuadro)
-for i, ruta in enumerate([dir_modelo/'referencia.png', base/'referencias/Guadaña de Baphomet en cuatro vistas.png']):
+for i, ruta in enumerate([dir_modelo/'referencia.png', base/'referencias/Referencias ya usadas/Guadaña de Baphomet en cuatro vistas.png']):
     hoja = bpy.data.objects.new(['Cabrío · seis vistas', 'Guadaña · cuatro vistas'][i], None)
     escena.collection.objects.link(hoja)
     hoja.empty_display_type = 'IMAGE'

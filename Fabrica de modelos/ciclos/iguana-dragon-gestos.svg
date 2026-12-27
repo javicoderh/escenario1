@@ -1,0 +1,777 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 2864" width="1280" height="2864" role="img" aria-labelledby="title desc">
+<title id="title">Iguana dragón · Veinte estudios de movimiento</title>
+<desc id="desc">Tres momentos de cada acción en la escena de autoría y las dos curvas de reacción al golpe. Los puntos dorados indican qué articulación observar. Cada secuencia conserva su propia escala.</desc>
+<style>
+text{font:16px 'Segoe UI',sans-serif;fill:#c7d8d4}
+h1,.h1{font:600 42px Georgia,serif;fill:#fff2d4}
+.h2{font:600 24px Georgia,serif;fill:#fff2d4}
+.key,.num,.frame{font:600 14px Consolas,monospace;fill:#edbb72;letter-spacing:1px}
+.num{fill:#75d9ca}
+.frame{text-anchor:middle;fill:#adcbc6;font-weight:400}
+.ruler{stroke:#294545;fill:none}.figure{stroke-width:5;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.tail{stroke:#549994;stroke-width:4}.wing{stroke-width:2;stroke:#607f85;fill:#26404b;fill-opacity:.45}
+.far{stroke:#588984}.near{stroke:#83e1ca}.body{stroke:#bfe8db;fill:#2d6d67;stroke-width:3}
+.gold{fill:#ffbe59;stroke:#182b2b;stroke-width:1.5}.tip{stroke:#efbb69;stroke-width:3}
+</style>
+<rect width="1280" height="2864" fill="#0e2022"/>
+<path d="M44 148H1236 M640 168V2744 M44 2764H1236" class="ruler"/>
+<text x="46" y="39" class="key" >FLAMMING LOTTUS    /    MIRADOR    /    ESTUDIO DE MOVIMIENTO     01</text>
+<text x="44" y="91" class="h1" >Iguana dragón</text>
+<text x="46" y="124" class="" >Tres momentos por gesto. Los puntos dorados siguen la parte del cuerpo que conduce la acción.</text>
+<text x="1234" y="92" class="num" text-anchor="end">C3    /    GRUPO A    /    26.12.2026</text>
+<text x="1234" y="124" class="key" text-anchor="end">BLENDER    /    30 FPS</text>
+<g transform="translate(44 171)">
+<text x="2" y="20" class="num" >01</text>
+<text x="44" y="21" class="h2" >Reposo</text>
+<text x="2" y="47" class="" >La cola respira después del pecho.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M65 87L61 64L83 149L65 87M75 87L91 64L119 149L75 87"/>
+<path class="tail" d="M65 129L70 130L88 141L101 159L114 176L133 180L140 168L138 163"/>
+<path class="far" d="M60 129L52 155L54 182L50 190M54 88L53 106L48 126L47 140"/>
+<path class="body" d="M54 88L74 88L70 129L60 129L54 88M65 129L64 89L61 72L49 76"/>
+<circle class="body" cx="61" cy="72" r="6"/>
+<path class="near" d="M70 129L69 155L76 182L71 190M74 88L79 106L79 126L75 140"/>
+<circle class="gold" cx="138" cy="163" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 1</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M260 87L257 63L277 149L260 87M270 87L285 63L314 149L270 87"/>
+<path class="tail" d="M260 129L265 130L283 141L296 158L307 173L324 175L329 159L326 151"/>
+<path class="far" d="M255 129L247 155L249 182L245 190M249 88L247 106L242 125L241 139"/>
+<path class="body" d="M249 88L268 88L265 129L255 129L249 88M260 129L259 89L256 72L243 76"/>
+<circle class="body" cx="256" cy="72" r="6"/>
+<path class="near" d="M265 129L264 155L271 182L266 190M268 88L274 106L275 125L270 139"/>
+<circle class="gold" cx="326" cy="151" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 40</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M456 88L451 64L474 150L456 88M465 88L481 64L510 150L465 88"/>
+<path class="tail" d="M455 129L460 130L478 141L491 159L504 175L523 179L526 165L522 160"/>
+<path class="far" d="M450 129L442 155L444 182L440 190M445 88L443 107L438 126L438 141"/>
+<path class="body" d="M445 88L464 88L460 129L450 129L445 88M455 129L454 89L452 71L441 75"/>
+<circle class="body" cx="452" cy="71" r="6"/>
+<path class="near" d="M460 129L459 155L466 182L461 190M464 88L469 107L469 126L465 141"/>
+<circle class="gold" cx="522" cy="160" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 91</text>
+<text x="2" y="239" class="num" >HOMBRO  1,60 m      UÑAS  0,39 m</text>
+</g>
+<g transform="translate(662 171)">
+<text x="2" y="20" class="num" >02</text>
+<text x="44" y="21" class="h2" >Mind Focus</text>
+<text x="2" y="47" class="" >Un pie ancla el descenso mientras el otro cruza.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M51 90L37 63L43 152L51 90M68 90L86 63L108 152L68 90"/>
+<path class="tail" d="M58 135L60 136L76 145L93 160L110 175L131 178L147 167L151 162"/>
+<path class="far" d="M50 135L40 157L45 180L44 188M41 91L36 110L30 131L33 147"/>
+<path class="body" d="M41 91L73 91L66 135L50 135L41 91M58 135L57 92L55 74L49 80"/>
+<circle class="body" cx="55" cy="74" r="6"/>
+<path class="near" d="M66 135L65 157L73 180L70 188M73 91L81 110L86 131L81 147"/>
+<circle class="gold" cx="45" cy="180" r="4.5"/>
+<circle class="gold" cx="73" cy="180" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 590</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M247 104L233 76L243 157L247 104M263 104L279 76L307 157L263 104"/>
+<path class="tail" d="M255 150L257 151L274 158L292 169L312 181L334 183L348 172L351 168"/>
+<path class="far" d="M247 150L223 156L246 172L254 178M236 106L232 125L227 146L234 161"/>
+<path class="body" d="M236 106L269 106L263 150L247 150L236 106M255 150L252 108L250 90L244 98"/>
+<circle class="body" cx="250" cy="90" r="6"/>
+<path class="near" d="M263 150L258 164L268 180L265 188M269 106L277 125L281 146L274 161"/>
+<circle class="gold" cx="246" cy="172" r="4.5"/>
+<circle class="gold" cx="268" cy="180" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 600,5</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M444 137L439 110L459 193L444 137M460 137L475 110L490 193L460 137"/>
+<path class="tail" d="M448 180L450 182L468 183L488 185L510 187L533 188L543 186L544 185"/>
+<path class="far" d="M440 181L418 182L447 174L454 169M433 136L426 156L421 170L436 173"/>
+<path class="body" d="M433 136L465 136L456 181L440 181L433 136M448 180L449 138L448 119L442 119"/>
+<circle class="body" cx="448" cy="119" r="6"/>
+<path class="near" d="M456 181L462 180L436 170L432 164M465 136L473 156L467 170L456 173"/>
+<circle class="gold" cx="447" cy="174" r="4.5"/>
+<circle class="gold" cx="436" cy="170" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 625</text>
+<text x="2" y="239" class="num" >HOMBRO  0,79–1,60 m      UÑAS  0,39 m</text>
+</g>
+<g transform="translate(44 430)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >03</text>
+<text x="44" y="21" class="h2" >Caminata</text>
+<text x="2" y="47" class="" >Brazo y pie derechos se cruzan en oposición.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M75 91L72 66L99 152L75 91M83 90L96 66L130 151L83 90"/>
+<path class="tail" d="M74 133L80 134L99 145L111 162L123 180L141 186L142 176L137 172"/>
+<path class="far" d="M72 133L72 160L93 176L92 185M64 91L58 110L46 125L40 138"/>
+<path class="body" d="M64 91L80 91L77 133L72 133L64 91M74 133L72 93L68 75L55 80"/>
+<circle class="body" cx="68" cy="75" r="6"/>
+<path class="near" d="M77 133L62 155L55 181L49 188M80 91L94 106L102 124L105 138"/>
+<circle class="gold" cx="102" cy="124" r="4.5"/>
+<circle class="gold" cx="55" cy="181" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 122</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M272 88L271 63L300 148L272 88M278 88L291 63L325 149L278 88"/>
+<path class="tail" d="M270 130L276 131L295 141L307 157L319 174L337 178L340 164L337 159"/>
+<path class="far" d="M267 131L254 154L272 172L270 181M261 88L263 106L256 125L255 141"/>
+<path class="body" d="M261 88L274 88L273 130L267 131L261 88M270 130L268 90L264 72L250 77"/>
+<circle class="body" cx="264" cy="72" r="6"/>
+<path class="near" d="M273 130L265 155L274 182L268 190M274 88L283 106L284 125L281 140"/>
+<circle class="gold" cx="284" cy="125" r="4.5"/>
+<circle class="gold" cx="274" cy="182" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 126</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M467 90L469 66L499 151L467 90M472 91L483 66L517 152L472 91"/>
+<path class="tail" d="M464 133L470 134L489 145L502 161L514 177L531 180L535 165L532 158"/>
+<path class="far" d="M460 133L445 155L436 181L430 188M457 91L467 105L472 123L477 138"/>
+<path class="body" d="M457 91L467 91L468 133L460 133L457 91M464 133L462 93L458 75L444 80"/>
+<circle class="body" cx="458" cy="75" r="6"/>
+<path class="near" d="M468 133L471 160L492 176L490 185M467 91L467 110L456 126L447 138"/>
+<circle class="gold" cx="456" cy="126" r="4.5"/>
+<circle class="gold" cx="492" cy="176" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 130</text>
+<text x="2" y="239" class="num" >HOMBRO  1,52–1,58 m      UÑAS  0,54 m</text>
+</g>
+<g transform="translate(662 430)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >04</text>
+<text x="44" y="21" class="h2" >Sprint</text>
+<text x="2" y="47" class="" >El talón sube y la rodilla abre el siguiente paso.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M65 92L63 67L109 142L65 92M73 91L85 65L125 141L73 91"/>
+<path class="tail" d="M72 133L78 134L97 141L113 155L129 170L146 173L147 165L142 163"/>
+<path class="far" d="M69 133L69 158L93 145L98 153M55 94L53 113L37 110L33 109"/>
+<path class="body" d="M55 94L71 93L75 133L69 133L55 94M72 133L63 95L56 79L43 85"/>
+<circle class="body" cx="56" cy="79" r="6"/>
+<path class="near" d="M75 133L60 154L60 181L56 189M71 93L89 96L95 114L92 127"/>
+<circle class="gold" cx="60" cy="181" r="4.5"/>
+<circle class="gold" cx="93" cy="145" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 154</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M263 90L265 63L311 139L263 90M268 91L278 67L320 142L268 91"/>
+<path class="tail" d="M267 131L272 132L292 140L308 153L324 166L342 168L346 157L344 154"/>
+<path class="far" d="M263 132L241 132L243 158L241 167M254 91L272 92L273 110L275 122"/>
+<path class="body" d="M254 91L263 94L271 132L263 132L254 91M267 131L259 94L252 78L239 84"/>
+<circle class="body" cx="252" cy="78" r="6"/>
+<path class="near" d="M271 132L284 154L303 172L304 181M263 94L262 113L244 110L233 107"/>
+<circle class="gold" cx="303" cy="172" r="4.5"/>
+<circle class="gold" cx="243" cy="158" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 158</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M457 91L459 65L505 141L457 91M462 92L472 67L515 142L462 92"/>
+<path class="tail" d="M461 133L467 134L486 142L502 155L518 168L535 170L537 157L533 153"/>
+<path class="far" d="M458 133L443 154L443 181L439 189M448 93L465 96L466 114L467 126"/>
+<path class="body" d="M448 93L458 94L465 133L458 133L448 93M461 133L453 95L446 80L433 85"/>
+<circle class="body" cx="446" cy="80" r="6"/>
+<path class="near" d="M465 133L471 158L490 145L494 153M458 94L459 113L441 111L429 109"/>
+<circle class="gold" cx="490" cy="145" r="4.5"/>
+<circle class="gold" cx="443" cy="181" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 161</text>
+<text x="2" y="239" class="num" >HOMBRO  1,48–1,60 m      UÑAS  0,65 m</text>
+</g>
+<g transform="translate(44 689)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >05</text>
+<text x="44" y="21" class="h2" >Giro</text>
+<text x="2" y="47" class="" >La mirada dirige el cambio de apoyo.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M97 89L83 65L88 150L97 89M112 89L130 65L146 150L112 89"/>
+<path class="tail" d="M102 130L104 131L111 143L117 160L122 176L128 186L134 184L137 180"/>
+<path class="far" d="M94 130L87 155L86 182L84 190M86 89L82 107L76 126L78 141"/>
+<path class="body" d="M86 89L117 89L109 130L94 130L86 89M102 130L102 91L100 73L95 77"/>
+<circle class="body" cx="100" cy="73" r="6"/>
+<path class="near" d="M109 130L113 156L118 182L116 190M117 89L123 107L127 126L123 141"/>
+<circle class="gold" cx="86" cy="182" r="4.5"/>
+<circle class="gold" cx="118" cy="182" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 696</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M290 88L275 63L256 146L290 88M306 89L323 67L318 151L306 89"/>
+<path class="tail" d="M297 130L298 131L295 143L294 160L294 177L294 187L294 185L295 181"/>
+<path class="far" d="M289 130L282 155L281 182L279 190M284 88L275 105L269 124L271 139"/>
+<path class="body" d="M284 88L315 90L305 130L289 130L284 88M297 130L299 91L301 73L307 78"/>
+<circle class="body" cx="301" cy="73" r="6"/>
+<path class="near" d="M305 130L308 155L313 182L315 189M315 90L320 109L324 128L321 141"/>
+<circle class="gold" cx="281" cy="182" r="4.5"/>
+<circle class="gold" cx="313" cy="182" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 704</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M482 89L465 64L444 149L482 89M497 89L508 65L501 150L497 89"/>
+<path class="tail" d="M492 130L490 131L474 143L465 160L456 177L445 187L433 186L428 182"/>
+<path class="far" d="M485 130L474 154L476 178L477 185M478 89L471 107L467 126L472 140"/>
+<path class="body" d="M478 89L507 89L499 130L485 130L478 89M492 130L493 91L495 73L501 78"/>
+<circle class="body" cx="495" cy="73" r="6"/>
+<path class="near" d="M499 130L503 155L508 182L510 190M507 89L512 108L518 127L516 141"/>
+<circle class="gold" cx="476" cy="178" r="4.5"/>
+<circle class="gold" cx="508" cy="182" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 710</text>
+<text x="2" y="239" class="num" >HOMBRO  1,58–1,62 m      UÑAS  0,42 m</text>
+</g>
+<g transform="translate(662 689)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >06</text>
+<text x="44" y="21" class="h2" >Vuelo</text>
+<text x="2" y="47" class="" >El batido termina antes del ascenso de la cadera.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M78 118L65 101L15 63L78 118M89 118L103 101L156 63L89 118"/>
+<path class="tail" d="M87 148L89 148L96 147L103 147L109 148L115 146L123 141L128 139"/>
+<path class="far" d="M81 148L80 167L89 168L93 172M71 122L66 125L62 133L65 141"/>
+<path class="body" d="M71 122L93 122L93 148L81 148L71 122M87 148L82 123L79 113L75 117"/>
+<circle class="body" cx="79" cy="113" r="6"/>
+<path class="near" d="M93 148L97 167L103 168L103 172M93 122L105 125L116 133L120 141"/>
+<circle class="gold" cx="156" cy="63" r="4.5"/>
+<circle class="gold" cx="15" cy="63" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 187</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M273 116L260 121L232 145L273 116M284 116L305 121L364 145L284 116"/>
+<path class="tail" d="M282 145L284 145L291 144L299 145L306 146L314 144L323 140L328 138"/>
+<path class="far" d="M276 146L275 164L284 166L288 169M266 119L261 123L257 131L259 138"/>
+<path class="body" d="M266 119L288 119L288 146L276 146L266 119M282 145L277 120L274 110L270 115"/>
+<circle class="body" cx="274" cy="110" r="6"/>
+<path class="near" d="M288 146L292 164L298 166L298 169M288 119L301 123L311 131L315 138"/>
+<circle class="gold" cx="364" cy="145" r="4.5"/>
+<circle class="gold" cx="232" cy="145" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 197</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M468 113L459 118L468 146L468 113M479 113L499 118L533 146L479 113"/>
+<path class="tail" d="M477 143L479 143L486 142L495 143L503 144L511 142L520 138L525 136"/>
+<path class="far" d="M471 143L470 162L479 163L483 167M461 117L456 120L452 128L454 136"/>
+<path class="body" d="M461 117L483 117L483 143L471 143L461 117M477 143L472 118L469 108L464 113"/>
+<circle class="body" cx="469" cy="108" r="6"/>
+<path class="near" d="M483 143L487 162L493 163L493 167M483 117L496 120L507 128L510 136"/>
+<circle class="gold" cx="533" cy="146" r="4.5"/>
+<circle class="gold" cx="468" cy="146" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 202</text>
+<text x="2" y="239" class="num" >HOMBRO  1,45–1,58 m      UÑAS  0,70 m</text>
+</g>
+<g transform="translate(44 948)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >07</text>
+<text x="44" y="21" class="h2" >Salto</text>
+<text x="2" y="47" class="" >Una rodilla conduce y la otra estabiliza.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M80 140L81 126L84 169L80 140M84 140L91 126L109 169L84 140"/>
+<path class="tail" d="M78 160L81 161L90 167L97 176L105 185L114 190L123 189L128 186"/>
+<path class="far" d="M76 161L72 174L73 188L70 191M74 139L75 148L75 158L76 166"/>
+<path class="body" d="M74 139L83 139L80 161L76 161L74 139M78 160L78 140L78 131L71 133"/>
+<circle class="body" cx="78" cy="131" r="6"/>
+<path class="near" d="M80 161L80 174L83 188L81 191M83 139L88 148L89 158L89 166"/>
+<circle class="gold" cx="80" cy="174" r="4.5"/>
+<circle class="gold" cx="72" cy="174" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 630</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M271 77L266 64L278 107L271 77M277 76L284 63L302 105L277 76"/>
+<path class="tail" d="M273 98L276 98L286 103L296 109L305 115L315 116L324 113L328 109"/>
+<path class="far" d="M271 98L263 109L276 115L279 118M265 77L259 85L250 89L246 94"/>
+<path class="body" d="M265 77L277 76L275 98L271 98L265 77M273 98L271 78L269 69L263 72"/>
+<circle class="body" cx="269" cy="69" r="6"/>
+<path class="near" d="M275 98L263 100L269 112L268 117M277 76L286 81L290 90L291 97"/>
+<circle class="gold" cx="263" cy="100" r="4.5"/>
+<circle class="gold" cx="263" cy="109" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 644</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M468 114L467 102L478 146L468 114M473 114L480 102L496 145L473 114"/>
+<path class="tail" d="M468 136L471 136L480 142L488 151L496 159L505 164L515 164L520 161"/>
+<path class="far" d="M466 136L462 149L465 163L463 167M463 115L461 123L456 132L454 139"/>
+<path class="body" d="M463 115L472 115L470 136L466 136L463 115M468 136L467 115L466 106L459 109"/>
+<circle class="body" cx="466" cy="106" r="6"/>
+<path class="near" d="M470 136L468 149L471 163L469 167M472 115L476 123L477 132L476 140"/>
+<circle class="gold" cx="468" cy="149" r="4.5"/>
+<circle class="gold" cx="462" cy="149" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 654</text>
+<text x="2" y="239" class="num" >HOMBRO  1,48–3,48 m      UÑAS  0,82 m</text>
+</g>
+<g transform="translate(662 948)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >08</text>
+<text x="44" y="21" class="h2" >Mortal direccional</text>
+<text x="2" y="47" class="" >La cola se recoge y se libera desde la base.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M56 105L44 93L85 63L56 105M59 105L49 93L79 63L59 105"/>
+<path class="tail" d="M76 117L80 117L92 114L98 117L93 123L80 126L70 123L68 120"/>
+<path class="far" d="M75 118L61 113L72 124L75 128M55 110L63 106L72 105L80 105"/>
+<path class="body" d="M55 110L62 110L78 118L75 118L55 110M76 117L59 109L51 114L58 116"/>
+<circle class="body" cx="51" cy="114" r="6"/>
+<path class="near" d="M78 118L67 111L74 124L75 127M62 110L72 106L83 105L91 105"/>
+<circle class="gold" cx="68" cy="120" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 676</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M291 82L306 82L308 130L291 82M294 82L310 82L301 130L294 82"/>
+<path class="tail" d="M271 88L270 91L267 101L269 99L274 89L279 78L281 74L281 77"/>
+<path class="far" d="M270 88L281 82L268 82L265 81M286 80L281 88L273 96L267 102"/>
+<path class="body" d="M286 80L292 80L273 88L270 88L286 80M271 88L289 81L292 71L285 75"/>
+<circle class="body" cx="292" cy="71" r="6"/>
+<path class="near" d="M273 88L287 84L271 81L266 80M292 80L291 88L287 96L281 102"/>
+<circle class="gold" cx="281" cy="77" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 684</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M468 103L468 89L483 137L468 103M471 102L478 89L496 137L471 102"/>
+<path class="tail" d="M466 126L470 127L481 133L491 142L500 151L512 157L524 156L530 153"/>
+<path class="far" d="M465 126L461 140L465 155L463 160M462 103L461 112L456 122L454 130"/>
+<path class="body" d="M462 103L469 103L468 126L465 126L462 103M466 126L466 104L464 94L456 97"/>
+<circle class="body" cx="464" cy="94" r="6"/>
+<path class="near" d="M468 126L464 140L468 155L466 160M469 103L473 112L473 122L472 131"/>
+<circle class="gold" cx="530" cy="153" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 692</text>
+<text x="2" y="239" class="num" >HOMBRO  1,60–3,31 m      UÑAS  0,68 m</text>
+</g>
+<g transform="translate(44 1207)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >09</text>
+<text x="44" y="21" class="h2" >Aterrizaje</text>
+<text x="2" y="47" class="" >La planta se queda y la pelvis sigue bajando.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M60 88L57 64L80 149L60 88M69 88L84 64L114 149L69 88"/>
+<path class="tail" d="M59 129L64 130L82 143L96 160L111 177L128 187L148 185L156 180"/>
+<path class="far" d="M55 130L46 155L49 182L44 190M49 88L45 105L37 122L34 137"/>
+<path class="body" d="M49 88L67 88L63 130L55 130L49 88M59 129L58 90L55 72L43 78"/>
+<circle class="body" cx="55" cy="72" r="6"/>
+<path class="near" d="M63 130L62 155L69 182L65 190M67 88L75 105L77 122L74 137"/>
+<circle class="gold" cx="69" cy="182" r="4.5"/>
+<circle class="gold" cx="49" cy="182" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 661</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M250 95L242 72L283 149L250 95M259 96L273 75L308 151L259 96"/>
+<path class="tail" d="M254 138L259 139L277 152L291 169L306 186L325 189L344 187L353 183"/>
+<path class="far" d="M250 139L232 158L244 182L239 190M240 97L236 114L227 132L223 146"/>
+<path class="body" d="M240 97L258 99L258 139L250 139L240 97M254 138L249 99L243 83L231 89"/>
+<circle class="body" cx="243" cy="83" r="6"/>
+<path class="near" d="M258 139L251 159L264 182L260 190M258 99L264 117L262 135L256 150"/>
+<circle class="gold" cx="264" cy="182" r="4.5"/>
+<circle class="gold" cx="244" cy="182" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 664</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M450 87L447 63L469 149L450 87M459 87L474 63L504 149L459 87"/>
+<path class="tail" d="M449 129L454 130L472 142L486 160L501 177L519 187L537 186L546 181"/>
+<path class="far" d="M445 129L437 155L439 182L434 190M439 88L438 106L433 125L432 140"/>
+<path class="body" d="M439 88L457 88L453 129L445 129L439 88M449 129L448 89L445 71L432 76"/>
+<circle class="body" cx="445" cy="71" r="6"/>
+<path class="near" d="M453 129L453 155L459 182L455 190M457 88L463 106L463 125L458 140"/>
+<circle class="gold" cx="459" cy="182" r="4.5"/>
+<circle class="gold" cx="439" cy="182" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 671</text>
+<text x="2" y="239" class="num" >HOMBRO  1,43–2,02 m      UÑAS  0,58 m</text>
+</g>
+<g transform="translate(662 1207)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >10</text>
+<text x="44" y="21" class="h2" >Stomp</text>
+<text x="2" y="47" class="" >Suspensión, planta derecha y absorción.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M72 95L65 70L50 148L72 95M85 91L88 63L156 114L85 91"/>
+<path class="tail" d="M83 131L85 132L99 141L114 155L130 169L149 170L160 155L163 148"/>
+<path class="far" d="M76 133L74 157L79 183L77 190M62 97L47 104L29 103L19 107"/>
+<path class="body" d="M62 97L88 89L91 130L76 133L62 97M83 131L75 94L70 78L62 81"/>
+<circle class="body" cx="70" cy="78" r="6"/>
+<path class="near" d="M91 130L84 129L103 140L101 149M88 89L104 86L110 93L115 104"/>
+<circle class="gold" cx="103" cy="140" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 729</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M279 103L265 80L269 148L279 103M293 103L306 79L348 147L293 103"/>
+<path class="tail" d="M288 143L291 144L307 154L320 170L333 186L353 187L360 173L360 168"/>
+<path class="far" d="M282 143L267 162L274 183L272 190M269 106L255 118L240 120L235 125"/>
+<path class="body" d="M269 106L296 106L294 144L282 143L269 106M288 143L283 108L279 93L272 100"/>
+<circle class="body" cx="279" cy="93" r="6"/>
+<path class="near" d="M294 144L292 157L298 183L295 190M296 106L312 116L316 132L314 146"/>
+<circle class="gold" cx="298" cy="183" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 734</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M474 107L458 84L472 147L474 107M488 107L500 84L542 146L488 107"/>
+<path class="tail" d="M484 146L488 147L504 157L517 173L530 189L549 184L552 169L550 164"/>
+<path class="far" d="M478 146L462 164L469 183L467 190M464 111L450 123L435 126L430 130"/>
+<path class="body" d="M464 111L491 110L490 148L478 146L464 111M484 146L478 112L473 99L467 106"/>
+<circle class="body" cx="473" cy="99" r="6"/>
+<path class="near" d="M490 148L487 157L493 183L490 190M491 110L507 120L511 136L509 151"/>
+<circle class="gold" cx="493" cy="183" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 736</text>
+<text x="2" y="239" class="num" >HOMBRO  1,32–1,67 m      UÑAS  1,21 m</text>
+</g>
+<g transform="translate(44 1466)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >11</text>
+<text x="44" y="21" class="h2" >Zarpazo</text>
+<text x="2" y="47" class="" >La derecha cruza. La izquierda guarda la cara.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M69 97L48 77L49 166L69 97M85 95L96 71L111 159L85 95"/>
+<path class="tail" d="M82 135L83 137L98 147L114 162L129 177L150 179L160 164L162 158"/>
+<path class="far" d="M74 136L59 155L55 182L53 190M62 97L62 111L71 94L79 93"/>
+<path class="body" d="M62 97L94 93L89 136L74 136L62 97M82 135L78 97L76 79L73 82"/>
+<circle class="body" cx="76" cy="79" r="6"/>
+<path class="near" d="M89 136L89 157L96 180L94 187M94 93L110 97L128 91L141 91"/>
+<circle class="gold" cx="141" cy="91" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 235</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M259 95L261 66L301 135L259 95M260 99L263 78L304 158L260 99"/>
+<path class="tail" d="M256 139L261 140L279 151L290 169L302 187L323 185L328 172L328 169"/>
+<path class="far" d="M252 140L236 157L246 178L245 186M251 95L242 110L230 101L232 102"/>
+<path class="body" d="M251 95L252 102L261 139L252 140L251 95M256 139L252 100L246 84L237 92"/>
+<circle class="body" cx="246" cy="84" r="6"/>
+<path class="near" d="M261 139L275 161L289 182L286 190M252 102L240 111L225 116L218 125"/>
+<circle class="gold" cx="218" cy="125" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 240</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M463 90L467 63L490 142L463 90M468 94L479 73L509 157L468 94"/>
+<path class="tail" d="M458 133L463 134L479 146L490 164L502 182L522 188L535 178L537 174"/>
+<path class="far" d="M453 134L439 155L443 180L442 188M454 89L441 104L434 92L438 93"/>
+<path class="body" d="M454 89L462 96L464 133L453 134L454 89M458 133L458 94L455 77L446 83"/>
+<circle class="body" cx="455" cy="77" r="6"/>
+<path class="near" d="M464 133L474 158L484 182L481 190M462 96L455 113L442 120L447 129"/>
+<circle class="gold" cx="447" cy="129" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 244</text>
+<text x="2" y="239" class="num" >HOMBRO  1,36–1,60 m      UÑAS  1,12 m      CONTACTO  1,15 m</text>
+</g>
+<g transform="translate(662 1466)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >12</text>
+<text x="44" y="21" class="h2" >Revés</text>
+<text x="2" y="47" class="" >El pivote invierte la diagonal de corte.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M85 97L75 74L61 159L85 97M101 99L121 79L121 167L101 99"/>
+<path class="tail" d="M88 137L86 138L88 149L90 167L94 184L103 188L120 178L130 175"/>
+<path class="far" d="M96 137L108 160L106 182L108 190M107 99L107 115L97 99L90 98"/>
+<path class="body" d="M76 95L107 99L96 137L80 137L76 95M88 137L91 99L93 81L96 85"/>
+<circle class="body" cx="93" cy="81" r="6"/>
+<path class="near" d="M80 137L84 153L83 180L85 187M76 95L60 100L43 94L30 94"/>
+<circle class="gold" cx="30" cy="94" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 254,5</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M299 94L295 72L253 150L299 94M301 91L300 63L264 131L301 91"/>
+<path class="tail" d="M303 133L298 135L294 145L298 160L305 174L311 176L323 161L332 155"/>
+<path class="far" d="M308 134L313 159L304 178L305 187M309 91L315 108L324 98L321 99"/>
+<path class="body" d="M305 97L309 91L308 134L298 134L305 97M303 133L307 95L313 80L321 87"/>
+<circle class="body" cx="313" cy="80" r="6"/>
+<path class="near" d="M298 134L290 157L280 183L284 190M305 97L321 106L338 110L349 118"/>
+<circle class="gold" cx="349" cy="118" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 259</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M490 95L485 76L451 158L490 95M490 91L485 63L451 135L490 91"/>
+<path class="tail" d="M496 133L491 135L488 145L495 158L504 172L512 172L524 156L532 149"/>
+<path class="far" d="M500 134L505 159L498 179L499 187M498 90L504 105L514 96L512 98"/>
+<path class="body" d="M498 98L498 90L500 134L491 134L498 98M496 133L497 95L502 79L511 87"/>
+<circle class="body" cx="502" cy="79" r="6"/>
+<path class="near" d="M491 134L484 157L475 183L479 190M498 98L501 111L507 116L501 126"/>
+<circle class="gold" cx="501" cy="126" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 262</text>
+<text x="2" y="239" class="num" >HOMBRO  1,48–1,63 m      UÑAS  1,12 m      CONTACTO  1,15 m</text>
+</g>
+<g transform="translate(44 1725)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >13</text>
+<text x="44" y="21" class="h2" >Ascendente</text>
+<text x="2" y="47" class="" >Primero se extiende la cadera. Después sube la uña.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M81 110L62 91L80 172L81 110M96 107L107 80L139 158L96 107"/>
+<path class="tail" d="M94 148L97 150L115 160L129 175L144 188L162 183L163 166L159 161"/>
+<path class="far" d="M88 149L64 159L63 183L59 190M72 113L70 130L73 115L81 113"/>
+<path class="body" d="M72 113L102 106L100 149L88 149L72 113M94 148L87 111L82 95L75 102"/>
+<circle class="body" cx="82" cy="95" r="6"/>
+<path class="near" d="M100 149L88 165L100 180L96 187M102 106L118 110L134 120L142 130"/>
+<circle class="gold" cx="142" cy="130" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 377</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M263 97L268 69L318 137L263 97M259 100L256 79L294 156L259 100"/>
+<path class="tail" d="M260 139L265 141L283 152L294 169L305 186L322 186L323 173L319 169"/>
+<path class="far" d="M258 140L240 158L254 178L252 187M259 97L252 112L237 103L237 104"/>
+<path class="body" d="M259 97L250 103L261 140L258 140L259 97M260 139L255 102L247 86L236 93"/>
+<circle class="body" cx="247" cy="86" r="6"/>
+<path class="near" d="M261 140L275 161L291 183L287 190M250 103L239 112L226 116L218 116"/>
+<circle class="gold" cx="218" cy="116" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 383</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M470 97L484 73L510 154L470 97M465 99L467 78L481 164L465 99"/>
+<path class="tail" d="M458 137L464 138L481 149L492 167L503 185L521 188L526 177L523 173"/>
+<path class="far" d="M456 137L439 157L450 179L448 187M466 95L456 108L444 95L443 96"/>
+<path class="body" d="M466 95L455 99L460 137L456 137L466 95M458 137L461 99L458 82L445 85"/>
+<circle class="body" cx="458" cy="82" r="6"/>
+<path class="near" d="M460 137L472 160L486 183L482 190M455 99L453 83L461 66L474 64"/>
+<circle class="gold" cx="474" cy="64" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 387,5</text>
+<text x="2" y="239" class="num" >HOMBRO  1,26–1,61 m      UÑAS  1,11 m      CONTACTO  1,15 m</text>
+</g>
+<g transform="translate(662 1725)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >14</text>
+<text x="44" y="21" class="h2" >Estocada</text>
+<text x="2" y="47" class="" >La mano frena antes que el cuerpo.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M65 95L48 71L27 159L65 95M80 96L91 76L84 166L80 96"/>
+<path class="tail" d="M74 135L69 137L59 148L54 166L50 184L46 188L58 177L68 174"/>
+<path class="far" d="M79 136L89 159L78 182L83 190M90 97L97 113L92 97L84 96"/>
+<path class="body" d="M61 93L90 97L79 136L69 136L61 93M74 135L76 96L78 79L90 82"/>
+<circle class="body" cx="78" cy="79" r="6"/>
+<path class="near" d="M69 136L89 141L86 168L91 176M61 93L53 103L57 89L63 84"/>
+<circle class="gold" cx="63" cy="84" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 402</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M299 95L305 72L256 145L299 95M294 93L293 65L233 132L294 93"/>
+<path class="tail" d="M294 136L288 138L274 149L268 165L265 180L257 183L263 168L271 162"/>
+<path class="far" d="M295 137L297 161L277 178L280 187M299 95L299 113L315 104L315 105"/>
+<path class="body" d="M307 99L299 95L295 137L294 137L307 99M294 136L303 99L312 83L324 92"/>
+<circle class="body" cx="312" cy="83" r="6"/>
+<path class="near" d="M294 137L305 156L295 182L301 190M307 99L322 111L339 115L352 118"/>
+<circle class="gold" cx="352" cy="118" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 407</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M507 99L524 82L481 158L507 99M497 93L495 63L425 120L497 93"/>
+<path class="tail" d="M496 137L490 138L476 148L472 162L470 175L464 176L469 159L476 151"/>
+<path class="far" d="M495 138L491 160L473 178L475 186M497 92L491 107L510 101L514 104"/>
+<path class="body" d="M517 105L497 92L495 138L497 137L517 105M496 137L506 100L517 85L528 96"/>
+<circle class="body" cx="517" cy="85" r="6"/>
+<path class="near" d="M497 137L505 158L491 182L496 190M517 105L515 111L514 112L504 110"/>
+<circle class="gold" cx="504" cy="110" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 411</text>
+<text x="2" y="239" class="num" >HOMBRO  1,35–1,58 m      UÑAS  1,19 m      CONTACTO  1,22 m</text>
+</g>
+<g transform="translate(44 1984)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >15</text>
+<text x="44" y="21" class="h2" >Tijera</text>
+<text x="2" y="47" class="" >Se abren las dos manos. Solo hay un impacto.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M79 97L70 79L12 110L79 97M92 97L107 79L172 110L92 97"/>
+<path class="tail" d="M82 129L84 130L95 139L106 152L117 166L133 169L144 158L147 153"/>
+<path class="far" d="M76 130L62 141L64 157L64 164M71 96L58 88L49 75L41 64"/>
+<path class="body" d="M71 96L96 96L88 130L76 130L71 96M82 129L83 98L83 83L79 84"/>
+<circle class="body" cx="83" cy="83" r="6"/>
+<path class="near" d="M88 130L97 146L104 157L102 164M96 96L105 88L115 75L121 64"/>
+<circle class="gold" cx="121" cy="64" r="4.5"/>
+<circle class="gold" cx="41" cy="64" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 434,5</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M269 104L258 84L237 139L269 104M281 104L293 84L337 139L281 104"/>
+<path class="tail" d="M274 139L276 140L285 149L292 164L301 178L315 184L328 175L334 172"/>
+<path class="far" d="M268 139L258 158L260 176L258 182M261 106L265 112L270 117L277 123"/>
+<path class="body" d="M261 106L285 106L280 139L268 139L261 106M274 139L273 107L271 93L268 98"/>
+<circle class="body" cx="271" cy="93" r="6"/>
+<path class="near" d="M280 139L290 158L301 176L300 182M285 106L274 112L260 117L249 123"/>
+<circle class="gold" cx="249" cy="123" r="4.5"/>
+<circle class="gold" cx="277" cy="123" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 439</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M462 116L449 95L449 146L462 116M474 116L485 95L518 146L474 116"/>
+<path class="tail" d="M469 150L471 151L480 160L486 175L494 189L508 186L518 174L522 171"/>
+<path class="far" d="M463 150L452 168L455 184L454 190M454 119L467 127L481 135L491 139"/>
+<path class="body" d="M454 119L479 119L476 150L463 150L454 119M469 150L467 120L464 108L460 116"/>
+<circle class="body" cx="464" cy="108" r="6"/>
+<path class="near" d="M476 150L486 169L496 184L495 190M479 119L470 127L460 135L457 139"/>
+<circle class="gold" cx="457" cy="139" r="4.5"/>
+<circle class="gold" cx="491" cy="139" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 443</text>
+<text x="2" y="239" class="num" >HOMBRO  1,36–1,85 m      UÑAS  1,09 m      CONTACTO  1,13 m</text>
+</g>
+<g transform="translate(662 1984)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >16</text>
+<text x="44" y="21" class="h2" >Combo de garras</text>
+<text x="2" y="47" class="" >Del primer cruce a la caída con ambas manos.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M79 95L76 70L100 146L79 95M86 96L96 72L137 149L86 96"/>
+<path class="tail" d="M80 136L84 137L101 148L114 165L126 181L145 186L154 174L154 170"/>
+<path class="far" d="M75 137L60 155L67 179L65 187M69 96L59 112L53 101L58 101"/>
+<path class="body" d="M69 96L83 98L85 136L75 137L69 96M80 136L76 99L71 82L63 88"/>
+<circle class="body" cx="71" cy="82" r="6"/>
+<path class="near" d="M85 136L95 159L107 183L104 190M83 98L71 106L55 108L42 113"/>
+<circle class="gold" cx="42" cy="113" r="4.5"/>
+<circle class="gold" cx="58" cy="101" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 465</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M272 98L273 71L312 138L272 98M273 101L276 79L318 156L273 101"/>
+<path class="tail" d="M270 140L275 141L292 152L304 169L315 185L333 187L337 171L335 165"/>
+<path class="far" d="M266 141L250 158L261 178L260 187M265 98L256 113L244 104L246 105"/>
+<path class="body" d="M265 98L267 104L274 140L266 141L265 98M270 140L266 102L259 87L251 94"/>
+<circle class="body" cx="259" cy="87" r="6"/>
+<path class="near" d="M274 140L288 161L302 183L298 190M267 104L251 112L234 117L221 117"/>
+<circle class="gold" cx="221" cy="117" r="4.5"/>
+<circle class="gold" cx="246" cy="105" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 506</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M465 87L453 63L440 129L465 87M478 87L492 63L548 129L478 87"/>
+<path class="tail" d="M469 127L472 129L485 139L493 157L503 174L520 181L535 172L538 169"/>
+<path class="far" d="M462 128L451 150L456 171L454 179M454 88L454 94L456 98L460 105"/>
+<path class="body" d="M454 88L480 88L475 128L462 128L454 88M469 127L467 90L464 73L457 78"/>
+<circle class="body" cx="464" cy="73" r="6"/>
+<path class="near" d="M475 128L487 150L502 171L500 179M480 88L464 94L447 98L432 105"/>
+<circle class="gold" cx="432" cy="105" r="4.5"/>
+<circle class="gold" cx="460" cy="105" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 560</text>
+<text x="2" y="239" class="num" >HOMBRO  1,25–1,85 m      UÑAS  1,19 m      CONTACTO  1,23 m</text>
+</g>
+<g transform="translate(44 2243)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >17</text>
+<text x="44" y="21" class="h2" >Languetazo</text>
+<text x="2" y="47" class="" >El cuello prepara la salida y recoge la lengua.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M131 133L126 119L128 172L131 133M139 133L150 119L164 172L139 133"/>
+<path class="tail" d="M133 158L135 159L143 166L148 177L154 187L161 191L169 190L172 187"/>
+<path class="far" d="M129 158L120 171L123 186L121 191M124 133L116 142L106 146L101 150"/>
+<path class="body" d="M124 133L140 133L137 158L129 158L124 133M133 158L132 134L132 122L127 125"/>
+<circle class="body" cx="132" cy="122" r="6"/>
+<path class="near" d="M137 158L136 171L141 186L139 191M140 133L145 142L143 146L138 150"/>
+<path class="tip" d="M127 125L128 125L128 125L127 125L127 125"/>
+<circle class="gold" cx="127" cy="125" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 274</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M320 129L314 112L317 155L320 129M329 129L334 112L367 155L329 129"/>
+<path class="tail" d="M324 155L326 156L333 164L339 174L345 185L352 191L359 190L362 187"/>
+<path class="far" d="M320 156L315 171L318 186L316 191M314 131L312 137L309 146L310 155"/>
+<path class="body" d="M314 131L330 131L328 156L320 156L314 131M324 155L322 132L316 123L311 126"/>
+<circle class="body" cx="316" cy="123" r="6"/>
+<path class="near" d="M328 156L330 171L336 186L334 191M330 131L340 137L348 146L352 155"/>
+<path class="tip" d="M311 126L299 128L273 134L246 142L207 156"/>
+<circle class="gold" cx="207" cy="156" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 279</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M518 131L513 115L513 165L518 131M526 131L535 115L559 165L526 131"/>
+<path class="tail" d="M521 156L523 157L531 165L537 175L543 186L550 191L557 190L560 187"/>
+<path class="far" d="M517 157L510 171L513 186L511 191M511 132L505 141L497 150L493 158"/>
+<path class="body" d="M511 132L527 132L525 157L517 157L511 132M521 156L519 133L516 121L511 124"/>
+<circle class="body" cx="516" cy="121" r="6"/>
+<path class="near" d="M525 157L526 171L531 186L529 191M527 132L534 141L535 150L533 158"/>
+<path class="tip" d="M511 124L511 124L508 125L506 126L503 127"/>
+<circle class="gold" cx="503" cy="127" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 285</text>
+<text x="2" y="239" class="num" >HOMBRO  1,50–1,60 m      UÑAS  0,78 m</text>
+</g>
+<g transform="translate(662 2243)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >18</text>
+<text x="44" y="21" class="h2" >Aliento</text>
+<text x="2" y="47" class="" >El hocico fija el eje de los cuatro pulsos.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M70 96L69 74L84 162L70 96M79 96L97 74L117 162L79 96"/>
+<path class="tail" d="M67 136L72 137L90 149L104 167L118 183L137 189L155 188L164 183"/>
+<path class="far" d="M63 137L45 157L53 182L49 190M59 95L48 110L33 122L21 133"/>
+<path class="body" d="M59 95L77 95L71 137L63 137L59 95M67 136L68 97L66 78L54 84"/>
+<circle class="body" cx="66" cy="78" r="6"/>
+<path class="near" d="M71 137L64 157L74 182L69 190M77 95L79 110L75 122L67 133"/>
+<circle class="gold" cx="54" cy="84" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 301,5</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M251 90L244 63L259 136L251 90M260 90L268 63L322 136L260 90"/>
+<path class="tail" d="M255 132L260 133L278 145L292 163L307 180L324 189L343 188L351 183"/>
+<path class="far" d="M251 133L240 157L248 182L244 190M241 92L242 104L240 120L241 136"/>
+<path class="body" d="M241 92L259 92L259 133L251 133L241 92M255 132L250 94L236 79L224 84"/>
+<circle class="body" cx="236" cy="79" r="6"/>
+<path class="near" d="M259 133L258 157L269 182L264 190M259 92L273 104L282 120L287 136"/>
+<circle class="gold" cx="224" cy="84" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 306,5</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M446 89L439 63L457 135L446 89M455 89L463 63L517 135L455 89"/>
+<path class="tail" d="M450 132L455 133L473 145L488 162L503 179L521 189L541 188L551 185"/>
+<path class="far" d="M446 133L436 157L443 182L439 190M436 92L437 104L436 119L437 135"/>
+<path class="body" d="M436 92L454 92L455 133L446 133L436 92M450 132L445 93L432 79L420 84"/>
+<circle class="body" cx="432" cy="79" r="6"/>
+<path class="near" d="M455 133L453 157L464 182L459 190M454 92L468 104L479 119L483 135"/>
+<circle class="gold" cx="420" cy="84" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 328</text>
+<text x="2" y="239" class="num" >HOMBRO  1,50–1,60 m      UÑAS  0,74 m</text>
+</g>
+<g transform="translate(44 2502)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >19</text>
+<text x="44" y="21" class="h2" >Cuerpo de tormenta</text>
+<text x="2" y="47" class="" >Cerrar las muñecas antes de abrir las alas.</text>
+<g class="figure"><path d="M14 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M79 97L64 71L73 148L79 97M95 97L111 71L135 148L95 97"/>
+<path class="tail" d="M87 140L89 141L96 154L101 172L107 188L113 189L118 187L121 183"/>
+<path class="far" d="M79 141L65 159L70 182L69 190M69 99L62 117L68 116L75 122"/>
+<path class="body" d="M69 99L100 99L94 141L79 141L69 99M87 140L85 101L82 84L78 91"/>
+<circle class="body" cx="82" cy="84" r="6"/>
+<path class="near" d="M94 141L98 160L103 182L101 190M100 99L102 117L85 116L72 122"/>
+<circle class="gold" cx="135" cy="148" r="4.5"/>
+<circle class="gold" cx="73" cy="148" r="4.5"/>
+</g>
+<text x="92" y="214" class="frame" >F 349</text>
+<g class="figure"><path d="M209 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M278 89L275 63L225 138L278 89M294 89L306 63L358 138L294 89"/>
+<path class="tail" d="M282 129L284 130L291 142L297 160L302 177L308 188L313 187L315 182"/>
+<path class="far" d="M274 129L266 155L265 182L264 190M268 88L249 92L229 94L216 98"/>
+<path class="body" d="M268 88L299 88L289 129L274 129L268 88M282 129L283 89L284 71L279 76"/>
+<circle class="body" cx="284" cy="71" r="6"/>
+<path class="near" d="M289 129L293 155L298 182L296 190M299 88L317 92L332 94L336 98"/>
+<circle class="gold" cx="358" cy="138" r="4.5"/>
+<circle class="gold" cx="225" cy="138" r="4.5"/>
+</g>
+<text x="287" y="214" class="frame" >F 355,5</text>
+<g class="figure"><path d="M404 194h156" stroke-width="1" class="ruler"/>
+<path class="wing" d="M471 93L465 64L425 139L471 93M487 93L498 64L552 139L487 93"/>
+<path class="tail" d="M477 135L479 136L486 148L492 166L498 183L505 189L510 188L512 183"/>
+<path class="far" d="M469 135L457 157L460 182L459 190M461 93L444 104L428 111L422 120"/>
+<path class="body" d="M461 93L492 93L484 135L469 135L461 93M477 135L476 94L475 76L471 84"/>
+<circle class="body" cx="475" cy="76" r="6"/>
+<path class="near" d="M484 135L488 158L493 182L491 190M492 93L507 104L514 111L512 120"/>
+<circle class="gold" cx="552" cy="139" r="4.5"/>
+<circle class="gold" cx="425" cy="139" r="4.5"/>
+</g>
+<text x="482" y="214" class="frame" >F 361,5</text>
+<text x="2" y="239" class="num" >HOMBRO  1,41–1,60 m      UÑAS  0,98 m</text>
+</g>
+<g transform="translate(662 2502)">
+<path class="ruler" d="M0 -11H574"/>
+<text x="2" y="20" class="num" >20</text>
+<text x="44" y="21" class="h2" >Reacción al golpe</text>
+<text x="2" y="47" class="" >El pecho cede primero. La cadera recibe el peso después.</text>
+<path d="M18 194H556 M96 63V194 M149 63V194" class="ruler" stroke-dasharray="3 4"/>
+<path fill="none" stroke-width="3" stroke="#f3bc6a" d="M18 194L22 178L26 163L30 150L35 138L39 128L43 118L47 110L51 103L55 97L59 92L64 88L68 84L72 81L76 79L80 77L84 75L88 75L92 74L97 74L101 74L105 75L109 76L113 77L117 78L121 79L126 81L130 83L134 84L138 86L142 88L146 91L150 93L155 95L159 97L163 100L167 102L171 104L175 107L179 109L184 111L188 114L192 116L196 118L200 120L204 123L208 125L213 127L217 129L221 131L225 133L229 135L233 137L237 139L241 141L246 143L250 145L254 146L258 148L262 150L266 151L270 153L275 154L279 156L283 157L287 158L291 160L295 161L299 162L304 164L308 165L312 166L316 167L320 168L324 169L328 170L333 171L337 172L341 173L345 174L349 175L353 176L357 176L361 177L366 178L370 179L374 180L378 181L382 182L386 182L390 183L395 184L399 185L403 185L407 186L411 186L415 187L419 188L424 188L428 189L432 189L436 189L440 190L444 190L448 191L453 191L457 191L461 192L465 192L469 192L473 192L477 193L482 193L486 193L490 193L494 193L498 193L502 193L506 194L510 194L515 194L519 194L523 194L527 194L531 194L535 194L539 194L544 194L548 194L552 194L556 194"/>
+<path fill="none" stroke-width="3" stroke="#83e1ca" d="M18 194L22 193L26 191L30 187L35 183L39 178L43 172L47 166L51 160L55 153L59 147L64 140L68 134L72 128L76 122L80 117L84 111L88 106L92 102L97 98L101 94L105 90L109 87L113 84L117 82L121 80L126 78L130 77L134 76L138 75L142 74L146 74L150 74L155 74L159 75L163 75L167 76L171 77L175 78L179 80L184 81L188 83L192 84L196 86L200 88L204 90L208 92L213 94L217 96L221 98L225 100L229 102L233 105L237 107L241 109L246 111L250 114L254 116L258 118L262 120L266 122L270 124L275 127L279 129L283 131L287 133L291 135L295 137L299 138L304 140L308 142L312 144L316 146L320 147L324 149L328 151L333 152L337 154L341 155L345 157L349 159L353 160L357 162L361 163L366 165L370 167L374 168L378 170L382 171L386 173L390 174L395 175L399 176L403 178L407 179L411 180L415 181L419 182L424 183L428 184L432 185L436 186L440 186L444 187L448 188L453 188L457 189L461 189L465 190L469 190L473 191L477 191L482 192L486 192L490 192L494 192L498 193L502 193L506 193L510 193L515 193L519 194L523 194L527 194L531 194L535 194L539 194L544 194L548 194L552 194L556 194"/>
+<text x="358" y="76" class="key" >PECHO    94 ms</text>
+<text x="358" y="99" class="num" >CADERA  158 ms</text>
+<text x="18" y="214" class="frame" >0</text>
+<text x="96" y="214" class="frame" >94</text>
+<text x="149" y="214" class="frame" >158</text>
+<text x="333" y="214" class="frame" >380</text>
+<text x="556" y="214" class="frame" >650</text>
+<text x="2" y="239" class="num" >TIEMPO EN ms    /    FLEXIÓN MÁXIMA  9,5 cm</text>
+</g>
+<text x="46" y="2794" class="" >F indica el cuadro de autoría. Cada serie usa su propia escala. La cola corresponde a las curvas originales de Blender.</text>
+<text x="46" y="2819" class="" >Hombro indica la altura de ambos pivotes y uñas, el radio horizontal máximo. Contacto incluye 3,5 cm en la mano activa.</text>
+<text x="46" y="2844" class="" >La reacción procede del controlador. El alcance en partida depende de la postura, el terreno y la superficie que recibe el golpe.</text>
+</svg>

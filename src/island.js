@@ -1,14 +1,24 @@
 import {ALBA} from './alba.js';
+import {forestGround,FOREST_OBSTACLES} from './forest.js';
 
 export const ISLAND = {x:170,z:-410,radius:84,name:'Isla del Alba'};
 export const ISLAND_GRID = {size:190, segments:100};
 export const DOCK = {x:170,y:0,z:-307};
+export const ALBA_START = {x:DOCK.x,z:-333};
+export const MOORING = {x:DOCK.x,y:0,z:DOCK.z+11};
+export function atAlbaDock(position, grounded) {
+  return grounded && onPier(position.x,position.z) && position.z>=DOCK.z-8;
+}
 export const HUNTING_ZONES=ALBA.map(({place,x,z,radius},i)=>({
   id:`zone-1-hunt-${i+1}`,zoneId:1,type:'hunting-zone',name:place,
   x:ISLAND.x+x,y:0,z:ISLAND.z+z,radius,reveal:'zone',available:true,
   discoveryRadius:radius+7,visitRadius:radius+1,
 }));
-export const ISLAND_CONTENT=[{id:'zone-1-island-tutorial',zoneId:1,type:'island',name:ISLAND.name,x:ISLAND.x,y:0,z:ISLAND.z,reveal:'zone',available:true,discoveryRadius:105,visitRadius:85},...HUNTING_ZONES];
+export const ISLAND_CONTENT=[
+  {id:'zone-1-island-tutorial',zoneId:1,type:'island',name:ISLAND.name,x:ISLAND.x,y:0,z:ISLAND.z,reveal:'initial',available:true,discoveryRadius:105,visitRadius:85,radius:ISLAND.radius},
+  {id:'zone-1-dock-alba',zoneId:1,type:'dock',name:'Muelle del Alba',...DOCK,reveal:'initial',available:true,visitRadius:8},
+  ...HUNTING_ZONES,
+];
 export function terrainHeight(x,z) {
   const dx=x-ISLAND.x,dz=z-ISLAND.z,r=Math.hypot(dx,dz);
   if(r>ISLAND.radius)return null;
@@ -24,9 +34,9 @@ export function onPier(x,z) {
 }
 export function groundHeight(x,z) {
   const terrain=terrainHeight(x,z);
-  return onPier(x,z)?Math.max(terrain??0,1.25):terrain;
+  return onPier(x,z)?Math.max(terrain??0,1.25):terrain??forestGround(x,z);
 }
 export function islandObstacles(enabled) {
-  return enabled?[{id:'island-shore',x:ISLAND.x,y:0,z:ISLAND.z,diameter:ISLAND.radius*2,visible:true},
+  return enabled?[...FOREST_OBSTACLES,{id:'island-shore',x:ISLAND.x,y:0,z:ISLAND.z,diameter:ISLAND.radius*2,visible:true},
     ...Array.from({length:9},(_,i)=>({id:`island-pier-${i}`,x:DOCK.x,y:0,z:-307-i*4,diameter:7,visible:true}))]:[];
 }

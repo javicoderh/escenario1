@@ -11,6 +11,10 @@ Respeta la dirección del usuario y limita el cambio al encargo. En este proyect
 
 ## 1. Leer el encargo y mirar la lámina
 
+Aplica el [ciclo por modelo](../trama/04-CICLO-DE-IDENTIDAD-Y-COMBATE.md) a los modelos nuevos y a los que se retomen. Tras crear o localizar el expediente, usa `node "Fabrica de modelos/fabrica.mjs" ciclo <id> iniciar` desde la raíz. Si ya hay un registro, retoma su acción en curso. Añade al registro las poses nuevas y las variantes del juego, incluidas las que comparten rig.
+
+Mide la silueta a escala mundial y las zonas anatómicas por pose. Define el punto local sobre el hueso, el alcance del atacante y la superficie que puede interceptar el golpe. Al variar la escala, revisa también las parejas de atacantes afectadas. El [pecho de Baphomet](ciclos/baphomet.md) ilustra la diferencia entre el centro de selección y el contacto real.
+
 Localiza el expediente y el módulo que instancia el modelo. Abre las imágenes aportadas. Distingue vistas de variantes y anota frente, escala, proporciones, asimetrías y partes ocultas. Conserva los cambios manuales y la orientación del juego. Define una intención reconocible en una frase.
 
 ## 2. Abrir Blender y las fuentes GLSL para modelar
@@ -43,3 +47,7 @@ Registra fuente, tramo, observación, adaptación e hitos por acción. Estudia c
 - Para poderes o acompañantes, conserva la identidad del portador, la continuidad del objeto y las transiciones de luz. Consulta [guardián y estados](referencias/personajes-articulados.md#guardián-y-estados). Las habilidades y estadísticas pertenecen al diseño que las necesita.
 - Estima el coste de la silueta, el delineado y los efectos simultáneos. Ajusta el presupuesto al uso del modelo y declara las combinaciones representativas para el visor. El chamán fija la calidad de ejecución. Sus cruces, medidas físicas y excesos de coste quedan fuera del patrón de diseño.
 - Guarda la escena, exporta las superficies del modelo solicitado y conserva el control de la animación en su módulo. Entrega el cambio, sus archivos y lo pendiente de revisión. Las comprobaciones técnicas opcionales se describen en el contrato del taller.
+
+## 6. Auditar y retomar
+
+Actualiza la fila de la acción en el registro. Separa [realismo físico e impacto visual](../trama/04-CICLO-DE-IDENTIDAD-Y-COMBATE.md#auditorias) y registra la evidencia disponible para la misma versión. Si una dimensión falla, reabre la causa, corrige y revisa de nuevo. Mantén pendiente lo que requiera observación en juego. Guarda la fase, acción y siguiente paso al pausar.

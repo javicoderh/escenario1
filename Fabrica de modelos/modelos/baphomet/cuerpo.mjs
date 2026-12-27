@@ -234,7 +234,10 @@ export function prepararPose(r,apoyo=null){
     const dolor=estado?.impacto??0;
     const cad=r.Cadera,torso=r.Espina,arma=r.Asta;
     const {suelo,balance}=plantar(r,cad,accion,fase,estado,terreno,dx,h,av,twist,aire,dolor);
-    torso.rotation.set(inclinacion+.012*aire+.12*dolor,twist*.57-.19*balance,-dx*.34,'YXZ');
+    // El empuje llega en ejes del jefe. El costado cede hacia el lado
+    // opuesto al atacante y un golpe por la espalda invierte el cabeceo.
+    const golpeX=dolor*(estado?.empuje?.x??0),golpeZ=dolor*(estado?.empuje?.z??1);
+    torso.rotation.set(inclinacion+.012*aire+.12*golpeZ,twist*.57-.19*balance,-dx*.34-.11*golpeX,'YXZ');
     r.Cuello.rotation.set(-inclinacion*.4,-twist*.39,dx*.32);
     r.Cabeza.rotation.set(-.04+.015*aire-.085*furia,-twist*.45,-.04*aire);
     r.Quijada.rotation.x=-.065-.035*aire-.25*furia-.09*dolor;

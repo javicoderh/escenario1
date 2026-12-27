@@ -14,6 +14,8 @@ El poste se inclina al recibir el impacto y vuelve a su sitio. Tiene vida infini
 
 ## Fábrica de modelos
 
+El [ciclo de identidad y combate](./trama/04-CICLO-DE-IDENTIDAD-Y-COMBATE.md) organiza cada modelo por acción, tamaño y zona de impacto. Desde la raíz, `node "Fabrica de modelos/fabrica.mjs" ciclo` muestra el avance de la cola. Añade el identificador para retomar un registro, por ejemplo `ciclo iguana-dragon`. La opción `ciclo <id> iniciar` crea el registro a partir de las poses y los estudios disponibles y conserva cualquier trabajo previo.
+
 El [orco chamán](./Fabrica%20de%20modelos/modelos/orco-chaman/ficha.json) es el único estándar de calidad. La [guía de producción](./Fabrica%20de%20modelos/SKILL.md) describe el trabajo en Blender, las fuentes GLSL y el [estudio de referencias previo a animar](./Fabrica%20de%20modelos/referencias/estandar.md#estudio-antes-de-animar). La identidad, la cara, el vestuario y la actitud se diseñan para cada personaje.
 
 Usa `node "Fabrica de modelos/fabrica.mjs" iniciar nombre-corto "ruta/hoja.png" personaje` para un diseño nuevo o `node "Fabrica de modelos/fabrica.mjs" abrir orco-chaman` para editar el referente. La [mesa de revisión](./Fabrica%20de%20modelos/visor.html) abre en el chamán y permite recorrer los hitos, comparar detalles con su lámina y ver las siete capas de Spirit sin modificar la partida.
@@ -40,13 +42,13 @@ Cada habilidad se aprende automáticamente al llegar a su nivel. Los puntos de h
 | --- | --- | --- | --- |
 | 2 | 1 | Languetazo | Alcanza al objetivo a 8 m y reduce un 30 % su velocidad de movimiento y ataque durante 4 s. Sin objetivo, pulsa la tecla y haz clic en el enemigo. |
 | 2 | 4 | Stomp | Levanta la rodilla derecha y golpea el suelo. La onda de 7 m inflige 49 + INT de daño físico y reduce un 35 % las velocidades de movimiento y ataque durante 3 s. |
-| 6 | 2 | Aliento de tormenta | Cuatro pulsos desde la boca. Cada pulso elige hasta cuatro enemigos distintos al azar en un radio de 16 m. Un blanco puede recibir varios pulsos. |
+| 6 | 2 | Aliento de tormenta | Cuatro pulsos desde la boca. Cada pulso golpea uno por uno a un máximo de cuatro enemigos distintos en un radio de 16 m. |
 | 6 | Pasiva | Garras eléctricas | Daño mágico por zarpazo y 5 % de probabilidad de aturdir 2 s. Cada rango adicional suma un punto porcentual hasta 14 % en rango 10. |
 | 10 | 3 | Cuerpo de tormenta | Durante 10 minutos aumenta un 27 % la velocidad de ataque, un 25 % el movimiento, 12 puntos la evasión y 20 la armadura. |
 
-**Stomp** se usa en tierra sin necesidad de seleccionar un objetivo. Cuesta 18 de maná y tiene 7 s de recarga. La onda se origina bajo el pie y avanza a 15 m/s. Solo golpea una vez a cada enemigo a su paso. Cada rango suma 13 de daño y un punto porcentual de lentitud. En rango 20 llega a 296 + INT de daño físico y un 54 % de lentitud. Si también está activo Languetazo, prevalece la mayor lentitud mientras dure. Las partidas anteriores conservan sus teclas y reciben Stomp en una ranura libre.
+**Stomp** se usa en tierra sin necesidad de seleccionar un objetivo. Cuesta 18 de maná y tiene 7 s de recarga. La onda se origina bajo el pie y avanza a 15 m/s. A su paso, cada enemigo recibe un solo impacto que lo eleva y desplaza hacia fuera. Los cuerpos más pesados se desplazan menos. Cada rango suma 13 de daño y un punto porcentual de lentitud. En rango 20 llega a 296 + INT de daño físico y un 54 % de lentitud. Si también está activo Languetazo, prevalece la mayor lentitud mientras dure. Las partidas anteriores conservan sus teclas y reciben Stomp en una ranura libre.
 
-**Aliento de tormenta** vuelve a sortear los objetivos en cada pulso. Los cuatro impactos juntos infligen un daño mágico base de 100 + 30 × rango + 4 × Inteligencia, antes de las bonificaciones y la resistencia del rival.
+**Aliento de tormenta** reparte los rayos en orden aleatorio, con 50 ms entre impactos del mismo pulso. Antes de repetir un blanco, recorre los demás enemigos disponibles. Si solo hay uno, recibe los cuatro pulsos. Los cuatro impactos juntos infligen un daño mágico base de 100 + 30 × rango + 4 × Inteligencia, antes de las bonificaciones y la resistencia del rival.
 
 La [ficha del dragón](./Fabrica%20de%20modelos/modelos/iguana-dragon/ficha.json) documenta las poses y sus referencias. En el visor de la Fábrica, elige **iguana-dragon** y **combo de garras** para alternar entre las garras naturales, las eléctricas y Cuerpo de tormenta sin modificar tu partida. Los encuadres **Meditación**, **Stomp** y **Onda de choque** muestran los apoyos y el impacto.
 
@@ -56,7 +58,7 @@ En **Crear nuevo personaje**, elige **Chamán orco**. Empieza con un **Bastón d
 
 Al desembarcar llevas el bastón sujeto a las dos presillas de la bandolera azul en la espalda. Pulsa **Q** para sacarlo y vuelve a pulsar **Q** para cancelar el ataque y guardarlo. Al ordenar un ataque, el chamán lo saca automáticamente. Si el bastón está poseído, el guardián, el aura y las llamas lo acompañan en ambas posiciones.
 
-El bastón conserva el diseño de [las seis vistas](./Fabrica%20de%20modelos/referencias/Seis%20bastones%20r%C3%BAnicos%20en%20fila.png) en todos los estados. Tiene tres cristales azules sobre el aro dorado, runas turquesas y una empuñadura de cuero rojo trenzado. Mientras el guardián orbita o está fusionado con el chamán, un disco de jade ocupa el aro. Durante la posesión, el disco se retrae, el guardián queda enmarcado en el aro y el aura de jade y esmeralda recorre el bastón hasta el pomo.
+El bastón conserva el diseño de [las seis vistas](./Fabrica%20de%20modelos/referencias/Referencias%20ya%20usadas/Seis%20bastones%20r%C3%BAnicos%20en%20fila.png) en todos los estados. Tiene tres cristales azules sobre el aro dorado, runas turquesas y una empuñadura de cuero rojo trenzado. Mientras el guardián orbita o está fusionado con el chamán, un disco de jade ocupa el aro. Durante la posesión, el disco se retrae, el guardián queda enmarcado en el aro y el aura de jade y esmeralda recorre el bastón hasta el pomo.
 
 Con el **Bastón de jade**, mantén la orden de ataque sobre el mismo blanco. Tras tres aciertos seguidos, el cuarto ataque es un **remate con giro de 360°**. El chamán recoge las alas, pivota sobre la sandalia izquierda y abre el paso derecho al descargar. El remate ocupa un ataque normal y tiene una sola ocasión de hacer daño. Fallar, cambiar de blanco, interrumpir la cadena o guardar el arma reinicia la secuencia.
 
@@ -135,7 +137,11 @@ Al desembarcar empieza **La octava campanada**, una investigación de ocho capí
 
 Al cargar un personaje existente, el juego calcula las estadísticas con las fórmulas actuales a partir de su XP, atributos, equipo, habilidades y entrenamiento. Los bonos de Spirit y destreza se aplican a las próximas bajas. Si la partida es anterior a la historia, el diario comienza con el primer recuerdo.
 
-**Baphomet** custodia el Mirador del Alba con 58.400 HP y otorga 33.600 XP base por derrota. Sus dos barridos y el golpe vertical duran en total 0,754 s. Cuando ardan las dos estrellas, sal por el costado para evitar la media luna. Reaparece con la vida completa en el mismo lugar 10 segundos después de cada derrota, incluso si ya elegiste el final del faro.
+**Bronce, el cangrejo campanero**, cierra el Alba en el Mirador tras el séptimo recuerdo. Tiene 8.400 HP. Esquiva hacia la pinza pequeña y guía su carrera hacia los postes tras dos barridos. A media vida, salta la espuma o atraviesa la abertura de la campanada. El marco también corta el chorro de sal.
+
+Liberarlo otorga 1.800 XP base y registra la placa de la guadaña en el diario. El objeto se puede recoger durante dos minutos. La elección entre alarma y pétalos en Mind Focus entrega 500 XP fijas una sola vez. Bronce reaparece a los 15 s y espera mientras decides. [Expediente y acciones de Bronce](./Fabrica%20de%20modelos/ciclos/bronce.md).
+
+**Baphomet** queda reservado para la segunda isla.
 
 En la [mesa de la Fábrica](./Fabrica%20de%20modelos/visor.html), selecciona **Baphomet** y elige **combo de guadaña** o **media luna**. El [archivo de Blender](./Fabrica%20de%20modelos/modelos/baphomet/modelo.blend) contiene la armadura de pose, las dos láminas y marcadores de animación. La [ficha](./Fabrica%20de%20modelos/modelos/baphomet/ficha.json) registra las referencias y los hitos de cada acción.
 

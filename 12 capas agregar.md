@@ -1,0 +1,1 @@
+ruido procedural, mapa de normales, mapa de rugosidad, oclusion ambiental, sombras direccionales suaves, dispercion subsuperficial, reflejo planar caustico, lus de borde fresnel,  niebla volumetrica, resplandor emisivo, mapeo de tonos aces, 

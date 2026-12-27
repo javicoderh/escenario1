@@ -13,12 +13,12 @@ test('pads remain under empty and detailed flowers, respect visibility and keep 
   ];
   try {
     pads.update(flowers, 4);
-    assert.equal(pads.mesh.count, 6);
+    assert.equal(pads.mesh.count, 2);
     const matrix = new THREE.Matrix4(), position = new THREE.Vector3();
     pads.mesh.getMatrixAt(0, matrix); position.setFromMatrixPosition(matrix);
-    assert.ok(position.distanceTo(new THREE.Vector3(10,.025,20)) < 1e-6);
-    pads.mesh.getMatrixAt(3, matrix); position.setFromMatrixPosition(matrix);
-    assert.ok(Math.abs(position.y - 15.025) < 1e-6);
+    assert.ok(position.distanceTo(new THREE.Vector3(10,.027,20)) < 1e-6);
+    pads.mesh.getMatrixAt(1, matrix); position.setFromMatrixPosition(matrix);
+    assert.ok(Math.abs(position.y - 15.027) < 1e-6);
     assert.equal(pads.mesh.material.uniforms.uTime.value,4);
     pads.update(flowers.map(item=>({...item,visible:false})),4);
     assert.equal(pads.mesh.count,0);

@@ -1,4 +1,5 @@
 import {elfa} from './cuerpo.mjs';
+import {sueltaTriple} from '../../lib/elfas.mjs';
 import {Quaternion,Vector3,MathUtils} from 'three';
 import {crearFlecha} from './fenix.mjs';
 import {muestraOla} from '../../lib/ola.mjs';
@@ -25,7 +26,7 @@ export function crearModelo({original=false}={}){
     const triple=a==='tripleShot',doble=a==='doble',disparo=doble||triple||a==='disparo';
     if(disparo&&!ola)montar();
     if(!ola){posar(a,f,opts);return;}
-    const segunda=doble&&f>=.505,liberar=triple?.26:doble?(segunda?.8:.41):.72;
+    const segunda=doble&&f>=.505,liberar=triple?sueltaTriple:doble?(segunda?.8:.41):.72;
     const vuelo=Math.max(0,f-liberar);
     if(disparo&&vuelo)posar(a,liberar,{tiempo:liberar*(triple?.67:doble?.84:.64)});
     else posar(a,f,opts);

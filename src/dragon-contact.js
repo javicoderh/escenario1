@@ -1,6 +1,7 @@
 import {MathUtils,Raycaster,Vector3} from 'three';
 import {orientar} from '../Fabrica de modelos/modelos/iguana-dragon/combo.mjs';
 import {createContactTracker,isContactMesh} from './melee-contact.js';
+import {hasTorso,torsoSurface} from './torso-contact.js';
 
 const ray=new Raycaster(),hits=[],meshes=[];
 const center=new Vector3(),side=new Vector3();
@@ -21,10 +22,23 @@ function cast(origin,normal,span){
   return first;
 }
 
+// La lengua y los rayos se detienen en la primera superficie visible
+// entre la boca y el centro del blanco. El radio de selección suele incluir alas.
+export function mouthContact(target,mouth,centerPoint){
+  const distance=side.subVectors(mouth,centerPoint).length();
+  if(distance<1e-6)return null;
+  target.updateWorldMatrix(true,true);
+  target.traverseVisible(collect);
+  const contact=cast(centerPoint,side.divideScalar(distance),distance);
+  meshes.length=0;
+  return contact;
+}
+
 // Medir desde fuera, incluso si el giro del monstruo ya dejó al jugador
 // dentro. El radio de selección no representa el pecho, el flanco o la cola.
 export function clawSurface(target,enemy,origin){
   if(!target || !(enemy?.hp>0) || !target.visible)return null;
+  if(hasTorso(target))return torsoSurface(target,origin,1.18);
   target.getWorldPosition(center);
   const normal=new Vector3().subVectors(origin,center).setY(0);
   const distance=normal.length(),span=6+(enemy.radius??0);
@@ -32,7 +46,12 @@ export function clawSurface(target,enemy,origin){
   if(distance<1e-6)normal.set(0,0,-1);
   else normal.divideScalar(distance);
   target.updateWorldMatrix(false,true);
-  target.traverseVisible(collect);
+  // La tenaza de Bronce puede cruzar por delante del jugador al girar.
+  // Apoyar la aproximación en el caparazón. El barrido de las uñas sigue
+  // comprobando todas las piezas, incluidas las dos tenazas.
+  const shell=enemy.species==='bronce' && target.getObjectByName('Escudo');
+  if(shell)collect(shell);
+  else target.traverseVisible(collect);
   side.set(normal.z,0,-normal.x);
   const height=MathUtils.clamp(center.y+(enemy.centerY??1)-origin.y,.94,1.52);
   let hit;
@@ -48,7 +67,7 @@ export function clawSurface(target,enemy,origin){
   const gap=MathUtils.clamp(.72+(point.y-origin.y-.94)*.26,.69,.87);
   const stopDistance=depth+gap;
   return {point,normal,depth,stopDistance,anchor:goal.clone(),
-    obstacle:{x:goal.x,z:goal.z,radius:stopDistance-.09}};
+    obstacle:{x:goal.x,z:goal.z,radius:stopDistance-.09,dynamic:!!shell}};
 }
 
 // La inercia del pecho y el apoyo de los pies desplazan el hombro después
@@ -60,7 +79,7 @@ export function constrainClaws(rig,swing){
   target.traverseVisible(collect);
   for(const id of claw.mano==='ambas'?['L','R']:[claw.mano]){
     const weight=MathUtils.smoothstep(phase,.42,.49)*(1-MathUtils.smoothstep(phase,.51,.6));
-    if(weight)orientar(rig,id,point,weight);
+    if(weight)orientar(rig,id,swing.stop?.point??point,weight);
     // El giro de la muñeca puede dejar otra punta por delante de la primera.
     for(let pass=0;pass<2;pass++){
       let depth=0;
@@ -84,21 +103,30 @@ export function constrainClaws(rig,swing){
   meshes.length=0;
 }
 
-export function createClawSweep(target,hand){
+export function createClawSweep(target,hand,trace){
   const tracker=createContactTracker(target);
   const samples=[];
   for(const side of hand==='ambas'?['L','R']:[hand]){
     for(let i=0;i<4;i++)samples.push({side,i,radius:.035,previous:new Vector3(),current:new Vector3()});
   }
   let ready=false;
-  return (character,dt,active)=>{
+  return (character,dt,active,travel,from=0,to=1)=>{
     tracker.frame();
     for(const p of samples){
       p.previous.copy(p.current);
       character.getClawPosition(p.side,p.current,p.i);
     }
-    const touch=ready&&active?tracker.sweep(samples,dt):null;
+    const touch=ready&&active?tracker.sweepWindow(samples,dt,from,to):null;
     ready=true;
-    return touch?.point.clone();
+    if(!touch)return;
+    if(trace){
+      const {side,i}=samples[touch.sampleIndex];
+      trace.fraction=touch.fraction;
+      trace.tip='Uña'+i+side;
+      trace.normal=touch.normal.clone();
+    }
+    travel?.copy(touch.travel);
+    const point=touch.point.clone();
+    return touch.blocked?{blocked:true,point}:point;
   };
 }

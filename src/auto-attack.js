@@ -1,4 +1,5 @@
 import {Vector3} from 'three';
+import {aimAt,hasTorso,isTargetVisible} from './torso-contact.js';
 
 export const AUTO_ATTACK_RADIUS = 16;
 
@@ -30,9 +31,10 @@ export function createAutoAttack() {
       if(!inside(position)) { stop(); return null; }
       let nearest=null, best=Infinity;
       for(const [object,enemy] of targets) {
-        if(!(enemy.hp>0) || !object.visible) continue;
+        if(!(enemy.hp>0) || !isTargetVisible(object) || (enemy.passive && object!==current)) continue;
         object.getWorldPosition(point);
         if(!inside(point)) continue;
+        if(!stats.melee&&hasTorso(object))aimAt(object,0,point);
         const distance=position.distanceToSquared(point);
         if(!stats.melee && distance>stats.range**2) continue;
         if(object===current) return current;
@@ -43,6 +45,7 @@ export function createAutoAttack() {
     approach(target,enemy,position,stats,manual,surface=null) {
       if(manual || !stats.melee || !(enemy?.hp>0)) pursuit=null;
       if(!target || !stats.melee || manual || !(enemy?.hp>0) || (!enabled && pursuit!==target)) return null;
+      if(hasTorso(target)&&!surface)return null;
       target.getWorldPosition(point);
       const aim=surface?.anchor??point;
       const dx=aim.x-position.x, dz=aim.z-position.z;
@@ -50,7 +53,16 @@ export function createAutoAttack() {
       // Leave room for the swing and brake before reaching the creature's pivot.
       const stopDistance=surface?.stopDistance??(stats.range*.78+Math.min(.66,(enemy.radius??0)*.37));
       const remaining=Math.max(0,distance-stopDistance);
-      return {x:dx,z:dz,speed:remaining<.035?0:remaining*5,groundY:point.y};
+      const order={x:dx,z:dz,speed:remaining<.035?0:remaining*5,groundY:point.y};
+      if(surface?.flightY!=null && remaining<6){
+        order.flightY=surface.flightY;
+        if(distance<stopDistance-.08){
+          order.x=surface.normal.x;
+          order.z=surface.normal.z;
+          order.speed=Math.min(3,(stopDistance-distance)*5);
+        }
+      }
+      return order;
     },
   };
 }

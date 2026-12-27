@@ -1,9 +1,38 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Backpack, ChartNoAxesColumnIncreasing, ChevronsRight, Crosshair, Feather, Flame, Footprints, GitBranch, Leaf, Orbit, PawPrint, Plus, Skull, Sword, Timer } from 'lucide-react';
 import { ATTRIBUTES, slotsForClass, experienceProgress, healthPerSecond } from './combat.js';
+import { EnergyHUD } from './EnergyHUD.jsx';
+import { OrbHUD } from './OrbHUD.jsx';
 import { CharacterSheet } from './CharacterSheet.jsx';
 import { necromancerEffectIcons } from './NecromancerEffectIcon.jsx';
 import { dragonIcons } from './dragon-icons.js';
+
+const lootItems={gp:'GP',apples:'Manzana',swords:'Espada'};
+function CorpseActions({body,disabled,sceneRef}){
+  const [choosing,setChoosing]=useState(false);
+  const group=useRef(null);
+  const take=requested=>sceneRef.current?.lootNearby(body.id,requested);
+  useEffect(()=>{
+    const row=group.current.parentElement;
+    if(!choosing)return;
+    const previous=row.scrollLeft;
+    row.scrollLeft+=group.current.getBoundingClientRect().left-row.getBoundingClientRect().left-8;
+    return ()=>{row.scrollLeft=previous;};
+  },[choosing]);
+  return <div ref={group} role="group" className="corpse-actions" aria-label={'Botín · '+body.label}>
+    {choosing?<>
+      <button disabled={disabled} onClick={()=>setChoosing(false)}>Volver · {stormTimer(body.seconds)}</button>
+      {Object.entries(lootItems).map(([key,name])=>body[key]>0&&
+        <button key={key} disabled={disabled} onClick={()=>take({[key]:1})}>+1 {name} ({body[key]})</button>)}
+    </>:<>
+      <button disabled={disabled} onClick={()=>take()} title={body.plate?'Recoger la placa de Bronce':'Recoger todo el botín del cuerpo marcado'}>
+        {body.plate?'Recoger':'Saquear cuerpo'} · {body.label} · {stormTimer(body.seconds)}
+      </button>
+      {!body.plate&&body.apples+body.swords+body.gp>1&&
+        <button disabled={disabled} onClick={()=>setChoosing(true)}>Elegir</button>}
+    </>}
+  </div>;
+}
 
 function stormTimer(remaining) {
   const seconds = Math.ceil(remaining);
@@ -86,7 +115,9 @@ function VitalBar({ name, value, max, regen, kind }) {
   </div>;
 }
 
-export function CombatBar({ classId, combat, onFoot, sceneRef, sheet, onSheetChange, disabled, blocked, storage, characterName, className }) {
+const LOOT=[['gp','Oro','●'],['apples','Manzana','🍎'],['swords','Espada gastada','⚔']];
+
+export function CombatBar({ boatState, playing, classId, combat, onFoot, sceneRef, sheet, onSheetChange, disabled, blocked, storage, characterName, className }) {
   const available=slotsForClass(classId);
   const [slots, setSlots] = useState(() => readSlots(storage,classId));
   useEffect(() => {
@@ -120,23 +151,27 @@ export function CombatBar({ classId, combat, onFoot, sceneRef, sheet, onSheetCha
   }
   const xp = experienceProgress(combat.xp);
   const xpText = 'Faltan ' + xp.remaining + ' XP para el nivel ' + (xp.level + 1);
-  const contextActions = combat.summons?.body || !alive || combat.nearbyCorpse || combat.inventory.apples > 0 || combat.target;
+  const reward=combat.lastHunt;
+  const contextActions = combat.huntNotice || combat.summons?.body || !alive || combat.nearbyCorpse || combat.inventory.apples > 0 || combat.target;
   return <section className="hero-hud" aria-label={"Panel de " + characterName}>
-    {contextActions && !sheet && !blocked && <div className="hero-context">
+    <div className="hero-context">
+      {contextActions && !sheet && !blocked && <>
       {combat.target?.training ? <span>{combat.target.name} · ∞ HP
         {combat.target.training.lastGesture && <> · <strong>{combat.target.training.lastGesture}</strong></>}
         {combat.target.training.hits>0 && <> · {combat.target.training.hits} {combat.target.training.hits===1?'golpe':'golpes'} · {combat.target.training.damage} de daño</>}
-      </span> : combat.target && <span>{combat.target.name} · {Math.ceil(combat.target.hp)} / {combat.target.maxHp} HP</span>}
+      </span> : combat.target && <span>{combat.target.name} · {Math.ceil(combat.target.hp)} / {combat.target.maxHp} HP{combat.target.action&&<strong> · {combat.target.action}</strong>}</span>}
       {combat.dragonEffects?.map(({id,rank,seconds})=><span key={id}>
         {id==='garras'?'Aturdido':'Lentitud −'+rank+' %'} · {seconds} s
       </span>)}
-      {!alive && <button disabled={disabled} onClick={() => sceneRef.current?.recoverPlayer()}>Regresar al loto</button>}
+      {!alive && <button disabled={disabled} onClick={() => sceneRef.current?.recoverPlayer()}>{!boatState.tutorial?.boatUnlocked || (boatState.character?.onLand&&!combat.story.ending)?'Regresar al muelle':'Regresar al loto'}</button>}
       {alive && combat.summons?.body && <button disabled={disabled || combat.mana<available.raise.cost}
         onClick={()=>sceneRef.current?.useCombatSkill('raise')}>Alzar · {combat.summons.body}</button>}
-      {alive && combat.nearbyCorpse && <button disabled={disabled} onClick={() => sceneRef.current?.lootNearby()}>Saquear cuerpo</button>}
+      {alive && combat.nearbyCorpse && <CorpseActions key={combat.nearbyCorpse.id} body={combat.nearbyCorpse} disabled={disabled} sceneRef={sceneRef}/>}
       {alive && combat.inventory.apples > 0 && <button disabled={disabled || combat.hp >= combat.maxHp}
         title="Recupera el 15 % de tu vida máxima" onClick={() => sceneRef.current?.eatApple()}>Comer manzana · {combat.inventory.apples}</button>}
-    </div>}
+      {combat.huntNotice && reward && <span className="hunt-xp" role="status">+{reward.xp} XP · {reward.name}{reward.gap>0&&' · Reducción por nivel'}</span>}
+      </>}
+    </div>
     <div className="hero-console">
       <div className="hero-identity">
         <button type="button" className="hero-portrait" data-class={classId} aria-label={'Experiencia de ' + characterName + ', nivel ' + xp.level}
@@ -145,7 +180,11 @@ export function CombatBar({ classId, combat, onFoot, sceneRef, sheet, onSheetCha
             aria-valuemin={0} aria-valuemax={xp.required} aria-valuenow={xp.earned} aria-valuetext={xpText}
             style={{'--xp': (xp.earned / xp.required * 100) + '%'}}><i/></span>
           <b>{xp.level}</b>
-          <span className="hero-xp-tip" role="tooltip" id="hero-xp-tip"><strong>{xpText}</strong>{xp.earned} / {xp.required} XP del nivel actual</span>
+          <span className="hero-xp-tip" role="tooltip" id="hero-xp-tip"><strong>{xpText}</strong>{xp.earned} / {xp.required} XP del nivel actual
+            {reward&&<><strong>{reward.name} · +{reward.xp} XP</strong>
+              Base {reward.base} · Entrenamiento +{reward.bonus} %
+              {reward.gap>0&&<span style={{display:'block'}}>Reducción por diferencia de nivel · Nv. {reward.playerLevel} contra {reward.level}</span>}</>}
+          </span>
         </button>
         <div className="hero-vitals">
           <span className="hero-role">{onFoot ? className : 'A bordo del velero'}{combat.summons && ` · Esqueletos ${combat.summons.count}/${combat.summons.cap}`}</span>
@@ -213,6 +252,24 @@ export function CombatBar({ classId, combat, onFoot, sceneRef, sheet, onSheetCha
         </button>
         <button className="hero-bag" disabled={blocked} onClick={() => onSheetChange('inventory')}><Backpack size={14}/> Equipo y botín</button>
       </div>
+    </div>
+    <div className="voyage-row">
+      {boatState.tutorial.boatUnlocked ? <>
+        <EnergyHUD boatState={boatState}/>
+        <OrbHUD {...{characterName,boatState,sceneRef,playing}} suspended={blocked||!!boatState.transition}/>
+      </> : <div className="alba-tracker">
+        <strong>La octava campanada</strong>
+        <span>{combat.story.chapter} de 8 recuerdos recuperados</span>
+        <progress max={8} value={combat.story.chapter} aria-label="Recuerdos del Alba"/>
+        <button type="button" disabled={blocked} onClick={()=>sceneRef.current?.showJournal()}>Diario</button>
+      </div>}
+    </div>
+    <div className="loot-strip">
+      <button type="button" disabled={blocked} onClick={()=>onSheetChange('inventory')} title="Ver equipo y botín">Botín</button>
+      <div aria-live="polite">{LOOT.map(([id,label,icon])=>{
+        const count=Math.min(combat.recentLoot[id]??0,combat.inventory[id]??0);
+        return count>0?<span key={id}><i aria-hidden="true">{icon}</i>{label} ×{count}</span>:null;
+      })}</div>
     </div>
     {sheet && <CharacterSheet characterName={characterName} {...{combat, slots, sceneRef, assign, changeKey}} keys={KEYS} page={sheet} onPage={onSheetChange} />}
   </section>;

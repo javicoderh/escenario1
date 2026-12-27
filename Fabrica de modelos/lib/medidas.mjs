@@ -62,8 +62,20 @@ export function medir(grupo){
     if(obj.isInstancedMesh){
       obj.computeBoundingBox();caja.union(obj.boundingBox.clone().applyMatrix4(obj.matrixWorld));
     }else{
-      const p=obj.geometry.getAttribute('position');
-      for(let i=0;i<p.count;i++)caja.expandByPoint(obj.getVertexPosition(i,punto).applyMatrix4(obj.matrixWorld));
+      // Los efectos reutilizan el búfer. Solo cuentan los vértices de los
+      // triángulos que se dibujan en esta pose, una vez por índice.
+      const {index,attributes}=obj.geometry;
+      const vistos=index?new Uint8Array(attributes.position.count):null;
+      porRango(obj,(inicio,fin)=>{
+        for(let i=inicio;i<fin;i++){
+          const j=index?index.getX(i):i;
+          if(vistos){
+            if(vistos[j])continue;
+            vistos[j]=1;
+          }
+          caja.expandByPoint(obj.getVertexPosition(j,punto).applyMatrix4(obj.matrixWorld));
+        }
+      });
     }
   });
   const size=caja.getSize(new Vector3());

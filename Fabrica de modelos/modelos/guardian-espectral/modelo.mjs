@@ -7,6 +7,8 @@ import {miradaEspiritu} from './mirada.mjs';
 
 const radio = .168;
 const vuelta = 2*Math.PI;
+const {smoothstep}=THREE.MathUtils;
+export const duracionAparicion=.36;
 
 // Cada sección se expresa en radios de la cabeza, con X hacia la derecha
 // de la vista frontal. La cuarta coordenada afina el mechón hasta su punta.
@@ -106,10 +108,26 @@ export function crearModelo() {
   peinado(cabeza,coleta);
   const llama=fuego();
   malla(cabeza,'Fuego turquesa',new THREE.SphereGeometry(1.91,16,12),llama);
-  function animar(tiempo) {
-    coleta.rotation.set(.066*Math.sin(3.12*tiempo),.085*Math.sin(1.56*tiempo),.054*Math.sin(4.68*tiempo));
+  cabeza.traverse(o=>{if(o.isMesh)o.userData.noContact=true;});
+  function animar(tiempo,giro=0,vuelo=0,entrada=1) {
+    const abrir=smoothstep(entrada,0,.68);
+    const acento=abrir*(1-smoothstep(entrada,.68,1));
+    cabeza.scale.setScalar(radio*(.14+.86*abrir+.055*acento));
+    cabeza.position.y=-.115*(1-abrir)+.023*acento;
+    coleta.rotation.set(.066*Math.sin(3.12*tiempo)+.18*vuelo+.19*acento,
+      .085*Math.sin(1.56*tiempo)-.23*giro,.054*Math.sin(4.68*tiempo)+.17*giro);
     llama.uniforms.tiempo.value=tiempo;
+    llama.uniforms.deriva.value=giro;
+    llama.uniforms.impulso.value=Math.min(1,acento+vuelo);
   }
-  function posar(accion,fase) { animar(fase*vuelta/1.56); }
-  return {grupo,animar,posar,liberar(){disposeMeshes(grupo);}};
+  function posar(accion,fase,{tiempo,estado}={}) {
+    const lado=estado?.lado??1;
+    const pulso=(a,b,c)=>smoothstep(fase,a,b)*(1-smoothstep(fase,b,c));
+    const giro=accion==='viraje'?lado*pulso(0,.3,.8):0;
+    const retraso=accion==='viraje'?lado*(pulso(.07,.55,.86)-.22*pulso(.6,.82,1)):0;
+    cabeza.position.x=-.14*giro;
+    cabeza.rotation.set(0,-1.15*giro,.19*giro);
+    animar(tiempo??fase*vuelta/1.56,retraso,0,accion==='aparición'?fase:1);
+  }
+  return {grupo,animar,posar,combinaciones:{viraje:{'Giro inverso':{lado:-1}}},liberar(){disposeMeshes(grupo);}};
 }

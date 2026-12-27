@@ -21,9 +21,54 @@
     {"nombre":"Ecuador del espíritu","pieza":"Rostro","y":0,"ancho":[0.33,0.34],"fondo":[0.33,0.34]}
   ],
   "acabado": "Luz celeste, contornos de tinta, sombras azules en el cabello y destellos en el aro.",
+  "persistentes": ["Rostro","Mirada del guardián · cicatriz X","Penacho blanco","Fuego turquesa"],
+  "estandar": {
+    "referente":"orco-chaman",
+    "perfil":"espiritu",
+    "identidad":{
+      "personalidad":"Vigila al chamán con una sonrisa ladeada. La mirada conduce los virajes y la coleta tarda en alcanzarla.",
+      "silueta":"Esfera pequeña con dos llamas laterales, llama inferior curva y penacho blanco abierto hacia atrás.",
+      "rostro":"Ojos oblicuos de oro, cicatriz en X y dos colmillos cortos.",
+      "paleta":"Masa celeste, fuego turquesa, pelo blanco azulado y aro dorado. El jade señala el destino de la posesión.",
+      "vinculo":"Una instancia al 65 % orbita al chamán. Se asienta en el aro del bastón, se recoge en el sello de otra arma o converge hacia el pecho."
+    },
+    "criterios":["forma","rostro","pelo","espiritu","efectos","integracion"],
+    "planos":{
+      "Mirada":{"nodo":"Rostro","radio":0.22,"pose":"reposo","vista":"Frente"},
+      "Penacho":{"nodo":"Coleta espectral","radio":0.43,"pose":"viraje","fase":0.55,"vista":"Tres cuartos"},
+      "Llama":{"nodo":"Rostro","radio":0.43,"pose":"aparición","fase":0.68,"vista":"Perfil"}
+    },
+    "estudios":{
+      "reposo":{
+        "tipo":"gesto",
+        "fuente":"referencia.png, modelo.mjs y modelos/orco-chaman/modelo.blend · órbita",
+        "tramo":"Cuadros 1–31 y medios cuadros a 30 fps. Dos vueltas del módulo anterior en 120 pasos por vuelta.",
+        "observacion":"En 1 y 31 el pivote vuelve a la misma posición. En 25 baja a 1,449 m al pasar por delante. En el módulo anterior la primera ascua quedaba hasta 37 cm por encima del rostro del espíritu en ese cruce.",
+        "adaptacion":"Mantener la esfera y el aro. Hacer que las doce ascuas recorran la misma bajada con retraso y conservar la llama animada al cerrar el ciclo.",
+        "hitos":[[0,"Frente"],[0.25,"Abrir la coleta"],[0.5,"Recoger"],[0.75,"Compensar al otro lado"],[1,"Enlace"]]
+      },
+      "aparición":{
+        "tipo":"transición",
+        "fuente":"modelos/orco-chaman/modelo.blend · fusión y recorrido inverso de guardian.mjs",
+        "tramo":"193–223 a 30 fps y medios cuadros. Salida del pecho en 120 pasos de 1,2 s.",
+        "observacion":"En 211 el pivote conserva el 10 % de escala y en 214 ya está en el pecho. Al invertir la salida, entre 0,40 y 0,60 del recorrido pasa de 10 a 100 %. En el primer cuadro de juego aparecía ya a tamaño completo.",
+        "adaptacion":"Usar una entrada corta al aparecer junto al chamán. Abrir la llama antes de asentar el penacho. Conservar el tiempo propio de la fusión al regresar del pecho.",
+        "hitos":[[0,"Ascua"],[0.35,"Subir"],[0.68,"Abrir la silueta"],[1,"Asentar la coleta"]]
+      },
+      "viraje":{
+        "tipo":"desplazamiento",
+        "fuente":"modelos/orco-chaman/modelo.blend · barrido y encaje del aro. Módulos de giro y posesión del chamán.",
+        "tramo":"33–63, 161–191 y 289–319 a 30 fps y medios cuadros. Giro en 0,8 s y posesión en 1,15 s con 16 desfases iniciales y 120 intervalos.",
+        "observacion":"Durante el giro la punta de la coleta permanece 22–24 cm sobre el centro. El aro recibe al guardián en 184,5. Al iniciar la posesión en el segundo 3,25 el giro saltaba 164 grados alrededor de la fase 0,558.",
+        "adaptacion":"Conservar el sentido de giro entre muestras. En órbita amortiguar el arrastre y soltarlo al encajar. Dejar que la coleta y la llama sigan el movimiento de la cabeza con retraso.",
+        "hitos":[[0,"Mirada al frente"],[0.3,"Inclinar la esfera"],[0.55,"Recoger el penacho"],[0.8,"Frenar"],[1,"Estabilizar"]]
+      }
+    }
+  },
   "poses": {
     "reposo": {
-      "duracion": 4.028,
+      "duracion": 4.027682889217683,
+      "ciclo": true,
       "fases": [
         0,
         0.25,
@@ -35,6 +80,17 @@
         {"nodo":"Punta de la coleta","eje":"x","recorridoMin":0.045},
         {"nodo":"Punta de la coleta","eje":"y","fase":0,"rango":[0.37,0.39]}
       ]
+    },
+    "aparición": {
+      "duracion":0.36,
+      "mantener":true,
+      "fases":[0,0.35,0.68,1],
+      "controles":[{"nodo":"Espíritu celeste","eje":"y","recorridoMin":0.1}]
+    },
+    "viraje": {
+      "duracion":0.8,
+      "fases":[0,0.3,0.55,0.8,1],
+      "controles":[{"nodo":"Espíritu celeste","eje":"x","recorridoMin":0.1},{"nodo":"Punta de la coleta","eje":"z","recorridoMin":0.05}]
     }
   },
   "presupuesto": {"triangulos":7900,"pasadas":7,"materiales":5}

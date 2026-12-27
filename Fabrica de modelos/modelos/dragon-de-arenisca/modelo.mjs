@@ -1,11 +1,12 @@
 ﻿import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {disposeMeshes} from '../../../src/world-guides.js';
+import {reaccionCriatura,variantesCriatura} from '../../lib/reaccion.mjs';
 
 // Coordenadas de la vista de perfil: s va del cuerno a la maza, v baja al suelo.
 const unidad=.01, suelo=410;
 const punto=(x,s,v)=>new THREE.Vector3(x*unidad,(suelo-v)*unidad,(s-600)*unidad);
-const {smoothstep}=THREE.MathUtils;
+const {smoothstep,clamp}=THREE.MathUtils;
 
 export function crearModelo({textura=null,lunar=false}={}){
   const grupo=new THREE.Group();
@@ -25,7 +26,8 @@ export function crearModelo({textura=null,lunar=false}={}){
   const cola=pivote(torso,'Cola',0,769,290);
   const maza=pivote(cola,'Maza',0,1003,344);
   const material=new THREE.MeshStandardMaterial({map:textura,vertexColors:true,roughness:.96});
-  if(textura)material.customProgramCacheKey=()=>lunar?'dragon-lunar':'dragon-arenisca';
+  let variante=lunar;
+  if(textura)material.customProgramCacheKey=()=>variante?'dragon-lunar':'dragon-arenisca';
   if(textura)material.onBeforeCompile=shader=>{
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 otraVista; varying vec3 vista;')
       .replace('#include <uv_vertex>','#include <uv_vertex>\nvista=otraVista;');
@@ -37,7 +39,7 @@ export function crearModelo({textura=null,lunar=false}={}){
         perfil=mix(perfil,piedra,smoothstep(.42,.63,perfil.b));
         lomo=mix(lomo,perfil,smoothstep(.42,.63,lomo.b));
         vec3 mineral=mix(perfil,lomo,vista.z);
-        diffuseColor.rgb*=${lunar?'mineral.bgr * vec3(.76, 1.20, 1.24)':'mineral'};`);
+        diffuseColor.rgb*=${variante?'mineral.bgr * vec3(.76, 1.20, 1.24)':'mineral'};`);
   };
   function agregar(nodo,g,color){
     const c=new THREE.Color(textura?0xffffff:color), tonos=[], atlas=[];
@@ -156,33 +158,87 @@ export function crearModelo({textura=null,lunar=false}={}){
       volumen(pie,false,[[base-53,405,408,1,dedoX],[base-44,390,407,7,dedoX],[base-30,382,404,9,dedoX],[base-19,386,399,6,dedoX]],0xd8b787,12);
     }
     placa(pata,x,s,trasera?254:239,40,65,13,lado*18);
-    patas.push({pata,pie,trasera,lado});
+    patas.push({pata,pie,trasera,lado,base:origen.get(pata)});
   }
   const impacto=pivote(patas[0].pie,'Huella del pisotón',-101,408,408);
   for(const [nodo,partes] of lotes){
     nodo.add(new THREE.Mesh(mergeGeometries(partes),material));
     partes.forEach(g=>g.dispose());
   }
-  function posar(accion,fase){
+  const nucleo=torso.children.find(n=>n.isMesh);
+  patas.forEach(({pie},i)=>{pie.children.find(n=>n.isMesh).name='Suela '+i;});
+  maza.children[0].name='Piedra de la maza';
+  const inversa=new THREE.Quaternion(),apoyo=new THREE.Vector3();
+  const sondas=[[0,963,373],[0,1070,390],[0,1102,394],[-28,1102,390],[28,1102,390],[0,1131,386]]
+    .map(([x,s,v])=>({enCola:s<1003,p:punto(x,s,v).sub(origen.get(s<1003?cola:maza))}));
+  function despejarCola(sueloLocal){
+    // Elevar desde el arranque de la cola según el brazo de palanca de
+    // cada punto bajo. Así la maza permanece unida incluso en la ladera.
+    let ajuste=0;
+    for(const {p,enCola} of sondas){
+      apoyo.copy(p);
+      if(!enCola)apoyo.applyQuaternion(maza.quaternion).add(maza.position);
+      apoyo.applyQuaternion(cola.quaternion);
+      const brazo=apoyo.z;
+      apoyo.add(cola.position).applyQuaternion(torso.quaternion).add(torso.position);
+      const altura=sueloLocal?.(apoyo.x,apoyo.z)??0;
+      ajuste=Math.max(ajuste,(altura+.045-apoyo.y)/brazo);
+    }
+    cola.rotation.x-=Math.min(.35,ajuste);
+  }
+  function posar(accion,fase,opciones={}){
+    const otra=opciones.estado?.variante??lunar;
+    if(variante!==otra){
+      variante=otra;
+      if(textura)material.needsUpdate=true;
+    }
     const pulso=(a,b,c)=>smoothstep(fase,a,b)*(1-smoothstep(fase,b,c));
-    const respira=accion==='reposo'?Math.sin(fase*Math.PI*2):0;
+    const ataque=accion==='disparo'||accion==='pisoton';
+    const fijo=ataque?smoothstep(fase,0,.26)*(1-smoothstep(fase,.75,1)):0;
+    const respira=Math.sin((opciones.respiro??(accion==='reposo'?fase:0))*Math.PI*2)*(1-fijo);
+    const empuje=reaccionCriatura(accion,fase,opciones,variante?7.1:6.5);
+    const x=clamp(empuje?.x??0,-1.4,1.4),z=clamp(empuje?.z??0,-1.4,1.4);
+    const peso=Math.min(1.4,Math.hypot(x,z))*(variante?.8:1);
+    const giro=(opciones.giro??0)*(1-fijo);
     const carga=accion==='disparo'?pulso(0,.33,.50):0;
     const lanza=accion==='disparo'?pulso(.33,.50,.95):0;
     const levanta=accion==='pisoton'?pulso(.02,.38,.50):0;
     const golpe=accion==='pisoton'?pulso(.39,.50,.88):0;
-    torso.rotation.z=.09*levanta;
-    cuello.rotation.x=.018*respira+.22*carga-.25*lanza-.17*golpe;
-    cabeza.rotation.x=-.09*carga-.14*lanza;
+    const freno=accion==='disparo'?pulso(.5,.66,.94):0;
+    const ceder=accion==='pisoton'?pulso(.5,.62,.94):0;
+    const arrastre=ataque?pulso(.39,variante?.7:.61,.98):0;
+    const recoge=1-lanza;
+    const baseTorso=origen.get(torso);
+    torso.position.set(.12*levanta+.075*x*recoge,baseTorso.y-.13*ceder-.06*freno-.09*peso*recoge,
+      baseTorso.z+.06*z*recoge);
+    torso.rotation.set(.055*z*recoge,-.045*x*recoge,-.075*levanta-.095*x*recoge);
+    cuello.rotation.x=.018*respira+.22*carga-.25*lanza-.17*golpe+.17*freno-.11*ceder-.08*peso*recoge;
+    cuello.rotation.y=.08*x*recoge+.08*giro;
+    cabeza.rotation.x=-.09*carga-.14*lanza+.12*ceder+.05*freno-.04*z*recoge;
+    cabeza.rotation.z=-.66*torso.rotation.z;
     quijada.rotation.x=-.38*carga-.24*lanza;
-    cola.rotation.y=.04*respira-.15*levanta;
-    maza.rotation.y=.06*respira+.10*golpe;
-    for(const {pata,pie,trasera,lado} of patas){
+    cola.rotation.y=.04*respira-.23*levanta+.14*carga-.12*arrastre-.14*x-.17*giro;
+    cola.rotation.x=.035*lanza-.12*ceder-.042*peso;
+    maza.rotation.y=.06*respira+.10*golpe+(variante?.39:.28)*arrastre+.10*x+.09*giro;
+    despejarCola(opciones.suelo);
+    // Resolver el apoyo en el espacio de la raíz. La inclinación de la
+    // coraza no puede despegar los otros tres pies ni mover la huella.
+    inversa.copy(torso.quaternion).invert();
+    for(const {pata,pie,trasera,lado,base} of patas){
       const alza=!trasera && lado<0?levanta:0;
-      pata.rotation.x=.93*alza;pie.rotation.x=-.56*alza;
-      pata.rotation.z=-torso.rotation.z;
-      pata.position.y=origen.get(pata).y-origen.get(torso).y+.36*alza-Math.sin(torso.rotation.z)*pata.position.x;
+      const desnivel=opciones.suelo?.(lado*(trasera?.94:1.01),trasera?1.56:-1.92)??0;
+      const flexion=clamp((torso.position.y-baseTorso.y+base.x*torso.rotation.z-desnivel)*.64,-.19,.16)*(1-alza);
+      pata.position.copy(base);
+      pata.position.y+=desnivel-.02+.36*alza+flexion;
+      pata.position.sub(torso.position).applyQuaternion(inversa);
+      pata.quaternion.copy(inversa);pata.rotateX(.93*alza);
+      pata.scale.y=1+flexion/1.02;
+      pie.scale.y=1/pata.scale.y;
+      pie.rotation.x=-.56*alza;
     }
   }
   posar('reposo',0);
-  return {grupo,hocico,impacto,posar,liberar(){disposeMeshes(grupo);}};
+  return {grupo,hocico,impacto,posar,pecho:torso,nucleo,
+    combinaciones:variantesCriatura('Lunar',1.12,['disparo','pisoton']),
+    liberar(){disposeMeshes(grupo);}};
 }

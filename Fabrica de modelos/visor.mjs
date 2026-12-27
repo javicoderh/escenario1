@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {aplicarFase,muestraEnTiempo} from './lib/reproduccion.mjs';
+import {aplicarFase,muestraEnTiempo,tiempoDeFase} from './lib/reproduccion.mjs';
 import {describirAviso,revisarRecorrido} from './lib/recorrido.mjs';
 import {crearEstela,recorridoGesto} from './modelos/orco-chaman/estela.mjs';
 import {ataques,gestoDeMesa} from './modelos/orco-chaman/baston.mjs';
@@ -12,8 +12,9 @@ import {crearMuestra,fichaManiqui} from './lib/muestra.mjs';
 
 const fichas=import.meta.glob('./modelos/*/ficha.json',{import:'default',eager:true});
 const modulos=import.meta.glob('./modelos/*/modelo.mjs');
+const gestos=import.meta.glob('./ciclos/*-gestos.svg',{query:'?url',import:'default',eager:true});
 const imagenes=import.meta.glob('./modelos/*/referencia.{png,jpg,webp}',{query:'?url',import:'default'});
-const laminas=import.meta.glob('./referencias/*.{png,jpg,webp,PNG,JPG,WEBP}',{query:'?url',import:'default'});
+const laminas=import.meta.glob(['./referencias/*.{png,jpg,webp,PNG,JPG,WEBP}','./referencias/Referencias ya usadas/*.{png,jpg,webp,PNG,JPG,WEBP}'],{query:'?url',import:'default'});
 const ids=Object.keys(fichas).map(k=>k.split('/')[2]).sort();
 const el=id=>document.getElementById(id);
 const escena=new THREE.Scene();escena.background=new THREE.Color('#203031');
@@ -146,7 +147,8 @@ function prepararEscena(){
     const dt=Math.min(.05,(ahora-antes)/1000);antes=ahora;
     try{
       if(animando && actual){
-        const avance=dt*Number(el('velocidad').value);
+        const variante=actual.combinaciones?.[el('pose').value]?.[el('combinacion').value];
+        const avance=dt*Number(el('velocidad').value)*(variante?.ritmoVisor??1);
         segundos+=avance;
         const pose=ficha.poses[el('pose').value];
         if(!pose.ciclo&&!pose.mantener&&!el('repetir').checked&&segundos>=(pose.duracion??1)){
@@ -167,14 +169,14 @@ function mostrarFase(fase,extra=0,avance){
   el('fase').value=fase;
   el('porcentaje').value=Math.round(fase*100)+' %';
   const accion=el('pose').value;
-  const gesto=actual.foco && gestoDeMesa(accion,fase);
+  const estado=actual.combinaciones?.[accion]?.[el('combinacion').value];
+  const gesto=actual.foco && gestoDeMesa(accion,fase,estado);
   impacto.grupo.visible=false;
   if(gesto){
     const {variant,elapsed,secuencia}=gesto;
-    const clave=accion+'/'+variant;
-    if(!rutas.has(clave))rutas.set(clave,recorridoGesto(actual,ataques[variant],secuencia));
+    const clave=accion+'/'+variant+'/'+el('combinacion').value;
+    if(!rutas.has(clave))rutas.set(clave,recorridoGesto(actual,ataques[variant],secuencia,estado));
     const ruta=rutas.get(clave);
-    const estado=actual.combinaciones?.[accion]?.[el('combinacion').value];
     const jade=!!(estado?.possession || estado?.fusion);
     estela.mostrar(ruta,elapsed,1,jade);
     if(ruta.impacto && elapsed>=.5){
@@ -206,7 +208,7 @@ function limpiar(){
     const {mesh}=aura;
     escena.remove(mesh);mesh.dispose();mesh.geometry.dispose();mesh.material.dispose();aura=null;
   }
-  el('luz').hidden=el('reloj').hidden=el('notas').hidden=true;
+  el('luz').hidden=el('reloj').hidden=el('notas').hidden=el('gestos').hidden=true;
   el('hitos').replaceChildren();
   el('diagnostico').replaceChildren();el('variantes').hidden=true;
   if(actual){escena.remove(actual.grupo);actual.liberar();actual=null;}
@@ -221,7 +223,7 @@ async function abrir(id){
     const datos=muestra?fichaManiqui(fichas['./modelos/'+referente+'/ficha.json']?.presupuesto):fichas[carpeta+'ficha.json'];
     const fuente=muestra?null:await imagenes[carpeta+datos.referencia]();
     const opciones=await Promise.all(Object.entries(datos.laminas??{}).map(async ([titulo,archivo])=>{
-      const cargar=laminas['./referencias/'+archivo];
+      const cargar=laminas['./referencias/'+archivo]??laminas['./referencias/Referencias ya usadas/'+archivo];
       if(!cargar)throw Error('Falta la lámina '+archivo);
       return new Option(titulo,await cargar());
     }));
@@ -234,6 +236,11 @@ async function abrir(id){
     lista('identidad',Object.entries(e?.identidad??{}).map(([k,v])=>[k,v||preguntas[k]]));
     lista('criterios',(e?.criterios??[]).filter(k=>Object.hasOwn(criterios,k)).map(k=>criterios[k]));
     el('plantilla').hidden=!muestra;el('referencia').hidden=muestra;
+    const hojaGestos=gestos['./ciclos/'+id+'-gestos.svg'];
+    if(hojaGestos){
+      el('gestos').href=hojaGestos;
+      el('gestos').hidden=false;
+    }
     el('lamina').replaceChildren(new Option(datos.nombre,fuente??''),...opciones);
     el('laminas').hidden=!opciones.length;
     if(!muestra)cambiarLamina();
@@ -275,7 +282,7 @@ async function abrir(id){
 function cambiarFase(valor){
   if(!actual)return;
   reproduccion(false);
-  segundos=valor*(ficha.poses[el('pose').value].duracion??1);
+  segundos=tiempoDeFase(ficha.poses[el('pose').value],valor);
   try{mostrarFase(valor);}catch(error){el('estado').textContent=error.message;}
 }
 if(!ids.length)el('estado').textContent='La mesa está lista. Crea el primer expediente con el comando iniciar.';

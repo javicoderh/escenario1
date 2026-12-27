@@ -1,7 +1,10 @@
+import {articularTransicion,muestraAcrobacia,prepararMuestra} from '../../lib/acrobacia.mjs';
+import {muestraReaccion,recibirGolpe,variantesReaccion} from '../../lib/reaccion.mjs';
 import {elevacionAla} from '../../lib/alas.mjs';
 import * as THREE from 'three';
 import { disposeMeshes } from '../../../src/world-guides.js';
 import {createLotusPose} from '../../../src/character-lotus-pose.js';
+import {climbSakura} from '../../../src/sakura-climb.js';
 import {taller} from './piezas.mjs';
 import {crearCuerpo} from './orco.mjs';
 import {crearAlas,crearGuardian} from './guardian.mjs';
@@ -33,12 +36,14 @@ export function crearModelo({textura=null,original=false}={}) {
   const incendiar=crearPosesionIgnea(grupo,rig,wingEdges);
   const hit=new THREE.Vector3();
   function animar(opts) {
-    const {time,flight=0,step=0,swing,possession=0,fusion=0,firePhase=0,weapon='staff',staffStow=0}=opts;
+    const {time,flight=0,step=0,swing,firePhase=0,staffStow=0}=opts;
     if(opts.marcha) avanzar(opts.marcha);
     if(opts.batido) batirAlas(rig,opts.batido);
     const apartar=THREE.MathUtils.smoothstep(staffStow,.45,.85);
     rig.Head.getObjectByName('Coleta').rotation.set(-.11*flight+.042*Math.sin(3*time),.14*step+.39*apartar,.07*Math.sin(time*2)+.20*apartar);
     coreografia(opts);
+    articularTransicion(rig,opts.acrobacia,'shaman',{apoyos:!!opts.apoyar});
+    recibirGolpe(rig,'shaman',opts.reaccion,opts.apoyoImpacto??1,!!opts.apoyar);
     opts.apoyar?.();
     // La base se restablece antes de cada pose tanto en la mesa como en juego.
     const elevacion=elevacionAla;
@@ -47,26 +52,46 @@ export function crearModelo({textura=null,original=false}={}) {
     const enlace=guardiaDeEnlace(swing,opts.enlace);
     girarTorso(rig,swing,enlace);
     manejo.animar(opts,enlace);
-    guardian(time,possession,fusion,weapon);
     zorro(time,firePhase,staffStow);
     incendiar(time,firePhase);
+    climbSakura(rig,opts.journey);
+    guardian(opts);
   }
   // Estados simultáneos de la mesa. El juego entrega sus propios valores a animar.
+  const vinculosJade={'Aro ocupado':{possession:1},'Fusión espiritual':{fusion:1}};
   const combinaciones={
+    'reacción al golpe':{...variantesReaccion,...vinculosJade},
+    'bastón guardado':vinculosJade,
+    'mortal direccional':vinculosJade,
+    'Mind Focus':vinculosJade,
+    sprint:vinculosJade,
+    vuelo:{...vinculosJade,'Alas de fuego + aro ocupado':{firePhase:-1,possession:1}},
+    posesión:{
+      'Entrada desde el flanco':{desfase:3.25},
+      'Regreso del aro':{regreso:true},
+      'Bastón a la espalda':{staffStow:1},
+      'Sello de la espada':{weapon:'greatsword'},
+      'Regreso de la espada':{weapon:'greatsword',regreso:true},
+    },
+    fusión:{'Salida del pecho':{regreso:true}},
     [combo]:{
       'Alas de fuego + posesión completa':{firePhase:-1,possession:1},
       'Fusión espiritual':{fusion:1},
     },
     barrido:{
+      'Contacto limpio':{contacto:'acierto'},
+      'Bloqueo y repliegue':{contacto:'bloqueo'},
       'Alas de fuego + posesión al 50 %':{firePhase:-1,possession:.5},
       'Alas de fuego + posesión completa':{firePhase:-1,possession:1},
     },
   };
   function posar(accion,fase,{tiempo:time=fase*2*Math.PI/1.56,estado}={}) {
-    const swing=gestoDeMesa(accion,fase);
+    time+=estado?.desfase??0;
+    const swing=gestoDeMesa(accion,fase,estado);
     const flight=Number(accion==='vuelo');
-    const possession=estado?.possession??(accion==='posesión'?fase:0);
-    const fusion=estado?.fusion??(accion==='fusión'?fase:0);
+    const avance=estado?.regreso?1-fase:fase;
+    const possession=estado?.possession??(accion==='posesión'?avance:0);
+    const fusion=estado?.fusion??(accion==='fusión'?avance:0);
     const marcha=Object.hasOwn(fotogramas,accion)
       ? {fase:fase%1,sprint:Number(accion==='sprint'),peso:1,frente:1,largo:1} : null;
     const beat=Math.sin(Math.PI*2*fase);
@@ -89,12 +114,14 @@ export function crearModelo({textura=null,original=false}={}) {
     const firePhase=estado?.firePhase??(accion==='paso ígneo'?fase:accion==='alas de fuego'?-fase:0);
     const lotus=accion==='Mind Focus'?fase:0;
     if(lotus)sentar(lotus,Math.sin(time*2));
-    const movimiento=['salto','mortal direccional','aterrizaje','giro'].includes(accion);
-    const staffStow=accion==='bastón guardado'?fase:marcha || movimiento || accion==='Mind Focus'?1:0;
-    const batido=movimiento ? posarMovimiento(rig,accion,fase) :
+    const movimiento=muestraAcrobacia(accion,fase);
+    if(movimiento)prepararMuestra(rig,movimiento,.934);
+    const staffStow=estado?.staffStow??(accion==='bastón guardado'?fase:marcha || movimiento || accion==='Mind Focus'?1:0);
+    const batido=movimiento ? {fase:2*Math.PI*fase,peso:0,potencia:0,
+      mortal:movimiento.eje?movimiento.progreso:null,recepcion:movimiento.recepcion,rechazo:movimiento.impulso} :
       flight?{fase:2*Math.PI*fase,peso:1,potencia:.35}:null;
-    animar({time,lotus,flight,possession,fusion,firePhase,marcha,staffStow,step:marcha?beat:0,
-      stance:Number(!!swing),batido,swing});
+    animar({time,lotus,flight,possession,fusion,weapon:estado?.weapon??'staff',firePhase,marcha,staffStow,step:marcha?beat:0,
+      stance:Number(!!swing||accion==='reacción al golpe'),batido,swing,acrobacia:movimiento,reaccion:muestraReaccion(accion,fase,'shaman',estado)});
   }
   posar('reposo',0);
   delinearSilueta(grupo);
@@ -107,33 +134,4 @@ export function crearModelo({textura=null,original=false}={}) {
   return {grupo,posar,combinaciones,rig,wingEdges,animar,foco:manejo.foco,listo,
     cancelarCarga(){retirado=true;},
     liberar(){retirado=true;disposeMeshes(grupo);}};
-}
-
-// La mesa muestra las fases sobre un plano, sin avanzar la partida ni usar
-// el controlador de navegación. El mortal de referencia es hacia delante.
-function posarMovimiento(rig,accion,f) {
-  const {smoothstep,clamp}=THREE.MathUtils;
-  const giro=accion==='giro', cae=accion==='aterrizaje', mortal=accion==='mortal direccional';
-  const u=mortal ? .825*f : smoothstep(f,.13,1);
-  const carga=accion==='salto'?Math.sin(Math.PI*Math.min(1,f/.13)):0;
-  const recepcion=cae ? Math.sin(Math.PI*smoothstep(f,.2,1))*(1-f) : 0;
-  const cierre=mortal?smoothstep(f,.035,.22)*(1-smoothstep(f,.73,.98)):0;
-  const altura=cae ? .42*(1-smoothstep(f,0,.2)):giro?0:4*1.87*u*(1-u);
-  const descenso=.115*carga+.22*recepcion;
-  const pelvis=rig.Hips;
-  pelvis.position.y=.934+altura-descenso;
-  pelvis.rotation.x=mortal?-2*Math.PI*smoothstep(f,.12,.87):0;
-  pelvis.rotation.y=giro?-.85*smoothstep(f,.1,.9):0;
-  rig.Spine.rotation.x-=.95*cierre+descenso;
-  rig.Chest.rotation.x=-.38*cierre;
-  for(const lado of ['L','R']){
-    const s=lado==='L'?-1:1;
-    const paso=giro ? .10*Math.sin(Math.PI*clamp(2*f-(s<0?1:0),0,1)):0;
-    const flexion=Math.acos(clamp((.934-descenso-.163-paso)/.828,0,1));
-    const recoger=giro||cae?0:Math.sin(Math.PI*u);
-    rig['Thigh'+lado].rotation.set(flexion+recoger*.55+cierre*1.52,0,s*.09);
-    rig['Shin'+lado].rotation.set(-2*flexion-recoger*.8-cierre*1.07,0,0);
-    rig['Foot'+lado].rotation.set(flexion-.6*recoger,0,-s*.09);
-  }
-  return {fase:2*Math.PI*f,peso:0,potencia:0,mortal:mortal?f:null,recepcion,rechazo:carga};
 }

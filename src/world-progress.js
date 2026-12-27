@@ -40,7 +40,7 @@ export function placeStatus(progress, point) {
   if (!point.available) return 'hidden';
   const explicit = progress.places[point.id];
   if (Object.hasOwn(ranks, explicit)) return explicit;
-  return point.reveal === 'initial' || (point.reveal === 'zone' && progress.revealedZones.includes(point.zoneId)) ? 'revealed' : 'hidden';
+  return point.reveal === 'initial' || progress.revealedZones.includes(point.zoneId) ? 'revealed' : 'hidden';
 }
 export const visibleWorldContent = (progress, content) => content.filter(point => placeStatus(progress, point) !== 'hidden');
 export function markPlace(progress, id, status) {
@@ -75,13 +75,15 @@ export function nearbyCheckpoint(progress, content, position) {
     .map(point => ({ point, distance: Math.hypot(point.x-position.x, point.z-position.z) }))
     .filter(item => item.distance <= CHECKPOINT_RADIUS).sort((a,b) => a.distance-b.distance)[0]?.point || null;
 }
-export function checkpointTravelStatus(progress, content, position, destinationId, { paused = false, inCombat = false } = {}) {
+export function checkpointTravelStatus(progress, content, position, destinationId, { paused = false, inCombat = false, onFoot = false } = {}) {
+  if(onFoot)return {allowed:false,reason:'Sube al velero para viajar.'};
   if (paused) return { allowed: false, reason: 'Reanuda la navegación para viajar.' };
   if (inCombat) return { allowed: false, reason: 'No puedes viajar durante un combate.' };
   const destination = content.find(point => point.id === destinationId && point.type === 'great-lotus' && point.available);
   if (!destination || !progress.checkpoints.includes(destination.id)) return { allowed: false, reason: 'Restaura este gran loto para activar su checkpoint.' };
+  if(progress.checkpoints.length===1)return {allowed:false,reason:'Enciende otro Gran Loto para viajar'};
   const origin = nearbyCheckpoint(progress, content, position);
   if (!origin) return { allowed: false, reason: 'Acércate a menos de 30 m de un checkpoint activado.' };
-  if (origin.id === destination.id) return { allowed: false, reason: 'Ya estás junto a este checkpoint.' };
+  if (origin.zoneId === destination.zoneId) return { allowed: false, reason: 'Ya estás junto a este checkpoint.' };
   return { allowed: true, reason: 'Viaje gratuito · llegada junto al gran loto', origin, destination };
 }

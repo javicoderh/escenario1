@@ -1,4 +1,5 @@
 import {MathUtils,Quaternion,Vector3} from 'three';
+import {faseMortal} from '../../lib/acrobacia.mjs';
 import {flexionarDedo,nombresDedos} from '../../lib/manos.mjs';
 import {createLotusPose} from '../../../src/character-lotus-pose.js';
 import {lados} from './formas.mjs';
@@ -79,7 +80,7 @@ export function prepararPostura(r){
   function rodar(f,eje){
     if(!eje)return;
     direccion.copy(eje).normalize();
-    giro.setFromAxisAngle(direccion,vuelta*suave(f,.12,.87));
+    giro.setFromAxisAngle(direccion,vuelta*faseMortal(f));
     r.Hips.quaternion.premultiply(giro);
   }
   return {plegar,rodar};

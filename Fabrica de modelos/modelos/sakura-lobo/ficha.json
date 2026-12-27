@@ -10,7 +10,7 @@
       "silueta": "Cuatro raíces extendidas, arco dorsal, dos puntas de madera, hocico cerrado y cola colgante.",
       "materiales": "Corteza surcada con vetas curvas, hendiduras y nudos, pétalos hendidos en cinco lóbulos con centros dorados.",
       "anclaje": "Contrafuertes y raíces enterrados en la ladera de la Isla del Alba.",
-      "uso": "Ornamento estático con colisión, sin interacción ni estados de combate."
+      "uso": "Árbol con colisión y acceso al lomo por trepa o en vuelo. El personaje puede meditar allí. El árbol queda fuera de los objetivos de combate."
     },
     "criterios": [
       "forma",

@@ -29,7 +29,7 @@ test('a bite faces its victim, reaches full lunge on contact and only damages ta
   }finally{models.dispose();}
 });
 
-test('18 distinct meadow homes have independent 40-second respawns across reloads',()=>{
+test('18 distinct meadow homes have independent 15-second respawns across reloads',()=>{
   const hunt=readHunt(null,100), flock=createRubySlimes(hunt), zone=HUNTING_ZONES[0];
   assert.equal(flock.length,18);
   assert.equal(new Set(flock.map(s=>s.homeX+','+s.homeZ)).size,18);
@@ -38,16 +38,16 @@ test('18 distinct meadow homes have independent 40-second respawns across reload
     flock[i].hp=0;
     defeatSlime(flock[i],hunt,time,()=>.99);
   }
-  const restored=readHunt(JSON.parse(JSON.stringify(hunt)),120);
+  const restored=readHunt(JSON.parse(JSON.stringify(hunt)),110);
   const [first,second]=createRubySlimes(restored);
   const step=(s,t)=>updateSlime(s,restored,t,1,0,null,()=>{});
-  step(first,139.99);assert.equal(first.hp,0);
-  step(first,140);assert.equal(first.hp,SLIME_HP);assert.equal(first.x,first.homeX);
-  step(second,140);assert.equal(second.hp,0);
-  step(second,145);assert.equal(second.hp,SLIME_HP);
+  step(first,114.99);assert.equal(first.hp,0);
+  step(first,115);assert.equal(first.hp,SLIME_HP);assert.equal(first.x,first.homeX);
+  step(second,115);assert.equal(second.hp,0);
+  step(second,120);assert.equal(second.hp,SLIME_HP);
   first.hp=0;defeatSlime(first,restored,147,()=>.99);
-  step(first,186);assert.equal(first.hp,0);
-  step(first,187);assert.equal(first.hp,SLIME_HP);
+  step(first,161.99);assert.equal(first.hp,0);
+  step(first,162);assert.equal(first.hp,SLIME_HP);
 });
 
 test('each corpse is lootable once within reach, independently of the live replacement',()=>{
@@ -62,11 +62,11 @@ test('each corpse is lootable once within reach, independently of the live repla
   const corpse=restored.drops[0];
   updateSlime(s,restored,140,1,0,null,()=>{});
   assert.equal(s.hp,SLIME_HP);
-  assert.deepEqual(lootCorpse(restored,inventory,corpse,s,159.99),{gp:1,swords:1,apples:1});
-  assert.equal(lootCorpse(restored,inventory,corpse,s,159.99),null);
+  assert.deepEqual(lootCorpse(restored,inventory,corpse,s,219.99),{gp:1,swords:1,apples:1});
+  assert.equal(lootCorpse(restored,inventory,corpse,s,219.99),null);
   assert.deepEqual(inventory,{gp:1,swords:1,apples:1});
-  assert.equal(lootCorpse(hunt,inventory,hunt.drops[0],s,160),null);
-  assert.equal(readHunt(hunt,160).drops.length,0);
+  assert.equal(lootCorpse(hunt,inventory,hunt.drops[0],s,220),null);
+  assert.equal(readHunt(hunt,220).drops.length,0);
 });
 
 test('an apple restores 15% of current maximum HP, caps healing and cannot be wasted at full HP',()=>{
@@ -86,17 +86,17 @@ test('the fifth hunting ground has 20 jade slimes with their own HP and bite dam
   const zone=HUNTING_ZONES[4], hits=[];
   for(const slime of jade) {
     assert.ok(Math.hypot(slime.x-zone.x,slime.z-zone.z)<zone.radius);
-    assert.equal(slime.hp,720);
-    assert.equal(slime.attackDamage,35);
-    assert.equal(slime.xp,375);
+    assert.equal(slime.hp,340);
+    assert.equal(slime.attackDamage,20);
+    assert.equal(slime.xp,50);
   }
   const slime=jade[0], player={x:slime.x,y:slime.y,z:slime.z};
   slime.biteWindup=.01;
   updateSlime(slime,combat.jadeHunt,1,0,.02,player,damage=>hits.push(damage));
-  assert.deepEqual(hits,[35]);
+  assert.deepEqual(hits,[20]);
   slime.hp=0;
   defeatSlime(slime,combat.jadeHunt,1,()=>.99);
   assert.equal(combat.hunt.respawns[0],0);
-  updateSlime(slime,combat.jadeHunt,41,0,0,null,()=>{});
-  assert.equal(slime.hp,720);
+  updateSlime(slime,combat.jadeHunt,16,0,0,null,()=>{});
+  assert.equal(slime.hp,340);
 });

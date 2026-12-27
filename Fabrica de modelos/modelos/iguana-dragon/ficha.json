@@ -352,7 +352,7 @@
         "tipo": "desplazamiento",
         "fuente": "Orco chamán · curvas del taller en .preview/pasos.json · modelos/orco-chaman/modelo.mjs · posar, curvas de las articulaciones a 30 Hz y medias fases · Guerrero iguana dragón · referencia.png, dorso y perfil. Curvas originales de modelo.blend, leídas en el lote de la sesión antes de centrar la cola.",
         "tramo": "225–256, dos ciclos a 30 fps, lectura de pelvis, rodilla y tobillo derechos cuadro a cuadro. Cola del guerrero, 122–153 en dos ciclos a 30 fps y medias fases.",
-        "observacion": "El tobillo pasa de +38 a −47 cm, rueda por la punta al pasar la cadera y se eleva a 33 cm en el recobro. La pelvis sube en el paso medio. El centro de la cola seguía el desplazamiento de la pelvis. El extremo se mantenía más de un metro a su derecha.",
+        "observacion": "El tobillo pasa de +38 a −47 cm, rueda por la punta al pasar la cadera y se eleva a 33 cm en el recobro. La pelvis sube en el paso medio. En la iguana la mano derecha va de Z +29 a −30 cm y el tobillo derecho de −38 a +38 cm entre 122 y 130. Repiten la oposición en 138–146. La pelvis pasa de 91 a 95 cm a mitad del paso.",
         "adaptacion": "Garras plantares largas y apoyo ancho. Ala recogida. Usar la fase de los apoyos del chamán y resolver por separado talón, bordes y puntas a la altura del terreno. Mantener el nacimiento alineado con la pelvis y elevar el arco al tomar velocidad. Contrapeso lateral alterno y suave en cada paso.",
         "hitos": [
           [
@@ -381,7 +381,7 @@
         "tipo": "desplazamiento",
         "fuente": "Orco chamán · curvas del taller en .preview/pasos.json · modelos/orco-chaman/modelo.mjs · posar, curvas de las articulaciones a 30 Hz y medias fases · Guerrero iguana dragón · referencia.png, dorso y perfil. Curvas originales de modelo.blend, leídas en el lote de la sesión antes de centrar la cola.",
         "tramo": "257–284, dos ciclos a 30 fps, trayectoria de tobillo y rodilla. Cola del guerrero, 154–181 en dos ciclos a 30 fps y medias fases.",
-        "observacion": "El apoyo dura un cuarto del ciclo. Al salir, el talón alcanza 59 cm detrás de la cadera y se recoge hasta 76 cm de alto. La rodilla adelanta al pie en suspensión. En los dos ciclos la cadera sube dos veces por zancada. La punta anterior se desplazaba entre 115 y 127 cm a la derecha.",
+        "observacion": "El apoyo dura un cuarto del ciclo. Al salir, el talón alcanza 59 cm detrás de la cadera y se recoge hasta 76 cm de alto. La rodilla adelanta al pie en suspensión. En los dos ciclos la cadera sube dos veces por zancada. En los cuadros 158 y 172 de la iguana ambos tobillos están en el aire a 32 y 54 cm. La mano derecha adelanta 51 cm mientras el pie derecho queda 55 cm por detrás.",
         "adaptacion": "Inclinar el pecho y retrasar el ala. El extremo de la cola se eleva para despejar la zancada. Usar la fase de los apoyos del chamán y resolver por separado talón, bordes y puntas a la altura del terreno. Elevar la cola, extenderla hacia atrás y retrasar las dos oscilaciones verticales por zancada hasta la punta. Amortiguar el cambio de dirección.",
         "hitos": [
           [
@@ -413,9 +413,9 @@
       "vuelo": {
         "tipo": "desplazamiento",
         "fuente": "https://www.seedzbox.co.uk/cdn/shop/articles/how-do-birds-fly-385819.jpg?v=1743571983 · modelos/orco-chaman/modelo.mjs · posar, curvas de las articulaciones a 30 Hz y medias fases",
-        "tramo": "Posiciones 1 a 7 de las alas y dos ciclos de 23 cuadros del chamán",
-        "observacion": "La bajada empuja hacia delante, el cuerpo asciende con retraso y la subida recoge primero el extremo. La muñeca del chamán baja antes que la punta, que describe un arco mayor.",
-        "adaptacion": "La raíz baja al empujar. La membrana recupera con retraso y se cierra al girar. Usar el mismo ángulo de batido que la fuerza del cuerpo de 108 kg.",
+        "tramo": "Posiciones 1 a 7 de las alas y dos ciclos de 23 cuadros del chamán. Vuelta 15 · modelo.blend de la iguana, 182–204, 457–465 y 658–671 a 30 fps y medios cuadros.",
+        "observacion": "La bajada empuja hacia delante, el cuerpo asciende con retraso y la subida recoge primero el extremo. La muñeca del chamán baja antes que la punta, que describe un arco mayor. En la iguana, entre 188 y 198 la punta del ala derecha baja de 2,75 a 0,85 m mientras la pelvis sube de 0,92 a 1 m. El tobillo derecho queda medio metro por detrás de la raíz.",
+        "adaptacion": "La raíz baja al empujar. La membrana recupera con retraso y se cierra al girar. Usar el mismo ángulo de batido que la fuerza del cuerpo de 108 kg. Al atacar, conservar el reloj de ambas alas, adelantar la mano libre y estabilizar la mirada sin elevar la raíz.",
         "hitos": [
           [
             0,
@@ -441,10 +441,10 @@
       },
       "zarpazo": {
         "tipo": "ataque",
-        "fuente": "https://content.artofmanliness.com/uploads/2015/11/Left-Hook-1.jpg · .preview/iguana-golpe-s.png · Asociación Japonesa de Sumo · https://www.sumo.or.jp/images/sumo_taiso/sumo_taiso06.jpg",
-        "tramo": "Láminas 1–4, cruce y gancho Gancho 1–4 y secuencia de tres posiciones de shiko.",
-        "observacion": "El primer cruce carga el otro costado. El pie pivota antes que el torso, la mano libre protege y el codo conduce el arco. Frenar antes de perder la base. El talón pivota al girar la cintura y el otro puño protege la cara. El shiko descarga con las dos rodillas abiertas.",
-        "adaptacion": "Cargar la derecha y cortar en diagonal con dedos abiertos. La cola frena el giro. La otra mano recoge al volver. Desplegar las uñas antes del acento y cerrar en cascada desde el meñique durante el recobro. Pasos cortos y oposición entre hombros y pelvis. Reservar la recepción de base ancha para la tijera, con regreso a la misma guardia.",
+        "fuente": "https://content.artofmanliness.com/uploads/2015/11/Left-Hook-1.jpg · .preview/iguana-golpe-s.png · Asociación Japonesa de Sumo · https://www.sumo.or.jp/images/sumo_taiso/sumo_taiso06.jpg · modelo.blend, combo y apoyo del piloto",
+        "tramo": "Láminas 1–4, cruce y gancho Gancho 1–4 y secuencia de tres posiciones de shiko. Vuelta 5 · 460–469 a 30 fps, con medios cuadros. Vuelta 10 · salida de Stomp en 739–746 y entrada de zarpazo en 457–461.",
+        "observacion": "El primer cruce carga el otro costado. El pie pivota antes que el torso, la mano libre protege y el codo conduce el arco. Frenar antes de perder la base. El talón pivota al girar la cintura y el otro puño protege la cara. El shiko descarga con las dos rodillas abiertas. La uña derecha cruza de X +0,96 a −0,72 m entre 463 y 466. El tobillo de ese lado ya bajó a 0,16 m. En 457 la mano izquierda está a 1,47 m y la derecha a 1,45 m. Hasta 461 la derecha retrocede de Z −0,25 a +0,53 m mientras la izquierda permanece por encima de 1,36 m.",
+        "adaptacion": "Cargar la derecha y cortar en diagonal con dedos abiertos. La cola frena el giro. La otra mano recoge al volver. Desplegar las uñas antes del acento y cerrar en cascada desde el meñique durante el recobro. Pasos cortos y oposición entre hombros y pelvis. Reservar la recepción de base ancha para la tijera, con regreso a la misma guardia. Dirigir el empuje hacia la izquierda de la iguana en proporción al barrido y recuperar pronto para el revés. Si el zarpazo sigue a Stomp o al aliento, iniciar el giro con el pie y la pelvis antes de cargar el hombro derecho. Mantener la izquierda junto al rostro.",
         "hitos": [
           [
             0,
@@ -470,10 +470,10 @@
       },
       "reves": {
         "tipo": "ataque",
-        "fuente": "https://content.artofmanliness.com/uploads/2015/11/Left-Hook-1.jpg · .preview/iguana-golpe-s.png · Asociación Japonesa de Sumo · https://www.sumo.or.jp/images/sumo_taiso/sumo_taiso06.jpg",
-        "tramo": "Láminas 1–4, cruce y gancho Gancho 1–4 y secuencia de tres posiciones de shiko.",
-        "observacion": "El primer cruce carga el otro costado. El pie pivota antes que el torso, la mano libre protege y el codo conduce el arco. Frenar antes de perder la base. El talón pivota al girar la cintura y el otro puño protege la cara. El shiko descarga con las dos rodillas abiertas.",
-        "adaptacion": "Cargar la izquierda y cortar en diagonal con dedos abiertos. La cola frena el giro. La otra mano recoge al volver. Desplegar las uñas antes del acento y cerrar en cascada desde el meñique durante el recobro. Pasos cortos y oposición entre hombros y pelvis. Reservar la recepción de base ancha para la tijera, con regreso a la misma guardia.",
+        "fuente": "https://content.artofmanliness.com/uploads/2015/11/Left-Hook-1.jpg · .preview/iguana-golpe-s.png · Asociación Japonesa de Sumo · https://www.sumo.or.jp/images/sumo_taiso/sumo_taiso06.jpg · modelo.blend, combo y apoyo del piloto",
+        "tramo": "Láminas 1–4, cruce y gancho Gancho 1–4 y secuencia de tres posiciones de shiko. Vuelta 5 · 478–490 a 30 fps, con medios cuadros.",
+        "observacion": "El primer cruce carga el otro costado. El pie pivota antes que el torso, la mano libre protege y el codo conduce el arco. Frenar antes de perder la base. El talón pivota al girar la cintura y el otro puño protege la cara. El shiko descarga con las dos rodillas abiertas. La izquierda cruza de X −0,84 a +0,42 m entre 481 y 484. Se recoge mientras el talón derecho sigue alto.",
+        "adaptacion": "Cargar la izquierda y cortar en diagonal con dedos abiertos. La cola frena el giro. La otra mano recoge al volver. Desplegar las uñas antes del acento y cerrar en cascada desde el meñique durante el recobro. Pasos cortos y oposición entre hombros y pelvis. Reservar la recepción de base ancha para la tijera, con regreso a la misma guardia. Invertir el componente lateral. Devolver el peso a la derecha antes de agacharse.",
         "hitos": [
           [
             0,
@@ -499,14 +499,14 @@
       },
       "languetazo": {
         "tipo": "ataque",
-        "fuente": "https://francis.naukas.com/files/2014/11/Dibujo20141126-time-sequence-capture-extracted-from-movie-chameleon-arxiv-org.jpg",
-        "tramo": "d–i, 0, 20, 36, 46, 60 y 90 ms",
-        "observacion": "La cabeza se fija, el extremo bulboso acelera hacia la presa y el filamento dibuja una curva floja al volver.",
-        "adaptacion": "Apoyar ambas plantas, adelantar cuello, dirigir la punta al blanco, sostener el contacto y replegar con onda mientras se cierra la mandíbula.",
+        "fuente": "https://francis.naukas.com/files/2014/11/Dibujo20141126-time-sequence-capture-extracted-from-movie-chameleon-arxiv-org.jpg · modelo.blend de la iguana dragón",
+        "tramo": "d–i, 0, 20, 36, 46, 60 y 90 ms. Vueltas 12 y 24 · Blender 269–291 a 30 fps. Comparar la salida en 273–278 y el contacto en 279–280. Guardia en 457.",
+        "observacion": "La cabeza se fija, el extremo bulboso acelera hacia la presa y el filamento dibuja una curva floja al volver. En la vuelta 12, la boca y la punta frenaban juntas. En la vuelta 24, la boca pasa de Z −0,72 a −0,66 m entre 279 y 280 y la punta queda en Z −5,27 m. En 286 vuelve a 9 mm de la boca en Z. Los tobillos siguen a 0,16 m. Las manos acaban a 1,03 m en 291 y parten a 1,47 y 1,45 m en la guardia de 457.",
+        "adaptacion": "Hundirse sobre las piernas y lanzar la pelvis antes de extender el cuello. Al acertar, comprimir la punta sobre la piel mientras el pecho retrocede y los abanicos siguen abriéndose. Si falla, recoger sin aplastar la punta. Del 52 al 77 % llevar la curva hacia el paladar desde el último punto fijado. La gola acompaña el cierre. En guardia, alzar primero la izquierda y después la derecha junto al mentón.",
         "hitos": [
           [
             0,
-            "Fijar"
+            "Fijar y cargar la pelvis"
           ],
           [
             0.23,
@@ -514,28 +514,40 @@
           ],
           [
             0.43,
-            "Contacto"
+            "Contacto y compresión al acertar"
+          ],
+          [
+            0.51,
+            "Retroceso del pecho"
           ],
           [
             0.52,
-            "Retener"
+            "Soltar"
+          ],
+          [
+            0.64,
+            "Curva de vuelta"
           ],
           [
             0.77,
-            "Recoger"
+            "Lengua recogida"
+          ],
+          [
+            0.9,
+            "Frenar el cuello"
           ],
           [
             1,
-            "Cerrar"
+            "Base o guardia"
           ]
         ]
       },
       "aliento": {
         "tipo": "ataque",
-        "fuente": "https://i.pinimg.com/originals/35/59/5f/35595f5ddd13dafe5420220194a9ffcd.png",
-        "tramo": "Filas inferiores, ataque horizontal y diagonal",
-        "observacion": "Al recoger la cabeza brilla la boca. Alas extendidas en el impulso, cuello proyectado y descarga dirigida antes de replegar.",
-        "adaptacion": "Proyectar el cuello y abrir el abanico. Al retroceder la mandíbula, repartir cada azote entre los blancos del área y disipar los arcos en los puntos alcanzados.",
+        "fuente": "https://i.pinimg.com/originals/35/59/5f/35595f5ddd13dafe5420220194a9ffcd.png · modelo.blend de la iguana dragón",
+        "tramo": "Dos filas inferiores, ataque horizontal y diagonal. Vueltas 13, 25 y 27 · Blender 292–340 a 30 fps. Inspiración en 298–304, descarga en 306–328, salida en 328–340 y guardia en 457–461.",
+        "observacion": "En la secuencia horizontal, la garganta se ilumina con el cuello aún recogido. Las alas se despliegan detrás del hocico y se pliegan después de que se corte el chorro. En la diagonal, el cuello describe un arco mientras las garras se separan. En la vuelta 13, entre 328 y 330 la boca retrocedía de Z −0,63 a −0,45 m mientras el ala seguía abriéndose. Los cuatro impulsos tenían el mismo acento. En la vuelta 27, la primera muestra de guardia tras el aliento recolocaba las plantas unos 10 mm.",
+        "adaptacion": "Estilo anime. Cargar de lado, sostener la mirada y comprimir el destello ante el hocico. Plantar ambos pies, adelantar la cadera y lanzar el cuello. Marcar cuatro acentos, el último más amplio, con respuesta tardía de antebrazos y alas. En cada pulso repartir los rayos de uno en uno, en orden aleatorio sin repetir blanco. Girar hacia la marcha después del último impacto y recuperar primero la izquierda y después la derecha. Conservar la última huella hasta que empiece el paso del zarpazo o el giro.",
         "hitos": [
           [
             0,
@@ -543,28 +555,56 @@
           ],
           [
             0.2,
-            "Inspiración"
+            "Sostener la inspiración"
+          ],
+          [
+            0.25,
+            "Destello y salida de la cadera"
           ],
           [
             0.3,
-            "Proyección"
+            "Primera descarga"
+          ],
+          [
+            0.45,
+            "Segunda descarga"
+          ],
+          [
+            0.6,
+            "Tercera descarga"
           ],
           [
             0.75,
-            "Último pulso"
+            "Remate con el cuello extendido"
+          ],
+          [
+            0.79,
+            "Freno de las alas"
+          ],
+          [
+            0.84375,
+            "Último impacto si hay cuatro blancos"
+          ],
+          [
+            0.87,
+            "Recoger los brazos"
+          ],
+          [
+            0.95,
+            "Cerrar la boca"
           ],
           [
             1,
-            "Reposo"
+            "Base o guardia"
           ]
         ]
       },
       "tormenta": {
         "tipo": "gesto",
-        "fuente": "https://i.pinimg.com/originals/35/59/5f/35595f5ddd13dafe5420220194a9ffcd.png",
-        "tramo": "Fila central, preparación y extensión alar",
-        "observacion": "El diafragma se recoge con el cuello y el despliegue de las alas ensancha la figura antes de recuperar.",
-        "adaptacion": "Cruzar muñecas sobre la coraza y abrirlas de golpe junto con las alas. Mantener la carga entre cuernos, antebrazos y garras.",
+        "fuente": "https://i.pinimg.com/originals/35/59/5f/35595f5ddd13dafe5420220194a9ffcd.png · modelo.blend de la iguana dragón",
+        "tramo": "Fila central, preparación y extensión alar. Vueltas 14 y 26 · Blender 341–370 a 30 fps y medios cuadros. Guardia y entrada del combo en 457–461. En el juego, comparar el apoyo antes y después de activar o renovar desde guardia.",
+        "observacion": "El diafragma se recoge con el cuello y el despliegue de las alas ensancha la figura antes de recuperar. La pelvis baja de 0,97 a 0,79 m en 348. La mano derecha pasa de X 0,13 a 0,81 m entre 348 y 355,5. La punta del ala derecha llega a X 1,07 m en 357. Ambos tobillos se mantienen a 0,16 m. En la vuelta 26, el paso desde guardia en el controlador desplazaba las plantas hasta 10,2 mm antes de la carga.",
+        "adaptacion": "Mantener las huellas al activar desde guardia. Si viene de un corte, completar la transición del pie. Encender la carga al juntar las muñecas y acentuar el despliegue alar. Envolver el cuerpo con rayos de núcleo blanco y halo azul eléctrico. Llevar chispas desde el torso hasta los pies y la punta de la cola. Replegar las alas después de los codos, adelantar la izquierda y mantener la carga al enlazar el siguiente golpe.",
         "hitos": [
           [
             0,
@@ -583,17 +623,21 @@
             "Canalizar"
           ],
           [
+            0.86,
+            "Recoger las garras"
+          ],
+          [
             1,
-            "Guardia"
+            "Base o guardia"
           ]
         ]
       },
       "ascendente": {
         "tipo": "ataque",
-        "fuente": "Barry Crain, Shaolin Staff Form · .preview/estudio-baston-shaolin-1812.jpg · .preview/ritmo-0.mp4 · .preview/ritmo-1.mp4 · .preview/iguana-golpe-s.png · Asociación Japonesa de Sumo · https://www.sumo.or.jp/images/sumo_taiso/sumo_taiso06.jpg",
-        "tramo": "Lámina 2–3 y 10–11, primer clip 0,6–1,5 s. Gancho 1–4 y secuencia de tres posiciones de shiko.",
-        "observacion": "La punta sube desde el costado al extender la pierna flexionada, el hombro sigue a la cadera. El talón pivota al girar la cintura y el otro puño protege la cara. El shiko descarga con las dos rodillas abiertas.",
-        "adaptacion": "Hundirse a la derecha, rasgar en ascenso y acabar con la muñeca arriba mientras la cola corrige el giro. Desplegar las uñas antes del acento y cerrar en cascada desde el meñique durante el recobro. Pasos cortos y oposición entre hombros y pelvis. Reservar la recepción de base ancha para la tijera, con regreso a la misma guardia.",
+        "fuente": "Barry Crain, Shaolin Staff Form · .preview/estudio-baston-shaolin-1812.jpg · .preview/ritmo-0.mp4 · .preview/ritmo-1.mp4 · .preview/iguana-golpe-s.png · Asociación Japonesa de Sumo · https://www.sumo.or.jp/images/sumo_taiso/sumo_taiso06.jpg · modelo.blend, combo y apoyo del piloto",
+        "tramo": "Lámina 2–3 y 10–11, primer clip 0,6–1,5 s. Gancho 1–4 y secuencia de tres posiciones de shiko. Vuelta 5 · 496–514 a 30 fps, con medios cuadros.",
+        "observacion": "La punta sube desde el costado al extender la pierna flexionada, el hombro sigue a la cadera. El talón pivota al girar la cintura y el otro puño protege la cara. El shiko descarga con las dos rodillas abiertas. La pelvis baja a 0,71 m en 499 y la uña sube de 0,94 a 2,03 m entre 502 y 511.",
+        "adaptacion": "Hundirse a la derecha, rasgar en ascenso y acabar con la muñeca arriba mientras la cola corrige el giro. Desplegar las uñas antes del acento y cerrar en cascada desde el meñique durante el recobro. Pasos cortos y oposición entre hombros y pelvis. Reservar la recepción de base ancha para la tijera, con regreso a la misma guardia. Mantener corto el avance y dar a la elevación una caída con la gravedad del personaje.",
         "hitos": [
           [
             0,
@@ -619,10 +663,10 @@
       },
       "estocada": {
         "tipo": "ataque",
-        "fuente": "Barry Crain, Shaolin Staff Form · .preview/estudio-baston-shaolin-1812.jpg · .preview/ritmo-0.mp4 · .preview/ritmo-1.mp4 · .preview/iguana-golpe-s.png · Asociación Japonesa de Sumo · https://www.sumo.or.jp/images/sumo_taiso/sumo_taiso06.jpg",
-        "tramo": "Lámina 9A–9B, boceto 2,67–3,17 s. Gancho 1–4 y secuencia de tres posiciones de shiko.",
-        "observacion": "La rodilla se recoge antes del fondo. La mano en escorzo llega al frente impulsada por el apoyo trasero. El talón pivota al girar la cintura y el otro puño protege la cara. El shiko descarga con las dos rodillas abiertas.",
-        "adaptacion": "Recoger rodilla izquierda y lanzar la garra en línea al plantar, dejando la derecha alta para el remate. Desplegar las uñas antes del acento y cerrar en cascada desde el meñique durante el recobro. Pasos cortos y oposición entre hombros y pelvis. Reservar la recepción de base ancha para la tijera, con regreso a la misma guardia.",
+        "fuente": "Barry Crain, Shaolin Staff Form · .preview/estudio-baston-shaolin-1812.jpg · .preview/ritmo-0.mp4 · .preview/ritmo-1.mp4 · .preview/iguana-golpe-s.png · Asociación Japonesa de Sumo · https://www.sumo.or.jp/images/sumo_taiso/sumo_taiso06.jpg · modelo.blend, combo y apoyo del piloto",
+        "tramo": "Lámina 9A–9B, boceto 2,67–3,17 s. Gancho 1–4 y secuencia de tres posiciones de shiko. Vuelta 5 · 520–538 a 30 fps, con medios cuadros.",
+        "observacion": "La rodilla se recoge antes del fondo. La mano en escorzo llega al frente impulsada por el apoyo trasero. El talón pivota al girar la cintura y el otro puño protege la cara. El shiko descarga con las dos rodillas abiertas. El hombro avanza y la punta izquierda llega a Z −1,11 m en 529. La pelvis continúa hasta −0,43 m en 532.",
+        "adaptacion": "Recoger rodilla izquierda y lanzar la garra en línea al plantar, dejando la derecha alta para el remate. Desplegar las uñas antes del acento y cerrar en cascada desde el meñique durante el recobro. Pasos cortos y oposición entre hombros y pelvis. Reservar la recepción de base ancha para la tijera, con regreso a la misma guardia. Frenar la mano primero y mantener el impulso frontal mientras los hombros vuelven a la guardia.",
         "hitos": [
           [
             0,
@@ -652,10 +696,10 @@
       },
       "tijera": {
         "tipo": "ataque",
-        "fuente": "Barry Crain, Shaolin Staff Form · .preview/estudio-baston-shaolin-1812.jpg · .preview/ritmo-0.mp4 · .preview/ritmo-1.mp4 · .preview/iguana-golpe-s.png · Asociación Japonesa de Sumo · https://www.sumo.or.jp/images/sumo_taiso/sumo_taiso06.jpg",
-        "tramo": "Lámina 8–9 y 17–19, primer clip 0–0,83 s. Gancho 1–4 y secuencia de tres posiciones de shiko.",
-        "observacion": "Desde el bloqueo alto, ambas manos aceleran hacia abajo. El peso pasa a la pierna adelantada antes del final de la trayectoria. El talón pivota al girar la cintura y el otro puño protege la cara. El shiko descarga con las dos rodillas abiertas.",
-        "adaptacion": "Elevar las dos garras, saltar con impulso de las alas, cruzar las uñas al bajar y recibir el peso en ambas piernas. Desplegar las uñas antes del acento y cerrar en cascada desde el meñique durante el recobro. Pasos cortos y oposición entre hombros y pelvis. Reservar la recepción de base ancha para la tijera, con regreso a la misma guardia.",
+        "fuente": "Barry Crain, Shaolin Staff Form · .preview/estudio-baston-shaolin-1812.jpg · .preview/ritmo-0.mp4 · .preview/ritmo-1.mp4 · .preview/iguana-golpe-s.png · Asociación Japonesa de Sumo · https://www.sumo.or.jp/images/sumo_taiso/sumo_taiso06.jpg · modelo.blend, combo y apoyo del piloto",
+        "tramo": "Lámina 8–9 y 17–19, primer clip 0–0,83 s. Gancho 1–4 y secuencia de tres posiciones de shiko. Vuelta 5 · 544–577 a 30 fps, con medios cuadros. Vuelta 11 · recobro en 562–577 y guardia en 457.",
+        "observacion": "Desde el bloqueo alto, ambas manos aceleran hacia abajo. El peso pasa a la pierna adelantada antes del final de la trayectoria. El talón pivota al girar la cintura y el otro puño protege la cara. El shiko descarga con las dos rodillas abiertas. Las dos puntas bajan de 2,46 a 1,02 m entre 556 y 562. El pie toca al bajar y la pelvis sigue cediendo hasta 568. En 570 ambas manos llegan a 0,93 m y se descruzan entre 571,5 y 572. Los dos tobillos suben a la vez de 0,16 a 0,21 m. El último tramo de cola sube de 0,24 m en 562 a 0,37 m en 571,5 mientras las alas retroceden. En 577 la izquierda queda 17 cm por delante de la derecha.",
+        "adaptacion": "Elevar las dos garras, saltar con impulso de las alas, cruzar las uñas al bajar y recibir el peso en ambas piernas. Desplegar las uñas antes del acento y cerrar en cascada desde el meñique durante el recobro. Pasos cortos y oposición entre hombros y pelvis. Reservar la recepción de base ancha para la tijera, con regreso a la misma guardia. Descargar en un único eje, frenar las dos muñecas juntas al tocar y dejar salir la cola tras el apoyo. Si el corte pasa de largo, prolongar la flexión y abrir primero la izquierda por encima de la derecha. Recoger el pie derecho y luego el izquierdo, con las alas abiertas para frenar y la cola en oposición al peso. Si la tijera empezó en vuelo, dejar el primer apoyo al terreno sin repetir el salto del remate.",
         "hitos": [
           [
             0,
@@ -678,6 +722,18 @@
             "Recepción"
           ],
           [
+            0.79,
+            "Fin del corte"
+          ],
+          [
+            0.85,
+            "Recoger la derecha"
+          ],
+          [
+            0.95,
+            "Cerrar la base"
+          ],
+          [
             1,
             "Guardia"
           ]
@@ -685,10 +741,10 @@
       },
       "combo de garras": {
         "tipo": "ataque",
-        "fuente": "Barry Crain, Shaolin Staff Form · .preview/estudio-baston-shaolin-1812.jpg · .preview/ritmo-0.mp4 · .preview/ritmo-1.mp4 · .preview/iguana-golpe-s.png · Asociación Japonesa de Sumo · https://www.sumo.or.jp/images/sumo_taiso/sumo_taiso06.jpg",
-        "tramo": "Lámina 1–5 y 8–11, primer clip 0–1,5 s y 5,6–7,6 s, boceto 2,67–4 s. Gancho 1–4 y secuencia de tres posiciones de shiko.",
-        "observacion": "La salida de un gesto prepara el siguiente sin cerrar la base. El apoyo alterna y el extremo vuelve por el otro costado. El talón pivota al girar la cintura y el otro puño protege la cara. El shiko descarga con las dos rodillas abiertas.",
-        "adaptacion": "Cinco acentos sucesivos. Alternar diagonales, ascenso, fondo y cruce simultáneo de ambas garras con una sola descarga por golpe. Pasos cortos y oposición entre hombros y pelvis. Reservar la recepción de base ancha para la tijera, con regreso a la misma guardia.",
+        "fuente": "Barry Crain, Shaolin Staff Form · .preview/estudio-baston-shaolin-1812.jpg · .preview/ritmo-0.mp4 · .preview/ritmo-1.mp4 · .preview/iguana-golpe-s.png · Asociación Japonesa de Sumo · https://www.sumo.or.jp/images/sumo_taiso/sumo_taiso06.jpg · modelo.blend, combo y apoyo del piloto. modelos/iguana-dragon/modelo.blend",
+        "tramo": "Lámina 1–5 y 8–11, primer clip 0–1,5 s y 5,6–7,6 s, boceto 2,67–4 s. Gancho 1–4 y secuencia de tres posiciones de shiko. Vuelta 5 · 457–577 a 30 fps, con medios cuadros. Revisión en modelo.blend del expediente, cuadros 457–577 a 30 fps con medios cuadros.",
+        "observacion": "La salida de un gesto prepara el siguiente sin cerrar la base. El apoyo alterna y el extremo vuelve por el otro costado. El talón pivota al girar la cintura y el otro puño protege la cara. El shiko descarga con las dos rodillas abiertas. Las puntas regresan cerca de la cara en 475, 493 y 517. El hombro derecho baja al entrar al ascendente. En el primer zarpazo Uña1R pasa de 30 a 109 cm de avance entre 457 y 465. El pie izquierdo sube de 16 a 22 cm.",
+        "adaptacion": "Cinco acentos sucesivos. Alternar diagonales, ascenso, fondo y cruce simultáneo de ambas garras con una sola descarga por golpe. Pasos cortos y oposición entre hombros y pelvis. Reservar la recepción de base ancha para la tijera, con regreso a la misma guardia. Adaptar pelvis y pecho al blanco bajo, sostener un instante el contacto confirmado y devolver el tiempo durante la salida. Enlazar la guardia desde la pose real incluso al interrumpir el combo. Conservar cada punta completa para la siguiente muestra. Recortar su recorrido al mismo intervalo que el cuerpo al que apunta. En el cruce 464–465 la uña ya pasó el eje al final del cuadro. Iniciar el frenado en la fracción de contacto tanto en piel como en cobertura. En vuelo, mantener el batido durante los cinco golpes. Al tocar tierra, compartir la flexión con la recepción y conservar la trayectoria del brazo.",
         "hitos": [
           [
             0,
@@ -715,6 +771,14 @@
             "Tijera"
           ],
           [
+            0.958,
+            "Primer paso de vuelta"
+          ],
+          [
+            0.986,
+            "Cierre de la base"
+          ],
+          [
             1,
             "Guardia"
           ]
@@ -723,8 +787,8 @@
       "Mind Focus": {
         "tipo": "transición",
         "fuente": "modelos/orco-chaman/modelo.mjs · posar, curvas de las articulaciones a 30 Hz y medias fases",
-        "tramo": "0–1,55 s. src/character-lotus-pose.js",
-        "observacion": "La cadera baja en dos tiempos. El pie izquierdo cruza antes que el derecho y la mano libre se acerca a la rodilla.",
+        "tramo": "0–1,55 s. src/character-lotus-pose.js y cuadros 578–625 de modelos/iguana-dragon/modelo.blend a 30 fps y medios cuadros.",
+        "observacion": "La cadera baja en dos tiempos. El pie izquierdo cruza antes que el derecho y la mano libre se acerca a la rodilla. En 600,5 el tobillo izquierdo ya se eleva a 28 cm y el derecho sigue a 17 cm. La pelvis baja de 60 a 17 cm entre 600,5 y 623.",
         "adaptacion": "Apoyar la base de la faja en el suelo. Abrir las rodillas, subir los empeines a los muslos opuestos y separar los faldones. Recoger las alas hacia atrás.",
         "hitos": [
           [
@@ -755,122 +819,42 @@
       },
       "salto": {
         "tipo": "desplazamiento",
-        "fuente": "modelos/orco-chaman/modelo.mjs · posar, curvas de las articulaciones a 30 Hz y medias fases",
-        "tramo": "0–31 cuadros",
-        "observacion": "Primero se hunde la pelvis, sube el tobillo y la rodilla se recoge hasta la cima del arco.",
-        "adaptacion": "Cargar sobre cuatro dedos, abrir las alas al rechazar y alargar las dos patas antes de bajar.",
-        "hitos": [
-          [
-            0,
-            "Preparar"
-          ],
-          [
-            0.07,
-            "Cargar"
-          ],
-          [
-            0.13,
-            "Rechazo"
-          ],
-          [
-            0.56,
-            "Recoger"
-          ],
-          [
-            1,
-            "Estirar"
-          ]
-        ]
+        "fuente": "modelos/orco-chaman/modelo.mjs · posar, curvas de las articulaciones a 30 Hz y medias fases · modelos/iguana-dragon/modelo.blend · curvas de autoría a 30 fps y medios cuadros",
+        "tramo": "0–31 cuadros · Iguana 626–657",
+        "observacion": "Primero se hunde la pelvis, sube el tobillo y la rodilla se recoge hasta la cima del arco. La pelvis pasa de 0,97 a 2,70 m en la muestra del segundo tercio. El pie sube con retraso y se abre al final.",
+        "adaptacion": "Cargar sobre cuatro dedos, abrir las alas al rechazar y alargar las dos patas antes de bajar. Abrir garras, retrasar hombros y dejar seguir la cola.",
+        "hitos": [[0,"Base"],[0.067,"Cargar"],[0.13,"Despegar"],[0.565,"Suspender"],[0.88,"Extender"],[1,"Apoyar"]]
       },
       "aterrizaje": {
         "tipo": "transición",
-        "fuente": "modelos/orco-chaman/modelo.mjs · posar, curvas de las articulaciones a 30 Hz y medias fases",
-        "tramo": "0–13 cuadros",
-        "observacion": "El tobillo ya está inmóvil cuando termina de bajar la cadera. La mano queda cerca de la cadera.",
-        "adaptacion": "Frenar con las membranas, plantar las uñas y absorber el impulso con rodillas y lomo.",
-        "hitos": [
-          [
-            0,
-            "Abrir"
-          ],
-          [
-            0.2,
-            "Plantar"
-          ],
-          [
-            0.47,
-            "Amortiguar"
-          ],
-          [
-            1,
-            "Recuperar"
-          ]
-        ]
+        "fuente": "modelos/orco-chaman/modelo.mjs · posar, curvas de las articulaciones a 30 Hz y medias fases · modelos/iguana-dragon/modelo.blend · curvas de autoría a 30 fps y medios cuadros",
+        "tramo": "0–13 cuadros · Iguana 658–671. Enlaces con sprint 154–181, guardia 457 y Stomp 714–734.",
+        "observacion": "De 661 a 664 ambos tobillos siguen a 0,16 m mientras la pelvis baja de 0,97 a 0,83 m. Cola6 baja de 0,25 a 0,11 m. En 671 la pelvis vuelve a 0,97 m. En el sprint la mano derecha adelanta 51 cm en 158. En la guardia de 457 la izquierda adelanta 42 cm y la derecha queda cerca de la cara. Al cargar Stomp la pelvis baja a 0,84 m en 720. Entre 658 y 660 los tobillos bajan de 571 a 208 mm y se mantienen en Z 6 mm. En 661 se abren a ±24 mm en Z. La mano derecha cruza el eje entre 464,5 y 465 en el zarpazo y entre 558,5 y 559 en la tijera.",
+        "adaptacion": "Frenar con las membranas, plantar las uñas y preparar la cola para el desnivel. Devolver el braceo después del apoyo. En guardia adelantar la izquierda y mantener la derecha cerca de la cara. Si empieza Stomp, aprovechar la flexión del aterrizaje para transferir el peso a la izquierda sin hundirse dos veces. Al descender del vuelo, guiar las puntas hacia la huella y abrir los dedos antes de anclar el pie. La rodilla sigue el giro desde el batido y la pelvis cede según el alcance de la pata trasera. Mantener el corte de las garras sin repetir el salto de la tijera.",
+        "hitos": [[0,"Extender"],[0.2,"Plantar"],[0.46,"Amortiguar"],[0.75,"Rearmar"],[1,"Recuperar"]]
       },
       "mortal direccional": {
         "tipo": "desplazamiento",
-        "fuente": "modelos/orco-chaman/modelo.mjs · posar, curvas de las articulaciones a 30 Hz y medias fases",
-        "tramo": "0–23 cuadros",
-        "observacion": "Los tobillos pasan por encima de la pelvis en el centro del arco. Las piernas se extienden después del giro.",
-        "adaptacion": "Plegar el abanico, cerrar la cola y girar alrededor del eje transversal al impulso.",
-        "hitos": [
-          [
-            0,
-            "Impulso"
-          ],
-          [
-            0.18,
-            "Plegar"
-          ],
-          [
-            0.5,
-            "Invertir"
-          ],
-          [
-            0.85,
-            "Abrir"
-          ],
-          [
-            1,
-            "Extender"
-          ]
-        ]
+        "fuente": "modelos/orco-chaman/modelo.mjs · posar, curvas de las articulaciones a 30 Hz y medias fases · modelos/iguana-dragon/modelo.blend · curvas de autoría a 30 fps y medios cuadros",
+        "tramo": "0–23 cuadros · Iguana 672–695",
+        "observacion": "Los tobillos pasan por encima de la pelvis en el centro del arco. En las claves actuales Cola11 avanza de Z −0,16 a 1,60 entre 686 y 688. La pelvis llega a 0,97 m y el tobillo a 0,16 m en 695.",
+        "adaptacion": "Plegar el abanico, cerrar la cola y girar alrededor del eje transversal al impulso. Iniciar la apertura en la base de la cola mientras la punta sigue recogida. Soltar la punta antes de recibir el peso en las piernas.",
+        "hitos": [[0,"Despegar"],[0.16,"Plegar"],[0.41,"Invertir"],[0.72,"Abrir"],[0.825,"Extender"],[1,"Apoyar"]]
       },
       "giro": {
         "tipo": "desplazamiento",
-        "fuente": "modelos/orco-chaman/modelo.mjs · posar, curvas de las articulaciones a 30 Hz y medias fases",
-        "tramo": "0–17 cuadros",
-        "observacion": "El pie derecho se eleva y vuelve al plano antes del otro. La pelvis conserva su altura.",
-        "adaptacion": "Alternar los apoyos de la planta ancha. Corregir la orientación sin arrastrar las uñas.",
-        "hitos": [
-          [
-            0,
-            "Base"
-          ],
-          [
-            0.25,
-            "Paso derecho"
-          ],
-          [
-            0.5,
-            "Apoyo"
-          ],
-          [
-            0.75,
-            "Paso izquierdo"
-          ],
-          [
-            1,
-            "Orientar"
-          ]
-        ]
+        "fuente": "modelos/orco-chaman/modelo.mjs · posar, curvas de las articulaciones a 30 Hz y medias fases · modelos/iguana-dragon/modelo.blend · curvas de autoría a 30 fps y medios cuadros",
+        "tramo": "0–17 cuadros · Iguana 696–713",
+        "observacion": "El pie derecho se eleva y vuelve al plano antes del otro. El tobillo derecho se alza de 0,16 a 0,23 m antes del relevo izquierdo. La altura de cadera apenas cambia.",
+        "adaptacion": "Alternar los apoyos de la planta ancha. Orientar las uñas con el paso sin arrastrarlas y contragirar la cola.",
+        "hitos": [[0,"Base"],[0.24,"Abrir"],[0.5,"Transferir"],[0.75,"Recoger el otro pie"],[1,"Orientar"]]
       },
       "stomp": {
         "tipo": "ataque",
-        "fuente": "Asociación Japonesa de Sumo · https://www.sumo.or.jp/images/sumo_taiso/sumo_taiso06.jpg",
-        "tramo": "四股の型 · tres posiciones, de arriba a la derecha al apoyo final inferior.",
-        "observacion": "La base parte ancha y baja. El tronco se desplaza sobre una pierna que se extiende al subir la rodilla opuesta. Al volver se flexionan ambas piernas.",
-        "adaptacion": "Plantar la izquierda, trasladar la pelvis, elevar la rodilla derecha con el pie recogido y bajar en vertical. El pie dispara la onda antes del mínimo de cadera. Alas y cola compensan el apoyo.",
+        "fuente": "Asociación Japonesa de Sumo · https://www.sumo.or.jp/images/sumo_taiso/sumo_taiso06.jpg · https://sumo.m-biotics.com/7289.html · modelo.blend del piloto, secuencia original · modelo.blend, combo y apoyo del piloto",
+        "tramo": "Tres fases del shiko y fotos de base y elevación de la clase de NHK. Blender 714–746 a 30 fps y medias fases, apoyo 733,5–734. Vuelta 5 · 714–746 a 30 fps, con medios cuadros. Vuelta 27 · salida de 739–746 hacia guardia y 457–461.",
+        "observacion": "El tronco cubre el muslo de apoyo y la rodilla libre se abre. En Blender, el tobillo sube de 0,16 a 0,84 m, aún viaja adelante durante la suspensión y vuelve a 0,16 m dos cuadros antes del mínimo de pelvis. El tobillo pasa de 0,40 a 0,16 m entre 732 y 734. La pelvis desciende otros 5 cm hasta 736 con el pie sujeto. Entre 739 y 745,5 el tobillo derecho vuelve de Z −0,39 a +0,02 m y se eleva 7 cm en 742. El izquierdo permanece fijo. En 746 ambas manos quedan a 1,03 m. En el controlador, al volver a guardia tras el retroceso del slime, la planta cambiaba hasta 16,4 mm en un solo cuadro.",
+        "adaptacion": "Transferir antes de despegar, terminar el avance durante la subida y acelerar la caída hasta el apoyo en 0,61. Mantener ambas plantas hasta que comience el recobro. Compensar con alas y cola y propagar el frente sobre suelo continuo. Tomar el origen en el apoyo, consumir la fracción restante del cuadro en la onda y prolongar el contrapeso de la cola al recibir. En combate, subir primero la izquierda a partir del 72 % y cerrar la derecha cuando el pie vuelve a apoyarse. Tomar esa huella como punto de partida de la guardia.",
         "hitos": [
           [
             0,
@@ -897,8 +881,12 @@
             "Absorción"
           ],
           [
+            0.88,
+            "Paso de vuelta"
+          ],
+          [
             1,
-            "Guardia"
+            "Base o guardia"
           ]
         ]
       },
@@ -906,7 +894,7 @@
         "tipo": "gesto",
         "fuente": "Guerrero iguana dragón · referencia.png, dorso y perfil. Curvas originales de modelo.blend, leídas en el lote de la sesión antes de centrar la cola.",
         "tramo": "1–121 a 30 fps. Proyección de cadera, anillo 6 y extremo a intervalos de medio cuadro.",
-        "observacion": "En la lámina el nacimiento está centrado y el perfil baja con una curva. En el gesto anterior la punta se mantenía a la derecha entre 104 y 121 cm. La mitad de la cola cambiaba de sentido antes que el extremo.",
+        "observacion": "En la lámina el nacimiento está centrado y el perfil baja con una curva. En los cuadros 1 y 121 los tobillos siguen a 16 cm del suelo. La altura de Cola11 pasa de 45 a 65 cm entre 1 y 61 y vuelve a 45 al cierre. La mitad de la cola cambiaba de sentido antes que el extremo.",
         "adaptacion": "Conservar el origen en la línea media. Hacer el arco en el plano vertical, con una oscilación lenta que recorre las anillas y levanta la punta sin doblarla a un costado.",
         "hitos": [
           [
@@ -930,6 +918,14 @@
             "Cierre"
           ]
         ]
+      },
+      "reacción al golpe": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y modelo.blend del expediente. Apoyos en https://wisc.pb.unizin.org/kines531/chapter/posture-balance/ y https://www.mdpi.com/2306-5354/10/12/1398. modelos/iguana-dragon/modelo.blend",
+        "tramo": "Blender 658–671 a 30 fps con medios cuadros. Láminas 41-6 A y B y figura 5 A y B. Revisión en modelo.blend del expediente, cuadros 626–657, 658–671 y 672–695 a 30 fps con medios cuadros.",
+        "observacion": "Ambos tobillos se mantienen a 16 cm desde 661. Entre 661 y 664 el tórax pasa de 157 a 142 cm y avanza 9 cm. La mano derecha queda 5 cm más baja que la izquierda. Las láminas distinguen la inclinación en bloque y la flexión de cadera sobre los apoyos. La recepción de Blender aporta la postura y el reparto del peso. En el salto el tobillo izquierdo pasa de 16 a 66 cm entre 629 y 632. En la recepción la pelvis cede 14 cm en tres cuadros. Durante el mortal el tobillo rebasa la pelvis en 683,5.",
+        "adaptacion": "Recibir bajo con las garras libres y compensar el flanco con el abanico del ala y la cola. En vuelo disipar con las alas. Entregar la carga a las piernas en 100 ms. Al recogerse en el aire, atenuar a la vez el torso y el contrapeso de la cola.",
+        "hitos": [[0,"Contacto"],[0.145,"Ceder con el pecho y sostener la mirada"],[0.243,"Amortiguar en la cadera y abrir el ala contraria"],[0.61,"Recoger alas y volver a la guardia"],[1,"Enlazar con el movimiento en curso"]]
       }
     },
     "planos": {
@@ -1122,7 +1118,10 @@
         0.75,
         1
       ],
-      "controles": []
+      "controles": [
+        {"nodo":"FootR","eje":"z","recorridoMin":0.78},
+        {"nodo":"FootL","eje":"z","recorridoMin":0.64}
+      ]
     },
     "sprint": {
       "duracion": 0.4666666666666667,
@@ -1135,7 +1134,10 @@
         0.72,
         1
       ],
-      "controles": []
+      "controles": [
+        {"nodo":"FootL","eje":"y","recorridoMin":0.42},
+        {"nodo":"FootR","eje":"y","recorridoMin":0.42}
+      ]
     },
     "vuelo": {
       "duracion": 0.8,
@@ -1147,7 +1149,10 @@
         0.75,
         1
       ],
-      "controles": []
+      "controles": [
+        {"nodo":"PuntaAlaL","origen":"Chest","eje":"y","recorridoMin":2.4},
+        {"nodo":"PuntaAlaR","origen":"Chest","eje":"y","recorridoMin":2.4}
+      ]
     },
     "zarpazo": {
       "duracion": 0.64,
@@ -1159,7 +1164,10 @@
         0.67,
         1
       ],
-      "controles": []
+      "controles": [
+        {"nodo":"HandR","eje":"x","recorridoMin":1.12},
+        {"nodo":"HandR","eje":"z","recorridoMin":0.95}
+      ]
     },
     "reves": {
       "duracion": 0.6,
@@ -1171,7 +1179,10 @@
         0.67,
         1
       ],
-      "controles": []
+      "controles": [
+        {"nodo":"HandL","eje":"x","recorridoMin":1.12},
+        {"nodo":"HandL","eje":"z","recorridoMin":0.95}
+      ]
     },
     "languetazo": {
       "duracion": 0.72,
@@ -1181,10 +1192,14 @@
         0.23,
         0.43,
         0.52,
+        0.64,
         0.77,
+        0.9,
         1
       ],
-      "controles": []
+      "controles": [
+        {"nodo":"PuntaLengua","eje":"z","recorridoMin":4.6}
+      ]
     },
     "aliento": {
       "duracion": 1.6,
@@ -1193,10 +1208,17 @@
         0,
         0.2,
         0.3,
+        0.45,
+        0.6,
         0.75,
+        0.79,
+        0.87,
+        0.95,
         1
       ],
-      "controles": []
+      "controles": [
+        {"nodo":"Boca","eje":"z","recorridoMin":0.23}
+      ]
     },
     "tormenta": {
       "duracion": 0.95,
@@ -1206,9 +1228,13 @@
         0.27,
         0.5,
         0.7,
+        0.86,
         1
       ],
-      "controles": []
+      "controles": [
+        {"nodo":"HandL","eje":"x","recorridoMin":0.47},
+        {"nodo":"HandR","eje":"x","recorridoMin":0.47}
+      ]
     },
     "ascendente": {
       "duracion": 0.8,
@@ -1219,7 +1245,9 @@
         0.68,
         1
       ],
-      "controles": []
+      "controles": [
+        {"nodo":"HandR","eje":"y","recorridoMin":0.8}
+      ]
     },
     "estocada": {
       "duracion": 0.84,
@@ -1231,7 +1259,9 @@
         0.7,
         1
       ],
-      "controles": []
+      "controles": [
+        {"nodo":"HandL","eje":"z","recorridoMin":0.95}
+      ]
     },
     "tijera": {
       "duracion": 1.12,
@@ -1241,9 +1271,15 @@
         0.37,
         0.5,
         0.62,
+        0.79,
+        0.85,
+        0.95,
         1
       ],
-      "controles": []
+      "controles": [
+        {"nodo":"HandL","eje":"y","recorridoMin":1.04},
+        {"nodo":"HandR","eje":"y","recorridoMin":1.04}
+      ]
     },
     "combo de garras": {
       "duracion": 4,
@@ -1254,9 +1290,14 @@
         0.41,
         0.615,
         0.86,
+        0.958,
+        0.986,
         1
       ],
-      "controles": []
+      "controles": [
+        {"nodo":"HandL","eje":"x","recorridoMin":1},
+        {"nodo":"HandR","eje":"x","recorridoMin":0.94}
+      ]
     },
     "Mind Focus": {
       "duracion": 1.55,
@@ -1268,51 +1309,30 @@
         0.96,
         1
       ],
-      "controles": [],
+      "controles": [
+        {"nodo":"Hips","eje":"y","recorridoMin":0.76}
+      ],
       "mantener": true
     },
     "salto": {
       "duracion": 1.04,
-      "fases": [
-        0,
-        0.07,
-        0.13,
-        0.56,
-        1
-      ],
-      "controles": []
+      "fases": [0,0.067,0.13,0.565,0.88,1],
+      "controles": [{"nodo":"Hips","eje":"y","recorridoMin":1.75}]
     },
     "aterrizaje": {
       "duracion": 0.43,
-      "fases": [
-        0,
-        0.2,
-        0.47,
-        1
-      ],
-      "controles": []
+      "fases": [0,0.2,0.46,0.75,1],
+      "controles": [{"nodo":"Hips","eje":"y","recorridoMin":0.51}]
     },
     "mortal direccional": {
       "duracion": 0.76,
-      "fases": [
-        0,
-        0.18,
-        0.5,
-        0.85,
-        1
-      ],
-      "controles": []
+      "fases": [0,0.16,0.41,0.72,0.825,1],
+      "controles": [{"nodo":"FootL","eje":"y","recorridoMin":2.58},{"nodo":"FootR","eje":"y","recorridoMin":2.58}]
     },
     "giro": {
       "duracion": 0.56,
-      "fases": [
-        0,
-        0.25,
-        0.5,
-        0.75,
-        1
-      ],
-      "controles": []
+      "fases": [0,0.24,0.5,0.75,1],
+      "controles": [{"nodo":"FootL","origen":"Hips","eje":"y","recorridoMin":0.08},{"nodo":"FootR","origen":"Hips","eje":"y","recorridoMin":0.08}]
     },
     "stomp": {
       "duracion": 1.08,
@@ -1323,8 +1343,17 @@
         0.49,
         0.61,
         0.69,
+        0.88,
         1
       ],
+      "controles": [
+        {"nodo":"FootR","eje":"y","recorridoMin":0.62},
+        {"nodo":"ShinR","eje":"y","recorridoMin":0.45}
+      ]
+    },
+    "reacción al golpe": {
+      "duracion": 0.65,
+      "fases": [0,0.145,0.243,0.61,1],
       "controles": []
     }
   },

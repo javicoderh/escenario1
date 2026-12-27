@@ -5,6 +5,7 @@ export const ORB_RANGE = 300;
 export const ORB_SPEED = 20;
 export const ORB_COOLDOWN = 1;
 export const ORB_HEIGHT = 1.5;
+export const ORB_CORE_RADIUS = .32;
 export const EMISSION_RADII = { small: 50, 'small-mid': 60, mid: 70, big: 80, giant: 90, huge: 100 };
 
 export function lotusEmissionRadius(lotus) {
@@ -31,7 +32,7 @@ export function senseLotuses(position, lotuses) {
 
 // Sample a quadratic arc, then truncate by travelled distance rather than by
 // distance from the boat: bending never grants extra range.
-export function buildOrbPath(origin, target, curvature = 0, bend = new THREE.Vector3()) {
+export function buildOrbPath(origin, target, curvature = 0, bend = new THREE.Vector3(), chest=null) {
   const start = new THREE.Vector3(origin.x, origin.y ?? 0, origin.z);
   const direction = new THREE.Vector3(target.x - origin.x, 0, target.z - origin.z);
   if (direction.lengthSq() < 1e-8) direction.set(0, 0, -1);
@@ -42,10 +43,15 @@ export function buildOrbPath(origin, target, curvature = 0, bend = new THREE.Vec
     .addScaledVector(side, THREE.MathUtils.clamp(curvature, -1, 1) * ORB_RANGE * .8).add(bend);
   const curve = new THREE.QuadraticBezierCurve3(start, control, end);
   const points = [start], lengths = [0], parameters = [0];
+  const apex=chest?Math.max(.25,Math.hypot(chest.x-start.x,chest.z-start.z)):0;
   let total = 0;
   for (let index = 1; index <= 200; index++) {
     const previous = points[points.length - 1], next = curve.getPoint(index / 200);
     if (bend.y === 0) next.y = start.y;
+    if(chest){
+      const u=Math.hypot(next.x-start.x,next.z-start.z)/apex;
+      next.y+=(chest.y-ORB_HEIGHT-start.y)*Math.max(0,u*(2-u));
+    }
     const delta = next.clone().sub(previous), segment = delta.length();
     let fraction = segment > 0 ? Math.min(1, (ORB_RANGE - total) / segment) : 1;
     if (next.x ** 2 + next.z ** 2 > NAVIGATION_RADIUS ** 2) {

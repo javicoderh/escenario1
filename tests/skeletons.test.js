@@ -4,6 +4,7 @@ import { Object3D, Vector3 } from 'three';
 import { createCombat, upgradeCombatSkill, saveCombat, readCombat } from '../src/combat.js';
 import { skeletonBonuses, skeletonStats, recordRemains, raiseSkeleton } from '../src/necromancy.js';
 import { createSkeletonCompany } from '../src/skeleton-company.js';
+import { ALBA_ENEMIES } from '../src/alba.js';
 import { terrainHeight } from '../src/island.js';
 import { createRubySlimes, readHunt, SLIME_ATTACK_INTERVAL, SLIME_DAMAGE, SLIME_HP } from '../src/ruby-hunt.js';
 import { createWoodGolems, createShadowWolves, WOOD_GOLEM_DAMAGE, WOOD_GOLEM_ATTACK_INTERVAL } from '../src/shadow-wolves.js';
@@ -24,9 +25,9 @@ test('raise starts with two slots, adds one per rank and adds two at the cap',()
 });
 
 test('wolves, golems and dragons pass their own basic attack and capped HP to an invocation',()=>{
-  for(const [factory,damage,interval] of [[createShadowWolves,21,2.7],
+  for(const [factory,damage,interval] of [[createShadowWolves,ALBA_ENEMIES.wolf.damage,2.7],
     [createWoodGolems,WOOD_GOLEM_DAMAGE,WOOD_GOLEM_ATTACK_INTERVAL],
-    [createSandstoneDragons,58,WOOD_GOLEM_ATTACK_INTERVAL/2]]) {
+    [createSandstoneDragons,ALBA_ENEMIES.sand.damage,WOOD_GOLEM_ATTACK_INTERVAL/2]]) {
     const hero=createCombat({},'necromancer'), enemies=[];
     const encounter=factory(hero,(object,enemy)=>{enemies.push([object,enemy]);return ()=>{};},()=>{},()=>{});
     try {
@@ -64,14 +65,17 @@ test('each corpse contributes its original HP, damage and interval and can be ra
   assert.equal(skeletonBonuses(10).damagePercent,145);
   assert.equal(skeletonBonuses(10).speedPercent,146);
   recordRemains(state,slime,'Slime',102);
+  assert.equal(raiseSkeleton(state,1,point,102),null);
+  recordRemains(state,{...slime,index:1,death:null},'Slime',102);
   assert.ok(raiseSkeleton(state,1,point,103));
   assert.equal(state.remains.length,0);
   assert.equal(state.warriors[0],warrior);
   assert.equal(state.warriors.length,2);
   assert.equal(skeletonStats(warrior,1,{agi:4,int:10}).damage,10.8);
   assert.ok(Math.abs(skeletonStats(warrior,1,{int:10}).interval-SLIME_ATTACK_INTERVAL/1.135)<1e-10);
-  recordRemains(state,slime,'Slime',102);
-  assert.equal(raiseSkeleton(state,20,point,163),null);
+  recordRemains(state,{...slime,index:2,death:null},'Slime',102);
+  assert.equal(state.remains[0].expires,222);
+  assert.equal(raiseSkeleton(state,20,point,222),null);
   assert.equal(upgradeCombatSkill(createCombat(),'raise'),false);
   const saved=new Map(),storage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)};
   assert.equal(upgradeCombatSkill(hero,'raise',storage),true);

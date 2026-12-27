@@ -157,9 +157,9 @@
       "arañazo": {
         "tipo": "ataque",
         "fuente": "modelos/wargo/modelo.blend antes de la revisión · modelos/lobo-espiritu-negro/modelo.mjs",
-        "tramo": "306–324 y arañazo 0–1",
-        "observacion": "La garra derecha avanza entre 310 y 316 mientras el pecho pasa de cargado a extendido. En el espíritu la grupa sostiene el alzado.",
-        "adaptacion": "Invertir la trayectoria del barrido. Recoger la muñeca ante el pecho al erguirse y lanzar desde abajo hacia fuera con torsión de la cruz.",
+        "tramo": "306–324 y arañazo 0–1. Revisión en modelo.blend del expediente, cuadros 306–324 a 30 fps con medios cuadros.",
+        "observacion": "La garra derecha avanza entre 310 y 316 mientras el pecho pasa de cargado a extendido. En el espíritu la grupa sostiene el alzado. En 317 la garra derecha alcanza 105 cm de avance y en 324 vuelve a 61 cm.",
+        "adaptacion": "Invertir la trayectoria del barrido. Recoger la muñeca ante el pecho al erguirse y lanzar desde abajo hacia fuera con torsión de la cruz. Si cambia la orden, recoger también el desplazamiento del cuerpo al mezclar la pose con la marcha.",
         "hitos": [
           [
             0,
@@ -190,9 +190,9 @@
       "zarpazo izquierdo": {
         "tipo": "ataque",
         "fuente": "modelos/lobo-espiritu-negro/modelo.mjs · modelos/wargo/modelo.blend antes de la revisión",
-        "tramo": "arañazo izquierdo 0–1 y 325–343",
-        "observacion": "La mano izquierda se abre fuera del hombro al levantarse. Cruza el eje del pecho y sigue hacia dentro mientras la cabeza baja.",
-        "adaptacion": "Retener el punto alto y dejar caer el brazo en diagonal. La otra mano vuelve primero al suelo.",
+        "tramo": "arañazo izquierdo 0–1 y 325–343. Revisión en modelo.blend del expediente, cuadros 325–343 a 30 fps con medios cuadros.",
+        "observacion": "La mano izquierda se abre fuera del hombro al levantarse. Cruza el eje del pecho y sigue hacia dentro mientras la cabeza baja. La garra izquierda vuelve de 107 a 61 cm de avance entre 336,5 y 343.",
+        "adaptacion": "Retener el punto alto y dejar caer el brazo en diagonal. La otra mano vuelve primero al suelo. Conservar la desviación lateral al iniciar la recuperación y disiparla junto con el giro del pecho.",
         "hitos": [
           [
             0,
@@ -223,9 +223,9 @@
       "mordida": {
         "tipo": "ataque",
         "fuente": "modelos/lobo-espiritu-negro/modelo.mjs · modelos/lobo-juvenil-feroz/modelo.mjs · modelos/wargo/modelo.blend antes de la revisión",
-        "tramo": "mordida 0–1 en ambos módulos y 344–366",
-        "observacion": "El juvenil recoge primero la nariz y proyecta la cabeza por debajo del eje del lomo. El espíritu alcanza la extensión pasada la cima del salto.",
-        "adaptacion": "Retrasar la mandíbula inferior durante la carga, plegar las orejas y cerrar los dientes justo antes de recibir el peso con las manos.",
+        "tramo": "mordida 0–1 en ambos módulos y 344–366. Revisión en modelo.blend del expediente, cuadros 344–366 a 30 fps con medios cuadros.",
+        "observacion": "El juvenil recoge primero la nariz y proyecta la cabeza por debajo del eje del lomo. El espíritu alcanza la extensión pasada la cima del salto. El colmillo desciende de 103 a 53 cm entre 356 y 360. El apoyo delantero baja de 33 a 7 cm.",
+        "adaptacion": "Retrasar la mandíbula inferior durante la carga, plegar las orejas y cerrar los dientes justo antes de recibir el peso con las manos. Al interrumpir la mordida, devolver la altura del cuerpo con la recogida del cuello.",
         "hitos": [
           [
             0,
@@ -255,32 +255,11 @@
       },
       "salto": {
         "tipo": "desplazamiento",
-        "fuente": "modelos/wargo/modelo.blend antes de la revisión · modelos/lobo-espiritu-negro/modelo.mjs",
-        "tramo": "367–391 y dash 0–1",
-        "observacion": "Las manos se adelantan y las patas posteriores se estiran atrás antes de recogerse.",
-        "adaptacion": "Elevar la cola con retraso mientras el controlador de la partida resuelve la altura.",
-        "hitos": [
-          [
-            0,
-            "Salida"
-          ],
-          [
-            0.27,
-            "Impulso"
-          ],
-          [
-            0.5,
-            "Extensión"
-          ],
-          [
-            0.8,
-            "Recogida"
-          ],
-          [
-            1,
-            "Aterrizaje"
-          ]
-        ]
+        "fuente": "modelos/wargo/modelo.blend antes de la revisión · modelos/lobo-espiritu-negro/modelo.mjs · modelos/wargo/modelo.blend · 30 Hz",
+        "tramo": "367–391 y dash 0–1 · 280–305, 367–391 y 528–552",
+        "observacion": "Las manos se adelantan y las patas posteriores se estiran atrás antes de recogerse. · El pecho oscila al galopar. En el salto libre se mantiene cerca de 0,74 m, mientras en la caída de garras pasa de 0,95 a 0,64 m.",
+        "adaptacion": "Elevar la cola con retraso mientras el controlador de la partida resuelve la altura. · Separar el impulso trasero de la apertura de garras. Inclinar la cruz al caer y amortiguar primero con las delanteras, luego con la grupa.",
+        "hitos": [[0,"Carga"],[0.1,"Rechazo"],[0.49,"Suspensión"],[0.73,"Preparar manos"],[0.86,"Contacto"],[0.92,"Frenar"],[1,"Recobrar"]]
       },
       "echado": {
         "tipo": "gesto",
@@ -312,40 +291,19 @@
         ]
       },
       "evasion": {
-        "tipo": "gesto",
-        "fuente": "src/wolf-companion.js · Lobo espíritu negro_ seis vistas.png",
-        "tramo": "combo y poseAttack · apoyos, contacto y salida",
-        "observacion": "La patada delantera cambia de lado y la mordida cierra la secuencia con un salto.",
-        "adaptacion": "Inclinar el pecho a un costado y plegar las orejas.",
-        "hitos": [
-          [
-            0,
-            "Inicio"
-          ],
-          [
-            0.27,
-            "Carga"
-          ],
-          [
-            0.55,
-            "Acento"
-          ],
-          [
-            0.78,
-            "Amortiguar"
-          ],
-          [
-            1,
-            "Vuelta"
-          ]
-        ]
+        "tipo": "transición",
+        "fuente": "src/wolf-companion.js · Lobo espíritu negro_ seis vistas.png · modelos/wargo/modelo.blend · 30 Hz",
+        "tramo": "combo y poseAttack · apoyos, contacto y salida · 513–527 y 280–305",
+        "observacion": "La patada delantera cambia de lado y la mordida cierra la secuencia con un salto. · El pecho se aparta 11 cm y baja unos 6 cm. El lomo lo acompaña durante todo el desvío.",
+        "adaptacion": "Inclinar el pecho a un costado y plegar las orejas. · Escalonar la apertura lateral de la delantera y el empuje de la diagonal trasera. Contrapesar con la cola.",
+        "hitos": [[0,"Cargar"],[0.25,"Abrir"],[0.48,"Apartar"],[0.72,"Recobrar"],[1,"Apoyar"]]
       },
       "caída de garras": {
         "tipo": "ataque",
         "fuente": "modelos/lobo-espiritu-negro/modelo.mjs · modelos/wargo/modelo.blend antes de la revisión",
-        "tramo": "dash 0–1, salto 367–391 y arañazo 0–0.54",
-        "observacion": "En dash el hocico retrocede hasta el primer cuarto y las dos manos se alargan juntas hacia mitad de la acción. El arañazo aporta el alzado del pecho.",
-        "adaptacion": "Exagerar la suspensión, retrasar la cabeza, abatir ambas manos y marcar un solo contacto con la izquierda algo adelantada. Comprimir el pecho al caer.",
+        "tramo": "dash 0–1, salto 367–391 y arañazo 0–0.54. Revisión en modelo.blend del expediente, cuadros 528–552 a 30 fps con medios cuadros.",
+        "observacion": "En dash el hocico retrocede hasta el primer cuarto y las dos manos se alargan juntas hacia mitad de la acción. El arañazo aporta el alzado del pecho. Entre 543 y 552 la garra derecha vuelve de 99 a 61 cm de avance y la zarpa baja de 60 a 7 cm de altura.",
+        "adaptacion": "Exagerar la suspensión, retrasar la cabeza, abatir ambas manos y marcar un solo contacto con la izquierda algo adelantada. Comprimir el pecho al caer. Si cambia la orden en vuelo, terminar la parábola y cortar la emisión de la estela.",
         "hitos": [
           [
             0,
@@ -372,6 +330,14 @@
             "Regreso"
           ]
         ]
+      },
+      "reacción al golpe": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y modelo.blend del expediente. Apoyos en https://wisc.pb.unizin.org/kines531/chapter/posture-balance/ y https://www.mdpi.com/2306-5354/10/12/1398",
+        "tramo": "Blender 528–552 a 30 fps con medios cuadros. Láminas 41-6 A y B y figura 5 A y B.",
+        "observacion": "La zarpa trasera derecha vuelve a 7 cm en 545. El pecho baja a 56 cm en 546 y la delantera regresa a 7 cm en 549, mientras la grupa se eleva. Las láminas distinguen la inclinación en bloque y la flexión de cadera sobre los apoyos. La recepción de Blender aporta la postura y el reparto del peso.",
+        "adaptacion": "Bajar el lomo entre las cuatro patas, separar los giros del pecho y la grupa y abrir la cola al lado contrario. Resolver las huellas después de la flexión.",
+        "hitos": [[0,"Contacto"],[0.111,"Recoger el cuello"],[0.197,"Cargar el pecho entre las zarpas"],[0.61,"Extender el lomo y recoger la cola"],[1,"Enlazar con el movimiento en curso"]]
       }
     },
     "planos": {
@@ -618,22 +584,8 @@
     },
     "salto": {
       "duracion": 0.8,
-      "fases": [
-        0,
-        0.25,
-        0.27,
-        0.5,
-        0.75,
-        0.8,
-        1
-      ],
-      "controles": [
-        {
-          "nodo": "Huella delantera D",
-          "eje": "z",
-          "recorridoMin": 0.012
-        }
-      ]
+      "fases": [0,0.1,0.49,0.73,0.86,0.92,1],
+      "controles": [{"nodo":"Huella delantera D","eje":"z","recorridoMin":0.012},{"nodo":"Pecho","eje":"y","recorridoMin":1.28}]
     },
     "echado": {
       "duracion": 4,
@@ -656,23 +608,8 @@
     },
     "evasion": {
       "duracion": 0.46,
-      "fases": [
-        0,
-        0.25,
-        0.27,
-        0.5,
-        0.55,
-        0.75,
-        0.78,
-        1
-      ],
-      "controles": [
-        {
-          "nodo": "Pecho",
-          "eje": "x",
-          "recorridoMin": 0.012
-        }
-      ]
+      "fases": [0,0.25,0.48,0.72,1],
+      "controles": [{"nodo":"Pecho","eje":"x","recorridoMin":0.012}]
     },
     "caída de garras": {
       "duracion": 0.8,
@@ -699,6 +636,11 @@
         0.76,
         1
       ]
+    },
+    "reacción al golpe": {
+      "duracion": 0.65,
+      "fases": [0,0.111,0.197,0.61,1],
+      "controles": []
     }
   },
   "presupuesto": {

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ORB_SPEED, ORB_HEIGHT } from './illusory-orb.js';
+import { ORB_SPEED, ORB_HEIGHT, ORB_CORE_RADIUS } from './illusory-orb.js';
 import { oceanHeight } from './ocean-waves.js';
 import { createSenseAuras } from './lotus-sense-aura.js';
 import { createSoftPointsMaterial } from './soft-points.js';
@@ -7,7 +7,7 @@ import { createSoftPointsMaterial } from './soft-points.js';
 export function createOrbVisual() {
   const group = new THREE.Group(); group.name = 'Orbe ilusorio';
   const orb = new THREE.Group(); orb.name = 'Esfera ilusoria'; group.add(orb);
-  const core = new THREE.Mesh(new THREE.SphereGeometry(.32, 24, 16),
+  const core = new THREE.Mesh(new THREE.SphereGeometry(ORB_CORE_RADIUS, 24, 16),
     new THREE.MeshBasicMaterial({ color: '#d3ffff', transparent: true, opacity: .9 }));
   orb.add(core);
   const aura = new THREE.Mesh(new THREE.SphereGeometry(.85, 24, 16),

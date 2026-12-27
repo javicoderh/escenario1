@@ -6,7 +6,8 @@ import {sakuraJourney,restoreSakura} from './sakura-route.js';
 import {groundHeight} from './island.js';
 import * as THREE from 'three';
 import { createShamanBody, GRAVITY, SHAMAN } from './physics/shaman-body.js';
-import dragonProfile from '../Fabrica de modelos/modelos/iguana-dragon/ficha.json' with {type:'json'};
+import { masa as dragonMass } from '../Fabrica de modelos/modelos/iguana-dragon/perfil.mjs';
+import {createKnockback} from './impact-motion.js';
 
 export const CHARACTER_MAX_HEIGHT = 60;
 export const BOARDING_DISTANCE = .65;
@@ -41,9 +42,10 @@ function planReturn(start, anchor, lotuses, groundAt, island) {
 }
 
 export function createCharacterTravel(state, classId) {
-  const body = classId === 'dragon' ? createShamanBody(state,dragonProfile.estandar.dinamica.cuerpo.masa)
+  const recoil=createKnockback(classId==='dragon'?dragonMass:classId==='shaman'?SHAMAN.mass:75,classId);
+  const body = classId === 'dragon' ? createShamanBody(state,dragonMass)
     : classId === 'shaman' ? createShamanBody(state) : null;
-  let pendingJump = null;
+  let pendingJump = null, arrival=Infinity;
   let vessel = null, verticalSpeed = 0, flying = false, seaFloor = 0, boostBase = null, grounded=false;
   let roll = null, returning = false, returnRoute = null, sakura=null;
   function cancelReturn() {
@@ -56,11 +58,19 @@ export function createCharacterTravel(state, classId) {
   }
   const travel = {
     usesBodyPhysics: !!body,
+    get lean(){return recoil.lean;},
+    get recoiling(){return recoil.active || recoil.reacting;},
+    reaction(yaw){return recoil.reaction(yaw);},
+    knockback(source,impact){
+      if(!vessel || state.transit || sakura)return;
+      recoil.hit(state.position,source,impact);
+    },
     get motion() { return vessel && !state.transit && !sakura ? body?.view : null; },
     get sakura(){return sakura;},
     get spot(){return sakura?.spot??null;},
     visitSakura(hit,groundAt=groundHeight){
       if(!vessel||state.transit||sakura||roll||(!grounded&&!flying))return false;
+      recoil.reset();
       cancelReturn();
       this.cancelCharge();
       boostBase=null;verticalSpeed=0;
@@ -85,6 +95,7 @@ export function createCharacterTravel(state, classId) {
     get grounded(){return grounded;},
     get onLand(){return !!vessel&&!flying;},
     get verticalSpeed(){return verticalSpeed;},
+    get arrival(){return arrival;},
     get roll(){return roll;},
     get returning(){return returning;},
     cancelReturn,
@@ -126,6 +137,7 @@ export function createCharacterTravel(state, classId) {
     get distanceToBoat() { return vessel ? state.position.distanceTo(vessel.position) : 0; },
     arrive(y) {
       if (!vessel) return;
+      recoil.reset();
       sakura=null;
       cancelReturn();
       seaFloor=Math.min(0,y);verticalSpeed=0;boostBase=null;roll=null;grounded=false;flying=true;
@@ -177,6 +189,7 @@ export function createCharacterTravel(state, classId) {
       });
     },
     reset() {
+      recoil.reset();
       cancelReturn();vessel=null;sakura=null; verticalSpeed=0; flying=false;grounded=false;boostBase=null;roll=null;
       pendingJump=null;body?.reset();delete state.actor;delete state.radius;
     },
@@ -190,7 +203,7 @@ export function createCharacterTravel(state, classId) {
       if (direction && Math.hypot(direction.x,direction.z)>0) {
         const travelDirection=new THREE.Vector3(direction.x,0,direction.z).normalize();
         // Finish the turn before the descending feet reach the ground.
-        roll={direction:travelDirection, progress:0, duration:1.65*verticalSpeed/GRAVITY};
+        roll={direction:travelDirection, progress:0, visualProgress:0, duration:1.65*verticalSpeed/GRAVITY};
       }
       grounded=false;
   }
@@ -264,7 +277,7 @@ export function createCharacterTravel(state, classId) {
         if(boostBase!==null && state.position.y<=boostBase){state.position.y=boostBase;verticalSpeed=0;boostBase=null;}
       }
       state.position.y=Math.min(CHARACTER_MAX_HEIGHT,state.position.y);
-      const beforeContact=state.position.y,margin=dt*Math.max(speed,state.velocity.length())+.3;
+      const beforeContact=state.position.y,margin=dt*Math.max(speed,state.velocity.length())+.3+recoil.travel(dt);
       const tree=island?sakuraObstacles(state.position,previousY,state.radius,2.15,margin):[];
       const boxes=island?bellFrameObstacles(state.position,previousY,state.radius,2.15,margin):[];
       if(beforeContact!==state.position.y){
@@ -278,11 +291,17 @@ export function createCharacterTravel(state, classId) {
       if(contact&&!returning){
         // También al avanzar con W. Conservar el movimiento tangencial y la retirada.
         const {x,z,radius}=contact;
-        obstacles.push({x,z,y:state.position.y,diameter:2*(radius-state.radius)});
+        // Un cambio de guardia puede llevar el pecho encima del atacante.
+        // Recuperar la separación a velocidad limitada en cada paso de física.
+        const distance=Math.hypot(state.position.x-x,state.position.z-z);
+        const limit=contact.dynamic?Math.min(radius,distance+dt*3):radius;
+        obstacles.push({x,z,y:state.position.y,diameter:2*(limit-state.radius)});
       }
-      stepBoat(state,input,dt,speed,obstacles.concat(tree),{
+      const solids=obstacles.concat(tree);
+      stepBoat(state,input,dt,speed,solids,{
         velocityResponse:flying ? 6 : 18, turnResponse:facing!==null || !flying ? 16 : 5, facing, drive:body?.drive, boxes,
       });
+      recoil.step(state.position,dt,state.radius,solids,boxes);
       if(returning){
         if(state.position.distanceTo(vessel.position)<BOARDING_DISTANCE){
           relocateBoat(state,vessel.position); state.heading=vessel.heading; state.distance=vessel.distance;
@@ -311,7 +330,16 @@ export function createCharacterTravel(state, classId) {
         state.position.y=seaFloor; flying=true; boostBase=null; verticalSpeed=0;
       } else if (!body && wasGrounded && ground===null) flying=true;
       else if (body && flying && ground!==null && vertical>0) state.position.y=Math.max(ground,state.position.y);
+      // Ajustar únicamente la pose si una pendiente adelanta el contacto.
+      // El desplazamiento y el intervalo de control del mortal no cambian.
+      const drop=state.position.y-(ground??seaFloor);
+      arrival=!grounded&&verticalSpeed<0
+        ? 2*drop/(Math.sqrt(verticalSpeed**2+2*GRAVITY*drop)-verticalSpeed) : Infinity;
       if (grounded || roll?.progress===1) roll=null;
+      else if(roll){
+        const fraction=dt/(dt+Math.max(.001,arrival-.055));
+        roll.visualProgress=Math.max(roll.progress,roll.visualProgress+(1-roll.visualProgress)*fraction);
+      }
       body?.moved(ground,grounded,flying,verticalSpeed);
   }
 }

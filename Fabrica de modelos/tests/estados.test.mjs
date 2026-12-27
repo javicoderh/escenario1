@@ -4,7 +4,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import * as THREE from 'three';
 import {revisar} from '../fabrica.mjs';
-import {revisarFicha,revisarModelo} from '../lib/revision.mjs';
+import {medir,revisarFicha,revisarModelo} from '../lib/revision.mjs';
 import {aplicarFase,muestraEnTiempo} from '../lib/reproduccion.mjs';
 import {materialesGLSL} from '../lib/glsl.mjs';
 import {crearModelo} from '../modelos/orco-chaman/modelo.mjs';
@@ -22,6 +22,23 @@ test('el catálogo completo se revisa con sus referencias y mallas finales',asyn
       assert.ok(resultado.medidas.triangulos>0);
     });
   }
+});
+
+test('el aliento eléctrico no cambia la silueta de reposo al reutilizar el búfer de rayos',async()=>{
+  const {crearModelo}=await import('../modelos/iguana-dragon/modelo.mjs');
+  const dragon=crearModelo();
+  try{
+    await dragon.listo;
+    function silueta(accion,fase){
+      dragon.posar(accion,fase);
+      const {ancho,alto,fondo}=medir(dragon.grupo);
+      return [ancho,alto,fondo];
+    }
+    const antes=silueta('reposo',0);
+    const ataque=silueta('aliento',.5);
+    assert.ok(ataque[0]>antes[0] && ataque[2]>antes[2]);
+    assert.deepEqual(silueta('reposo',0),antes);
+  }finally{dragon.liberar();}
 });
 
 test('una ficha detecta láminas externas, estados contradictorios y tiempos inválidos',()=>{

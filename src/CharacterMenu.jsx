@@ -171,7 +171,7 @@ export function CharacterMenu({ characters, selectedId, onSelect, onCreate, onPl
   </div>;
 }
 
-export function GameMenu({ name, onOpenChange, onExit }) {
+export function GameMenu({ name, onOpenChange, onExit, onJournal }) {
   const dialog = useRef(null);
 
   return <>
@@ -179,6 +179,7 @@ export function GameMenu({ name, onOpenChange, onExit }) {
     <dialog ref={dialog} className="modal game-menu" aria-label="Menú del personaje" onClose={() => onOpenChange(false)}>
       <h2>{name}</h2>
       <button className="capture" onClick={() => dialog.current.close()}>Continuar</button>
+      <button className="character-secondary" onClick={()=>{dialog.current.close();onJournal();}}>Diario → Misiones y tutoriales</button>
       <button className="character-secondary" onClick={onExit}>Salir del personaje</button>
     </dialog>
   </>;

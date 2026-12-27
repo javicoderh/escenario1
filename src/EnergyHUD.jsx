@@ -1,13 +1,18 @@
 import React from 'react';
-import { zoneAt } from './world-zones.js';
 
 export function EnergyHUD({ boatState }) {
-  const energy = boatState.energy || { charge:0, units:0, capacity:100, level:1 };
-  const percent = Math.round(energy.charge*100), zone = zoneAt(boatState);
-  return <div className={`energy-hud ${percent <= 20 ? 'low' : ''}`}>
-    <span>Zona {zone.id} · {zone.name}</span>
-    <div className="energy-hud-label"><strong>Loto · Nivel {energy.level}</strong><b>{percent}%</b></div>
-    <div className="stamina-track" role="progressbar" aria-label="Energía del loto del bote" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-valuetext={`${energy.units.toFixed(1)} de ${energy.capacity} unidades`}><span style={{width:`${percent}%`}}/></div>
-    <small>{energy.units.toFixed(1)} / {energy.capacity} u · {energy.connected ? energy.role === 'giver' ? 'Recargando' : 'Entregando energía' : percent ? 'Consumiendo energía' : 'Sin energía'}</small>
-  </div>;
+  const e=boatState.energy;
+  const gained=Math.max(0,e.received-e.threshold);
+  const transfer=e.role==='giver'?e.name+' → Velero':'Velero → '+e.name;
+  return <section className="vessel-stats" aria-label="Energía y nivel del velero">
+    <label>Reserva <b>{e.units.toFixed(1)} / {e.capacity}</b>
+      <progress value={e.units} max={e.capacity}/>
+    </label>
+    <label>Velero · Nv. {e.level} <b>{e.nextThreshold?Math.floor(e.received)+' / '+e.nextThreshold:'Máximo'}</b>
+      <progress value={e.nextThreshold?gained:1} max={e.nextThreshold?e.nextThreshold-e.threshold:1}/>
+    </label>
+    <small>{e.connected?transfer+' · Faltan '+Math.ceil(e.linkRemaining)+' u':
+      boatState.character?.active?'Anclado · Reserva estable':
+      e.units<=0?'Velocidad base':(e.underWay?'En marcha':'En reposo')+' · '+Math.ceil(e.secondsRemaining)+' s de autonomía'}</small>
+  </section>;
 }

@@ -1,4 +1,5 @@
 import {Box3, Matrix4, Triangle, Vector3} from 'three';
+import {torsoPart} from './torso-contact.js';
 
 // A sphere follows a point on the animated model. Advance to the plane
 // separating the sphere from the closest feature of the triangle. Repeating
@@ -57,8 +58,9 @@ export function createContactTracker(target) {
   const tri=new Triangle(), start=new Vector3(), travel=new Vector3();
   const localStart=new Vector3(), localEnd=new Vector3(), scale=new Vector3();
   const hit={fraction:Infinity,closing:0,point:new Vector3(),normal:new Vector3(),travel:new Vector3()};
-  function frame(){
+  function frame(reset=false){
     target.updateWorldMatrix(true,true);
+    if(reset)parts.clear();
     for(const state of parts.values()) state.visible=false;
     target.traverseVisible(mesh=>{
       if(!isContactMesh(mesh)) return;
@@ -90,7 +92,8 @@ export function createContactTracker(target) {
       scale.setFromMatrixScale(matrix);
       const minScale=Math.min(scale.x,scale.y,scale.z);
       if(minScale<1e-6) continue;
-      for(const sample of samples){
+      for(let sampleIndex=0;sampleIndex<samples.length;sampleIndex++){
+        const sample=samples[sampleIndex];
         local(localStart,sample.previous,state,from);
         local(localEnd,sample.current,state,to);
         bounds.makeEmpty().expandByPoint(localStart).expandByPoint(localEnd).expandByScalar(sample.radius/minScale);
@@ -106,14 +109,39 @@ export function createContactTracker(target) {
             if(!bounds.intersectsBox(triBounds)) continue;
             tri.a.applyMatrix4(matrix);tri.b.applyMatrix4(matrix);tri.c.applyMatrix4(matrix);
             if(tri.getArea()<1e-10) continue;
+            const previous=hit.fraction,closing=hit.closing;
             firstTouch(start,travel,sample.radius,tri,Math.min(1,hit.fraction),hit);
+            if(hit.fraction<previous||hit.closing>closing){
+              hit.mesh=mesh;
+              hit.sampleIndex=sampleIndex;
+            }
           }
         }
       }
     }
-    if(hit.fraction>1) return null;
+    if(hit.fraction>1)return null;
+    hit.blocked=!torsoPart(target,hit.mesh);
     hit.speed=hit.closing/dt;
     return hit;
   }
-  return {frame,sweep};
+  // Recortar arma y objetivo al mismo instante. Las muestras originales
+  // siguen siendo el inicio del siguiente paso, incluso al salir de la ventana.
+  const clipped=[];
+  function sweepWindow(samples,dt,begin,end,frameStart=0,frameEnd=1){
+    if(!(end>begin))return null;
+    if(begin===0 && end===1)return sweep(samples,dt,frameStart,frameEnd);
+    for(let i=0;i<samples.length;i++){
+      const {previous,current,radius}=samples[i];
+      const p=clipped[i]??={previous:new Vector3(),current:new Vector3()};
+      p.radius=radius;
+      p.previous.lerpVectors(previous,current,begin);
+      p.current.lerpVectors(previous,current,end);
+    }
+    clipped.length=samples.length;
+    const span=frameEnd-frameStart;
+    const touch=sweep(clipped,dt*(end-begin),frameStart+span*begin,frameStart+span*end);
+    if(touch)touch.fraction=begin+(end-begin)*touch.fraction;
+    return touch;
+  }
+  return {frame,sweep,sweepWindow};
 }

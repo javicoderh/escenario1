@@ -33,10 +33,10 @@
     "estudios": {
       "caminata": {
         "tipo": "desplazamiento",
-        "fuente": "modelos/orco-chaman/modelo.blend",
-        "tramo": "225–256",
-        "observacion": "Doble apoyo. El tobillo avanza mientras se retrasa la mano del mismo lado.",
-        "adaptacion": "Conservar oposición, ajustar al ancho de las botas y al peso de la trenza.",
+        "fuente": "modelos/orco-chaman/modelo.blend · modelos/blood-elf-hunter/modelo.blend",
+        "tramo": "225–256 del chamán y 122–153 de la elfa a 30 fps",
+        "observacion": "Doble apoyo. El tobillo avanza mientras se retrasa la mano del mismo lado. En la vuelta del brazo la mano derecha llega a quedar detrás del codo.",
+        "adaptacion": "Conservar oposición, mantener el antebrazo flexionado durante el recobro y respetar el ancho de las botas.",
         "hitos": [
           [
             0,
@@ -62,10 +62,10 @@
       },
       "sprint": {
         "tipo": "desplazamiento",
-        "fuente": "modelos/orco-chaman/modelo.blend",
-        "tramo": "257–284",
+        "fuente": "modelos/orco-chaman/modelo.blend · modelos/blood-elf-hunter/modelo.blend",
+        "tramo": "257–284 del chamán y 154–181 de la elfa a 30 fps",
         "observacion": "En media fase el tobillo derecho alcanza 71 cm y la mano contraria bombea junto al pecho.",
-        "adaptacion": "Bajar el torso, plegar el codo y despejar faldones.",
+        "adaptacion": "Bajar el torso, sostener la flexión del codo en el barrido hacia atrás y despejar faldones.",
         "hitos": [
           [
             0,
@@ -91,10 +91,10 @@
       },
       "vuelo": {
         "tipo": "desplazamiento",
-        "fuente": "modelos/orco-chaman/modelo.mjs",
-        "tramo": "vuelo · 0 a 1",
-        "observacion": "La raíz inicia la elevación y las puntas suben con retraso.",
-        "adaptacion": "Extender membranas entre radios. El punto extremo usa las coordenadas de la pluma exterior.",
+        "fuente": "modelos/orco-chaman/modelo.mjs · modelos/blood-elf-hunter/modelo.blend",
+        "tramo": "Vuelo de la elfa 182–277 a 30 fps",
+        "observacion": "La raíz inicia la elevación y las puntas suben con retraso. La muñeca del arco apenas oscila durante los dos ciclos.",
+        "adaptacion": "Extender membranas entre radios. Retrasar la muñeca libre con respecto al batido.",
         "hitos": [
           [
             0,
@@ -117,9 +117,9 @@
       "disparo": {
         "tipo": "ataque",
         "fuente": "modelos/blood-elf-hunter/modelo.blend · src/character.js (a3f1fa4) · src/archery.js · revisión del usuario",
-        "tramo": "278–297 a 30 fps. Desde que la mano se acerca a la cuerda hasta los 0,18 s de recuperación",
-        "observacion": "La muñeca sube hacia la cara. En el remake la flexión hacía que el codo derecho subiera por encima de la mano. La distancia entre la empuñadura y la mano de cuerda crece antes de la suelta.",
-        "adaptacion": "Separar el codo hacia fuera y abajo, acompañar el giro del pecho y amortiguar la vuelta de la muñeca.",
+        "tramo": "278–297 a 30 fps. Desde que la mano se acerca a la cuerda hasta los 0,18 s de recuperación. Revisión en modelo.blend del expediente, cuadros 278–297 a 30 fps con medios cuadros.",
+        "observacion": "La muñeca sube hacia la cara. En el remake la flexión hacía que el codo derecho subiera por encima de la mano. La distancia entre la empuñadura y la mano de cuerda crece antes de la suelta. El anclaje de la cuerda pasa de 18 a 31 cm de avance entre 288,5 y 292. Entre 292 y 297 la muesca se recoge de 31 a 25 cm de avance.",
+        "adaptacion": "Separar el codo hacia fuera y abajo, acompañar el giro del pecho y amortiguar la vuelta de la muñeca. En la escena la distancia entre manos crece de 22 a 39 cm. Llevarla a 43 cm en tensión plena y compensar con las alas el giro del pecho. Al perder el blanco antes de soltar, retirar la flecha de la cuerda. Si se interrumpe la tensión, devolver la mano en 160 ms.",
         "hitos": [
           [
             0,
@@ -146,9 +146,9 @@
       "doble": {
         "tipo": "ataque",
         "fuente": "modelos/blood-elf-hunter/modelo.blend · src/character.js · src/archery.js",
-        "tramo": "298–323 a 30 fps. Secuencia de la Hunter antes del remake · tensión de 0 a 1",
-        "observacion": "La mano vuelve al rostro y el tronco apenas cambia. El segundo pulso tiene menos tiempo. La distancia entre la empuñadura y la mano de cuerda crece antes de la suelta.",
-        "adaptacion": "Enlazar una segunda anticipación con un recorrido de muñeca más corto y mantener el codo por debajo de la mano.",
+        "tramo": "298–323 a 30 fps. Secuencia de la Hunter antes del remake · tensión de 0 a 1. Revisión en modelo.blend del expediente, cuadros 298–323 a 30 fps con medios cuadros.",
+        "observacion": "La mano vuelve al rostro y el tronco apenas cambia. El segundo pulso tiene menos tiempo. La distancia entre la empuñadura y la mano de cuerda crece antes de la suelta. En el segundo pulso la cuerda avanza de 18 a 33 cm entre 316 y 318,5. Entre 318,5 y 323 la muesca vuelve de 33 a 25 cm de avance.",
+        "adaptacion": "Enlazar una segunda anticipación con un recorrido de muñeca más corto y mantener el codo por debajo de la mano. En ambos pulsos usar el mismo anclaje de cuerda que en el disparo simple. Comprobar por separado el blanco de la segunda flecha al soltar. Aplicar el retroceso corto a la segunda suelta. La primera conserva su propio acento mientras se prepara la siguiente.",
         "hitos": [
           [
             0,
@@ -175,9 +175,9 @@
       "tripleShot": {
         "tipo": "ataque",
         "fuente": "modelos/blood-elf-hunter/modelo.blend · src/character.js · src/archery.js",
-        "tramo": "324–344 a 30 fps. Secuencia de la Hunter antes del remake · tensión de 0 a 1",
-        "observacion": "La mano vuelve al rostro y el tronco apenas cambia. El segundo pulso tiene menos tiempo. La distancia entre la empuñadura y la mano de cuerda crece antes de la suelta.",
-        "adaptacion": "Abrir tres luces en abanico con un solo gesto y la misma flexión lateral de los codos que en el disparo normal.",
+        "tramo": "324–344 a 30 fps. Secuencia de la Hunter antes del remake · tensión de 0 a 1. Revisión en modelo.blend del expediente, cuadros 324–344 a 30 fps con medios cuadros.",
+        "observacion": "La mano vuelve al rostro y el tronco apenas cambia. El segundo pulso tiene menos tiempo. La distancia entre la empuñadura y la mano de cuerda crece antes de la suelta. El anclaje adelanta 28 cm en 331 y se recoge hasta 10 cm en 335.",
+        "adaptacion": "Abrir tres luces en abanico con un solo gesto y la misma flexión lateral de los codos que en el disparo normal. Comprobar el blanco al abrir el abanico y dejar terminar cada trayectoria ya suelta.",
         "hitos": [
           [
             0,
@@ -287,6 +287,46 @@
             "Soltar"
           ]
         ]
+      },
+      "giro": {
+        "tipo": "desplazamiento",
+        "fuente": "modelos/iguana-dragon/modelo.blend y modelos/blood-elf-hunter/modelo.blend · curvas previas a esta vuelta, 30 Hz",
+        "tramo": "Iguana 696–713 y blood-elf-hunter 154–181 y 396–410",
+        "observacion": "La bota derecha se alza de 0,16 a 0,23 m antes del relevo izquierdo. La altura de cadera apenas cambia.",
+        "adaptacion": "Mirar primero, abrir la bota y girar los hombros antes que el arco.",
+        "hitos": [[0,"Base"],[0.24,"Abrir"],[0.5,"Transferir"],[0.75,"Recoger el otro pie"],[1,"Orientar"]]
+      },
+      "salto": {
+        "tipo": "desplazamiento",
+        "fuente": "modelos/iguana-dragon/modelo.blend y modelos/blood-elf-hunter/modelo.blend · curvas previas a esta vuelta, 30 Hz",
+        "tramo": "Iguana 626–657 y blood-elf-hunter 154–181 y 396–410",
+        "observacion": "La pelvis pasa de 0,97 a 2,70 m en la muestra del segundo tercio. El pie sube con retraso y se abre al final.",
+        "adaptacion": "Adelantar la rodilla derecha y abrir el brazo libre para estabilizar el arco.",
+        "hitos": [[0,"Base"],[0.067,"Cargar"],[0.13,"Despegar"],[0.565,"Suspender"],[0.88,"Extender"],[1,"Apoyar"]]
+      },
+      "aterrizaje": {
+        "tipo": "transición",
+        "fuente": "modelos/iguana-dragon/modelo.blend y modelos/blood-elf-hunter/modelo.blend · curvas previas a esta vuelta, 30 Hz",
+        "tramo": "Iguana 658–671 y blood-elf-hunter 154–181 y 396–410",
+        "observacion": "La planta se asienta en el primer tercio. La pelvis sigue hasta 0,85 m y recupera 0,96 m.",
+        "adaptacion": "Extender antes del suelo y dejar que arco y trenza acompañen la compresión y el regreso a guardia.",
+        "hitos": [[0,"Extender"],[0.2,"Plantar"],[0.46,"Amortiguar"],[0.75,"Rearmar"],[1,"Recuperar"]]
+      },
+      "mortal direccional": {
+        "tipo": "desplazamiento",
+        "fuente": "modelos/iguana-dragon/modelo.blend y modelos/blood-elf-hunter/modelo.blend · curvas previas a esta vuelta, 30 Hz",
+        "tramo": "Iguana 672–695 y blood-elf-hunter 154–181 y 396–410",
+        "observacion": "La pelvis termina a 2,19 m y el tobillo a 1,50 m. La última muestra aún está suspendida.",
+        "adaptacion": "Recoger alas y rodillas, rotar sobre el eje del desplazamiento y abrir antes de apoyar. Coordinar arco y trenza con la salida.",
+        "hitos": [[0,"Despegar"],[0.16,"Plegar"],[0.41,"Invertir"],[0.72,"Abrir"],[0.825,"Extender"],[1,"Apoyar"]]
+      },
+      "reacción al golpe": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y modelo.blend del expediente. Apoyos en https://wisc.pb.unizin.org/kines531/chapter/posture-balance/ y https://www.mdpi.com/2306-5354/10/12/1398. modelos/blood-elf-hunter/modelo.blend",
+        "tramo": "Blender 461–474 a 30 fps con medios cuadros. Láminas 41-6 A y B y figura 5 A y B. Revisión en modelo.blend del expediente, cuadros 429–460, 461–474 y 475–502 a 30 fps con medios cuadros.",
+        "observacion": "Entre 464 y 467 los tobillos siguen en 16 cm. El pecho avanza de 1 a 8 cm y deriva 2 cm hacia la derecha. La mano del arco queda 7 cm sobre la otra. Las láminas distinguen la inclinación en bloque y la flexión de cadera sobre los apoyos. La recepción de Blender aporta la postura y el reparto del peso. La pelvis pasa de 96 a 83 cm entre 464 y 467 con el tobillo a 16 cm. En el mortal el tobillo izquierdo alcanza 302 cm en 488,5 y vuelve a 16 en 502.",
+        "adaptacion": "Girar el hombro de la cuerda, abrir las alas de forma desigual y recoger las piernas sin separar las manos de la cuerda al tensar. Cargar las botas durante 100 ms al aterrizar y ceder al cierre del mortal sin soltar el arco.",
+        "hitos": [[0,"Contacto"],[0.117,"Girar el hombro derecho"],[0.211,"Doblar las rodillas y compensar con las alas"],[0.61,"Volver al eje del arco"],[1,"Enlazar con el movimiento en curso"]]
       }
     },
     "planos": {
@@ -599,6 +639,31 @@
           "recorridoMin": 0.012
         }
       ]
+    },
+    "giro": {
+      "duracion": 0.57,
+      "fases": [0,0.24,0.5,0.75,1],
+      "controles": [{"nodo":"FootL","origen":"Hips","eje":"y","recorridoMin":0.065},{"nodo":"FootR","origen":"Hips","eje":"y","recorridoMin":0.065}]
+    },
+    "salto": {
+      "duracion": 1.04,
+      "fases": [0,0.067,0.13,0.565,0.88,1],
+      "controles": [{"nodo":"Hips","eje":"y","recorridoMin":1.8}]
+    },
+    "aterrizaje": {
+      "duracion": 0.43,
+      "fases": [0,0.2,0.46,0.75,1],
+      "controles": [{"nodo":"Hips","eje":"y","recorridoMin":0.49}]
+    },
+    "mortal direccional": {
+      "duracion": 0.91,
+      "fases": [0,0.16,0.41,0.72,0.825,1],
+      "controles": [{"nodo":"Hips","eje":"y","recorridoMin":1.8}]
+    },
+    "reacción al golpe": {
+      "duracion": 0.65,
+      "fases": [0,0.117,0.211,0.61,1],
+      "controles": []
     }
   },
   "presupuesto": {

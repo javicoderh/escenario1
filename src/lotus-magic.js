@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 
+import { createElectricRibbon, electricNoise } from './electric-ribbon.js';
+import { CENTRO } from '../Fabrica de modelos/modelos/loto-de-agua/cuerpo.mjs';
+
 const TAU = Math.PI * 2;
 const GEM_COLORS = [
   ['#e7af31', '#ffd35a', '#ffe693'], // Gold
@@ -12,9 +15,32 @@ const hash = seed => {
   return value - Math.floor(value);
 };
 
-export function createLotusMagic(palette, { detail = 'high' } = {}) {
+// Four broken arcs follow the silhouette and fade with the remaining energy.
+function electricField(parent) {
+  const arcs=createElectricRibbon(4,22,{width:.019,halo:.095,tips:false});
+  const points=Array.from({length:23},()=>new THREE.Vector3());
+  parent.add(arcs.group);
+  return (time,c,power)=>{
+    if(power>0) for(let i=0;i<4;i++){
+      const seed=i*17, spin=time*(i%2?-.36:.29)+i*1.83;
+      for(let j=0;j<=22;j++){
+        const t=j/22, angle=spin+t*(1.16+i*.16);
+        const noise=electricNoise(j,time*9,seed);
+        const radius=1.08+c*2.38+.16*noise+.11*Math.cos(t*6+spin);
+        const y=.68+.38*i+.32*Math.sin(angle*2+time)+.22*electricNoise(j,time*8,seed+9);
+        points[j].set(radius*Math.cos(angle),y,radius*Math.sin(angle));
+      }
+      arcs.setPath(i,points,.71+.29*Math.sin(spin*9));
+    }
+    arcs.update(time,Math.min(1,power)*.84,.65+power*.4);
+  };
+}
+
+export function createLotusMagic(palette, { detail = 'high', electric=true } = {}) {
   const group = new THREE.Group();
   group.name = 'Nen aura and living spores';
+  const updateArcs=electric?electricField(group):null;
+  const great={value:0}, ageOfLight={value:0};
   const colors = palette.map(color => new THREE.Color(color));
   const time = { value: 0 };
   const power = { value: 1 };
@@ -115,7 +141,7 @@ export function createLotusMagic(palette, { detail = 'high' } = {}) {
     `,
   }));
   halo.rotation.x = -Math.PI / 2;
-  halo.position.y = -.06;
+  halo.position.y = .13;
   halo.renderOrder = 1;
   group.add(halo);
 
@@ -144,10 +170,14 @@ export function createLotusMagic(palette, { detail = 'high' } = {}) {
   geometry.setAttribute('aSporeColor', new THREE.InstancedBufferAttribute(new Float32Array(sporeColors), 3));
   const spores = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
     ...shared,
-    uniforms: { uTime: time, uWind: wind, uPower: power },
+    uniforms: { uTime: time, uWind: wind, uPower: power, uGreat:great, uSince:ageOfLight },
     vertexShader: /* glsl */`
       uniform float uTime;
       uniform vec2 uWind;
+      uniform float uGreat;
+      uniform float uSince;
+      varying float vSides;
+      varying float vTurn;
       attribute vec4 aSeed;
       attribute float aSize;
       attribute vec3 aSporeColor;
@@ -155,26 +185,35 @@ export function createLotusMagic(palette, { detail = 'high' } = {}) {
       varying vec3 vSporeColor;
       varying float vLife;
       void main() {
-        float age = fract(uTime / aSeed.y + aSeed.x);
+        float clock=mix(uTime,uSince,uGreat);
+        float period=aSeed.y*mix(1.,.5,uGreat);
+        float age=fract(clock/period+aSeed.x);
+        vSides=3.+floor(aSeed.x*4.);
+        vTurn=aSeed.z+age*(4.+9.*aSeed.w)*sign(aSeed.x-.5);
         float spread = 0.06 + pow(age, 1.25) * aSeed.w;
         float angle = aSeed.z + age * (2.1 + aSeed.x);
-        vec3 center = vec3(cos(angle) * spread, 0.71 + age * (3.1 + aSeed.w * 0.65), sin(angle) * spread);
+        vec3 center = vec3(cos(angle) * spread, 2.05 + age * (3.1 + aSeed.w * 0.65 + 2.7*uGreat), sin(angle) * spread);
         center.xz += uWind * age * age * 0.9;
         center.xz += vec2(sin(age * 11.0 + aSeed.z), cos(age * 9.0 + aSeed.z)) * age * 0.12;
+        center.xz+=uGreat*age*vec2(sin(age*19.+aSeed.z),cos(age*14.+aSeed.w*12.))*.69;
         vec4 view = modelViewMatrix * vec4(center, 1.0);
         float breathe = 0.92 + 0.08 * sin(uTime * 1.8 + aSeed.z);
         // Billboard offsets are applied in view space, so include the parent's scale.
         float worldScale = length(modelViewMatrix[0].xyz);
-        view.xy += position.xy * aSize * (0.65 + 0.35 * sin(age * 3.1415927)) * breathe * worldScale;
+        view.xy += position.xy * (1.+uGreat*.6) * aSize * (0.65 + 0.35 * sin(age * 3.1415927)) * breathe * worldScale;
         gl_Position = projectionMatrix * view;
         vSporeUv = uv;
         vSporeColor = aSporeColor * (0.96 + 0.04 * sin(uTime * 0.55 + aSeed.z));
         vLife = smoothstep(0.0, 0.07, age) * (1.0 - smoothstep(0.64, 1.0, age));
+        if(uGreat>.5 && age*period>uSince)vLife=0.;
         vLife *= 0.83 + 0.17 * sin(uTime * (1.6 + aSeed.x) + aSeed.z);
       }
     `,
     fragmentShader: /* glsl */`
       uniform float uPower;
+      uniform float uGreat;
+      varying float vSides;
+      varying float vTurn;
       varying vec2 vSporeUv;
       varying vec3 vSporeColor;
       varying float vLife;
@@ -186,6 +225,14 @@ export function createLotusMagic(palette, { detail = 'high' } = {}) {
         float glow = exp(-squareRadius * 4.5);
         float alpha = (glow * 0.28 + body * 0.42 + core * 0.75) * vLife;
         alpha *= 1.0 - smoothstep(0.75, 1.0, radius);
+        if(uGreat>.5){
+          vec2 p=vSporeUv*2.-1.;
+          float stepAngle=6.2831853/vSides;
+          float sector=mod(atan(p.y,p.x)+vTurn+.5*stepAngle,stepAngle)-.5*stepAngle;
+          float d=cos(sector)*radius-.42;
+          float edge=1.-smoothstep(.03,.06+fwidth(d),abs(d));
+          alpha=(.54*edge+.08*glow+.075*(1.-smoothstep(-.03,.0,d)))*vLife;
+        }
         vec3 coreColor = mix(vSporeColor, vec3(1.0), 0.28) * 1.75;
         vec3 color = mix(vSporeColor * 1.3, coreColor, core);
         gl_FragColor = vec4(color, alpha * uPower);
@@ -197,9 +244,35 @@ export function createLotusMagic(palette, { detail = 'high' } = {}) {
   spores.renderOrder = 3;
   group.add(spores);
 
+  const heart=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({
+    ...shared,uniforms:{uPower:power},
+    vertexShader:`varying vec2 v;
+      void main(){
+        v=uv*2.-1.;
+        vec4 eye=modelViewMatrix*vec4(0.,0.,0.,1.);
+        eye.xy+=position.xy*3.1*length(modelViewMatrix[0].xyz);
+        gl_Position=projectionMatrix*eye;
+      }`,
+    fragmentShader:`uniform float uPower;varying vec2 v;
+      void main(){
+        float d=dot(v,v);
+        gl_FragColor=vec4(1.,.73,.29,(.15*exp(-5.*d)+.31*exp(-29.*d))*uPower);
+        #include <colorspace_fragment>
+      }`
+  }));
+  heart.position.y=CENTRO;
+  heart.renderOrder=3;
+  group.add(heart);
+  let litAt=null;
   return {
     group,
     update(elapsed, bloom, breeze, energy = 1, boost = 1) {
+      great.value=boost>1?1:0;
+      if(great.value && litAt===null) litAt=elapsed;
+      if(!great.value)litAt=null;
+      ageOfLight.value=litAt===null?0:Math.max(0,elapsed-litAt);
+      heart.visible=great.value===1;
+      updateArcs?.(elapsed,bloom,energy*boost);
       power.value = THREE.MathUtils.clamp(energy, 0, 1) * boost;
       group.visible = power.value > 0;
       time.value = elapsed;

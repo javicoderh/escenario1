@@ -25,7 +25,7 @@
         {
           "piezas": ["Sandalia L","Sandalia R","Bombacho L","Bombacho R","Pliegues de pantorrilla L","Pliegues de pantorrilla R"],
           "margen": 0.001,
-          "acciones": ["reposo","caminata","sprint","Mind Focus","giro","salto","aterrizaje"]
+          "acciones": ["reposo","caminata","sprint","Mind Focus","giro","salto","mortal direccional","aterrizaje"]
         }
       ],
       "alcance": [
@@ -33,14 +33,42 @@
       ]
     },
     "estudios": {
-      "combo de bastón": {"tipo":"ataque","fuente":"Barry Crain, Shaolin Staff Form · lámina citada en barrido. Clips locales .preview/ritmo-0.mp4 y .preview/ritmo-1.mp4","tramo":"Lámina 2–5 y 9A–9B. Primer clip 0–1,5 s y 5,6–7,6 s. Boceto 2,67–4 s.","observacion":"El extremo bajo vuelve a subir antes de que se cierre la base. En el boceto, la mano guía recobra el bastón desde la extensión y el cuerpo entra al giro sin detenerse en reposo.","adaptacion":"Enlazar las guardias de barrido, ascendente y estocada antes de la vuelta final. En la mesa el blanco está fijo y la secuencia tiene cuatro tiempos iguales. En partida los contactos reales deciden la continuidad.","hitos":[[0,"Guardia"],[0.125,"Barrido"],[0.25,"Enlace derecho"],[0.375,"Ascendente"],[0.5,"Guardia alta"],[0.625,"Estocada"],[0.75,"Entrada al giro"],[0.875,"Remate"],[1,"Guardia"]]},
-      "mortal direccional": {"tipo":"desplazamiento","fuente":"src/character.js · parkourRoll y articulaciones de modelos/orco-chaman/modelo.blend","tramo":"Esquema de perfil del eje de giro en 15 fases de 0 a 1, a partir del cuadro 228","observacion":"El giro existente comienza después de la recogida y termina antes de la extensión. El eje es perpendicular al desplazamiento aunque la mirada siga hacia otro punto.","adaptacion":"Hacer la carga sobre las sandalias antes de girar. Recoger las alas en cadena con retraso de muñeca y plumas. Abrirlas al desenrollar, extender las piernas y absorber el peso después del contacto.","hitos":[[0,"Rechazo"],[0.15,"Recogida"],[0.5,"Inversión"],[0.82,"Apertura"],[1,"Preparar recepción"]]},
+      "combo de bastón": {"tipo":"ataque","fuente":"Barry Crain, Shaolin Staff Form · lámina citada en barrido. Clips locales .preview/ritmo-0.mp4 y .preview/ritmo-1.mp4. modelos/orco-chaman/modelo.blend","tramo":"Lámina 2–5 y 9A–9B. Primer clip 0–1,5 s y 5,6–7,6 s. Boceto 2,67–4 s. Revisión en modelo.blend del expediente, cuadros 33–63, 65–95, 97–127 y 129–159 a 30 fps con medios cuadros.","observacion":"El extremo bajo vuelve a subir antes de que se cierre la base. En el boceto, la mano guía recobra el bastón desde la extensión y el cuerpo entra al giro sin detenerse en reposo. En el barrido, Contacto_00 avanza 142 cm en el cuadro 48 y cruza al otro lado en 54,5. En la estocada aún avanza entre 146 y 150,5. En el barrido el aro se desplaza de X 0 a 0,43 m entre 48 y 49 manteniendo el apoyo de ambas sandalias.","adaptacion":"Enlazar las guardias de barrido, ascendente y estocada antes de la vuelta final. En la mesa el blanco está fijo y la secuencia tiene cuatro tiempos iguales. En partida los contactos reales deciden la continuidad. Recortar el recorrido del bastón y del rival a la misma fracción del paso, también al entrar o salir del tramo de contacto. Conservar el ángulo respecto del portador después de cargar para que el giro no deje las manos atrás.","hitos":[[0,"Guardia"],[0.125,"Barrido"],[0.25,"Enlace derecho"],[0.375,"Ascendente"],[0.5,"Guardia alta"],[0.625,"Estocada"],[0.75,"Entrada al giro"],[0.875,"Remate"],[1,"Guardia"]]},
+      "mortal direccional": {
+        "tipo": "desplazamiento",
+        "fuente": "src/character.js · parkourRoll y articulaciones de modelos/orco-chaman/modelo.blend · modelos/iguana-dragon/modelo.blend y modelos/orco-chaman/modelo.blend · curvas previas a esta vuelta, 30 Hz",
+        "tramo": "Esquema de perfil del eje de giro en 15 fases de 0 a 1, a partir del cuadro 228 · Iguana 672–695 y orco-chaman 97–160 y 257–288",
+        "observacion": "El giro existente comienza después de la recogida y termina antes de la extensión. El eje es perpendicular al desplazamiento aunque la mirada siga hacia otro punto. · La pelvis termina a 2,19 m y el tobillo a 1,50 m. La última muestra aún está suspendida.",
+        "adaptacion": "Hacer la carga sobre las sandalias antes de girar. Recoger las alas en cadena con retraso de muñeca y plumas. Abrirlas al desenrollar, extender las piernas y absorber el peso después del contacto. · Recoger alas y rodillas, rotar sobre el eje del desplazamiento y abrir antes de apoyar. Coordinar bastón y hombros con la salida.",
+        "hitos": [[0,"Despegar"],[0.16,"Plegar"],[0.41,"Invertir"],[0.72,"Abrir"],[0.825,"Extender"],[1,"Apoyar"]]
+      },
       "caminata": {"tipo":"desplazamiento","fuente":"modelos/orco-chaman/modelo.blend","tramo":"225–256 · dos ciclos de 16 cuadros, articulaciones de frente y perfil","observacion":"El tobillo derecho pasa de delante de la cadera a detrás mientras la mano izquierda retrocede. Hay doble apoyo y la pelvis se traslada hacia el pie que carga el peso.","adaptacion":"Conservar el braceo y el relevo. Fijar la sandalia en el terreno mientras el cuerpo avanza y reducir el tiempo de apoyo al ganar velocidad.","hitos":[[0,"Contacto derecho"],[0.25,"Paso sobre el apoyo"],[0.5,"Contacto izquierdo"],[0.55,"Despegue derecho"],[0.8,"Recobro"],[1,"Relevo"]]},
       "sprint": {"tipo":"desplazamiento","fuente":"modelos/orco-chaman/modelo.blend","tramo":"257–284 · dos ciclos de 14 cuadros, articulaciones de frente y perfil","observacion":"En 262 el tobillo derecho sigue 59 cm detrás de la pelvis mientras el izquierdo alcanza 43 cm delante. En 269 se invierte la separación. El talón se recoge después de extender la pierna atrás y el pie adelantado ya vuelve hacia el cuerpo al tocar tierra. Los codos acompañan la pierna contraria.","adaptacion":"Recuperar en el juego el recorrido longitudinal del taller. Prolongar el empuje atrás, bajar el recobro del talón y extender la pierna al frente antes de barrer hacia atrás. Suavizar el rebote de la pelvis y espaciar los apoyos a la misma velocidad.","hitos":[[0,"Recepción"],[0.25,"Impulso"],[0.357,"Extensión posterior"],[0.5,"Apoyo opuesto"],[0.59,"Recobro"],[0.857,"Extensión frontal"],[1,"Recepción"]]},
-      "giro": {"tipo":"desplazamiento","fuente":"https://assets.st-note.com/img/1701680567106-yaYHVQnpcJ.png","tramo":"Diagrama de huellas y fotos A y B","observacion":"En B la pisada se abre en la dirección nueva y el pie de atrás pivota sobre la punta. En A se cruzan las piernas.","adaptacion":"Usar la base ancha de B. Al cambiar el rumbo, relevar el pie antes de forzar la rodilla del orco.","hitos":[[0,"Apoyo"],[0.35,"Cambio de carga"],[0.7,"Apertura"],[1,"Apoyo nuevo"]]},
-      "salto": {"tipo":"desplazamiento","fuente":"https://3.bp.blogspot.com/-214sXwO_F8M/UMauWd9DZjI/AAAAAAAAAE8/Hnfo91R9QsQ/s1600/2-1.jpg","tramo":"Poses 1 a 4","observacion":"La cadera baja, después se extiende la cadena hasta la punta y las rodillas se recogen en el aire.","adaptacion":"Cargar las piernas brevemente, extender al perder el apoyo y conservar la recogida en la cima y la voltereta existente.","hitos":[[0,"Carga"],[0.13,"Despegue"],[0.5,"Recogida"],[1,"Extensión"]]},
-      "aterrizaje": {"tipo":"transición","fuente":"https://3.bp.blogspot.com/-214sXwO_F8M/UMauWd9DZjI/AAAAAAAAAE8/Hnfo91R9QsQ/s1600/2-1.jpg","tramo":"Poses 4 a 7","observacion":"Las piernas se alargan antes de tocar el suelo. La pelvis llega al mínimo después del contacto y vuelve a subir.","adaptacion":"Flexionar después del contacto en función del impulso vertical absorbido. Conservar el avance y liberar el pie de recobro.","hitos":[[0,"Extensión"],[0.2,"Contacto"],[0.45,"Compresión"],[1,"Recuperación"]]},
-      "barrido": {"tipo":"ataque","fuente":"modelos/orco-chaman/modelo.blend · Barry Crain, Shaolin Staff Form · https://4.bp.blogspot.com/-Np89Zmn-CKY/Ubi62HMU4hI/AAAAAAAABYE/JKyOvlNnui0/s1600/Shaolin%2Bstaff_3.jpg · Clip local .preview/ritmo-0.mp4","tramo":"Blender 33–63 a 30 fps · lámina 2–5 · 5,6–7,6 s","observacion":"Desde la sentadilla, el arma recorre el lado abierto y el torso termina de girar sobre la base ancha. La base se ensancha antes del cruce horizontal. Los hombros siguen girando cuando el extremo ya ha pasado al otro lado.","adaptacion":"Dar un paso lateral derecho, bajar el centro, barrer a dos manos y abrir la salida antes de recoger el pie. Mantener la guardia a la derecha para enlazar el siguiente gesto y proyectar la espuma en el sentido del barrido.","hitos":[[0,"Guardia"],[0.23,"Cargar sobre la izquierda"],[0.32,"Abrir el paso derecho"],[0.5,"Cruzar el blanco"],[0.7,"Completar el arco"],[0.88,"Recoger el pie"],[1,"Enlace"]]},
+      "giro": {
+        "tipo": "desplazamiento",
+        "fuente": "https://assets.st-note.com/img/1701680567106-yaYHVQnpcJ.png · modelos/iguana-dragon/modelo.blend y modelos/orco-chaman/modelo.blend · curvas previas a esta vuelta, 30 Hz",
+        "tramo": "Diagrama de huellas y fotos A y B · Iguana 696–713 y orco-chaman 97–160 y 257–288",
+        "observacion": "En B la pisada se abre en la dirección nueva y el pie de atrás pivota sobre la punta. En A se cruzan las piernas. · La bota derecha se alza de 0,16 a 0,23 m antes del relevo izquierdo. La altura de cadera apenas cambia.",
+        "adaptacion": "Usar la base ancha de B. Al cambiar el rumbo, relevar el pie antes de forzar la rodilla del orco. · Relevar la sandalia exterior sin cruzar las rodillas.",
+        "hitos": [[0,"Base"],[0.24,"Abrir"],[0.5,"Transferir"],[0.75,"Recoger el otro pie"],[1,"Orientar"]]
+      },
+      "salto": {
+        "tipo": "desplazamiento",
+        "fuente": "https://3.bp.blogspot.com/-214sXwO_F8M/UMauWd9DZjI/AAAAAAAAAE8/Hnfo91R9QsQ/s1600/2-1.jpg · modelos/iguana-dragon/modelo.blend y modelos/orco-chaman/modelo.blend · curvas previas a esta vuelta, 30 Hz",
+        "tramo": "Poses 1 a 4 · Iguana 626–657 y orco-chaman 97–160 y 257–288",
+        "observacion": "La cadera baja, después se extiende la cadena hasta la punta y las rodillas se recogen en el aire. · La pelvis pasa de 0,97 a 2,70 m en la muestra del segundo tercio. El pie sube con retraso y se abre al final.",
+        "adaptacion": "Cargar las piernas brevemente, extender al perder el apoyo y conservar la recogida en la cima y la voltereta existente. · Llevar el peso al apoyo ancho y cruzar el hombro libre con la rodilla adelantada.",
+        "hitos": [[0,"Base"],[0.067,"Cargar"],[0.13,"Despegar"],[0.565,"Suspender"],[0.88,"Extender"],[1,"Apoyar"]]
+      },
+      "aterrizaje": {
+        "tipo": "transición",
+        "fuente": "https://3.bp.blogspot.com/-214sXwO_F8M/UMauWd9DZjI/AAAAAAAAAE8/Hnfo91R9QsQ/s1600/2-1.jpg · modelos/iguana-dragon/modelo.blend y modelos/orco-chaman/modelo.blend · curvas previas a esta vuelta, 30 Hz",
+        "tramo": "Poses 4 a 7 · Iguana 658–671 y orco-chaman 97–160, 257–288 y 588–601 a 30 fps",
+        "observacion": "Las piernas se alargan antes de tocar el suelo. La pelvis llega al mínimo después del contacto y vuelve a subir. · En la recepción del chamán de 591 a 594 el tobillo permanece a 0,16–0,17 m y la pelvis desciende 14 cm.",
+        "adaptacion": "Flexionar después del contacto en función del impulso vertical absorbido. Conservar el avance y liberar el pie de recobro. · Extender antes del suelo y dejar que bastón y hombros acompañen la compresión y el regreso a guardia. Mantener el apoyo inicial al retomar la marcha.",
+        "hitos": [[0,"Extender"],[0.2,"Plantar"],[0.46,"Amortiguar"],[0.75,"Rearmar"],[1,"Recuperar"]]
+      },
+      "barrido": {"tipo":"ataque","fuente":"modelos/orco-chaman/modelo.blend · Barry Crain, Shaolin Staff Form · https://4.bp.blogspot.com/-Np89Zmn-CKY/Ubi62HMU4hI/AAAAAAAABYE/JKyOvlNnui0/s1600/Shaolin%2Bstaff_3.jpg · Clip local .preview/ritmo-0.mp4","tramo":"Blender 33–63 a 30 fps · lámina 2–5 · 5,6–7,6 s","observacion":"Desde la sentadilla, el arma recorre el lado abierto y el torso termina de girar sobre la base ancha. La base se ensancha antes del cruce horizontal. Los hombros siguen girando cuando el extremo ya ha pasado al otro lado. En el cuadro 48 el aro está a 1,12 m y ambos tobillos a 0,16 m. La referencia muestra el golpe libre.","adaptacion":"Dar un paso lateral derecho, bajar el centro, barrer a dos manos y abrir la salida antes de recoger el pie. Mantener la guardia a la derecha para enlazar el siguiente gesto y proyectar la espuma en el sentido del barrido. Para la variante de bloqueo, cortar la espuma en la defensa, elevar el aro, recogerlo hacia el hombro y recuperar la guardia sin encadenar.","hitos":[[0,"Guardia"],[0.23,"Cargar sobre la izquierda"],[0.32,"Abrir el paso derecho"],[0.5,"Cruzar el blanco"],[0.7,"Completar el arco"],[0.88,"Recoger el pie"],[1,"Enlace"]]},
       "martillo": {"tipo":"ataque","fuente":"modelos/orco-chaman/modelo.blend · Barry Crain, Shaolin Staff Form · https://4.bp.blogspot.com/-Np89Zmn-CKY/Ubi62HMU4hI/AAAAAAAABYE/JKyOvlNnui0/s1600/Shaolin%2Bstaff_3.jpg · Clip local .preview/ritmo-0.mp4","tramo":"Blender 65–95 a 30 fps · lámina 8–9 y 17–19 · 0–0,83 s","observacion":"El bloqueo alto se convierte en un golpe descendente con la pierna delantera flexionada y la posterior extendida. El pie sale con el arma arriba, abre la base y recibe el peso antes del punto más bajo de la punta.","adaptacion":"Elevar el aro antes de plantar la sandalia izquierda y hundir la cadera al descargar. Mantener siempre un apoyo. Conservar la caída después del contacto y marcar el frenado con una salpicadura baja.","hitos":[[0,"Guardia"],[0.2,"Elevar la rodilla"],[0.3,"Arma por encima del hombro"],[0.42,"Plantar el pie izquierdo"],[0.5,"Descarga"],[0.62,"Absorber el peso"],[1,"Enlace"]]},
       "ascendente": {"tipo":"ataque","fuente":"modelos/orco-chaman/modelo.blend · Barry Crain, Shaolin Staff Form · https://4.bp.blogspot.com/-Np89Zmn-CKY/Ubi62HMU4hI/AAAAAAAABYE/JKyOvlNnui0/s1600/Shaolin%2Bstaff_3.jpg · Clip local .preview/ritmo-0.mp4","tramo":"Blender 97–127 a 30 fps · lámina 2–3 y 10–11 · 0,6–1,5 s","observacion":"El bastón parte cerca del suelo y sube por fuera mientras se extienden las piernas. La punta remonta desde el lado de la pierna estirada mientras la cabeza se eleva y el brazo se abre.","adaptacion":"Comprimir sobre la derecha y cruzar en diagonal hasta alcanzar la altura del hombro opuesto. Dejar que las alas sigan al pecho. Retrasar las puntas de las alas respecto al pecho, dibujar el ascenso y conservar una guardia alta.","hitos":[[0,"Guardia"],[0.28,"Hundirse a la derecha"],[0.38,"Empujar el suelo"],[0.5,"Corte ascendente"],[0.69,"Extensión alta"],[1,"Enlace"]]},
       "estocada": {"tipo":"ataque","fuente":"modelos/orco-chaman/modelo.blend · Barry Crain, Shaolin Staff Form · https://4.bp.blogspot.com/-Np89Zmn-CKY/Ubi62HMU4hI/AAAAAAAABYE/JKyOvlNnui0/s1600/Shaolin%2Bstaff_3.jpg · Clip local .preview/ritmo-1.mp4","tramo":"Blender 129–159 a 30 fps · lámina 9A–9B · 2,67–3,17 s","observacion":"La pierna delantera se recoge antes de volver a apoyar lejos. El brazo prolonga el impulso de la pierna trasera. El boceto muestra primero el extremo junto al hombro, luego se acorta en perspectiva y la mano guía sale hacia delante. La lámina 9B muestra la extensión posterior.","adaptacion":"Cargar hacia atrás con el aro apartado del torso y usar una zancada izquierda larga. Acortar el avance contra un rival cercano. Lanzar el cuerpo en línea, dejar el pie de atrás como apoyo y comprimir la distancia de salida si falta espacio.","hitos":[[0,"Guardia"],[0.22,"Replegar la cadera"],[0.33,"Iniciar el fondo"],[0.5,"Extender el bastón"],[0.61,"Sostener el apoyo"],[0.82,"Recobrar"],[1,"Enlace"]]},
@@ -51,7 +79,15 @@
       "paso ígneo": {"tipo":"transición","fuente":"modelos/orco-chaman/modelo.blend","tramo":"321–351","observacion":"Las nueve colas se recogen antes de viajar. La luz aparece al acercarse al destino.","adaptacion":"Desviar el vuelo por fuera de la pierna, ocultar al zorro y encender ambas sandalias.","hitos":[[0,"Hombro tatuado"],[0.23,"Colas recogidas"],[0.69,"Ignición"],[0.81,"Entrada en el calzado"],[1,"Posesión"]]},
       "alas de fuego": {"tipo":"transición","fuente":"modelos/orco-chaman/modelo.blend","tramo":"353–383","observacion":"Las nueve colas se recogen antes de viajar. La luz aparece al acercarse al destino.","adaptacion":"Sobrevolar el borde, orientar la cara hacia el dorso y desplegar las colas en el engaste izquierdo.","hitos":[[0,"Hombro tatuado"],[0.23,"Colas recogidas"],[0.69,"Ignición"],[0.81,"Encaje en el ala"],[1,"Posesión"]]},
       "vuelo": {"tipo":"desplazamiento","fuente":"https://www.seedzbox.co.uk/cdn/shop/articles/how-do-birds-fly-385819.jpg?v=1743571983","tramo":"Secuencia 1–7 de perfil y cadena del ala de modelos/orco-chaman/guardian.mjs","observacion":"De 1 a 3 las alas pasan de altas a extendidas hacia abajo. En 4 la raíz empieza a subir con las puntas aún bajas. De 5 a 7 recuperan altura.","adaptacion":"Compensar el ángulo ascendente del ala del orco solo en vuelo. Bajar la muñeca por debajo del hombro, retrasar las puntas al recoger y concentrar el empuje durante el descenso.","hitos":[[0,"Centro en subida"],[0.25,"Apertura alta"],[0.5,"Empuje máximo"],[0.75,"Extremo bajo"],[1,"Recuperación"]]},
-      "Mind Focus": {"tipo":"transición","fuente":"src/character-lotus-pose.js","tramo":"poseLotus · entrada y asentamiento","observacion":"Primero baja el peso y después se cruzan los tobillos en dos tiempos.","adaptacion":"Deslizar el bastón por las presillas y separar la tela de las rodillas. Mantener la respiración.","hitos":[[0,"De pie"],[0.25,"Pliegue izquierdo"],[0.48,"Pliegue derecho"],[0.92,"Piernas cruzadas"],[1,"Meditación"]]}
+      "Mind Focus": {"tipo":"transición","fuente":"src/character-lotus-pose.js","tramo":"poseLotus · entrada y asentamiento","observacion":"Primero baja el peso y después se cruzan los tobillos en dos tiempos.","adaptacion":"Deslizar el bastón por las presillas y separar la tela de las rodillas. Mantener la respiración.","hitos":[[0,"De pie"],[0.25,"Pliegue izquierdo"],[0.48,"Pliegue derecho"],[0.92,"Piernas cruzadas"],[1,"Meditación"]]},
+      "reacción al golpe": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y modelo.blend del expediente. Apoyos en https://wisc.pb.unizin.org/kines531/chapter/posture-balance/ y https://www.mdpi.com/2306-5354/10/12/1398. modelos/orco-chaman/modelo.blend",
+        "tramo": "Blender 588–601 a 30 fps con medios cuadros. Láminas 41-6 A y B y figura 5 A y B. Revisión en modelo.blend del expediente, cuadros 556–587, 588–601 y 602–629 a 30 fps con medios cuadros.",
+        "observacion": "El tobillo se acerca a 17 cm en 591. La pelvis baja de 93 a 79 cm entre 591 y 594. El pecho avanza 6 cm y la mano izquierda baja más que la derecha. Las láminas distinguen la inclinación en bloque y la flexión de cadera sobre los apoyos. La recepción de Blender aporta la postura y el reparto del peso. Del cuadro 591 al 594 la pelvis cede 14 cm en 100 ms. En la inversión, el tobillo izquierdo queda 19 cm por encima de la pelvis en 615,5 y vuelve a 17 cm del suelo en 629.",
+        "adaptacion": "Amortiguar con rodillas flexionadas y torso ancho, manteniendo libre el agarre del bastón. Repartir la flexión de impacto en los tres cuadros de carga y soltarla de forma gradual al despegar. Atenuar el giro de hombros mientras se recoge el mortal.",
+        "hitos": [[0,"Contacto"],[0.146,"Inclinar el pecho sobre las sandalias"],[0.257,"Bajar la pelvis antes de extender los brazos"],[0.61,"Recuperar con el bastón en la misma mano"],[1,"Enlazar con el movimiento en curso"]]
+      }
     },
     "planos": {
       "Rostro y barba": {"nodo":"Head","radio":0.24,"centro":[0,-0.05,-0.04],"vista":"Frente","lamina":"Piel original","pose":"reposo"},
@@ -194,22 +230,22 @@
     },
     "giro": {
       "duracion": 0.58,
-      "fases": [0, 0.35, 0.7, 1],
+      "fases": [0,0.24,0.5,0.75,1],
       "controles": [{"nodo":"FootR","eje":"y","recorridoMin":0.05}]
     },
     "salto": {
       "duracion": 1.04,
-      "fases": [0, 0.07, 0.13, 0.5, 0.9, 1],
+      "fases": [0,0.067,0.13,0.565,0.88,1],
       "controles": [{"nodo":"Hips","eje":"y","recorridoMin":1.8}]
     },
     "mortal direccional": {
-      "duracion": 0.76,
-      "fases": [0, 0.15, 0.5, 0.82, 1],
+      "duracion": 0.91,
+      "fases": [0,0.16,0.41,0.72,0.825,1],
       "controles": [{"nodo":"Hips","eje":"y","recorridoMin":1.65}]
     },
     "aterrizaje": {
       "duracion": 0.43,
-      "fases": [0, 0.2, 0.45, 1],
+      "fases": [0,0.2,0.46,0.75,1],
       "controles": [{"nodo":"Hips","eje":"y","recorridoMin":0.24}]
     },
     "vuelo": {
@@ -240,7 +276,10 @@
       ]
     },
     "posesión": {
-      "anclajes": [{"nodo":"Guardián","destino":"Punto de impacto","fase":1,"rango":[0,0.001]}],
+      "anclajes": [
+        {"nodo":"Guardián","destino":"Punto de impacto","fase":0.78,"rango":[0,0.001]},
+        {"nodo":"Guardián","destino":"Punto de impacto","fase":1,"rango":[0,0.001]}
+      ],
       "duracion": 1.15,
       "mantener": true,
       "fases": [0, 0.3, 0.5, 0.78, 0.9, 1],
@@ -268,7 +307,13 @@
     },
     "combo de bastón": {
       "duracion": 4,
-      "fases": [0,0.125,0.25,0.375,0.5,0.625,0.75,0.875,1]
+      "fases": [0,0.125,0.25,0.375,0.5,0.625,0.75,0.875,1],
+      "controles": [
+        {"nodo":"Punto de impacto","eje":"z","fase":0.125,"rango":[-1.425,-1.415]},
+        {"nodo":"Punto de impacto","eje":"z","fase":0.375,"rango":[-1.425,-1.415]},
+        {"nodo":"Punto de impacto","eje":"z","fase":0.625,"rango":[-1.425,-1.415]},
+        {"nodo":"Punto de impacto","eje":"z","fase":0.875,"rango":[-1.425,-1.415]}
+      ]
     },
     "remate": {
       "fases": [0,0.1,0.28,0.43,0.5,0.64,0.85,1],
@@ -336,6 +381,12 @@
           "nodo": "Punto de impacto",
           "eje": "z",
           "fase": 0.3,
+          "rango": [-0.14, -0.08]
+        },
+        {
+          "nodo": "Punto de impacto",
+          "eje": "z",
+          "fase": 0.36,
           "rango": [-1.05, -0.7]
         },
         {
@@ -345,6 +396,11 @@
           "rango": [-1.425, -1.415]
         }
       ]
+    },
+    "reacción al golpe": {
+      "duracion": 0.65,
+      "fases": [0,0.146,0.257,0.61,1],
+      "controles": []
     }
   },
   "presupuesto": {

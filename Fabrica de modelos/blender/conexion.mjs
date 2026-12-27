@@ -48,16 +48,19 @@ function preparar(){
   const aura={indices:Array.from(fuego.index.array),color:Array.from(fuego.attributes.color.array),muestras:[]};
   let fin;
   // Añadir al final para conservar los marcadores y pistas del archivo original.
+  const acrobacias=['giro','salto','aterrizaje','mortal direccional'];
+  const {poses}=JSON.parse(readFileSync(join(carpeta,'ficha.json'),'utf8'));
   const acciones=['reposo',...ataquesBase,'posesión','fusión',...Object.keys(fotogramas),
-    'bastón guardado','paso ígneo','alas de fuego','remate',combo];
+    'bastón guardado','paso ígneo','alas de fuego','remate',combo,...acrobacias];
   for(const [i,accion] of acciones.entries()){
-    const inicio=1+i*32;
+    const acrobacia=acrobacias.includes(accion);
+    const inicio=acrobacia?fin+1:1+i*32;
     const ciclo=fotogramas[accion];
-    const cantidad=ciclo?2*ciclo:accion===combo?121:31;
+    const cantidad=acrobacia?1+Math.round(30*poses[accion].duracion):ciclo?2*ciclo:accion===combo?121:31;
     fin=inicio+cantidad-1;
     marcas.push([inicio,accion]);
     for(let f=0;f<cantidad;f++){
-      if(accion===combo)modelo.posar(accion,f/(cantidad-1),{tiempo:f/30});
+      if(accion===combo||acrobacia)modelo.posar(accion,f/(cantidad-1),{tiempo:f/30});
       else if(ciclo) modelo.posar(accion,(f%ciclo)/ciclo,{tiempo:f/30});
       else modelo.posar(accion,f/30);
       if(accion==='posesión' && modelo.foco.getObjectByName('Llamas de posesión').visible){
@@ -108,7 +111,15 @@ async function exportar(){
     const ficha=JSON.parse(readFileSync(join(carpeta,'ficha.json'),'utf8'));
     const {errores,medidas,avisos}=revisarModelo(modelo,ficha,'todo');
     if(errores.length) throw Error(errores.join('\n'));
-    if(avisos.length)console.warn(avisos.length+' avisos del taller · consulta revisar orco-chaman todo');
+    if(avisos.length){
+      const resumen=new Map();
+      for(const {accion,motivo} of avisos){
+        const clave=accion+' · '+motivo;
+        resumen.set(clave,(resumen.get(clave)??0)+1);
+      }
+      console.warn(avisos.length+' avisos del taller · consulta revisar orco-chaman todo');
+      for(const [clave,total] of resumen)console.warn('  '+clave+' × '+total);
+    }
     renameSync(temporal,destino);
     console.log('GLB actualizado ·',medidas.triangulos,'triángulos ·',destino);
   }finally{modelo.liberar();}

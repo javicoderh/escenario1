@@ -30,6 +30,28 @@ for(let i=-9;i<=9;i++){
 }
 BELL.top=Math.max(...boxes.map(b=>b.top));
 
+// Primer cruce del chorro con una pieza real del marco, incluido el dintel.
+// Devolver una fracción del segmento permite comparar poste y víctima.
+export function bellFrameCrossing(from,to,radius=0){
+  if(!nearBellFrame(from,radius+Math.hypot(to.x-from.x,to.z-from.z)))return Infinity;
+  let first=Infinity;
+  for(const b of boxes){
+    let enter=0,exit=1;
+    for(const [axis,min,max] of [['x',b.x-b.halfX,b.x+b.halfX],['y',b.bottom,b.top],['z',b.z-b.halfZ,b.z+b.halfZ]]){
+      const d=to[axis]-from[axis];
+      if(Math.abs(d)<1e-9){
+        if(from[axis]<min-radius || from[axis]>max+radius){exit=-1;break;}
+      }else{
+        const a=(min-radius-from[axis])/d,c=(max+radius-from[axis])/d;
+        enter=Math.max(enter,Math.min(a,c));
+        exit=Math.min(exit,Math.max(a,c));
+      }
+    }
+    if(enter<=exit)first=Math.min(first,enter);
+  }
+  return first;
+}
+
 export function nearBellFrame(p,margin=0){
   return Math.abs(p.x-x)<=5+margin && Math.abs(p.z-z)<=1.25+margin;
 }

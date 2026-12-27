@@ -8,9 +8,11 @@ import { ITEMS, readGear } from './equipment.js';
 import { NECROMANCER_EFFECTS } from './necromancer-effects.js';
 import { SHAMAN_SKILLS, advanceGuardian, ancestralChance, fusionBonus, possessionBonus, FIRE_MOVE, FIRE_JUMP } from './shaman.js';
 
-import {DRAGON_SKILLS, DRAGON_SLOTS, learnDragonSkills, stormBonus, stepDragon} from './dragon.js';
-import {ALBA_ENEMIES,xpAtLevel} from './alba.js';
-import {readStory} from './island-story.js';
+import {DRAGON_SKILLS, DRAGON_SLOTS, DRAGON_TIME_EPSILON, learnDragonSkills, stormBonus, stepDragon} from './dragon.js';
+import {xpAtLevel} from './alba.js';
+import {huntNow,readDeadline,deathOf} from './hunt-time.js';
+import {readForestHunt} from './forest-population.js';
+import {readStory,saveStory,storyKill,huntReward} from './island-story.js';
 export const MAX_SKILL_RANK = 20;
 export const STANDARD_ORB={cost:12,power:int=>24+1.6*int};
 export const SKILLS = {
@@ -86,7 +88,7 @@ export function experienceProgress(xp) {
 
 const SAVE_KEY = 'flamming-lottus-combat-v1';
 
-export function createCombat(save = {}, classId = 'archer') {
+export function createCombat(save = {}, classId = 'archer',now=huntNow()) {
   const xp = Number.isSafeInteger(save.xp) && save.xp >= 0 ? save.xp : 0;
   const { level } = experienceProgress(xp);
   const equipment = Object.hasOwn(ITEMS, save.equipment) ? save.equipment : '';
@@ -130,29 +132,32 @@ export function createCombat(save = {}, classId = 'archer') {
     delete state.proficiencies.fist;
   }
   const stats = combatStats(state);
-  const now=Date.now()/1000;
-  const baphometRespawnAt=Number.isFinite(save.baphometRespawnAt)&&save.baphometRespawnAt>now
-    ? Math.min(save.baphometRespawnAt,now+ALBA_ENEMIES.echo.respawnSeconds) : 0;
-  return { ...state, necromancy: ranks.raise ? readNecromancy(save.necromancy,ranks.raise) : undefined, hp: stats.maxHp, mana: stats.maxMana,
-    hunt: readHunt(save.hunt, Date.now()/1000),
-    jadeHunt:readHunt(save.jadeHunt,Date.now()/1000,{zone:HUNTING_ZONES[4],size:JADE_SLIME_COUNT}),
-    wolfRespawns: readRangedRespawns(save.wolfRespawns, Date.now()/1000),
-    golemRespawns: readRangedRespawns(save.golemRespawns, Date.now()/1000),
-    obsidianRespawns:readRangedRespawns(save.obsidianRespawns,Date.now()/1000,OBSIDIAN_GOLEM_COUNT),
-    dragonRespawns: readRangedRespawns(save.dragonRespawns, Date.now()/1000,2),
-    lunarDragonRespawns:readRangedRespawns(save.lunarDragonRespawns,Date.now()/1000,LUNAR_DRAGON_COUNT),
-    baphometRespawnAt,
+  // Los retornos antiguos duraban 40 s para slimes, 30 s para grupos y 10 s en el Mirador.
+  const legacy=save.huntVersion!==2;
+  const duration=legacy?40:undefined, ranged=legacy?30:undefined;
+  return { ...state, necromancy: ranks.raise ? readNecromancy(save.necromancy,ranks.raise,now,legacy) : undefined, hp: stats.maxHp, mana: stats.maxMana,
+    hunt:readHunt(save.hunt,now,{duration}),
+    jadeHunt:readHunt(save.jadeHunt,now,{zone:HUNTING_ZONES[4],size:JADE_SLIME_COUNT,duration}),
+    wolfRespawns:readRangedRespawns(save.wolfRespawns,now,undefined,ranged),
+    golemRespawns:readRangedRespawns(save.golemRespawns,now,undefined,ranged),
+    obsidianRespawns:readRangedRespawns(save.obsidianRespawns,now,OBSIDIAN_GOLEM_COUNT,ranged),
+    dragonRespawns:readRangedRespawns(save.dragonRespawns,now,2,ranged),
+    lunarDragonRespawns:readRangedRespawns(save.lunarDragonRespawns,now,LUNAR_DRAGON_COUNT,ranged),
+    miradorRespawnAt:legacy?readDeadline(save.baphometRespawnAt,now,10):readDeadline(save.miradorRespawnAt,now),
+    miradorHunt:readHunt(save.miradorHunt,now,{zone:HUNTING_ZONES[7],size:1}),
+    baphometRespawnAt:legacy?0:readDeadline(save.baphometRespawnAt,now),
+    forestHunt:readForestHunt(save.forestHunt,now),
     petXp: Number.isSafeInteger(save.petXp) && save.petXp>=0 ? save.petXp : 0,
     petAuto: save.petAuto===true };
 }
 
-export function readCombat(storage = globalThis.localStorage, classId = 'archer') {
-  try { return createCombat(JSON.parse(storage.getItem(SAVE_KEY)) ?? {},classId); }
-  catch { return createCombat({},classId); }
+export function readCombat(storage = globalThis.localStorage, classId = 'archer',now=huntNow()) {
+  try { return createCombat(JSON.parse(storage.getItem(SAVE_KEY)) ?? {},classId,now); }
+  catch { return createCombat({},classId,now); }
 }
 
-export function saveCombat({ xp, story, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, baphometRespawnAt, petXp, petAuto, necromancy, proficiencies, skillRules }, storage = globalThis.localStorage) {
-  try { storage.setItem(SAVE_KEY, JSON.stringify({ xp, story, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, baphometRespawnAt, petXp, petAuto, necromancy, proficiencies, skillRules })); }
+export function saveCombat({ xp, story, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, miradorRespawnAt, miradorHunt, baphometRespawnAt, forestHunt, petXp, petAuto, necromancy, proficiencies, skillRules }, storage = globalThis.localStorage) {
+  try { storage.setItem(SAVE_KEY, JSON.stringify({ huntVersion:2, xp, story:saveStory(story), gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, miradorRespawnAt, miradorHunt, baphometRespawnAt, forestHunt, petXp, petAuto, necromancy, proficiencies, skillRules })); }
   catch {}
 }
 
@@ -210,6 +215,19 @@ export function combatStats(state, vessel = false) {
     doubleShotPercent: SKILLS.doubleShot.power(state.ranks?.doubleShot ?? 0),
     range: dragon ? 1.18 : attackSkill==='fist' ? .84 : melee ? 1.7 : (vessel ? 24 : 16) + bonus('range')+attackBonus.range,
     interval: Math.max(.45,(dragon?1.12:1.5) / (1 + 2*agi/(100+agi) + attackBonus.speed/100) / (1 + (storm?.speed ?? fusion?.speed ?? 0)/100)) };
+}
+
+export function grantHuntXp(state,enemy,trainingBonus,storage){
+  const death=enemy.hp===0?deathOf(enemy):null;
+  if(death?.paid)return null;
+  const reward=huntReward(enemy,state.level,trainingBonus);
+  if(!Number.isSafeInteger(reward.xp)||reward.xp<=0)return null;
+  if(death)death.paid=true;
+  // La última baja obligatoria cierra el contador, no la zona de caza.
+  storyKill(state.story,enemy.species);
+  if(state.ranks.companion)state.petXp+=reward.xp;
+  grantCombatXp(state,reward.xp,storage);
+  return reward;
 }
 
 export function grantCombatXp(state, xp, storage) {
@@ -271,6 +289,7 @@ export function stepCombat(state, dt, stats) {
   state.cooldown = Math.max(0, state.cooldown - dt);
   state.tripleShotCooldown = Math.max(0, (state.tripleShotCooldown ?? 0) - dt);
   state.attackTimer = Math.max(0, state.attackTimer - dt);
+  if (state.classId==='dragon' && state.attackTimer<DRAGON_TIME_EPSILON) state.attackTimer=0;
   state.engaged = Math.max(0, state.engaged - dt);
   if (state.hp <= 0) return;
   state.hp = Math.min(stats.maxHp, state.hp + healthPerSecond(stats,state.engaged) * dt);

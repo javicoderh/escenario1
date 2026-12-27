@@ -1,5 +1,5 @@
-import { terrainHeight } from './island.js';
-import { CORPSE_SECONDS } from './ruby-hunt.js';
+import { groundHeight } from './island.js';
+import {deathOf,huntNow,restoreLifetime} from './hunt-time.js';
 
 export const RAISE_RANGE = 8;
 export const MAX_RAISE_RANK = 10;
@@ -37,21 +37,33 @@ function validSource(source) {
     .every(value => Number.isFinite(value) && value > 0);
 }
 
-export function readNecromancy(saved, rank, now = Date.now()/1000) {
+export function readNecromancy(saved, rank, now=huntNow(),legacy=false) {
   const warriors = (Array.isArray(saved?.warriors) ? saved.warriors : [])
     .filter(unit => validSource(unit) && Number.isFinite(unit.hp) && unit.hp > 0)
     .slice(0, skeletonBonuses(rank).capacity)
     .map(unit => ({...unit, hp: Math.min(unit.hp, sourceHp(unit.maxHp) * 1.5)}));
-  const remains = (Array.isArray(saved?.remains) ? saved.remains : [])
-    .filter(body => validSource(body) && Number.isFinite(body.x) && Number.isFinite(body.z) &&
-      terrainHeight(body.x,body.z) !== null && Number.isFinite(body.expires) && body.expires > now);
-  return {warriors, remains};
+  const remains=[],ids=new Set();
+  for(const body of Array.isArray(saved?.remains)?saved.remains:[]){
+    const life=restoreLifetime(body,now,legacy?60:undefined);
+    if(!life||!validSource(body)||!Number.isFinite(body.x)||!Number.isFinite(body.z)||
+      groundHeight(body.x,body.z)===null)continue;
+    const id=body.id??[body.name,body.x,body.z,life.diedAt].join(':');
+    if(ids.has(id))continue;
+    ids.add(id);
+    remains.push({...body,id,...life});
+  }
+  return {warriors,remains};
 }
 
 export function recordRemains(state, target, name, now) {
-  const body = {name, x:target.x, z:target.z, maxHp:target.maxHp, damage:target.attackDamage,
-    interval:target.attackInterval, expires:now + CORPSE_SECONDS};
-  if (target.hp === 0 && validSource(body) && terrainHeight(body.x,body.z) !== null) state.remains.push(body);
+  if(target.hp!==0||target.training||target.echo||['bronce','echo','baphomet','J0','J1','J2','J3'].includes(target.species))return;
+  const death=deathOf(target,now);
+  if(death.recorded||now>=death.expires)return;
+  const {id,x,z,diedAt,expires}=death;
+  const body={id,name,x,z,diedAt,expires,maxHp:target.maxHp,damage:target.attackDamage,interval:target.attackInterval};
+  if(!validSource(body)||groundHeight(x,z)===null||state.remains.some(item=>item.id===id))return;
+  death.recorded=true;
+  state.remains.push(body);
 }
 
 export function nearestRemains(state, position, now) {
@@ -59,7 +71,9 @@ export function nearestRemains(state, position, now) {
   let nearest = null, range = RAISE_RANGE;
   for (const body of state.remains) {
     const distance = Math.hypot(position.x-body.x,position.z-body.z);
-    if (body.expires > now && distance <= range) { range = distance; nearest = body; }
+    if(body.expires>now&&(distance<range||(distance===range&&(!nearest||body.expires<nearest.expires)))){
+      range=distance;nearest=body;
+    }
   }
   return nearest;
 }
