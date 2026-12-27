@@ -49,7 +49,7 @@ disk = bpy.data.objects['Receptáculo de oro']
 for frame, scale in [(1,.51),(31,.71),(61,1)]:
     disk.scale=(scale,)*3
     disk.keyframe_insert('scale', frame=frame)
-for frame, name in [(1,'Capullo'),(31,'Copa intermedia'),(61,'Marfil y oro')]:
+for frame, name in [(1,'Capullo'),(31,'Copa intermedia'),(61,'Sakura y oro')]:
     if not scene.timeline_markers.get(name):
         scene.timeline_markers.new(name,frame=frame)
 ref = bpy.data.objects.get('Lámina de trabajo')

@@ -7,7 +7,7 @@ import { createAtmosphere } from './atmosphere.js';
 import {createGraphics} from './graphics/pipeline.js';
 import { createFreeCamera } from './free-camera.js';
 import { createWorldGuides, disposeMeshes } from './world-guides.js';
-import { LOTUS_SCALE, LOTUS_DIAMETER } from './lotus-scale.js';
+import { LOTUS_SCALE, LOTUS_DIAMETER, PAD_HEIGHT } from './lotus-scale.js';
 import { createSailboat } from './sailboat.js';
 import { createBoatWake } from './boat-wake.js';
 import { createSailingControls } from './sailing-controls.js';
@@ -1003,7 +1003,7 @@ export function Garden(props) {
       const origin = o.layout.lotus;
       if (origin.y === 0) sampleOcean(origin.x, origin.z, t, lotusWater);
       else { lotusWater.height = lotusWater.slopeX = lotusWater.slopeZ = 0; }
-      lotusAnchor.position.set(origin.x, origin.y + lotusWater.height, origin.z);
+      lotusAnchor.position.set(origin.x, origin.y + lotusWater.height + PAD_HEIGHT, origin.z);
       lotusNormal.set(-lotusWater.slopeX, 1, -lotusWater.slopeZ).normalize();
       lotusAnchor.quaternion.setFromUnitVectors(waterUp, lotusNormal);
       if (controls.enabled) {
@@ -1201,7 +1201,7 @@ export function Garden(props) {
       layerAtmosphere.update(boatState.position,t,navigating && !sailing.character.onLand);
       const stats = boatStats(resonance), charge = resonance.energy / stats.capacity;
       const originPower = waterLotuses[0].energy / waterLotuses[0].capacity;
-      originLight.position.copy(lotusAnchor.position); originLight.position.y += LOTUS_CENTER * LOTUS_SCALE;
+      lotusAnchor.localToWorld(originLight.position.set(0,LOTUS_CENTER,0));
       originLight.color.set({ ember: '#ff692b', sakura: '#f6a0a4', moon: '#d1abe7' }[currentPalette]);
       originLight.intensity = o.layout.lotus.visible ? originPower * 18 * LOTUS_SCALE ** 2 : 0;
       lotus.setSaturation(originPower);
@@ -1310,8 +1310,10 @@ export function Garden(props) {
       }
       const previousSource = resonance.linkPosition;
       if (previousSource) {
-        const sourceWave = previousSource.y === 0 ? oceanHeight(previousSource.x, previousSource.z, t) : 0;
-        linkSource.set(previousSource.x, previousSource.y + sourceWave + LOTUS_CENTER * previousSource.diameter / LOTUS_REFERENCE_DIAMETER, previousSource.z);
+        const surface=previousSource.y===0?sampleOcean(previousSource.x,previousSource.z,t,lotusWater):null;
+        lotusNormal.set(-(surface?.slopeX??0),1,-(surface?.slopeZ??0)).normalize();
+        linkSource.set(previousSource.x,previousSource.y+PAD_HEIGHT+(surface?.height??0),previousSource.z)
+          .addScaledVector(lotusNormal,LOTUS_CENTER*previousSource.diameter/LOTUS_REFERENCE_DIAMETER);
       }
       electricLink.update(t, previousSource ? (resonance.linkRole === 'taker' ? linkTarget : linkSource) : null,
         resonance.linkRole === 'taker' ? linkSource : linkTarget, resonance.linkOpacity);

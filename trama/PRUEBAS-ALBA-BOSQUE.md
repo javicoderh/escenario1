@@ -140,7 +140,8 @@ La prueba manual de las criaturas del bosque queda para cuando estén presentes 
 
 ## 13 · Loto de agua y sakura lobo
 
-- [ ] **Apertura y enlace.** Observa una fuente al vaciarse y una receptora a media carga y al llenarse. Sigue el extremo del enlace y el pie del tallo con oleaje. Acércate y aléjate con la misma carga para comparar el perfil de la flor y la posición de la hoja al cambiar el nivel de detalle.
+- [ ] **Apertura y enlace.** Observa una fuente al vaciarse y una receptora a media carga y al llenarse. Con oleaje, sigue el extremo del enlace y el apoyo de los sépalos sobre el nenúfar. Comprueba el anclaje del loto de cubierta al escorar.
+- [ ] **Color y viento.** Compara flores vecinas. Identifica una por su tono y silueta, acércate y aléjate con la misma carga. Comprueba que las puntas se flexionen con las ráfagas mientras la base se mantiene sobre la hoja.
 - [ ] **Cubierta.** Compara la flor del mástil con la del agua durante un giro y al cambiar el nivel del velero. Comprueba que la base siga anclada al escorar y que el enlace llegue al centro de la flor.
 - [ ] **Raíces y trepa.** Con el personaje a pie, selecciona una raíz delantera y luego una trasera en recorridos separados. Deja pasar los cinco pasos automáticos. Detén el ascenso e invierte el sentido a media altura. Sigue de perfil las manos y los pies en la corteza hasta volver al suelo.
 - [ ] **Lomo y vuelo.** Llega al asiento por trepa y en vuelo desde debajo de la copa. Compara la transición a la postura de loto, la visibilidad de la cara entre las flores y la salida por encima de las ramas. Con el chamán, observa también el guardián y el aro. Comprueba que seleccionar el árbol inicie la visita sin aplicar un golpe.

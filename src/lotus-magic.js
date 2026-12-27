@@ -108,7 +108,7 @@ export function createLotusMagic(palette, { detail = 'high', electric=true } = {
     `,
   });
   const aura = new THREE.Mesh(new THREE.SphereGeometry(1, detail === 'high' ? 96 : 24, detail === 'high' ? 48 : 16), auraMaterial);
-  aura.position.y = 1.75;
+  aura.position.y = CENTRO-.30;
   aura.renderOrder = 2;
   aura.frustumCulled = false;
   group.add(aura);
@@ -192,7 +192,7 @@ export function createLotusMagic(palette, { detail = 'high', electric=true } = {
         vTurn=aSeed.z+age*(4.+9.*aSeed.w)*sign(aSeed.x-.5);
         float spread = 0.06 + pow(age, 1.25) * aSeed.w;
         float angle = aSeed.z + age * (2.1 + aSeed.x);
-        vec3 center = vec3(cos(angle) * spread, 2.05 + age * (3.1 + aSeed.w * 0.65 + 2.7*uGreat), sin(angle) * spread);
+        vec3 center = vec3(cos(angle) * spread, ${CENTRO.toFixed(3)} + age * (3.1 + aSeed.w * 0.65 + 2.7*uGreat), sin(angle) * spread);
         center.xz += uWind * age * age * 0.9;
         center.xz += vec2(sin(age * 11.0 + aSeed.z), cos(age * 9.0 + aSeed.z)) * age * 0.12;
         center.xz+=uGreat*age*vec2(sin(age*19.+aSeed.z),cos(age*14.+aSeed.w*12.))*.69;

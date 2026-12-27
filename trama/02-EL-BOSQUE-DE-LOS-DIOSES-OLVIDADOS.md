@@ -922,6 +922,7 @@ El [guardián del chamán](../Fabrica%20de%20modelos/ciclos/guardian-espectral.m
 
 - [x] D2 · Catalogar las tres acciones del [lobo juvenil feroz](../Fabrica%20de%20modelos/ciclos/lobo-juvenil-feroz.md) y las nueve del [lobo espíritu negro](../Fabrica%20de%20modelos/ciclos/lobo-espiritu-negro.md). Se conservan en archivo. El wargo y el lobo de sombras mantienen sus funciones en partida.
 - [x] D3 · Medir la apertura del [loto de agua](../Fabrica%20de%20modelos/ciclos/loto-de-agua.md) en Blender y documentar la escala y los anclajes de la flor de origen, el campo y la cubierta.
+- [x] D3 · Quitar el tallo, apoyar los sépalos en el nenúfar y variar el tono y la forma por flor. Compartir el viento y las tres coronas entre el modelo cercano y el lejano. Reubicar la luz y el enlace de energía.
 - [x] D3 · Registrar las raíces, la colisión, la trepa, el acceso aéreo y la meditación del [sakura lobo](../Fabrica%20de%20modelos/ciclos/sakura-lobo.md). Corregir la descripción de uso de la ficha. El árbol y la flor quedan fuera del combate.
 - [ ] 11.5 · [Revisar en partida](PRUEBAS-ALBA-BOSQUE.md#13--loto-de-agua-y-sakura-lobo) el apoyo y la apertura del loto, la inversión de la trepa, el asiento y la lectura del personaje entre las ramas. Registrar ambas auditorías.
 

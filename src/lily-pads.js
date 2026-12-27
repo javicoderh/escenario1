@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OCEAN_GLSL } from './ocean-waves.js';
+import { PAD_HEIGHT } from './lotus-scale.js';
 import { MAX_WATER_LOTUSES } from './world-zones.js';
 
 // Subdivided disks follow the actual wave surface, including under giant lotuses.
@@ -91,13 +92,14 @@ export function createLilyPads() {
   const yaw = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   return {
     mesh,
-    update(lotuses, time) {
+    update(lotuses, time, changed=true) {
       material.uniforms.uTime.value = time;
+      if(!changed)return;
       let index = 0;
       for (const item of lotuses.slice(0, MAX_WATER_LOTUSES + 1)) {
         if (!item.visible) continue;
         const angle = item.x * .17 + item.z * .11;
-        dummy.position.set(item.x,item.y+.027,item.z);
+        dummy.position.set(item.x,item.y+PAD_HEIGHT,item.z);
         dummy.quaternion.copy(yaw.setFromAxisAngle(up,angle)).multiply(flat);
         const size=item.diameter*.95;
         dummy.scale.set(size,size,1);
