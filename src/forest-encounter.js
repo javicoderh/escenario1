@@ -7,6 +7,8 @@ import {crearModelo as pantera} from '../Fabrica de modelos/modelos/pantera-liqu
 import {crearModelo as ciervo} from '../Fabrica de modelos/modelos/ciervo-vaho/modelo.mjs';
 import {crearModelo as custodio} from '../Fabrica de modelos/modelos/custodio-laterita/modelo.mjs';
 import {crearModelo as ninfa} from '../Fabrica de modelos/modelos/ninfa-muda/modelo.mjs';
+import {crearModelo as koru} from '../Fabrica de modelos/modelos/koru/modelo.mjs';
+import {restoreDam} from './forest-dam.js';
 import {createForestPopulation} from './forest-population.js';
 import {createForestCombat} from './forest-combat.js';
 import {forestAttacks,repertoire,distance} from './forest-attacks.js';
@@ -30,9 +32,10 @@ const species={
   M6:[ciervo,.74,.38,2.47,'Pecho',0,-.34],
   M7:[custodio,.96,.54,3.22,'Pectoral',.51,0],
   M8:[ninfa,.51,.29,1.7,'Torax',.06,-.21],
+  J1:[koru,1.1,.5,3.28,'Pecho',.08,-.61],
 };
 
-export function createForestEncounter(combat,register,damage,save){
+export function createForestEncounter(combat,register,damage,save,awardHunt){
   const group=new Group(),population=createForestPopulation(combat,new Set(Object.keys(species)));
   const fight=createForestCombat(group,damage),actors=[];
   let closed=false;
@@ -46,7 +49,15 @@ export function createForestEncounter(combat,register,damage,save){
       radius:spec.radius,walk:spec.walk,run:spec.run,alert:spec.alert,leash:spec.leash,interval:spec.interval,stunRecovery:2,
       attackInterval:spec.interval,attackDamage:forestAttacks[repertoire[id][0]].damage[0],xp:spec.xp});
     const a={enemy:e,model,bar,lamp,cover:nearest??e.home,walkStride:walk*e.walk,runStride:run*e.run,
-      ready:false,live:false,warning:groundMark(group,id==='M1'||id==='M4'?6.1:4.6)};
+      ready:false,live:false,warning:groundMark(group,id==='J1'?15:id==='M1'||id==='M4'?6.1:4.6)};
+    e.guardian=id==='J1';
+    a.release=()=>{
+      if(!a.live||e.hp<=0)return;
+      e.hp=0;
+      e.onHit(0,0);
+      awardHunt?.(e);
+      save(combat);
+    };
     body.visible=false;group.add(body);
     model.listo.then(()=>{
       if(closed)return;
@@ -68,12 +79,15 @@ export function createForestEncounter(combat,register,damage,save){
         action='reaccion';phase=1-a.wound;
       }
       model.posar(action,phase,{delta,tiempo:a.time,suelo:id==='M4'?null:slope,
-        estado:{herida:a.wound,mirada:a.look,freno:a.move?.stop}});
+        estado:{herida:a.wound,mirada:a.look,freno:a.move?.stop,perdidas:e.lostBells}});
     };
     a.reset=()=>{
       Object.assign(a,{live:true,time:e.index*.29,walk:0,wait:.3+e.index*.09,special:0,
         high:0,look:0,move:null,angry:false,wound:0,deathTime:0,brake:0,alertTime:0});
       e.heading=e.index*2.4;e.action=null;
+      a.sequence=0;a.cooldowns={};a.returning=false;a.sleeping=false;
+      e.exposed=false;e.lostBells=0;
+      if(id==='J1')restoreDam();
       if(id==='M4')e.y+=2.8-e.centerY;
       model.dinamica.reiniciar();body.scale.setScalar(1);
       model.rig.Raiz.rotation.set(0,0,0);
@@ -81,6 +95,7 @@ export function createForestEncounter(combat,register,damage,save){
       a.tracker.frame(true);
       bar.sprite.visible=true;bar.update(e.hp,e.maxHp);
       a.remove=register(body,e);
+      body.name=e.name;
     };
     e.onHit=(_dealt,hp,impact,secondary)=>{
       if(hp>0){
@@ -110,11 +125,12 @@ export function createForestEncounter(combat,register,damage,save){
       const e=a.enemy,body=a.model.grupo;
       if(e.hp<=0){
         a.deathTime=Math.max(0,(a.deathTime??0)-dt);
-        body.visible=a.deathTime>0;
+        body.visible=a.deathTime>0||!!(e.guardian&&a.sleeping&&distance(hero,e)<45);
         if(body.visible){
           e.y+=(groundHeight(e.x,e.z)-e.y)*Math.min(1,dt*10);
           a.pose('derrota',1-a.deathTime/.64,dt);
-          body.scale.setScalar(Math.min(1,a.deathTime*4));
+          if(e.guardian)a.sleeping=true;
+          else body.scale.setScalar(Math.min(1,a.deathTime*4));
         }
         continue;
       }
@@ -125,7 +141,7 @@ export function createForestEncounter(combat,register,damage,save){
         a.warning.hide();a.lamp?.hide();a.angry=false;
         fight.cancel(a);
         if(a.move||distance(e,e.home)>.3){
-          a.move=null;e.motion=null;e.action=null;
+          a.move=null;e.motion=null;e.action=null;e.exposed=false;
           e.x=e.home.x;e.z=e.home.z;e.y=groundHeight(e.x,e.z)+(e.species==='M4'?2.8-e.centerY:0);
           a.pose(e.species==='M4'?'vuelo':'reposo',0,0);
           a.tracker.frame(true);

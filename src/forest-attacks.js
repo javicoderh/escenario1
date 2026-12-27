@@ -32,11 +32,19 @@ export const forestAttacks={
   palas:{name:'Pala gemela',type:'physical',damage:[55,62],times:[.4,.7],duration:1.24,box:true,
     length:2.4,width:1.3,power:.87,tool:'DienteD'},
   muda:{name:'Piel vacía',type:'magic',damage:[143],times:[1.4],duration:2.6,length:5,radius:3.6,cooldown:9,power:1.52},
+  cornada:{name:'Cornada de arrastre',type:'physical',damage:[84],times:[.55],duration:1.37,angle:135*deg,reach:3.2,
+    blade:['Cabeza','PuntaD','PuntaI'],stride:.66,height:1.11,power:1.43},
+  dique:{name:'Abrir el dique',type:'physical',damage:[145],times:[1.35],duration:4.35,
+    lock:.86,length:15,width:3.4,speed:10,cooldown:9,power:1.99},
+  chorro:{name:'Chorro del cuerno',type:'magic',damage:[92],times:[.95],duration:2.05,
+    length:22,radius:.7,speed:14,cooldown:6,muzzle:'PuntaD',power:1.16},
+  choque:{name:'Yugo expuesto',times:[],duration:3},
 };
 export const repertoire={
   M1:['topetazo','mecha'],M2:['tijera','tallo'],M3:['escupitajo','desborde'],M4:['aguja','roseton'],
   M5:['desgarro','musgo'],M6:['testuz','cauce'],
   M7:['martillo','rueda'],M8:['palas','muda'],
+  J1:['cornada','dique','chorro'],
 };
 export const mud={radius:1.8,duration:3,multiplier:.8};
 export const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);

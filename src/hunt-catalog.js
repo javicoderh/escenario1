@@ -22,7 +22,8 @@ export const FOREST_ENEMIES={
     mass:690,radius:.83,centerY:1.98,walk:.9,run:3.2,interval:2.4,alert:12,leash:20},
   M8:{count:7,hp:4700,name:'Ninfa de la muda',level:27,xp:1100,armor:16,resistance:19,
     mass:64,radius:.78,centerY:.66,walk:1.5,run:4.9,interval:1.55,alert:13,leash:24},
-  J1:{count:1,hp:11500,name:'Koru',level:17,xp:1800},
+  J1:{count:1,hp:11500,name:'Koru',level:17,xp:1800,armor:17,resistance:10,
+    mass:1180,radius:1.18,centerY:1.5,walk:1,run:4.8,interval:2.1,alert:14,leash:22},
   J2:{count:1,hp:18500,name:'Eira',level:23,xp:2400},
   J3:BAPHOMET,
 };

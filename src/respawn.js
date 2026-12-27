@@ -14,7 +14,7 @@ export function revive(enemy,home,occupants){
     const p={x,y:y+.75,z};
     if(z<-1230&&forestBarriers(p,p,radius).some(({box})=>box.distanceToPoint(p)<radius))return false;
     Object.assign(enemy,{x,y,z,hp:enemy.maxHp,motion:null});
-    for(const key of ['death','graveCurse','spectralMark','dragonStun','dragonSlow','dragonSlows'])delete enemy[key];
+    for(const key of ['death','graveCurse','spectralMark','dragonStun','dragonSlow','dragonSlows','stunLock','exposed'])delete enemy[key];
     return true;
   }
   if(place(home.x,home.z))return true;

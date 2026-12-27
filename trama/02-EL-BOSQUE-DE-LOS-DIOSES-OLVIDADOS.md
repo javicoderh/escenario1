@@ -525,9 +525,9 @@ Las nuevas láminas usan el encargo común del apartado 05. Añadir una vista de
 
 - [x] **[Referencia de Koru](03-FICHAS-DEL-BESTIARIO.md#koru).** Búfalo de agua de 2,25 m a la cruz, 4,6 m de largo y 1.180 kg. Frente ancha, pelo corto empapado en mechones, cuernos de esmalte oscuro de 3,9 m entre puntas. Un yugo de madera roja aprieta la nuca. Lleva tres compuertas en miniatura como cencerros, una de bronce. Ojo izquierdo redondo, derecho cubierto de limo. Mostrar la cruz levantando el yugo y el cuello al quedar libre. Primer plano del agua que se acumula en la cara cóncava del cuerno.
 - [ ] **Patio de T1.** Dejar dos contrafuertes firmes y un poste de yugo quebradizo en cada lateral. El búfalo protege la salida del agua. Al aproximarse Cala, intenta romper el yugo contra la puerta y rebota. El jugador puede aprovechar esa conducta.
-- [ ] **Cornada de arrastre** · 84 F · 0,55 / 0,82. Entierra el cuerno en el barro y barre 135° a 3,2 m. El cuello se estira hasta alinear el ojo con la punta. Salir hacia la pata trasera.
-- [ ] **Abrir el dique** · 145 F · 1,35 / 1,50 · CD 9 s. Rasca dos veces. Carga 15 m a 10 m/s en una franja de 3,4 m. Fija dirección al segundo raspado. Si choca, pierde un cencerro y queda 3 s de costado con el cuello expuesto a un 25 % más de daño.
-- [ ] **Chorro del cuerno** · 92 M · 0,95 / 1,10 · CD 6 s. Inclina la cabeza y proyecta agua en una línea de 1,4 m de ancho a 14 m/s, hasta 22 m en tres dimensiones. Esquivar de lado o cubrirse con un contrafuerte.
+- [x] **Cornada de arrastre** · 84 F · 0,55 / 0,82. Entierra el cuerno en el barro y barre 135° a 3,2 m. El cuello se estira hasta alinear el ojo con la punta. Salir hacia la pata trasera.
+- [x] **Abrir el dique** · 145 F · 1,35 / 1,50 · CD 9 s. Rasca dos veces. Carga 15 m a 10 m/s en una franja de 3,4 m. Fija dirección al segundo raspado. Si choca, pierde un cencerro y queda 3 s de costado con el cuello expuesto a un 25 % más de daño.
+- [x] **Chorro del cuerno** · 92 M · 0,95 / 1,10 · CD 6 s. Inclina la cabeza y proyecta agua en una línea de 1,4 m de ancho a 14 m/s, hasta 22 m en tres dimensiones. Esquivar de lado o cubrirse con un contrafuerte.
 - [ ] **Secuencia.** Dos cornadas → carga → vuelta a la puerta. Por debajo del 55 % de HP añadir un chorro antes de la carga. Contra vuelo sostenido, usar el chorro en cuanto esté disponible. Al perder los tres cencerros o agotar HP se abre el yugo. Ambos métodos conceden la misma victoria una sola vez. Koru se queda dormido bajo el canal.
 
 ### J2 · Eira, la de los cauces · nivel 23 · 18.500 HP

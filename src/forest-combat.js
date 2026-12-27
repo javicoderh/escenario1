@@ -8,6 +8,7 @@ import {disposeMeshes} from './world-guides.js';
 import {forestBarriers} from './forest-solids.js';
 import {createCurrents} from './forest-currents.js';
 import {burrow,shed,wheel,strikeBox} from './forest-heavy.js';
+import {ram} from './forest-dam.js';
 
 const {clamp,smoothstep}=MathUtils;
 const point=p=>new Vector3(p.x,p.y,p.z);
@@ -38,7 +39,8 @@ export function createForestCombat(group,damage){
     const {enemy:e,model}=actor,a=m.a;
     const p=model.rig[a.muzzle].getWorldPosition(new Vector3());
     const dir=m.mark.clone().sub(p).normalize();
-    const mesh=missile(group,m.id==='escupitajo');
+    const mesh=missile(group,m.id==='escupitajo'||m.id==='chorro');
+    if(m.id==='chorro')mesh.scale.set(2.33,2.33,5);
     mesh.position.copy(p);mesh.lookAt(m.mark);
     shots.push({e,a,dir,mesh,left:a.length});
   }
@@ -89,6 +91,7 @@ export function createForestCombat(group,damage){
     if(id==='muda')shed(group,actor,m);
     if(a.cooldown){actor.special=a.cooldown;strong.set(e.species,clock+.9);}
     else actor.wait=e.interval;
+    if(e.guardian&&a.cooldown)actor.cooldowns[id]=a.cooldown;
     if(a.muzzle)m.mark=point(target).add(new Vector3(0,target===pet?.65:.87,0));
     if(a.takeoff){
       const length=id==='tallo'?a.length:Math.min(a.length,distance(e,target));
@@ -117,12 +120,12 @@ export function createForestCombat(group,damage){
     const {id,t,a,origin,yaw:y}=m,mark=actor.warning;
     if(id==='rueda'||id==='muda')return;
     const first=a.times[0];
-    if(a.muzzle||id==='vuelco'){mark.hide();return;}
+    if(a.muzzle||id==='vuelco'||id==='choque'){mark.hide();return;}
     const last=a.times.at(-1);
-    if(t>last+(id==='mecha'?a.length/a.speed:.095)){mark.hide();return;}
+    if(t>last+(id==='mecha'||id==='dique'?a.length/a.speed:.095)){mark.hide();return;}
     const phase=t<=first?t/first:last>first?(t-first)/(last-first):1;
     if(a.angle&&a.reach)mark.set(origin,y,a.reach+actor.enemy.radius,1,phase,0,a.angle);
-    if(id==='mecha')mark.set(origin,y,a.length,2,phase,a.width);
+    if(id==='mecha'||id==='dique')mark.set(origin,y,a.length,2,phase,a.width);
     if(a.box)mark.set(origin,y,a.length,2,phase,a.width);
     if(id==='tallo')mark.set(m.cut,y,.35,4,phase,a.width);
     if(id==='desborde'||id==='musgo')mark.set(m.landing,y,a.radius,id==='musgo'?9:0,phase);
@@ -241,13 +244,21 @@ export function createForestCombat(group,damage){
     if(a.lanes)currents.warn(m,before);
     if(id==='rueda')wheel(group,actor,m,before,victims,hit,bursts);
     if(id==='muda')burrow(actor,m,place);
-    if(id==='mecha'){
+    if(id==='mecha'||id==='dique'){
       if(before<a.lock&&target){
         steer(e,target,Math.min(dt,a.lock-before),4.8);
         m.yaw=e.heading;m.dir=facing(e.heading);
       }
       if(before<a.times[0])m.origin.copy(e);
-      charge(actor,m,before);
+      if(id==='dique'){
+        if(ram(actor,m,before,victims,pet,hit,place,group,bursts)){
+          actor.warning.hide();
+          prepare(actor,'choque');
+          actor.pose('choque',0,dt);
+          if(e.lostBells>=3)actor.release();
+          return;
+        }
+      }else charge(actor,m,before);
       if(actor.move!==m){actor.warning.hide();actor.pose('vuelco',0,dt);return;}
     }else if(a.reach){
       const lunge=time=>smoothstep(time,a.times[0]-.16,a.times[0])*
@@ -282,6 +293,7 @@ export function createForestCombat(group,damage){
       else if(a.takeoff||id==='roseton')area(actor,m,i);
     }
     if(t>=a.duration){
+      if(id==='choque'||id==='dique'){actor.returning=true;e.exposed=false;}
       cancel(actor);
       actor.move=null;e.action=null;actor.warning.hide();
     }
@@ -331,6 +343,31 @@ export function createForestCombat(group,damage){
     }
     const [basic,special]=repertoire[id],a=attacks[basic],b=attacks[special],d=distance(target,e);
     const high=hitHeight(target)>1.2;
+    if(e.guardian){
+      const cd=actor.cooldowns;
+      actor.high=high?actor.high+dt:0;
+      let move;
+      if(actor.high>=.7&&!cd.chorro&&d<=attacks.chorro.length)move='chorro';
+      else if(actor.returning){
+        if(distance(e,e.home)>.65){walk(actor,e.home,dt,true);return;}
+        actor.returning=false;
+      }
+      if(!move){
+        if(actor.sequence<2)move=basic;
+        else if(actor.sequence===2&&e.hp<e.maxHp*.55)move='chorro';
+        else move=special;
+      }
+      const action=attacks[move];
+      if(d>(action.reach?e.radius+action.reach:action.length)){walk(actor,target,dt,true);return;}
+      actor.look=clamp(wrap(yaw(e,target)-e.heading),-.57,.57);
+      if(!steer(e,target,dt,3.6)||cd[move]>0||actor.wait>0||high&&move==='cornada'){
+        waitForTurn(actor,dt);return;
+      }
+      if(move==='cornada')actor.sequence++;
+      if(move==='chorro'&&actor.sequence===2)actor.sequence++;
+      if(move==='dique')actor.sequence=0;
+      actor.look=0;prepare(actor,move,target);advance(actor,dt,target);return;
+    }
     const outOfReach=high&&(id==='M1'||id==='M6'||id==='M7'&&hitHeight(target)>1.94||id==='M3'&&Math.hypot(d,target.y-e.y)>a.length);
     actor.high=outOfReach?actor.high+dt:0;
     if(actor.high>=3){
@@ -359,7 +396,7 @@ export function createForestCombat(group,damage){
 
   function update(actor,dt,target){
     const e=actor.enemy;
-    for(let left=dt;left>1e-8;){
+    for(let left=dt;left>1e-8&&e.hp>0;){
       const real=Math.min(left,1/60);
       left-=real;
       if(e.motion){
@@ -378,6 +415,7 @@ export function createForestCombat(group,damage){
       actor.time+=tick;
       actor.wait=Math.max(0,actor.wait-tick);
       actor.special=Math.max(0,actor.special-tick);
+      if(e.guardian)for(const key in actor.cooldowns)actor.cooldowns[key]=Math.max(0,actor.cooldowns[key]-tick);
       if(actor.move)advance(actor,tick,target);
       else decide(actor,tick,target);
     }

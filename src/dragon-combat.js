@@ -286,8 +286,12 @@ export function createDragonCombat(state,targets,{hit,practice,message}){
       const magic=clawDamage(rank,stats.int)*stats.auraMultiplier;
       hit(target,magic,'magic',null,contact,null,true);
       if(enemy.hp>0 && !enemy.stunLock && Math.random()*100<stunChance(rank)){
-        enemy.dragonStun=CLAW_STUN;
-        if(enemy.stunRecovery)enemy.stunLock=CLAW_STUN+enemy.stunRecovery;
+        if(enemy.guardian){
+          if(!enemy.action){enemy.dragonStun=.4;enemy.stunLock=6;}
+        }else{
+          enemy.dragonStun=CLAW_STUN;
+          if(enemy.stunRecovery)enemy.stunLock=CLAW_STUN+enemy.stunRecovery;
+        }
         affected.set(enemy,target);
         burst(contact,1.85);
       }

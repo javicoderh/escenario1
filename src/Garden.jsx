@@ -283,11 +283,12 @@ export function Garden(props) {
       damageNumbers.show(object,dealt,type,camera,{critical,point,aura:combatStatsNow().spiritLevel>0});
       if(skeletons && target.hp===0) recordRemains(combat.necromancy,target,object.name,huntNow());
       target.onHit?.(dealt,target.hp,impact,secondary);
-      if (target.hp===0 && !target.training){
-        const reward=grantHuntXp(combat,target,combatStatsNow().trainingXp,storage);
-        if(reward)lastHunt={...reward,until:actorTime+5};
-      }
+      if (target.hp===0 && !target.training)awardHunt(target);
       return dealt;
+    }
+    function awardHunt(target){
+      const reward=grantHuntXp(combat,target,combatStatsNow().trainingXp,storage);
+      if(reward)lastHunt={...reward,until:actorTime+5};
     }
     if(combat.classId==='archer') sailing.orb.configureCombat({
       aim(ray){
@@ -1131,7 +1132,7 @@ export function Garden(props) {
       }
       mirador?.update(awake&&navigating,combatActive(),dt,hero,chooseVictim,pet.deployed?pet.state.position:null,skeletons?.positions,camera,spawnOccupants);
       if(!woodland&&navigating&&hero&&Math.hypot(hero.x-FOREST.x,hero.z-FOREST.z)<190*FOREST_SCALE){
-        woodland=createForestEncounter(combat,registerCombatTarget,damagePlayer,saveCombat);
+        woodland=createForestEncounter(combat,registerCombatTarget,damagePlayer,saveCombat,awardHunt);
         scene.add(woodland.group);
       }
       woodland?.update(combatActive(),dt,navigating?hero:null,chooseVictim,pet.deployed?pet.state.position:null,

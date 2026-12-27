@@ -274,7 +274,7 @@ export function applyDamage(target, amount, type) {
   const penalty=(type==='magic' ? target.spectralMark?.resistance : target.graveCurse?.armor) ?? 0;
   const defense=baseDefense-penalty;
   const multiplier=defense>=0 ? 100/(100+defense) : 2-100/(100-defense);
-  const damage = Math.min(target.hp, amount * multiplier);
+  const damage = Math.min(target.hp, amount * multiplier * (target.exposed?1.25:1));
   target.hp -= damage;
   return damage;
 }

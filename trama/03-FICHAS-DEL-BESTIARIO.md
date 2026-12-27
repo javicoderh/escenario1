@@ -43,7 +43,7 @@ Cada entrada separa ficha, lámina y modelo jugable. Para cerrar un modelo, apli
   - [x] Crear el modelo 3D de Ninfa de la muda.
 - [x] Ficha [J1 · Koru, el del dique](#koru) · Nivel 17 · 11.500 HP
   - [x] [Lámina de Koru](../Fabrica%20de%20modelos/referencias/bosque/J1-koru.png)
-  - [ ] Crear el modelo 3D de Koru.
+  - [x] Crear el modelo 3D de Koru.
 - [x] Ficha [J2 · Eira, la de los cauces](#eira) · Nivel 23 · 18.500 HP
   - [x] [Lámina de Eira](../Fabrica%20de%20modelos/referencias/bosque/J2-eira.png)
   - [ ] Crear el modelo 3D de Eira.
@@ -795,7 +795,7 @@ Perder los tres cencerros o agotar los HP abre el yugo. Koru se duerme bajo el c
 
 ### Rig, física y animación
 
-- [ ] Coordinar pezuñas, cruz y cuello bajo el yugo. Apoyar y empujar antes de acelerar. Al chocar, comprimir los cuartos delanteros y dejar que los tres cencerros sigan por inercia. Cada uno necesita su propio anclaje de desprendimiento.
+- [x] Coordinar pezuñas, cruz y cuello bajo el yugo. Apoyar y empujar antes de acelerar. Al chocar, comprimir los cuartos delanteros y dejar que los tres cencerros sigan por inercia. Cada uno necesita su propio anclaje de desprendimiento.
 
 ### Dirección de arte
 

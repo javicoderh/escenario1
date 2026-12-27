@@ -5,6 +5,7 @@ import {forestSolids} from './forest-solids.js';
 import {createShrines} from './forest-architecture.js';
 import {createMonuments} from './forest-monuments.js';
 import {createCaldera} from './forest-caldera.js';
+import {createDam} from './forest-dam.js';
 import {albaPaint} from './alba-ink.js';
 import {FOREST,THUMB_DOCK} from './forest.js';
 import {dockPosts,windowFrames,roofs} from './forest-cover.js';
@@ -15,6 +16,7 @@ export function createForest(){
   const land=createLandscape(group);
   const solid=forestSolids(),groves=createGroves(group,solid);
   const shrines=createShrines(group,solid);
+  createDam(group,solid);
   const monuments=createMonuments(group,solid);
   const caldera=createCaldera(group,solid);
 
