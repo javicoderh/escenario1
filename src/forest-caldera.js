@@ -64,7 +64,14 @@ function elder(k,solid,x,y,z,side,rand){
 export function createCaldera(root,solid){
   const {x,z}=CALDERA,k=craft(root,'Santuario carmesí de la Caldera');
   const rand=seeded(883);
-  // Dejar libres 32 metros desde J3 en todas direcciones.
+  // Tres lomos quedan más allá de la patrulla y el filo. El acceso sur queda libre.
+  for(const [dx,dz] of [[-20,4],[20,1],[-10,-18]]){
+    const a=x+dx,b=z+dz;
+    k.rock(basalt,a,13.32,b,4.8,5.4,3.9,[.07,.12,-.16]);
+    k.rock(jade,a+.32,14.39,b,4.24,3.13,3.57,[0,.13,-.13]);
+    k.rock(shadow,a-.42,12.45,b+.43,5.47,2.28,3.84);
+    solid(a,11.9,b,4.16,4.03,3.33);
+  }
   pavilion(k,solid,{x,y:17.4,z:z-57.5},29,22,5,'#302234',true);
   for(let i=0;i<25;i++){
     const top=12+5.76*(i+1)/25,b=z-32-(i+.5)*.58;

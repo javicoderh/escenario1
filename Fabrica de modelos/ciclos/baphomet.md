@@ -100,3 +100,9 @@ Eje interior de Espina a 0,6395 m locales. Se lanzaron rayos horizontales desde 
 | 213 · siega | 5,14 m | Belfo | MelenaL | Pellejo | Pellejo |
 
 La preparación determina el rumbo y la distancia de parada. El primer contacto real durante el barrido resuelve el bloqueo o el daño. Falta medir el desfase del efecto en partida.
+
+### Caldera de desarrollo · 27 de diciembre de 2026
+
+[Pasos 6c–8c](../../trama/05-PROXIMOS-PASOS.md#primera-entrega--baphomet-en-la-caldera-de-desarrollo). El [controlador](../../src/baphomet.js) usa el ejemplar J3 de la población y su reloj de 15 s. Los apoyos se proyectan sobre el suelo local a escala ×2. El acecho y el retroceso quedan dentro de 10 m. La media luna se corta ante los tres lomos de roca. Se mantiene el repertorio anterior.
+
+Acceso de práctica desde el selector de personaje en desarrollo. El [apartado 17](../../trama/PRUEBAS-ALBA-BOSQUE.md#17--criaturas-y-guardianes-del-bosque) recoge la revisión pendiente. Se mantienen abiertas las fases C3–C8.

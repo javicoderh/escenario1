@@ -1,15 +1,15 @@
-import {deathOf,huntNow} from './hunt-time.js';
-import {revive} from './respawn.js';
+import {huntNow} from './hunt-time.js';
 import * as THREE from 'three';
 import {crearModelo,bordeGuadana,duraciones,soltarLuna} from '../Fabrica de modelos/modelos/baphomet/modelo.mjs';
 import {crearEstela,crearMediaLuna,ventanas} from '../Fabrica de modelos/modelos/baphomet/cortes.mjs';
 import {avancePaso} from '../Fabrica de modelos/modelos/baphomet/cuerpo.mjs';
 import {createHealthBar} from './combat-visuals.js';
 import {forestGround} from './forest.js';
-import {forestHome} from './forest-population.js';
+import {createForestPopulation,CALDERA_PATROL as patrol} from './forest-population.js';
 import {stepImpact} from './impact-motion.js';
 import {moveBoatWithCollisions} from './boat-motion.js';
-import {bellFrameObstacles} from './bell-frame.js';
+import {nearbyForestSolids,forestBarriers} from './forest-solids.js';
+import {intercept} from './forest-cover.js';
 export {createMirador} from './bronce.js';
 import {BAPHOMET} from './hunt-catalog.js';
 import {bindTorso,hasTorso} from './torso-contact.js';
@@ -58,14 +58,15 @@ function createEncounter(boss,combat,register,damagePlayer,save,renderer=null,no
   const {scale}=boss;
   body.scale.setScalar(scale);
   const trail=crearEstela(),moons=[];
-  const home=forestHome('J3');
+  const population=createForestPopulation(combat,new Set(['J3']));
+  const [enemy]=population.members,home=enemy.home;
   const {x,z}=home;
-  const timer='baphometRespawnAt';
-  const enemy={index:0,x,z,y:forestGround(x,z),mass:390,maxHp:boss.hp,hp:combat[timer]?0:boss.hp,attackDamage:boss.damage,
+  const guardHeading=Math.PI; // Mirar hacia el pórtico sur.
+  Object.assign(enemy,{x,z,y:forestGround(x,z),mass:390,attackDamage:boss.damage,
     attackInterval:attackDuration('siega'),species:boss.id,armor:boss.armor,resistance:boss.resistance,
-    xp:boss.xp,radius:1.07*scale,centerY:1.82*scale};
+    xp:boss.xp,radius:1.07*scale,centerY:1.82*scale});
   body.name=boss.name;
-  body.position.copy(enemy);body.rotation.y=-.65;
+  body.position.copy(enemy);body.rotation.y=guardHeading;
   bar.sprite.position.y=4.43;bar.sprite.scale.set(2.4,.19,1);bar.sprite.name='Vida de '+boss.name;
   body.add(bar.sprite);
   group.add(body,trail.mesh);
@@ -115,7 +116,14 @@ function createEncounter(boss,combat,register,damagePlayer,save,renderer=null,no
   }
   function advanceMoons(dt){
     for(const moon of moons)if(moon.mesh.visible){
-      moon.avanzar(dt,forestGround,(a,b)=>strike(a,b,moon.hits,magic,.48));
+      moon.avanzar(dt,forestGround,(a,b)=>{
+        const mid=a.length>>1,blocks=forestBarriers(a[mid],b[mid],3.3);
+        if(blocks.length&&a.some((p,i)=>intercept(blocks,p,b[i],.12)<=1)){
+          moon.mesh.visible=false;
+          return;
+        }
+        strike(a,b,moon.hits,magic,.48);
+      });
     }
   }
   function pose(name,phase,dt){
@@ -128,12 +136,13 @@ function createEncounter(boss,combat,register,damagePlayer,save,renderer=null,no
   };
   // El arco horizontal cruza el frente entre 2.75 y 3.36 m del rig.
   // El remate baja por esa misma franja, con el codo ya extendido.
-  const reach=3.05*scale,patrol=10;
+  const reach=3.05*scale;
   const walker={position:vector(),velocity:vector(),radius:enemy.radius},delta=vector();
   function frameStep(dx,dz){
     const start=body.position;
     delta.set(dx,0,dz);
-    const boxes=bellFrameObstacles(start,start.y,enemy.radius,2*enemy.centerY,delta.length());
+    const boxes=[];
+    nearbyForestSolids(start,enemy.radius+delta.length(),boxes);
     if(!boxes.length)return delta;
     walker.position.copy(start);
     walker.velocity.copy(delta);
@@ -179,14 +188,28 @@ function createEncounter(boss,combat,register,damagePlayer,save,renderer=null,no
     if(target)steps++;
     return true;
   }
+  function anchor(){
+    const dx=enemy.x-x,dz=enemy.z-z,r=Math.hypot(dx,dz);
+    if(r>patrol){
+      const ux=dx/r,uz=dz/r;
+      if(enemy.motion){
+        const {offset,velocity}=enemy.motion;
+        const out=Math.max(0,velocity.x*ux+velocity.z*uz);
+        velocity.x-=out*ux;velocity.z-=out*uz;
+        offset.x-=(r-patrol)*ux;offset.z-=(r-patrol)*uz;
+      }
+      enemy.x=x+patrol*ux;enemy.z=z+patrol*uz;
+    }
+    enemy.y=forestGround(enemy.x,enemy.z)+(enemy.motion?.offset.y??0);
+    body.position.copy(enemy);
+  }
   function walk(dt){
     const {camino,dx,dz,t,duration}=stride;
     stride.t=Math.min(1,t+dt/duration);
     const advance=avancePaso(stride.t)-avancePaso(t);
     const step=frameStep(dx*advance,dz*advance);
     enemy.x+=step.x;enemy.z+=step.z;
-    enemy.y=forestGround(enemy.x,enemy.z)+(enemy.motion?.offset.y??0);
-    body.position.copy(enemy);
+    anchor();
     if(stride.t<1){
       pose('paso de acecho',stride.t,dt);
       return;
@@ -257,8 +280,12 @@ function createEncounter(boss,combat,register,damagePlayer,save,renderer=null,no
       }
       return;
     }
-    if(combat[timer])return;
-    combat[timer]=deathOf(enemy,now()).respawnAt;
+    if(!population.resolve(enemy,now()))return;
+    withdraw();
+    save(combat);
+  };
+
+  function withdraw(){
     unregister?.();unregister=null;
     group.visible=body.visible=false;
     trail.reiniciar();
@@ -267,21 +294,31 @@ function createEncounter(boss,combat,register,damagePlayer,save,renderer=null,no
     action=pivot=stride=null;engaged=nextMoon=false;
     steps=flank=0;side=1;
     elapsed=time=impact=0;wait=initialWait;
-    save(combat);
-  };
+    enemy.motion=null;
+    if(enemy.hp>0){
+      enemy.x=x;enemy.z=z;anchor();
+      body.rotation.y=guardHeading;
+      model.dinamica?.reiniciar();
+    }
+  }
 
   function respawn(actors){
-    if(!revive(enemy,home,actors))return;
-    combat[timer]=0;
-    body.position.copy(enemy);body.rotation.y=-.65;body.visible=true;
+    population.update(now(),actors);
+    if(enemy.hp<=0)return;
+    body.position.copy(enemy);body.rotation.y=guardHeading;body.visible=true;
     model.dinamica?.reiniciar();
     if(model.rig)pose('reposo',0,0);
   }
 
   return {group,ready:model.listo,
     update(visible,active,dt,hero,chooseTarget,pet=null,allies=[],camera=null,occupants){
-      if(visible&&active&&enemy.hp<=0&&now()>=combat[timer])respawn(occupants?.()??[hero,pet,...allies]);
-      group.visible=visible&&enemy.hp>0;
+      if(!visible){
+        if(group.visible)withdraw();
+        return;
+      }
+      if(renderer&&!model.rig)return;
+      if(active&&enemy.hp<=0&&now()>=combat.baphometRespawnAt)respawn(occupants?.()??[hero,pet,...allies]);
+      group.visible=body.visible=enemy.hp>0;
       if(!group.visible)return;
       if(model.rig&&!hasTorso(body))bindTorso(body,model.rig);
       unregister??=register(body,enemy);
@@ -290,7 +327,7 @@ function createEncounter(boss,combat,register,damagePlayer,save,renderer=null,no
       if(camera)model.detalle.actualizar(camera);
       if(enemy.motion){
         stepImpact(enemy,dt);
-        body.position.copy(enemy);
+        anchor();
       }
       victims=[hero,pet,...(allies??[])].filter(Boolean);
       const target=chooseTarget?chooseTarget(enemy,hero):hero;

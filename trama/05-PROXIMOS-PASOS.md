@@ -1,9 +1,9 @@
 # Próximos pasos · Del movimiento al Oído del Bosque
 
-**Flamming Lottus · 26 de diciembre de 2026**  
+**Flamming Lottus · 27 de diciembre de 2026**
 [Plan de la isla II](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md) · [Ciclo de movimiento](04-CICLO-DE-IDENTIDAD-Y-COMBATE.md) · [Bestiario](03-FICHAS-DEL-BESTIARIO.md#indice) · [Revisión en partida](PRUEBAS-ALBA-BOSQUE.md)
 
-**Prioridad actual.** Revisar en partida la primera versión del [paso 13b](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#paso-13b--primera-versión-en-la-rama-experimental). Después retomar el grupo E3 con M5 y M6, seguido de M7 y M8. El combate de Baphomet sigue en pausa en 6c.
+**Prioridad actual.** Revisar los [encuentros del bosque](PRUEBAS-ALBA-BOSQUE.md#17--criaturas-y-guardianes-del-bosque) y el acceso aislado de J3 en 8d. La valoración visual inicial de 13b fue favorable. Quedan recorridos, cámara y colisiones. El siguiente paso de campaña es 13c, seguido de las amarras de Q1 en 14a.
 
 Esta ruta continúa los pasos 1–5 del plan principal. Los números con letra identifican entregas de esta lista. Las referencias 11.3–11.5 corresponden al apartado de combate. Al terminar una entrega, marcar su casilla y anotar la evidencia en el expediente del modelo o en el apartado de producción correspondiente. Actualizar el siguiente paso al interrumpir la sesión. Conservar abiertas las comprobaciones que dependen de la revisión del jugador.
 
@@ -14,8 +14,8 @@ Esta ruta continúa los pasos 1–5 del plan principal. Los números con letra i
 | Campaña | Pasos 1–5, viaje al bosque e inicio de Q1 | Liberar las cuatro amarras. El diario muestra 0/4 |
 | Etapa 11 | 11.1 y 11.2 completos. [Nueve tareas del grupo A](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#grupo-a--contacto-en-movimiento-y-recepción--26-de-diciembre-de-2026) terminadas | 11.3 y 11.4 en curso. 11.5 requiere revisión en juego |
 | Modelos | [Iguana](../Fabrica%20de%20modelos/ciclos/iguana-dragon.md) C1–C3. [Baphomet](../Fabrica%20de%20modelos/ciclos/baphomet.md) y [chamán](../Fabrica%20de%20modelos/ciclos/orco-chaman.md) C1–C2 | Completar las fases por acción y variante. Registrar física y lectura visual por separado |
-| Jefes | Bronce está en el Mirador. El [controlador de Baphomet](../src/baphomet.js) usa el origen de J3 en la caldera | Adaptar las colisiones de la caldera y crear el encuentro en [la escena](../src/Garden.jsx) |
-| Bosque | Costa ampliada ×10, templos, caldera, 58 puntos y [31 criaturas de M1–M4](../src/forest-encounter.js) integradas | Revisar 13b, terminar el bestiario y vincular los encuentros al relato en 14–15 |
+| Jefes | Bronce en el Mirador, Koru y Eira en el bosque y [Baphomet](../src/baphomet.js) en la caldera de práctica | Revisar 8d, los ecos y los combates. El acceso de campaña a J3 corresponde a 18a |
+| Bosque | Costa ampliada ×10, templos, caldera y 58 puntos. [55 criaturas y dos guardianes](../src/forest-encounter.js) en exploración. J3 en práctica | Revisar 13b y vincular los encuentros al relato en 14–18 |
 
 ## Orden de trabajo
 
@@ -29,23 +29,25 @@ Esta ruta continúa los pasos 1–5 del plan principal. Los números con letra i
 
 ## Primera entrega · Baphomet en la caldera de desarrollo
 
+En el servidor de desarrollo selecciona un personaje y pulsa **Desafiar a Baphomet · Práctica sin guardar**. La sesión lleva al personaje al borde sur del patio, 29 m al sur del jefe. El nivel y el equipo proceden de su perfil. Salir al selector descarta los cambios. La partida normal conserva su posición y progreso.
+
 ### Paso 6 · Separar a J3 del Mirador
 
 - [x] **6a** Tomar el origen de J3 de la [población del bosque](../src/forest-population.js). [Baphomet](../src/baphomet.js) usa `forestHome('J3')` para aparecer, regresar y reaparecer. El punto local (0, −14) corresponde al mundial (690, −1754,27). La altura procede del bosque y la patrulla conserva 10 m de radio.
 - [x] **6b** Conservar el identificador histórico `echo` y los [valores del jefe](../src/hunt-catalog.js). Nivel 22, 58.400 HP, escala ×2, masa 390 kg, daño 115, ARM 20, RES 16, velocidad de ataque ×5 y 33.600 XP base. [Revisión de identidad, combate y experiencia](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#j3--baphomet--isla-ii--nivel-propio-22--58400-hp).
-- [ ] **6c** Unificar el estado del ejemplar J3 y el reloj `baphometRespawnAt`. Impedir que el controlador y la población creen dos jefes o concedan dos recompensas. Conservar aparte a Bronce y `miradorRespawnAt`.
+- [x] **6c** Unificar el estado del ejemplar J3 y el reloj `baphometRespawnAt`. Impedir que el controlador y la población creen dos jefes o concedan dos recompensas. Conservar aparte a Bronce y `miradorRespawnAt`.
 
 ### Paso 7 · Darle suelo y espacio de combate
 
-- [ ] **7a** Usar el [suelo del bosque](../src/forest.js) para la raíz, las dos pezuñas, el apoyo de la guadaña y el recorrido de la media luna. Revisar el paso entre coordenadas locales y mundiales a escala doble.
-- [ ] **7b** Sustituir los postes del Mirador por los límites de la caldera. Mantener el centro despejado y situar los tres lomos de roca fuera del barrido normal.
-- [ ] **7c** Aplicar los mismos obstáculos al acecho, al [retroceso](../src/impact-motion.js) y a la [reaparición](../src/respawn.js). Mantener al jefe dentro de los 10 m de patrulla y reservar un borde seguro para reintentar.
+- [x] **7a** Usar el [suelo del bosque](../src/forest.js) para la raíz, las dos pezuñas, el apoyo de la guadaña y el recorrido de la media luna. Revisar el paso entre coordenadas locales y mundiales a escala doble.
+- [x] **7b** Sustituir los postes del Mirador por los límites de la caldera. Mantener el centro despejado y situar los tres lomos de roca fuera del barrido normal.
+- [x] **7c** Aplicar los mismos obstáculos al acecho, al [retroceso](../src/impact-motion.js) y a la [reaparición](../src/respawn.js). Mantener al jefe dentro de los 10 m de patrulla y reservar un borde seguro para reintentar.
 
 ### Paso 8 · Hacer visible un único J3 en desarrollo
 
-- [ ] **8a** Preparar un acceso de desarrollo a la caldera con una partida aislada. Mantener intactos los guardados de campaña, las misiones, los premios y la entrada normal desde el puerto.
-- [ ] **8b** Conectar `createBaphomet` a [Garden.jsx](../src/Garden.jsx). Cargar el modelo, añadirlo a la escena, mostrar la barra de vida y registrar el blanco cuando esté disponible. Desactivar el encuentro al salir y liberar los recursos al desmontar la escena.
-- [ ] **8c** Conectar al jugador, el wargo y los esqueletos como posibles objetivos. Impedir ataques desde el velero, durante una pausa o contra un actor oculto. Retirar los objetivos inválidos al caer o salir.
+- [x] **8a** Preparar un acceso de desarrollo a la caldera con una partida aislada. Mantener intactos los guardados de campaña, las misiones, los premios y la entrada normal desde el puerto.
+- [x] **8b** Conectar `createBaphomet` a [Garden.jsx](../src/Garden.jsx). Cargar el modelo, añadirlo a la escena, mostrar la barra de vida y registrar el blanco cuando esté disponible. Desactivar el encuentro al salir y liberar los recursos al desmontar la escena.
+- [x] **8c** Conectar al jugador, el wargo y los esqueletos como posibles objetivos. Impedir ataques desde el velero, durante una pausa o contra un actor oculto. Retirar los objetivos inválidos al caer o salir.
 - [ ] **8d** Revisar en el mapa que se pueda entrar, ver al jefe completo, seleccionarlo, combatir, retirarse y regresar sin duplicados. Confirmar que Bronce continúa en el Alba y que J3 sigue reservado en la campaña normal.
 
 ## Segunda entrega · Identidad y contacto del grupo A

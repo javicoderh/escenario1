@@ -173,8 +173,21 @@ En **Menú → Gráficos · Experimental**, alterna **Original** y **Experimenta
 - [ ] **Viaje y partida anterior.** En el nivel del mar, busca el Embarcadero del Pulgar con M y «Marcar rumbo». Comprueba la lupa ×1, ×3 y ×9 y el regreso al Alba. En un guardado antiguo del bosque, revisa la llegada al nuevo amarre, el inventario y las zonas descubiertas.
 - [ ] **Cruce.** Desde E1 sigue el camino hacia la Casa de los Ocho y M2. Cruza el Puente de la Costura (548, −1637) hacia el este y gira al norte al llegar al pórtico. Anota el tiempo a pie, la lectura de los senderos, las pendientes y el contacto con el puente.
 - [ ] **Templos.** Visita Lluvia Guardada (447, −1840), Cristal Llovido (864, −1789), Astas Huecas (775, −1972) y Última Barca (576, −2010). Comprueba el reflejo de T2 desde la orilla, el paso bajo los aleros y el regreso con I.
-- [ ] **Caldera.** En (690, −1754), mira al norte. Revisa la luna detrás del templo, los bordes del patio de 64 m, los guardianes, el ascenso por los 25 escalones y la visibilidad desde el aire. Baphomet sigue fuera del encuentro.
+- [ ] **Caldera.** En (690, −1754), mira al norte. Revisa la luna detrás del templo, los bordes del patio de 64 m, los guardianes, el ascenso por los 25 escalones y la visibilidad desde el aire. En exploración el patio sigue libre hasta Q9.
 - [ ] **Rendimiento.** Compara costa, pradera, arboledas, cauces y T2 con los mismos ajustes. Anota tiempos de cuadro y cambios perceptibles de detalle en movimiento.
+
+## 17 · Criaturas y guardianes del bosque
+
+Coordenadas mundiales X, Z del centro de cada grupo. Los ejemplares aparecen en torno al centro al acercarte con el personaje vivo. Entra con **Entrar al juego** para M1–M8, Koru y Eira.
+
+- [ ] **M5 · Pantera de líquenes (981, −1565).** Seguir las escápulas y la cola. Esquivar el desgarro por ambos flancos y salir del círculo cuando fije el salto.
+- [ ] **M6 · Ciervo del vaho (848, −1976).** Revisar la frenada y el alcance lateral de las astas. Caminar entre los dos cauces y cruzar uno durante la descarga.
+- [ ] **M7 · Custodio de laterita (576, −1985).** Rodear el puño, interponer la rueda ante una flecha y repetir desde el lado libre. Buscar el cuarto trasero y frenar el giro junto a un muro.
+- [ ] **M8 · Ninfa de la muda (614, −1824).** Verificar los dos impactos de pala. Contar ocho pulsos, seguir la sombra y confirmar que solo el cuerpo vivo es seleccionable y concede XP.
+- [ ] **J1 · Koru (447, −1818).** Provocar choques con poste y contrafuerte, revisar la vulnerabilidad de 3 s, soltar tres cencerros y repetir por daño. Comprobar una recompensa por victoria y el regreso del eco a los 15 s.
+- [ ] **J2 · Eira (775, −1947).** Comparar la llegada de ambos cascos con el impacto. Buscar el hueco entre seis cauces. Por debajo de media vida, distinguir la cinta roja y comprobar que el reflejo retrasado no causa daño ni recibe golpes.
+- [ ] **J3 · Baphomet (690, −1754).** En desarrollo, seleccionar **Desafiar a Baphomet**. Revisar el borde de entrada, el seguimiento de la cámara, la selección, los tres cortes y la media luna contra las rocas. Repetir con wargo y esqueletos. Comprobar pausa, retirada, reintento, patrulla de 10 m y un solo regreso tras 15 s.
+- [ ] **Persistencia y separación.** Anotar XP, inventario, ubicación y misiones antes de la práctica. Al volver al selector y entrar normalmente, comprobar esos datos y el Mirador de Bronce. Recargar tras liberar a cada guardián y verificar su eco.
 
 ## Revisión visual de las correcciones
 

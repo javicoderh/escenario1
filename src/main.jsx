@@ -25,7 +25,7 @@ import './editor.css';
 import './world-map.css';
 import './hero-hud.css';
 import { CharacterMenu, GameMenu } from './CharacterMenu.jsx';
-import { CHARACTER_CLASSES, characterStorage, readCharacters } from './character-profiles.js';
+import { CHARACTER_CLASSES, characterStorage, practiceStorage, readCharacters } from './character-profiles.js';
 
 const palettes = { sakura: ['#f9c4ce','#df708f','#983c67'], ember: ['#ef3d2d','#cb1426','#720b1b'], moon: ['#e3defb','#a39edb','#6963ac'] };
 
@@ -126,12 +126,12 @@ function App({character,storage,onExit}){
     <div className="workspace-toolbar"><div className="mode-switch" aria-label="Modo de la escena"><button aria-pressed={navigating} onClick={()=>setMode('sail')}>Navegar</button><button aria-pressed={editing} onClick={()=>setMode('build')}>Construir escenario</button><button aria-pressed={!editing&&!navigating} onClick={()=>setMode('lotus')}>Contemplar loto</button></div><span>MAR · X / Y / Z · METROS</span></div>
     <section className="workspace"><div ref={viewerRef} className={`viewer ${boatState.character?.active?'character-active':''}`}>
       <div className="viewer-stage">
-      <div className="viewer-top"><span><span className="status-dot"/> {editing?'ESCENARIO EN CONSTRUCCIÓN':navigating?(boatState.character?.active?(character.name.toLocaleUpperCase('es')+' · '+className.toLocaleUpperCase('es')):'AL TIMÓN · ESPÍRITU DE SEDA'):'JARDÍN EN VIVO'}</span><span className="edition">{editing?'R 3.000 m / Ø 6.000 m':navigating?'UN MAR / MIL CAMINOS':'SPECIMEN 001 / FLAMMING'}</span></div>
+      <div className="viewer-top"><span><span className="status-dot"/> {editing?'ESCENARIO EN CONSTRUCCIÓN':navigating?(boatState.character?.active?(character.name.toLocaleUpperCase('es')+' · '+className.toLocaleUpperCase('es')):'AL TIMÓN · ESPÍRITU DE SEDA'):'JARDÍN EN VIVO'}</span><span className="edition">{storage.caldera?'PRÁCTICA · SIN GUARDAR':editing?'R 3.000 m / Ø 6.000 m':navigating?'UN MAR / MIL CAMINOS':'SPECIMEN 001 / FLAMMING'}</span></div>
       <GameMenu name={character.name} onJournal={()=>sceneRef.current?.showJournal()} onOpenChange={setGameMenuOpen} onExit={onExit} {...{graphics,setGraphics,sceneRef}}/>
       <Garden classId={character.classId} storage={storage} {...{graphics,palette,bloom,speed,playing,skyMode,sceneRef,editing,navigating,layout,selection,flightSpeed,boatSpeed,onWorldProgress,onZoneUnlocked,mapOpen}} onWorldContent={setWorldContent} infoOpen={info} characterSheetOpen={!!characterSheet} suspended={gameMenuOpen||info||mapOpen||!!characterSheet} onReady={setReady} onCameraPosition={setCameraPosition} onFlightStatus={setFlightStatus} onBoatState={setBoatState} onSailingStatus={setSailingStatus}/>
       {navigating && <TouchHelm sceneRef={sceneRef} disabled={!playing || info || mapOpen || !!boatState.transition}/>}
       {navigating && !mapOpen && <CharacterControls weapon={CHARACTER_CLASSES[character.classId].weapon} {...{boatState,sceneRef}} disabled={!playing || info || !!boatState.transition}/>}
-      {navigating && !mapOpen && <Tutorial {...{boatState,sceneRef}} key={character.id} disabled={!playing||info||!!boatState.transition}/>}
+      {navigating && !storage.caldera && !mapOpen && <Tutorial {...{boatState,sceneRef}} key={character.id} disabled={!playing||info||!!boatState.transition}/>}
       {navigating && <ZoneBanner boatState={boatState}/>}
       {navigating && <button className="world-map-launcher" onClick={()=>openMap()} aria-label="Abrir mapa del mundo"><Compass size={17}/><span>Mapa</span><kbd>M</kbd></button>}
       {navigating && <div className="navigation-layer" role="status">{boatState.transition?`Hacia ${levelName(boatState.transition.to)}`:levelName(boatState.levelY ?? 0)}<small>{boatState.transition?'La corriente te transporta':`Y ${boatState.levelY>0?'+':''}${(boatState.levelY ?? 0).toFixed(1)} m`}</small></div>}
@@ -168,9 +168,9 @@ function CharacterSession(){
   const [characters,setCharacters]=useState(readCharacters);
   const [selectedId,setSelectedId]=useState(null);
   const [session,setSession]=useState(null);
-  function enter(character){
-    const storage=characterStorage(character.id);
-    setSession({character,storage});
+  function enter(character,caldera=false){
+    const profile=characterStorage(character.id);
+    setSession({character,storage:caldera?practiceStorage(profile):profile});
   }
   if(session) return <App {...session} onExit={()=>setSession(null)}/>;
   return <CharacterMenu characters={characters} selectedId={selectedId} onSelect={setSelectedId}

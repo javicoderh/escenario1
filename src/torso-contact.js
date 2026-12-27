@@ -6,8 +6,8 @@ const profiles=new WeakMap();
 // Masas articuladas que se apartan de la raíz de navegación al atacar.
 // El punto de mira vive en la malla que también recibe el proyectil.
 const movingBodies=new WeakMap();
-export function bindMovingBody(object,mesh,centerY,tracker,centerZ=0){
-  movingBodies.set(object,{mesh,centerY,centerZ,tracker});
+export function bindMovingBody(object,mesh,centerY,tracker,centerZ=0,shield=null){
+  movingBodies.set(object,{mesh,centerY,centerZ,tracker,shield});
 }
 export const hasMovingBody=object=>movingBodies.has(object);
 const ray=new Raycaster(),axis=new Vector3(),toward=new Vector3();
@@ -26,6 +26,7 @@ export function isTargetVisible(object){
   return true;
 }
 export function torsoPart(object,mesh){
+  if(movingBodies.get(object)?.shield===mesh)return false;
   const profile=profiles.get(object);
   return !profile||profile.skin.includes(mesh);
 }
@@ -66,7 +67,7 @@ function movingBodyContact(body,start,end,radius){
   sample.radius=Math.max(.001,radius);
   // El barrido usa tiempo normalizado. Aquí sólo interesa la entrada.
   const contact=body.tracker.sweep(projectile,1);
-  if(contact)return {point:contact.point.clone()};
+  if(contact)return {point:contact.point.clone(),blocked:contact.blocked};
 
   // En plena embestida la muesca puede estar ya dentro del cuerpo.
   // Comprobarlo contra la piel, sin conceder el golpe por agotar el vuelo.

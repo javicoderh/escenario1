@@ -5,7 +5,8 @@ import {forestAttacks as attacks,repertoire,firstContact,yaw,wrap,distance,mud} 
 import {dockPosts,windowFrames,roofs,intercept} from './forest-cover.js';
 import {groundMark,missile,flare} from './forest-effects.js';
 import {disposeMeshes} from './world-guides.js';
-import {forestBarriers} from './forest-solids.js';
+import {forestBarriers,nearbyForestSolids} from './forest-solids.js';
+import {moveBoatWithCollisions} from './boat-motion.js';
 import {createCurrents} from './forest-currents.js';
 import {burrow,shed,wheel,strikeBox} from './forest-heavy.js';
 import {ram} from './forest-dam.js';
@@ -29,6 +30,10 @@ export function createForestCombat(group,damage){
   }
   function clear(){
     currents.clear();
+    for(const patch of patches)patch.mark.dispose();
+    patches.length=0;
+    for(const burst of bursts)burst(.22);
+    bursts=[];victims=[];pet=null;
     for(const s of shots){s.mesh.removeFromParent();disposeMeshes(s.mesh);}
     shots.length=0;
   }
@@ -329,8 +334,15 @@ export function createForestCombat(group,damage){
       e.heading+=.66;
       next.copy(e).addScaledVector(facing(e.heading),step);
     }
+    const blocks=[];
+    nearbyForestSolids(e,e.radius+step,blocks);
+    if(blocks.length){
+      const delta=next.clone().sub(e);
+      moveBoatWithCollisions({position:next.copy(e),velocity:delta.clone(),radius:e.radius},delta,[],blocks);
+    }
+    const travel=distance(e,next);
     if(place(e,next)){
-      actor.walk=(actor.walk+step/(run?actor.runStride:actor.walkStride))%1;
+      actor.walk=(actor.walk+travel/(run?actor.runStride:actor.walkStride))%1;
       if(flying)e.y+=2.8-e.centerY;
     }
     actor.pose(flying?'vuelo':run?'carrera':'marcha',flying?actor.time/.72%1:actor.walk,dt);

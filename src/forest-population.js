@@ -10,6 +10,7 @@ const centers={
   J1:[-77,-34],J2:[27,-75],J3:[0,-14],
 };
 const guardians=['J1','J2'];
+export const CALDERA_PATROL=10;
 
 // La población, los claros y la cobertura usan el mismo origen.
 export function forestCenter(species){
@@ -37,15 +38,16 @@ export function createForestPopulation(combat,speciesInScene=null){
     if(speciesInScene&&!speciesInScene.has(species))continue;
     for(let index=0;index<count;index++){
       const home=forestHome(species,index);
-      members.push({species,index,home,name,hp:0,maxHp:hp,radius:count>1?.9:2});
+      // La casilla J3 conserva su identidad aunque el combate use el alias histórico echo.
+      members.push({slot:species,species,index,home,name,hp:0,maxHp:hp,radius:count>1?.9:2});
     }
   }
-  function deadline({species,index}){
-    return species==='J3'?combat.baphometRespawnAt:respawns[species][index];
+  function deadline({slot,index}){
+    return slot==='J3'?combat.baphometRespawnAt:respawns[slot][index];
   }
-  function setDeadline({species,index},end){
-    if(species==='J3')combat.baphometRespawnAt=end;
-    else respawns[species][index]=end;
+  function setDeadline({slot,index},end){
+    if(slot==='J3')combat.baphometRespawnAt=end;
+    else respawns[slot][index]=end;
   }
   function resolve(member,now){
     // El registro de restos del nigromante puede haber creado ya la muerte
@@ -60,10 +62,11 @@ export function createForestPopulation(combat,speciesInScene=null){
   function update(now,actors=[]){
     const occupied=[...members,...actors];
     for(const member of members){
-      if(member.hp>0||deadline(member)>now||!revive(member,member.home,occupied))continue;
+      const limit=member.slot==='J3'?CALDERA_PATROL:Infinity;
+      if(member.hp>0||deadline(member)>now||!revive(member,member.home,occupied,limit))continue;
       setDeadline(member,0);
-      member.echo=released.includes(member.species);
-      member.name=(member.echo?'Eco de ':'')+FOREST_ENEMIES[member.species].name;
+      member.echo=released.includes(member.slot);
+      member.name=(member.echo?'Eco de ':'')+FOREST_ENEMIES[member.slot].name;
     }
   }
   return {members,resolve,update};

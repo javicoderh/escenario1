@@ -66,8 +66,9 @@ export function createForestEncounter(combat,register,damage,save,awardHunt){
     model.listo.then(()=>{
       if(closed)return;
       const skin=model.rig[chest];
-      a.tracker=createContactTracker(skin);
-      bindMovingBody(body,skin,y,a.tracker,z);
+      const shield=id==='M7'?model.rig.Radios:null;
+      a.tracker=createContactTracker(skin,shield);
+      bindMovingBody(body,skin,y,a.tracker,z,shield);
       bar.sprite.position.y=barY;bar.sprite.name='Vida · '+spec.name;
       body.add(bar.sprite);a.ready=true;
     }).catch(error=>console.error('Carga de '+spec.name,error));
@@ -96,10 +97,17 @@ export function createForestEncounter(combat,register,damage,save,awardHunt){
       model.dinamica.reiniciar();body.scale.setScalar(1);
       model.rig.Raiz.rotation.set(0,0,0);
       a.pose(id==='M4'?'vuelo':'reposo',0,0);
-      a.tracker.frame(true);
       bar.sprite.visible=true;bar.update(e.hp,e.maxHp);
-      a.remove=register(body,e);
-      body.name=e.name;
+    };
+    a.hide=()=>{
+      body.visible=false;
+      if(!a.live||!a.remove)return;
+      a.remove();a.remove=null;
+      a.warning.hide();lamp?.hide();a.angry=false;
+      fight.cancel(a);
+      a.move=null;a.target=null;e.motion=null;e.action=null;e.exposed=false;
+      e.x=e.home.x;e.z=e.home.z;e.y=groundHeight(e.x,e.z)+(id==='M4'?2.8-e.centerY:0);
+      a.pose(id==='M4'?'vuelo':'reposo',0,0);
     };
     e.onHit=(_dealt,hp,impact,secondary)=>{
       if(hp>0){
@@ -118,9 +126,14 @@ export function createForestEncounter(combat,register,damage,save,awardHunt){
   for(const e of population.members)actors.push(create(e));
 
   function update(active,dt,hero,choose,pet,allies,camera,occupants){
+    if(!hero&&!group.visible)return;
     group.visible=!!hero;
+    if(!hero){
+      for(const a of actors)a.hide();
+      fight.clear();
+      return;
+    }
     if(!active||!dt)return;
-    if(!hero){fight.clear();return;}
     fight.step(dt,[hero,pet,...allies].filter(Boolean),pet);
     if(actors.some(a=>a.enemy.hp<=0))population.update(huntNow(),occupants());
     const candidates=[];
@@ -138,19 +151,14 @@ export function createForestEncounter(combat,register,damage,save,awardHunt){
         }
         continue;
       }
-      if(!a.live)a.reset();
       const near=distance(hero,e.home)<=e.leash+28;
-      body.visible=near;
-      if(!near){
-        a.warning.hide();a.lamp?.hide();a.angry=false;
-        fight.cancel(a);
-        if(a.move||distance(e,e.home)>.3){
-          a.move=null;e.motion=null;e.action=null;e.exposed=false;
-          e.x=e.home.x;e.z=e.home.z;e.y=groundHeight(e.x,e.z)+(e.species==='M4'?2.8-e.centerY:0);
-          a.pose(e.species==='M4'?'vuelo':'reposo',0,0);
-          a.tracker.frame(true);
-        }
-        continue;
+      if(!near){a.hide();continue;}
+      body.visible=true;
+      if(!a.live)a.reset();
+      if(!a.remove){
+        a.tracker.frame(true);
+        a.remove=register(body,e);
+        body.name=e.name;
       }
       a.model.detalle.actualizar(camera);
       a.bar.update(e.hp,e.maxHp);

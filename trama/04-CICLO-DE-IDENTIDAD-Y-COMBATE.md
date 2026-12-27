@@ -206,8 +206,12 @@ Los [cambios del grupo A](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#grupo-a--conta
 - [ ] **E2 · M1–M4.** C1–C5 registradas en ambas tandas. Faltan la [revisión en partida](PRUEBAS-ALBA-BOSQUE.md#14--primeras-criaturas-del-bosque) y el cierre C6–C8 por especie.
   - [x] Construcción e integración de [M1 · Escarabajo candil](../Fabrica%20de%20modelos/ciclos/escarabajo-candil.md) y [M2 · Mantis de bambú](../Fabrica%20de%20modelos/ciclos/mantis-bambu.md).
   - [x] Construcción e integración de [M3 · Sapo odre](../Fabrica%20de%20modelos/ciclos/sapo-odre.md) y [M4 · Polilla vitral](../Fabrica%20de%20modelos/ciclos/polilla-vitral.md).
-- [ ] **E3 · M5–M8.** Pantera, ciervo, custodio y ninfa. Un ciclo por criatura, empezando por acecho, frenada, giro de rueda o excavación.
-- [ ] **E4 · J1 Koru y J2 Eira.** Un expediente por guardián. Repetir con los ecos, la embestida del búfalo y el salto de la cierva.
+- [ ] **E3 · M5–M8.** C1–C5 registradas por especie. Faltan las auditorías C6–C8 en la isla ampliada.
+  - [x] Construir e integrar la [pantera](../Fabrica%20de%20modelos/ciclos/pantera-liquenes.md) y el [ciervo](../Fabrica%20de%20modelos/ciclos/ciervo-vaho.md).
+  - [x] Construir e integrar el [custodio](../Fabrica%20de%20modelos/ciclos/custodio-laterita.md) y la [ninfa](../Fabrica%20de%20modelos/ciclos/ninfa-muda.md).
+- [ ] **E4 · J1 Koru y J2 Eira.** C1–C5 registradas por guardián. Quedan C6–C8, incluidos los ecos.
+  - [x] Integrar a [Koru](../Fabrica%20de%20modelos/ciclos/koru.md) y los choques contra el dique.
+  - [x] Integrar a [Eira](../Fabrica%20de%20modelos/ciclos/eira.md), los dos apoyos y la cinta que delata al cuerpo real.
 - [ ] **E5 · Sárak y personajes del relato.** Auditar la tensión de la hebra, los ocho pulsos, el despegue y la actuación de Iria, Cala y Nilo en sus propias escalas.
 
 **Altas futuras.** Añadir todo nuevo modelo al grupo correspondiente con su ID estable. Incluir acciones de equipo, ataques, magia, evasión, reacción, recuperación y estados narrativos que correspondan. Si la pieza reutiliza un rig, registrar qué cambia y repetir los controles específicos de su variante.

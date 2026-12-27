@@ -147,7 +147,7 @@ Al cargar un personaje existente, el juego calcula las estadísticas con las fó
 
 Liberarlo otorga 1.800 XP base y registra la placa de la guadaña en el diario. El objeto se puede recoger durante dos minutos. La elección entre alarma y pétalos en Mind Focus entrega 500 XP fijas una sola vez. Bronce reaparece a los 15 s y espera mientras decides. [Expediente y acciones de Bronce](./Fabrica%20de%20modelos/ciclos/bronce.md).
 
-**Baphomet** queda reservado para la segunda isla.
+**Baphomet** ocupa la caldera de la segunda isla en el modo de práctica. La campaña reserva el encuentro para Q9.
 
 En la [mesa de la Fábrica](./Fabrica%20de%20modelos/visor.html), selecciona **Baphomet** y elige **combo de guadaña** o **media luna**. El [archivo de Blender](./Fabrica%20de%20modelos/modelos/baphomet/modelo.blend) contiene la armadura de pose, las dos láminas y marcadores de animación. La [ficha](./Fabrica%20de%20modelos/modelos/baphomet/ficha.json) registra las referencias y los hitos de cada acción.
 
@@ -385,7 +385,9 @@ En **Construir escenario** está disponible la cámara de vuelo libre y **Contem
 
 En la rama experimental, abre **Construir escenario → Vistas del bosque** para mirar la isla II desde la costa, la pradera, el estanque de T2 o la caldera. El selector de atmósfera permite ver la luna coral. Estas vistas conservan la posición del personaje y del velero.
 
-Para llegar jugando, abre el mapa con **M**, selecciona **Cuna del Alba → Embarcadero del Pulgar → Marcar rumbo** cuando esté revelado. El amarre se encuentra cerca de X 298, Z −1455. Sigue el sendero hacia el Puente de la Costura y la caldera, en X 690, Z −1754. El patio ya existe en el escenario. El encuentro de Baphomet sigue en pausa.
+Para llegar jugando, abre el mapa con **M**, selecciona **Cuna del Alba → Embarcadero del Pulgar → Marcar rumbo** cuando esté revelado. El amarre se encuentra cerca de X 298, Z −1455. Sigue el sendero hacia el Puente de la Costura y la caldera, en X 690, Z −1754. El bosque contiene 55 monstruos de ocho especies, Koru en el dique y Eira en los cauces. Consulta las [coordenadas de los encuentros](./trama/PRUEBAS-ALBA-BOSQUE.md#17--criaturas-y-guardianes-del-bosque).
+
+**Práctica de Baphomet.** En el servidor de desarrollo, selecciona tu personaje y pulsa **Desafiar a Baphomet · Práctica sin guardar**. Aparecerás 29 m al sur del jefe con el nivel y el equipo del perfil. Si caes, reapareces en el borde del patio. Al salir al menú se descarta el progreso de la práctica, incluidos objetos, experiencia y posición.
 
 Coordenadas: **X** crece hacia el este, **Z** hacia el sur y **Y** hacia arriba. El origen `(0, 0, 0)` está en el centro del área al nivel del mar. Las cinco cotas están separadas por 15 metros:
 

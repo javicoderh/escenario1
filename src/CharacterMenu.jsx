@@ -172,6 +172,9 @@ export function CharacterMenu({ characters, selectedId, onSelect, onCreate, onPl
             </button>)}
           </div>
           {selected && <button className="capture" onClick={() => onPlay(selected)}>Entrar al juego <ArrowRight size={17}/></button>}
+          {import.meta.env.DEV && selected && <button className="character-secondary" onClick={() => onPlay(selected,true)}>
+            Desafiar a Baphomet · Práctica sin guardar
+          </button>}
           <button className="character-secondary" onClick={() => setCreating(true)}><Plus size={17}/> Crear nuevo personaje</button>
         </section>}
       </div>

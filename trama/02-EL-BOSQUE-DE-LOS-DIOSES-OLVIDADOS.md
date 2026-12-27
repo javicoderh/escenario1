@@ -37,7 +37,7 @@ Seguir el [orden de implementación y compatibilidad](#orden-de-implementación-
 - [x] 4b · Revisar la presentación de los tres lotos, el panel unificado, el botín y el diario. Registrar el salto en el momento del traslado incluso con la ayuda cerrada.
 - [x] 5 · Comprobar las cuatro clases y los dos finales hasta iniciar «El dedo del puerto», con guardados anteriores y visitas tempranas.
 
-**Pausa al terminar el grupo 1–5.** La [lista de pruebas manuales](PRUEBAS-ALBA-BOSQUE.md) queda disponible para revisión. El último estado jugable de este grupo es Q1, «Amarras liberadas · 0/4». Siguen pendientes los cabos, el arte definitivo del bosque y el traslado de Baphomet.
+**Pausa al terminar el grupo 1–5.** La [lista de pruebas manuales](PRUEBAS-ALBA-BOSQUE.md) queda disponible para revisión. El último estado jugable de este grupo es Q1, «Amarras liberadas · 0/4». Siguen pendientes los cabos, el arte definitivo del bosque y la activación de Baphomet en Q9.
 
 **Verificación.** [Las pruebas del recorrido](../tests/campaign.test.js) simulan las bajas y los desplazamientos a los recuerdos. Ejercitan la progresión, el guardado, la navegación, las transferencias, el salto, el amarre y el inicio de Q1. En Edge se revisaron escenas concretas en escritorio y con ancho móvil. La compilación terminó correctamente. Al inicio había 13 fallos. Tras adaptar las pruebas de lotos y nenúfares al modelo local en curso, quedaban siete fallos de personajes.
 
@@ -76,7 +76,7 @@ Las [seis tareas de reaparición](#reaparicion) están marcadas. Cada punto de a
 - [x] Crear las [13 láminas de referencia](03-FICHAS-DEL-BESTIARIO.md#indice) de M1–M8, J0–J3 y Sárak y la [lámina de efectos](../Fabrica%20de%20modelos/referencias/bosque/FX-bosque.png).
 - [x] Definir el [estándar de los modelos jugables](03-FICHAS-DEL-BESTIARIO.md#estandar-3d) con el orco chamán, el guerrero iguana dragón y Baphomet como referentes de rig, peso, velocidad, animación y acabado anime.
 
-**Pausa para revisión visual.** Cada [ficha](03-FICHAS-DEL-BESTIARIO.md) incluye la lámina y las indicaciones de rig y física. Quedan pendientes los 12 modelos nuevos, su animación y la integración. Baphomet conserva su modelo y su combate.
+**Producción del bestiario.** Bronce, M1–M8, Koru y Eira tienen modelos, animaciones y combates en el mapa. Baphomet conserva su modelo y sus cuatro ataques en la caldera de desarrollo. Sárak queda pendiente como personaje del relato. Revisar la lectura física y visual por acción en la [guía de partida](PRUEBAS-ALBA-BOSQUE.md#17--criaturas-y-guardianes-del-bosque).
 
 La [etapa 11](#impacto-y-ritmo) reúne el trabajo de empuje físico y coreografía para las cuatro clases, los acompañantes y todos los enemigos.
 
@@ -85,7 +85,7 @@ La [etapa 11](#impacto-y-ritmo) reúne el trabajo de empuje físico y coreograf�
 - [x] Elegir un bosque vivo, dioses olvidados, arquitectura inspirada en Laos y estatuas monumentales absorbidas por la selva.
 - [x] Mantener el acabado anime detallado de los personajes y del sakura lobo.
 - [x] Compartir la zona I entre ambas islas y presentar el velero al terminar la aventura del Alba.
-- [x] Reservar a Baphomet para la isla II con su nivel y potencia actuales y asignar el Mirador a Bronce. La [integración de J3 en el mapa](05-PROXIMOS-PASOS.md#primera-entrega--baphomet-en-la-caldera-de-desarrollo) sigue pendiente.
+- [x] Reservar a Baphomet para la isla II con su nivel y potencia actuales y asignar el Mirador a Bronce. La [integración de J3 en el mapa](05-PROXIMOS-PASOS.md#primera-entrega--baphomet-en-la-caldera-de-desarrollo) está disponible en práctica. La campaña lo reserva para Q9.
 - [x] Fijar reapariciones a 15 s y vencimiento de cuerpos sin saquear a 120 s en las dos islas.
 - [ ] Aprobar los diez apartados antes de pasar a la construcción de la isla.
 
@@ -272,7 +272,7 @@ El [plano](../src/forest-plan.js) usa coordenadas locales de autoría. Para situ
 - [x] **13b.3 · Vegetación.** Distribuir [arboledas](../src/forest-groves.js), praderas, flores al viento, pinos, raíces y afloramientos. Mantener despejados el recorrido y los claros de encuentro.
 - [x] **13b.4 · Noche.** Acercar la luna coral al horizonte norte con una transición local, nubes, bruma entre las copas, partículas y reflejos en los cauces. Conservar el cielo del Alba.
 - [x] **13b.5 · Hitos.** Construir una primera versión de [T1–T4, E2–E4 y el estanque de T2](../src/forest-architecture.js) y de [A1–A4](../src/forest-monuments.js). El espejo de T2 utiliza su propia cota. La novena silueta y los acertijos pertenecen a las misiones.
-- [x] **13b.6 · Caldera.** Situar el [templo carmesí](../src/forest-caldera.js) de cinco niveles al norte de J3. Integrar escalinata, guardianes de piedra, arces, patio de 64 m y nueve círculos de cobre. Trasladar los 58 puntos de población conservando sus identificadores. M1–M4 mantienen 31 ejemplares integrados. El combate de J3 sigue en pausa.
+- [x] **13b.6 · Caldera.** Situar el [templo carmesí](../src/forest-caldera.js) de cinco niveles al norte de J3. Integrar escalinata, guardianes de piedra, arces, patio de 64 m y nueve círculos de cobre. Trasladar los 58 puntos de población conservando sus identificadores. La exploración incluye M1–M8, J1 y J2. J3 usa una partida de práctica.
 - [ ] **Revisión de 13b.** [Recorrer la isla](PRUEBAS-ALBA-BOSQUE.md#16--isla-ii-y-caldera), medir tiempos y rendimiento, revisar cámara, apoyos y coberturas. Terminar puntos seguros, geometría de cuevas y atajos con las misiones. Conservar los pendientes de diseño y artes finales de cada lugar.
 
 #### Detalles del paisaje por completar
@@ -544,7 +544,7 @@ Las nuevas láminas usan el encargo común del apartado 05. Añadir una vista de
 
 **Integrar a Baphomet en el Oído del Bosque.** Bronce ya ocupa el Mirador. El [catálogo de caza](../src/hunt-catalog.js) fija el nivel de J3 en 22. El personaje llega entre los niveles 25 y 35, con una referencia de 30. Conservar la ficha aunque cambie el orden de las misiones. La [ruta de trabajo](05-PROXIMOS-PASOS.md) separa el acceso de desarrollo del encuentro de Q9.
 
-**Avance 6a.** La [población](../src/forest-population.js) y el [controlador de J3](../src/baphomet.js) comparten el origen de la caldera. Bronce conserva la octava zona de caza del Alba. Quedan pendientes los obstáculos propios de la caldera y la activación del encuentro en el mapa.
+**Avance 6a y 6c–8c.** El [controlador de J3](../src/baphomet.js) utiliza el ejemplar y el reloj de la [población](../src/forest-population.js). La caldera tiene tres lomos de roca y una entrada segura al sur. En desarrollo, elige «Desafiar a Baphomet» desde el selector de personaje. La práctica lee el perfil elegido y descarta su progreso al salir. El paso 8d requiere revisión en partida.
 
 **Avance 6b · Revisión del código.** Los valores de la [ficha J3](03-FICHAS-DEL-BESTIARIO.md#baphomet) coinciden con los del encuentro. Se mantienen los siguientes vínculos.
 
@@ -552,8 +552,8 @@ Las nuevas láminas usan el encargo común del apartado 05. Añadir una vista de
 - **Combate.** [El controlador](../src/baphomet.js) aplica la escala ×2, fija la masa en 390 kg y toma del catálogo 58.400 HP, 115 de daño base, ARM 20 y RES 16. Las duraciones de la [guadaña](../Fabrica%20de%20modelos/modelos/baphomet/ficha.json) divididas por la velocidad ×5 coinciden con los cuatro tiempos de la tabla.
 - **Experiencia.** La [vista del objetivo](../src/Garden.jsx) y el [pago al derrotarlo](../src/combat.js) usan [huntReward](../src/island-story.js) con nivel de jefe 22 y 33.600 XP base. La fórmula da 10.500 XP para un personaje de nivel 30 sin entrenamiento. Las 1.200 XP de Q9 corresponden a la entrega de la misión.
 
-- [ ] **Encuentro.** Centro local de la caldera en X 0, Z −14, punto mundial aproximado X 690, Z −1754. Mantener la zona de maniobra despejada en el centro. Colocar los tres lomos de roca fuera del barrido normal. Sustituir las referencias al suelo del Alba, el índice de su octava zona de caza y los postes del Mirador por el terreno, límites y colisiones de la caldera. Conservar 10 m de radio de patrulla respecto del origen, incluso en retroceso.
-- [ ] **Conservar el [modelo](../Fabrica%20de%20modelos/modelos/baphomet/modelo.mjs) y el [combate](../src/baphomet.js).** Escala ×2, masa 390 kg, 115 de daño base, ARM 20, RES 16, 33.600 XP base, velocidad de ataque ×5. Misma guadaña, ojos turquesa, llama, estelas anime, extensión de brazos, apoyo de pezuñas, pasos laterales y cambios de guardia. La reaparición solicitada pasa de 10 a 15 s.
+- [x] **Encuentro.** Centro local de la caldera en X 0, Z −14, punto mundial aproximado X 690, Z −1754. Mantener la zona de maniobra despejada en el centro. Colocar los tres lomos de roca fuera del barrido normal. Sustituir las referencias al suelo del Alba, el índice de su octava zona de caza y los postes del Mirador por el terreno, límites y colisiones de la caldera. Conservar 10 m de radio de patrulla respecto del origen, incluso en retroceso.
+- [x] **Conservar el [modelo](../Fabrica%20de%20modelos/modelos/baphomet/modelo.mjs) y el [combate](../src/baphomet.js).** Escala ×2, masa 390 kg, 115 de daño base, ARM 20, RES 16, 33.600 XP base, velocidad de ataque ×5. Misma guadaña, ojos turquesa, llama, estelas anime, extensión de brazos, apoyo de pezuñas, pasos laterales y cambios de guardia. La reaparición solicitada pasa de 10 a 15 s.
 - [ ] **Comparar el contacto.** Respetar el alcance preferido de 6,10 m, el paso de acecho de hasta 2 m y la detección inicial a 13,5 m con persecución hasta 26 m. Conservar la elección de media luna ante distancia o altura, la fijación del rumbo al 48 % de la animación y el registro de blancos por corte. Probar contactos en pendiente, bajo el filo y al esquivar hacia un costado.
 
 | Acción actual | Multiplicador | Daño bruto redondeado | Duración de la animación a ×5 |
@@ -951,6 +951,15 @@ El [guardián del chamán](../Fabrica%20de%20modelos/ciclos/guardian-espectral.m
 - [x] **Tanda 2.** [M3 · Sapo odre](../Fabrica%20de%20modelos/ciclos/sapo-odre.md) y [M4 · Polilla vitral](../Fabrica%20de%20modelos/ciclos/polilla-vitral.md). Integrar sacos y barro, recepción de Desborde, tiro entre marcos y dos pulsos con los mismos huecos.
 - [x] Vincular los [31 ejemplares](../src/forest-encounter.js) a los puntos provisionales, las defensas, el empuje, la experiencia y la reaparición a los 15 s. Las ocho acciones de 06 quedan implementadas. Las casillas de encuentro siguen abiertas hasta revisar su lectura en las misiones.
 - [ ] **11.5.** [Revisar las dos tandas en partida](PRUEBAS-ALBA-BOSQUE.md#14--primeras-criaturas-del-bosque) y registrar C6–C8 por especie. Revisar apoyos, cobertura y distancias en la costa ampliada de 13b.
+
+### Grupo E · E3, E4 y caldera · 27 de diciembre de 2026
+
+- [x] **Tanda 1 · E3.** [Pantera de líquenes](../Fabrica%20de%20modelos/ciclos/pantera-liquenes.md) y [Ciervo del vaho](../Fabrica%20de%20modelos/ciclos/ciervo-vaho.md). Seis ejemplares por especie. Integrar desgarro, salto, testuz y cauce doble.
+- [x] **Tanda 2 · E3.** Cinco [Custodios de laterita](../Fabrica%20de%20modelos/ciclos/custodio-laterita.md) y siete [Ninfas de la muda](../Fabrica%20de%20modelos/ciclos/ninfa-muda.md). Integrar puño, rueda, palas y muda. El centro de M7 queda unos 25 m al sur de T4.
+- [x] **Tanda 3 · E4.** [Koru](../Fabrica%20de%20modelos/ciclos/koru.md) y el dique. Resolver la victoria por daño o por tres cencerros y registrar la liberación.
+- [x] **Tanda 4 · E4.** [Eira](../Fabrica%20de%20modelos/ciclos/eira.md) y los canales. Integrar los cuatro ataques y el reflejo retardado. Ambos guardianes vuelven como ecos tras 15 s.
+- [x] **Tanda 5 · J3.** [Baphomet](../Fabrica%20de%20modelos/ciclos/baphomet.md) en práctica aislada. Mantener a Bronce en el Mirador.
+- [ ] **Revisión en partida.** [Comprobar las cinco tandas](PRUEBAS-ALBA-BOSQUE.md#17--criaturas-y-guardianes-del-bosque), anotar hallazgos de física y lectura visual y revisar la integración de las secuencias con Cala, Iria y Sárak cuando se implementen sus misiones.
 
 ### Seguimiento de combate
 

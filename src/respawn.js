@@ -4,10 +4,11 @@ import {groundHeight} from './island.js';
 import {forestBarriers} from './forest-solids.js';
 
 // Solo cuentan los actores vivos. El botín en el suelo no ocupa un punto de apoyo.
-export function revive(enemy,home,occupants){
+export function revive(enemy,home,occupants,maxRadius=Infinity){
   const radius=enemy.radius??.6;
   const actors=[...occupants].filter(other=>other&&other!==enemy&&!(other.hp<=0));
   function place(x,z){
+    if(Math.hypot(x-home.x,z-home.z)>maxRadius)return false;
     const y=groundHeight(x,z);
     if(y===null||sakuraBlocks(x,y,z,radius)||bellFrameBlocks({x,y,z},radius,2*radius)||actors.some(other=>Math.abs((other.y??y)-y)<3&&
       Math.hypot(other.x-x,other.z-z)<radius+(other.radius??.55)))return false;

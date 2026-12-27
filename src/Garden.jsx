@@ -37,8 +37,9 @@ import { createWingTrail } from './wing-trail.js';
 import {createIsland} from './island-visual.js';
 import {createForest} from './forest-visual.js';
 import {createForestEncounter} from './forest-encounter.js';
+import {createBaphomet} from './baphomet.js';
 import {WORLD_RADIUS,NAVIGATION_RADIUS} from './world-limits.js';
-import {FOREST,FOREST_SCALE,THUMB_DOCK,THUMB_MOORING,atForestMooring,restoreForestLocation,MOON_TREE,sites} from './forest.js';
+import {FOREST,FOREST_SCALE,CALDERA,THUMB_DOCK,THUMB_MOORING,atForestMooring,restoreForestLocation,MOON_TREE,sites} from './forest.js';
 import {planSeaRoute,WEST_PASS} from './sea-route.js';
 import {createTrainingDummy} from './training-dummy.js';
 import {atAlbaDock,MOORING,terrainHeight,onPier,groundHeight,HUNTING_ZONES,islandObstacles} from './island.js';
@@ -118,6 +119,8 @@ export function Garden(props) {
     const storage=props.storage ?? globalThis.localStorage;
     const saveCombat=state=>writeCombat(state,storage);
     const combat=readCombat(storage,props.classId), targets=new Map(), orbHits=new Set();
+    const inPractice=storage.caldera===true;
+    if(inPractice)combat.baphometRespawnAt=0;
     const spiritFocus=createSpiritFocus();
     const pet=createWolfCompanion(combat,hitSummonTarget,renderer);
     scene.add(pet.group,pet.effects);
@@ -325,6 +328,7 @@ export function Garden(props) {
     const passageVisual=createPassageVisual(),layerAtmosphere=createLayerAtmosphere();scene.add(passageVisual.group,layerAtmosphere.group);
     let exploration = readWorldProgress(storage), worldContent = [], migratedExploration = false, pendingDestination = null;
     let tutorial=readTutorial(exploration,storage);
+    if(inPractice)tutorial.boatUnlocked=true;
     let folded=false,showHistory=false;
     persistTutorial();
     sailing.setIslandEnabled(true);
@@ -400,7 +404,7 @@ export function Garden(props) {
     const obsidianGolems=createObsidianGolems(combat,registerCombatTarget,damagePlayer,saveCombat);
     const dragons=createSandstoneDragons(combat,registerCombatTarget,damagePlayer,saveCombat,renderer);
     const lunarDragons=createLunarDragons(combat,registerCombatTarget,damagePlayer,saveCombat,renderer);
-    let mirador=null,woodland=null,chapterNotice=null,lastHunt=null;
+    let mirador=null,woodland=null,baphomet=null,chapterNotice=null,lastHunt=null;
     function takePlate(drop){
       const taken=mirador?.loot(drop,sailing.character.active?sailing.state.position:null);
       options.current.onSailingStatus(taken?'Placa de la guadaña recogida · ver diario':'Acércate a la placa de la guadaña.');
@@ -554,7 +558,13 @@ export function Garden(props) {
       const key = `${item.id}:${item.energy.toFixed(1)}:${Math.ceil(item.refillLeft || 0)}:${connected}:${Math.round(x)}:${Math.round(y)}`;
       if (key !== hoverKey) { hoverKey = key; setHover({ lotus: { ...item }, connected, x, y }); }
     }
-    if(tutorial.boatUnlocked || savedProgress.location?.vessel)
+    function enterCaldera(){
+      const {x,z}=CALDERA;
+      pet.selected=false;
+      sailing.startOnLand({x,z:z+29},THUMB_MOORING);
+    }
+    if(inPractice)enterCaldera();
+    else if(tutorial.boatUnlocked || savedProgress.location?.vessel)
       sailing.character.restoreLocation(restoreForestLocation(savedProgress,tutorial.arrival));
     if(!tutorial.boatUnlocked && !sailing.character.active)sailing.startInAlba();
     if(sailing.character.active && combat.classId==='necromancer')attacking=true;
@@ -685,7 +695,8 @@ export function Garden(props) {
         if (!combatActive()||combat.hp>0) return;
         const stats=combatStatsNow();
         combat.hp=stats.maxHp; combat.mana=stats.maxMana; combat.engaged=0;
-        if(!tutorial.boatUnlocked || (sailing.character.onLand && !combat.story.ending)){
+        if(inPractice)enterCaldera();
+        else if(!tutorial.boatUnlocked || (sailing.character.onLand && !combat.story.ending)){
           const anchor=sailing.character.saveLocation().vessel;
           sailing.startInAlba();
           if(tutorial.boatUnlocked && anchor)sailing.character.restoreLocation({...sailing.character.saveLocation(),vessel:anchor});
@@ -1131,7 +1142,15 @@ export function Garden(props) {
         scene.add(mirador.group);
       }
       mirador?.update(awake&&navigating,combatActive(),dt,hero,chooseVictim,pet.deployed?pet.state.position:null,skeletons?.positions,camera,spawnOccupants);
-      if(!woodland&&navigating&&hero&&Math.hypot(hero.x-FOREST.x,hero.z-FOREST.z)<190*FOREST_SCALE){
+      const inArena=inPractice&&navigating&&!!hero&&Math.hypot(hero.x-CALDERA.x,hero.z-CALDERA.z)<45;
+      if(inArena&&!baphomet){
+        baphomet=createBaphomet(combat,registerCombatTarget,damagePlayer,saveCombat,renderer);
+        scene.add(baphomet.group);
+        baphomet.ready.catch(error=>console.error('Carga de Baphomet',error));
+      }
+      baphomet?.update(inArena,combatActive(),dt,hero,chooseVictim,pet.deployed?pet.state.position:null,
+        skeletons?.positions??[],camera,spawnOccupants);
+      if(!inPractice&&!woodland&&navigating&&hero&&Math.hypot(hero.x-FOREST.x,hero.z-FOREST.z)<190*FOREST_SCALE){
         woodland=createForestEncounter(combat,registerCombatTarget,damagePlayer,saveCombat,awardHunt);
         scene.add(woodland.group);
       }
@@ -1412,6 +1431,7 @@ export function Garden(props) {
       selectHighlight(null);
       saveEnergy();
       saveCombat(combat);
+      baphomet?.dispose();
       persistTutorial();dummy.dispose();island.dispose();encounter.dispose();wolves.dispose();golems.dispose();obsidianGolems.dispose();dragons.dispose();lunarDragons.dispose();mirador?.dispose();woodland?.dispose();pet.dispose();skeletons?.dispose();
       window.removeEventListener('pagehide', saveEnergy);
       document.removeEventListener('visibilitychange', saveWhenHidden);
