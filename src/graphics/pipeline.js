@@ -21,6 +21,7 @@ export function createGraphics(renderer,scene,camera,light,pond){
     flInverseProjection:{value:camera.projectionMatrixInverse},flCamera:{value:camera.matrixWorld},
     flSun:{value:sun},flTint:{value:tint},flPixel:{value:new T.Vector2()},
     flTexel:{value:1},flShadowStrength:{value:0},flAces:{value:1},
+    flAo:{value:0},flSamples:{value:8},
   };
   const finish=new T.ShaderMaterial({uniforms:u,vertexShader,fragmentShader,depthWrite:false,depthTest:false});
   const screen=new FullScreenQuad(finish);
@@ -43,6 +44,8 @@ export function createGraphics(renderer,scene,camera,light,pond){
     u.flPixel.value.set(1/size.x,1/size.y);
     u.flShadowStrength.value=strength(settings,'shadows')*T.MathUtils.smoothstep(sun.y,0,.18)*(night?.54:1);
     u.flAces.value=strength(settings,'aces');
+    u.flAo.value=strength(settings,'ao');
+    u.flSamples.value=profile.aoSamples;
     const refresh=u.flShadowStrength.value>0&&shadow.due(now,profile);
     scene.traverseVisible(mesh=>{
       if(styles.visit(mesh)&&refresh)shadow.include(mesh);
@@ -59,6 +62,6 @@ export function createGraphics(renderer,scene,camera,light,pond){
     screen.render(renderer);
   }
   return {draw,invalidate,dispose(){
-    target.dispose();shadow.dispose();finish.dispose();screen.dispose();
+    target.dispose();shadow.dispose();styles.dispose();finish.dispose();screen.dispose();
   }};
 }

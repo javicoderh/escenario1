@@ -25,6 +25,7 @@ export function createLilyPads() {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices);
+  geometry.computeVertexNormals();
   const material = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
     uniforms: { uTime: { value: 0 } },

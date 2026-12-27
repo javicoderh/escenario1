@@ -1,6 +1,7 @@
 import * as T from 'three';
 import paint from './paint.glsl?raw';
 import {strength} from './settings.js';
+import {grainMap,surfaceProfile} from './grain.js';
 
 const declarations=`
 uniform vec3 flSun;
@@ -9,9 +10,11 @@ uniform float flInk;
 varying vec3 flView;
 varying vec3 flNormal;
 varying vec3 flLocal;
+varying vec3 flAxis;
 `;
 const capture=`
   flLocal=position;
+  flAxis=normal;
   vec4 flPoint=vec4(position,1.);
   vec3 flDirection=normal;
   #ifdef USE_INSTANCING
@@ -54,15 +57,26 @@ function dress(shader,uniforms,standard,ink){
   f=lightDirection(f)
     .replace('lotusInkMask * 0.94','clamp(lotusInkMask * 0.94 * flInk,0.,1.)')
     .replace('smoothstep(.27-aa,.27+aa,incidencia)','smoothstep(.27*flInk-aa,.27*flInk+aa,incidencia)');
+  if(standard){
+    const normals='#include <normal_fragment_maps>';
+    if(!f.includes(normals))return;
+    const roughness=f.includes('#include <roughnessmap_fragment>')?
+      'roughnessFactor=clamp(roughnessFactor+flDetail.w,.045,1.);':'';
+    f=f.replace(normals,normals+'\nvec4 flDetail=flReadGrain(vViewPosition);\n'+
+      'if(flActive>.5&&flChannels.y>0.)normal=normalize(normal+flDetail.xyz);\n'+
+      'if(flActive>.5&&flChannels.z>0.){'+roughness+'}\n');
+  }
   const apply=standard?'outgoingLight=flPaint(outgoingLight,normal,vViewPosition);':
-    'gl_FragColor.rgb=flPaint(gl_FragColor.rgb,flNormal,flView);';
+    'vec4 flDetail=flReadGrain(flView);gl_FragColor.rgb=flPaint(gl_FragColor.rgb,normalize(flNormal)+flDetail.xyz,flView);';
   shader.vertexShader=declarations+v;
   shader.fragmentShader=paint+'\n'+f.replace(token,apply+'\n'+token);
 }
 
 export function surfaceStyles(){
   const seen=new WeakMap();
+  const grain=grainMap();
   const uniforms={flSun:{value:new T.Vector3()},flTint:{value:new T.Color()},
+    flGrain:{value:grain},flChannels:{value:new T.Vector3()},
     flActive:{value:1},flInk:{value:1},flEdge:{value:0},flBands:{value:0}};
   function prepare(m){
     if(!m)return false;
@@ -76,20 +90,23 @@ export function surfaceStyles(){
     seen.set(m,solid);
     if(!(standard||ink||surface))return solid;
     const previous=m.onBeforeCompile,baseKey=m.customProgramCacheKey();
+    const local={...uniforms,flSurface:{value:surfaceProfile(m)}};
     m.onBeforeCompile=function(shader,renderer){
       previous.call(this,shader,renderer);
-      dress(shader,uniforms,standard,ink);
+      dress(shader,local,standard,ink);
     };
     m.customProgramCacheKey=()=>baseKey+'-fl-paint-'+(ink?'ink':'surface');
     m.needsUpdate=true;
     return solid;
   }
   return {
+    dispose(){grain.dispose();},
     update(settings,sun,tint){
       uniforms.flActive.value=Number(settings.active);
       uniforms.flInk.value=settings.active?strength(settings,'ink'):1;
       uniforms.flEdge.value=strength(settings,'fresnel');
       uniforms.flBands.value=strength(settings,'cel');
+      uniforms.flChannels.value.set(strength(settings,'noise'),strength(settings,'normals'),strength(settings,'roughness'));
       uniforms.flSun.value.copy(sun);
       uniforms.flTint.value.copy(tint);
     },

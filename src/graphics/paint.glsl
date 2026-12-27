@@ -7,6 +7,33 @@ uniform float flInk;
 varying vec3 flView;
 varying vec3 flNormal;
 varying vec3 flLocal;
+varying vec3 flAxis;
+uniform sampler2D flGrain;
+uniform vec3 flChannels;
+uniform vec4 flSurface;
+float flPigment=1.;
+float flGloss=0.;
+
+// Proyección triplanar en reposo para que el detalle viaje con la pieza.
+// Las derivadas de la posición deformada trasladan el relieve al espacio de vista.
+vec4 flReadGrain(vec3 view){
+  if(flActive<.5||dot(flChannels,vec3(1.))==0.)return vec4(0.);
+  vec3 p=flLocal*flSurface.x;
+  vec3 w=flAxis*flAxis;w*=w;w/=max(dot(w,vec3(1.)),.00001);
+  vec4 a=texture2D(flGrain,p.yz);
+  vec4 b=texture2D(flGrain,p.zx);
+  vec4 c=texture2D(flGrain,p.xy);
+  vec4 texel=a*w.x+b*w.y+c*w.z;
+  float fade=(1.-smoothstep(.014,.17,length(fwidth(p))))*(1.-smoothstep(18.,80.,-view.z));
+  flPigment+=flChannels.x*flSurface.w*(texel.a-.5);
+  float shift=flChannels.z*(texel.b-.435)*.68;
+  flGloss=flChannels.z*(1.-clamp(flSurface.z+shift,.04,1.));
+  vec3 slope=vec3(0.,a.rg-.5)*w.x+vec3(b.g-.5,0.,b.r-.5)*w.y+vec3(c.rg-.5,0.)*w.z;
+  vec3 dx=dFdx(p),dy=dFdy(p);
+  vec2 screen=vec2(dot(slope,dx),dot(slope,dy))/max(vec2(length(dx),length(dy)),vec2(.00001));
+  vec3 bump=vec3(screen,0.)*flChannels.y*flSurface.y*fade;
+  return vec4(bump,shift);
+}
 
 vec3 flPaint(vec3 paint,vec3 eyeNormal,vec3 eye){
   if(flActive<.5)return paint;
@@ -19,7 +46,10 @@ vec3 flPaint(vec3 paint,vec3 eyeNormal,vec3 eye){
   vec3 bands=mix(vec3(.62,.56,.76),vec3(.9,.89,.98),penumbra)+day*vec3(.19,.16,.09);
   float edge=pow(1.-clamp(facing,0.,1.),3.);
   float pigment=smoothstep(.009,.085,max(paint.r,max(paint.g,paint.b)));
-  vec3 c=paint*mix(vec3(1.),bands,.54*flBands);
+  vec3 c=paint*flPigment*mix(vec3(1.),bands,.54*flBands);
+  float spec=dot(N,normalize(V+L));
+  float threshold=mix(.915,.993,flGloss);
+  c+=flTint*flGloss*.17*smoothstep(threshold-.013,threshold,spec)*pigment;
   c*=mix(vec3(1.),flTint,.26);
   c+=flEdge*flTint*edge*(.085+.32*smoothstep(-.42,.45,lit))*pigment;
   return max(c,vec3(0.));
