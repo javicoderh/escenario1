@@ -62,7 +62,7 @@ Las [tres tareas de progresión](#progresion) están completas. Las entregas del
 
 Las [seis tareas de reaparición](#reaparicion) están marcadas. Cada punto de aparición tiene un plazo de 15 s. El botín y el rastro invocable de cada baja duran hasta 120 s desde la muerte. El jugador puede saquear por unidades o recoger todo. El botón muestra el cuerpo elegido y el tiempo disponible. Las criaturas vivas tienen prioridad al apuntar.
 
-**Alcance jugable.** Se aplicó el cambio a las siete especies del Alba y a Bronce en el Mirador. Los slimes rubí y de jade conservan sus tablas de botín. Se separó el plazo de Baphomet. Los [58 puntos del bosque](../src/forest-population.js) tienen estado y guardado por ejemplar. Se probaron mediante simulación, incluidos los ecos de Koru y Eira. Los centros de aparición son provisionales hasta integrar los modelos y los combates del bosque en la escena.
+**Alcance jugable.** Se aplicó el cambio a las siete especies del Alba y a Bronce en el Mirador. Los slimes rubí y de jade conservan sus tablas de botín. Se separó el plazo de Baphomet. Los [58 puntos del bosque](../src/forest-population.js) tienen estado y guardado por ejemplar. Se probaron mediante simulación, incluidos los ecos de Koru y Eira. Los centros se trasladaron en 13b. Queda revisar su ubicación en partida.
 
 **Verificación.** Las [pruebas de reaparición](../tests/respawn.test.js) cubren los segundos 14, 15, 119, 120 y 140, además del saqueo parcial, la invocación en ambos órdenes y la recarga. Pasaron las 263 pruebas del juego y la Fábrica. Se comprobó en Edge con ancho móvil que se puede retirar una moneda, recoger el resto y alzar un solo esqueleto. La compilación conserva el aviso de tamaño del paquete principal.
 
@@ -233,7 +233,7 @@ La última diosa dejó una parte humana en tierra para seguir remando. Es **Iria
 | Isla I · Isla del Alba | I · Cuna del Alba | 170, −410 | Inicio en tierra. Costa local y lugares conocidos. |
 | Muelle del Alba | I · Cuna del Alba | 170, −307 | Costa inicial. La presentación del velero ocurre después de la campana. |
 | Primer Gran Loto | I · Cuna del Alba | 61, −148 | Objetivo de la primera travesía. Es el checkpoint común a las dos islas. |
-| Isla II · Bosque de los dioses olvidados | I · Cuna del Alba | 300, −720 | Al iluminar la zona se ve completa, con E1 en 176, −644. |
+| Isla II · Bosque de los dioses olvidados | I · Cuna del Alba | 690, −1710 | Al iluminar la zona se ve completa, con E1 en 298, −1470. |
 
 - [x] **Separar islas y zonas.** Mantener `zone-1-island-tutorial` para el Alba y proponer `zone-1-island-bosque` para el bosque. Ambas usan `zoneId = 1`. Jardín de Bruma sigue siendo la zona II. La numeración de las islas indica el orden de la aventura.
 - [x] **Aplicar la misma regla a las ocho zonas.** I Cuna del Alba, II Jardín de Bruma, III Bahía de Seda, IV Mareas de Ámbar, V Santuario Esmeralda, VI Mar de los Colosos, VII Abismo Estelar y VIII Corona del Loto. Cada zona tiene un Gran Loto propio y un estado de iluminación persistente.
@@ -263,7 +263,20 @@ La última diosa dejó una parte humana en tierra para seguir remando. Es **Iria
                   \_______/    ◇ Bajío
 ```
 
-- [ ] **Implantación.** Probar el centro mundial en X 300, Z −720, al noreste del Alba. El rectángulo de estudio mide 300 × 280 m. Usar X local −150 a +150 y Z local −140 a +140. Sumar los desplazamientos al centro. Y es altura absoluta sobre el mar. Las cuatro esquinas quedan en [Cuna del Alba](../src/world-zones.js), con X entre 150 y 450 y Z entre −860 y −580. La más distante queda a 970,6 m del centro del mundo, dentro del límite navegable de 997,5 m. Dejar libre el canal de 86 m entre el borde norte del Alba y el borde sur del rectángulo de estudio. Comprobar posiciones editadas de cada partida antes de fijar la costa.
+#### Paso 13b · Primera versión en la rama experimental
+
+El [plano](../src/forest-plan.js) usa coordenadas locales de autoría. Para situar un centro en el mundo se calcula X = 690 + √10 × X local y Z = −1710 + √10 × Z local. Las alturas, los edificios, los radios de combate y los personajes mantienen sus dimensiones en metros.
+
+- [x] **13b.1 · Implantación.** Multiplicar por diez la superficie en planta de la unión de los 19 discos, incluidos los tres islotes. De 50.324,33 m² a 503.243,31 m², aproximadamente 901 × 838 m entre extremos. Separar los centros de las dos islas 1.400 m. Ampliar el radio del mundo a 3.000 m, adaptar carta, editor, amarre y guardados.
+- [x] **13b.2 · Terreno.** Construir el [relieve](../src/forest-terrain.js), los caminos, dos cauces con rápidos y cascadas, las terrazas y el suelo de combate de la caldera. Compartir la altura con el apoyo de pies.
+- [x] **13b.3 · Vegetación.** Distribuir [arboledas](../src/forest-groves.js), praderas, flores al viento, pinos, raíces y afloramientos. Mantener despejados el recorrido y los claros de encuentro.
+- [x] **13b.4 · Noche.** Acercar la luna coral al horizonte norte con una transición local, nubes, bruma entre las copas, partículas y reflejos en los cauces. Conservar el cielo del Alba.
+- [x] **13b.5 · Hitos.** Construir una primera versión de [T1–T4, E2–E4 y el estanque de T2](../src/forest-architecture.js) y de [A1–A4](../src/forest-monuments.js). El espejo de T2 utiliza su propia cota. La novena silueta y los acertijos pertenecen a las misiones.
+- [x] **13b.6 · Caldera.** Situar el [templo carmesí](../src/forest-caldera.js) de cinco niveles al norte de J3. Integrar escalinata, guardianes de piedra, arces, patio de 64 m y nueve círculos de cobre. Trasladar los 58 puntos de población conservando sus identificadores. M1–M4 mantienen 31 ejemplares integrados. El combate de J3 sigue en pausa.
+- [ ] **Revisión de 13b.** [Recorrer la isla](PRUEBAS-ALBA-BOSQUE.md#16--isla-ii-y-caldera), medir tiempos y rendimiento, revisar cámara, apoyos y coberturas. Terminar puntos seguros, geometría de cuevas y atajos con las misiones. Conservar los pendientes de diseño y artes finales de cada lugar.
+
+#### Detalles del paisaje por completar
+
 - [ ] **Silueta de tierra.** Dibujar una hoja rasgada por el río. Un cabo delgado al norte, costa oriental con dos puntas de roca caliza, entrada de mar de 55 m por el oeste y fiordo de 80 m desde el sur. Mantener una bahía de maniobra de 32 m ante E1. Dos playas pequeñas solo se ven al rodear el cabo. Unificar los tres islotes por color de roca, variar sus perfiles.
 - [ ] **Relieve.** Romper la continuidad de las pendientes con fallas y terrazas. Construir arcos de caliza, voladizos y túneles con suelo y techo propios. La senda sobre la ceja de A1 cruza la cueva Q8 a distinta altura. El personaje dentro de la cueva conserva apoyo en el piso inferior. La lluvia se encauza en surcos visibles desde el norte hasta la costa.
 - [ ] **Escala vertical.** Mantener los caminos por debajo de Y 44 y las siluetas principales por debajo de Y 55. Quedan al menos 5 m para pasar por arriba con el [techo de vuelo actual](../src/character-motion.js). Distribuir los tres puntos más altos entre crestas distintas. El borde sur se mantiene bajo para conservar la vista desde cubierta.
@@ -278,7 +291,7 @@ La última diosa dejó una parte humana en tierra para seguir remando. Es **Iria
 | 6 · Cresta de la Sed | +50, −84 | 27–39 | T3 en +27, −75. A4 sobre un saliente a Y 39. Sus astas alcanzan Y 51,8. Patio de 42 × 34 m en la terraza inferior. |
 | 7 · Espalda de la Ceiba | −36, −95 | 30–37 | T4 ocupa una arista. La semilla de oro llega a Y 52,5. Desde su cámara se ve el dorso de A1 entre dos raíces. |
 | 8 · Bajo la Mejilla | −72, +88 | 3–6 | Cavidad con dos bocas, 7 m de gálibo y pared de ámbar translúcido. Luz rasante desde la playa. Salida al borde sur de la caldera. |
-| 9 · Oído del Bosque | 0, −14 | 12 | Caldera de contorno irregular. Suelo útil de 58 m de diámetro, tres lomos de piedra, agua en el borde y garganta de salida al sur. |
+| 9 · Oído del Bosque | 0, −14 | 12 | Caldera de contorno irregular. Suelo útil de 64 m de diámetro, tres lomos de piedra, agua en el borde y garganta de salida al sur. |
 
 ### Itinerarios y lugares de concentración
 
@@ -539,7 +552,7 @@ Las nuevas láminas usan el encargo común del apartado 05. Añadir una vista de
 - **Combate.** [El controlador](../src/baphomet.js) aplica la escala ×2, fija la masa en 390 kg y toma del catálogo 58.400 HP, 115 de daño base, ARM 20 y RES 16. Las duraciones de la [guadaña](../Fabrica%20de%20modelos/modelos/baphomet/ficha.json) divididas por la velocidad ×5 coinciden con los cuatro tiempos de la tabla.
 - **Experiencia.** La [vista del objetivo](../src/Garden.jsx) y el [pago al derrotarlo](../src/combat.js) usan [huntReward](../src/island-story.js) con nivel de jefe 22 y 33.600 XP base. La fórmula da 10.500 XP para un personaje de nivel 30 sin entrenamiento. Las 1.200 XP de Q9 corresponden a la entrega de la misión.
 
-- [ ] **Encuentro.** Centro local de la caldera en X 0, Z −14, punto mundial X 300, Z −734. Mantener la zona de maniobra despejada en el centro. Colocar los tres lomos de roca fuera del barrido normal. Sustituir las referencias al suelo del Alba, el índice de su octava zona de caza y los postes del Mirador por el terreno, límites y colisiones de la caldera. Conservar 10 m de radio de patrulla respecto del origen, incluso en retroceso.
+- [ ] **Encuentro.** Centro local de la caldera en X 0, Z −14, punto mundial aproximado X 690, Z −1754. Mantener la zona de maniobra despejada en el centro. Colocar los tres lomos de roca fuera del barrido normal. Sustituir las referencias al suelo del Alba, el índice de su octava zona de caza y los postes del Mirador por el terreno, límites y colisiones de la caldera. Conservar 10 m de radio de patrulla respecto del origen, incluso en retroceso.
 - [ ] **Conservar el [modelo](../Fabrica%20de%20modelos/modelos/baphomet/modelo.mjs) y el [combate](../src/baphomet.js).** Escala ×2, masa 390 kg, 115 de daño base, ARM 20, RES 16, 33.600 XP base, velocidad de ataque ×5. Misma guadaña, ojos turquesa, llama, estelas anime, extensión de brazos, apoyo de pezuñas, pasos laterales y cambios de guardia. La reaparición solicitada pasa de 10 a 15 s.
 - [ ] **Comparar el contacto.** Respetar el alcance preferido de 6,10 m, el paso de acecho de hasta 2 m y la detección inicial a 13,5 m con persecución hasta 26 m. Conservar la elección de media luna ante distancia o altura, la fijación del rumbo al 48 % de la animación y el registro de blancos por corte. Probar contactos en pendiente, bajo el filo y al esquivar hacia un costado.
 
@@ -937,7 +950,7 @@ El [guardián del chamán](../Fabrica%20de%20modelos/ciclos/guardian-espectral.m
 - [x] **Tanda 1.** [M1 · Escarabajo candil](../Fabrica%20de%20modelos/ciclos/escarabajo-candil.md) y [M2 · Mantis de bambú](../Fabrica%20de%20modelos/ciclos/mantis-bambu.md). Construir los modelos, integrar el topetazo, la carga y el vuelco ante un pilote, los dos cortes con rumbo fijo y el salto de la mantis.
 - [x] **Tanda 2.** [M3 · Sapo odre](../Fabrica%20de%20modelos/ciclos/sapo-odre.md) y [M4 · Polilla vitral](../Fabrica%20de%20modelos/ciclos/polilla-vitral.md). Integrar sacos y barro, recepción de Desborde, tiro entre marcos y dos pulsos con los mismos huecos.
 - [x] Vincular los [31 ejemplares](../src/forest-encounter.js) a los puntos provisionales, las defensas, el empuje, la experiencia y la reaparición a los 15 s. Las ocho acciones de 06 quedan implementadas. Las casillas de encuentro siguen abiertas hasta revisar su lectura en las misiones.
-- [ ] **11.5.** [Revisar las dos tandas en partida](PRUEBAS-ALBA-BOSQUE.md#14--primeras-criaturas-del-bosque) y registrar C6–C8 por especie. Repetir la revisión de apoyos, cobertura y distancias al ampliar la isla en 13b.
+- [ ] **11.5.** [Revisar las dos tandas en partida](PRUEBAS-ALBA-BOSQUE.md#14--primeras-criaturas-del-bosque) y registrar C6–C8 por especie. Revisar apoyos, cobertura y distancias en la costa ampliada de 13b.
 
 ### Seguimiento de combate
 
@@ -977,7 +990,7 @@ La rama `experimental/12-capas-graficas` parte de `4a478de`. Estas casillas regi
 |---|---|---|
 | Personajes, criaturas, equipo y objetos sólidos | Luz, relieve, rugosidad, bandas y borde en materiales estándar y shaders compatibles. Sombras locales y oclusión en pantalla. | Las líneas interiores pintadas mantienen su diseño. Comparar las cuatro clases y E2 en movimiento. |
 | Vegetación, pétalos, alas, membranas y vela | Contraluz por material. Las instancias lejanas de lotos priorizan color, forma y movimiento. | La flor lejana prescinde del relieve fino y del esqueleto. Los objetos translúcidos no proyectan sombras opacas. |
-| Terreno, construcciones y mar | Perfiles de tierra, madera y metal. El mar usa sus propios mapas y reflejo. Las cáusticas llegan a superficies sumergidas compatibles. | El estanque de T2, las cascadas y las cuevas definitivas dependen de la ambientación de la isla. |
+| Terreno, construcciones y mar | Perfiles de tierra, madera y metal. El mar usa sus propios mapas y reflejo. Las cáusticas llegan a superficies sumergidas compatibles. | El estanque de T2 y las cascadas tienen su primera versión. Quedan la pista de la novena silueta y las cuevas. |
 | Cielo, magia, partículas y avisos | Composición de luz, niebla, halo y color. Se conservan los shaders aditivos de los efectos. | Revisar en combate el contraste de las señales y la visibilidad de los huecos seguros. |
 | Selector 3D e interfaz | El selector comparte el acabado del personaje y la luz de estudio. Los textos, iconos y menús HTML quedan fuera de los efectos 3D. | El selector carece de mar y bruma ambiental. Comparar la legibilidad sobre escenas claras y oscuras. |
 

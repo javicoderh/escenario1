@@ -1,4 +1,4 @@
-import {FOREST,FOREST_COAST,FOREST_SCALE,SITES} from './forest-plan.js';
+import {FOREST,FOREST_COAST,FOREST_SCALE,SITES,MOON_TREE} from './forest-plan.js';
 
 const {sin,cos,exp,abs,max,min,sqrt}=Math;
 export function ramp(a,b,x){
@@ -53,6 +53,8 @@ function relief(x,z){
   const ring=sqrt(u*u+(v+14)**2);
   h+=9*exp(-(((ring-21-1.4*ridge)/4.9)**2))*ramp(5,14,abs(u)+max(0,-v-16));
   h+=.45*sin(h*1.4)*ramp(8,30,h);
+  const hill=((x-MOON_TREE.x)**2+(z-MOON_TREE.z)**2)/529;
+  if(hill<9)h+=4.3*exp(-hill);
   // Huella horizontal de cada explanada con una transición blanda al relieve.
   for(const [a,b,y,r] of terraces){
     if(abs(u-a)*FOREST_SCALE>r+19||abs(v-b)*FOREST_SCALE>r+19)continue;
@@ -63,7 +65,7 @@ function relief(x,z){
   // Terraza norte de la caldera y eje de la escalinata ceremonial.
   const north=-(v+14)*FOREST_SCALE;
   if(north>28&&north<89&&abs(u)<11){
-    const grade=max(0,min(1,(north-31)/15));
+    const grade=max(0,min(1,(north-32)/14.5));
     const cut=(1-ramp(16,33,abs(u)*FOREST_SCALE))*(1-ramp(69,89,north));
     h=mix(h,12+grade*5.4,cut);
   }

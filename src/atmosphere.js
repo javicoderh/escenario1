@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import {FOREST} from './forest-plan.js';
 import {grainMap} from './graphics/grain.js';
-import forestSkyShader from './graphics/forest-sky.glsl?raw';
+import {forestShader} from './forest-shaders.js';
+
+const forestSkyShader=forestShader('forest-sky');
 
 export const DAY_LENGTH = 480;
 const presetPhase = { sunset: .49, moon: .74 };

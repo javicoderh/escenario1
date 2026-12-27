@@ -381,7 +381,11 @@ La lógica está en `src/lotus-energy.js` y la siembra en `src/world-zones.js`. 
 
 ## Escenario marino y modo de construcción
 
-En **Construir escenario** está disponible la cámara de vuelo libre, y **Contemplar loto** centra la vista orbital en la flor. El loto conserva su coordenada guardada. El espacio de trabajo es un círculo de **1.000 metros de radio** (2 km de diámetro); el mar continúa más allá de ese límite. Una unidad del mundo equivale a un metro.
+En **Construir escenario** está disponible la cámara de vuelo libre y **Contemplar loto** centra la vista orbital en la flor. El loto conserva su coordenada guardada. El espacio de trabajo es un círculo de **3.000 metros de radio** (6 km de diámetro). El mar continúa más allá de ese límite. Una unidad del mundo equivale a un metro.
+
+En la rama experimental, abre **Construir escenario → Vistas del bosque** para mirar la isla II desde la costa, la pradera, el estanque de T2 o la caldera. El selector de atmósfera permite ver la luna coral. Estas vistas conservan la posición del personaje y del velero.
+
+Para llegar jugando, abre el mapa con **M**, selecciona **Cuna del Alba → Embarcadero del Pulgar → Marcar rumbo** cuando esté revelado. El amarre se encuentra cerca de X 298, Z −1455. Sigue el sendero hacia el Puente de la Costura y la caldera, en X 690, Z −1754. El patio ya existe en el escenario. El encuentro de Baphomet sigue en pausa.
 
 Coordenadas: **X** crece hacia el este, **Z** hacia el sur y **Y** hacia arriba. El origen `(0, 0, 0)` está en el centro del área al nivel del mar. Las cinco cotas están separadas por 15 metros:
 

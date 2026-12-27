@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEVELS, WORLD_RADIUS, isValidPosition, emptyLayout, parseLayout, flightInput } from '../src/world-layout.js';
 
-test('the five levels are 15 m apart and the build area is a circle with a 1 km radius', () => {
+test('the five levels are 15 m apart and the build area is a circle with a 3 km radius', () => {
+  assert.equal(WORLD_RADIUS,3000);
   assert.deepEqual(LEVELS.map(level => level.y), [-30, -15, 0, 15, 30]);
   for (const level of LEVELS) {
     assert.ok(isValidPosition({ x: WORLD_RADIUS, y: level.y, z: 0 }));
     assert.ok(isValidPosition({ x: 600, y: level.y, z: 800 }));
   }
-  assert.equal(isValidPosition({ x: 1000, y: 0, z: 1000 }), false);
+  assert.equal(isValidPosition({ x: WORLD_RADIUS, y: 0, z: WORLD_RADIUS }), false);
   assert.equal(isValidPosition({ x: 0, y: 10, z: 0 }), false);
   assert.equal(isValidPosition({ x: NaN, y: 0, z: 0 }), false);
   assert.equal(isValidPosition({ x: '', y: 0, z: 0 }), false);

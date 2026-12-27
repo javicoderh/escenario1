@@ -4,6 +4,7 @@ import {createGroves} from './forest-groves.js';
 import {forestSolids} from './forest-solids.js';
 import {createShrines} from './forest-architecture.js';
 import {createMonuments} from './forest-monuments.js';
+import {createCaldera} from './forest-caldera.js';
 import {albaPaint} from './alba-ink.js';
 import {FOREST,THUMB_DOCK} from './forest.js';
 import {dockPosts,windowFrames,roofs} from './forest-cover.js';
@@ -14,7 +15,8 @@ export function createForest(){
   const land=createLandscape(group);
   const solid=forestSolids(),groves=createGroves(group,solid);
   const shrines=createShrines(group,solid);
-  createMonuments(group,solid);
+  const monuments=createMonuments(group,solid);
+  const caldera=createCaldera(group,solid);
 
   // El centro queda despejado para el desembarco. Agrupar los tablones y las amarras.
   const deck=[],ties=[],stamp=new THREE.Object3D();
@@ -22,7 +24,8 @@ export function createForest(){
   for(let i=0;i<30;i++)deck.push([x,1.1,z-7.25+i*.5,5-.12*Math.sin(i*2.4),.3,.48]);
   for(const p of dockPosts){
     deck.push([p.x,p.y,p.z,p.w,p.h,p.d]);
-    for(let i=0;i<3;i++)ties.push([p.x,1.58+i*.095,p.z,.34,.079,.34]);
+    for(let i=0;i<3;i++)ties.push([p.x,p.y+p.h/2-.42+i*.095,p.z,p.w+.07,.079,p.d+.07]);
+    solid(p.x,p.y-p.h/2,p.z,p.w,p.h,p.d);
   }
   for(const p of [...windowFrames,...roofs])(p.trim?ties:deck).push([p.x,p.y,p.z,p.w,p.h,p.d]);
   for(const [parts,material] of [[deck,albaPaint('TIMBER','#69434a')],[ties,albaPaint('BRONZE','#dfad56')]]){
@@ -33,6 +36,9 @@ export function createForest(){
     group.add(batch);
   }
   return {group,update(camera,time,light,wind,settings){
+    const range=Math.hypot(camera.position.x-FOREST.x,camera.position.z-FOREST.z);
+    monuments.visible=range<878;
+    caldera.visible=range<1300;
     land.update(camera,time,light);
     groves(camera,time,light,wind,settings);
     shrines.update(camera,settings);

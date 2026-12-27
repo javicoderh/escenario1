@@ -38,7 +38,7 @@ import {createIsland} from './island-visual.js';
 import {createForest} from './forest-visual.js';
 import {createForestEncounter} from './forest-encounter.js';
 import {WORLD_RADIUS,NAVIGATION_RADIUS} from './world-limits.js';
-import {FOREST,FOREST_SCALE,THUMB_DOCK,THUMB_MOORING,atForestMooring,restoreForestLocation} from './forest.js';
+import {FOREST,FOREST_SCALE,THUMB_DOCK,THUMB_MOORING,atForestMooring,restoreForestLocation,MOON_TREE,sites} from './forest.js';
 import {planSeaRoute,WEST_PASS} from './sea-route.js';
 import {createTrainingDummy} from './training-dummy.js';
 import {atAlbaDock,MOORING,terrainHeight,onPier,groundHeight,HUNTING_ZONES,islandObstacles} from './island.js';
@@ -601,14 +601,29 @@ export function Garden(props) {
     }
     function overview() {
       const distance = (WORLD_RADIUS*1.1) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.min(camera.aspect, 1);
-      pose(new THREE.Vector3(0, Math.min(distance, 3400), .01), new THREE.Vector3());
+      pose(new THREE.Vector3(0, Math.min(distance, controls.maxDistance), .01), new THREE.Vector3());
     }
     function goTo(p) {
       if (!['x','y','z'].every(axis => Number.isFinite(p[axis]))) return;
-      pose(new THREE.Vector3(p.x, p.y + 3, p.z + 12), new THREE.Vector3(p.x, p.y, p.z));
+      const land=p.y===0?groundHeight(p.x,p.z):null;
+      const y=land??p.y,offset=land===null?12:27;
+      const eye=Math.max(y,groundHeight(p.x,p.z+offset)??y)+(land===null?3:7);
+      pose(new THREE.Vector3(p.x,eye,p.z+offset),new THREE.Vector3(p.x,y,p.z));
     }
     props.sceneRef.current = {
       startFlight: flight.start, focusLotus, overview, goTo,
+      viewForest(view){
+        if(!options.current.editing)return;
+        // Cámaras de inspección del editor. No cambian la ubicación de la partida.
+        const [point,dx,dz,h,aim]={
+          coast:[FOREST,-185,560,535,6],
+          meadow:[MOON_TREE,2,26,2.3,6],
+          pond:[sites.T2,0,15,1.65,3.15],
+          caldera:[sites.J3,0,22,2.15,6.3],
+        }[view];
+        const {x,z}=point,y=groundHeight(x,z)??0;
+        pose(new THREE.Vector3(x+dx,(groundHeight(x+dx,z+dz)??0)+h,z+dz),new THREE.Vector3(x,y+aim,z));
+      },
       focusBoat: () => sailing.focus(), stopBoat: () => {cancelCombatOrder(); sailing.stop();},
       cancelAttackOrder: () => {if(pet.selected)pet.clear();else cancelCombatOrder();},
       toggleAutoAttack(){

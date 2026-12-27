@@ -33,8 +33,8 @@ Abre el juego con `npm.cmd run dev` y usa la dirección local que muestre Vite. 
 
 ## 5 · Llegada al bosque
 
-- [ ] **Exploración anticipada.** Antes de encender Cuna del Alba, visita en velero el Embarcadero del Pulgar (X 176, Z −644). El mapa debe conservar la visita al recargar. La llegada de historia debe esperar a que se resuelvan la campana y el Gran Loto.
-- [ ] **Ruta y amarre.** Con ambos requisitos cumplidos, usa «Marcar rumbo» en el embarcadero o sigue la ruta del diario. El velero debe bordear el Alba por el oeste incluso sin carga. En la aproximación (X 176, Z −629) pulsa «Amarrar en el Embarcadero del Pulgar».
+- [ ] **Exploración anticipada.** Antes de encender Cuna del Alba, visita en velero el Embarcadero del Pulgar (X 298, Z −1470). El mapa debe conservar la visita al recargar. La llegada de historia debe esperar a que se resuelvan la campana y el Gran Loto.
+- [ ] **Ruta y amarre.** Con ambos requisitos cumplidos, usa «Marcar rumbo» en el embarcadero o sigue la ruta del diario. El velero debe bordear el Alba por el oeste incluso sin carga. En la aproximación (X 298, Z −1455) pulsa «Amarrar en el Embarcadero del Pulgar».
 - [ ] **Iria.** Comprueba que el relato de llegada recuerde la alarma o los pétalos. A bordo, pulsa «Hablar con Iria · Iniciar Q1». Recarga y verifica que «El dedo del puerto» siga en 0/4. La liberación de las amarras queda para otra etapa.
 
 ## 6 · Progresión y caza libre
@@ -148,12 +148,12 @@ La prueba manual de las criaturas del bosque queda para cuando estén presentes 
 
 ## 14 · Primeras criaturas del bosque
 
-Los pares indican el centro provisional de cada grupo en coordenadas mundiales X, Z. Desembarca en el Pulgar. El contador de amarras pertenece al paso 14a.
+Los pares indican el centro de cada grupo tras ampliar la isla en coordenadas mundiales X, Z. Desembarca en el Pulgar. El contador de amarras pertenece al paso 14a.
 
-- [ ] **M1 · Escarabajo candil (191, −654).** Acércate por ambos lados. Prueba con la iguana contra la coraza baja. Espera el alzamiento del cuerno y luego aléjate unos 5 m. Sal de la franja cuando deje de girar. Alinea la siguiente carga con un pilote y comprueba los 2 s de vientre expuesto.
-- [ ] **M2 · Mantis de bambú (218, −689).** Busca la mella derecha. Cruza hacia ese hombro al primer corte. Comprueba que el segundo llegue 0,32 s después, sobre el mismo rumbo. A unos 4 m, sal de la marca hacia el hueco que deja al saltar. Revisa de perfil los filos y el apoyo al caer.
-- [ ] **M3 · Sapo odre (203, −744).** Compara un saco hinchado con dos. Esquiva la bola y cruza el barro a pie. La marcha debe recuperarse al salir o a los 3 s. Al saltar el sapo, sal del círculo antes del aterrizaje y comprueba que el chapoteo exterior sea inocuo.
-- [ ] **M4 · Polilla vitral (357, −737).** Compara la altura de patrulla con la del disparo. Interpón una viga y después el vano. Quédate en un hueco durante ambos pulsos, separados 0,65 s. Comprueba el descenso y el repliegue antes de atacar.
+- [ ] **M1 · Escarabajo candil (345, −1501).** Acércate por ambos lados. Prueba con la iguana contra la coraza baja. Espera el alzamiento del cuerno y luego aléjate unos 5 m. Sal de la franja cuando deje de girar. Alinea la siguiente carga con un pilote y comprueba los 2 s de vientre expuesto.
+- [ ] **M2 · Mantis de bambú (431, −1612).** Busca la mella derecha. Cruza hacia ese hombro al primer corte. Comprueba que el segundo llegue 0,32 s después, sobre el mismo rumbo. A unos 4 m, sal de la marca hacia el hueco que deja al saltar. Revisa de perfil los filos y el apoyo al caer.
+- [ ] **M3 · Sapo odre (383, −1786).** Compara un saco hinchado con dos. Esquiva la bola y cruza el barro a pie. La marcha debe recuperarse al salir o a los 3 s. Al saltar el sapo, sal del círculo antes del aterrizaje y comprueba que el chapoteo exterior sea inocuo.
+- [ ] **M4 · Polilla vitral (870, −1764).** Compara la altura de patrulla con la del disparo. Interpón una viga y después el vano. Quédate en un hueco durante ambos pulsos, separados 0,65 s. Comprueba el descenso y el repliegue antes de atacar.
 - [ ] **Grupo y vuelta.** Entra a pie sin atacar. Deben empezar a perseguirte como máximo dos por grupo y separar sus habilidades fuertes al menos 0,9 s. Aléjate y observa la frenada y el regreso. Vuela fuera de alcance durante 3 s para revisar la búsqueda de cubierta de M1 y M3.
 - [ ] **Contacto y guardado.** Prueba frente, flancos y espalda con las cuatro clases, el wargo y los esqueletos. Compara golpe normal, crítico y excepcional. Comprueba una recompensa por derrota y una reaparición a los 15 s, también al recargar. Registra por separado el contacto y la lectura de las señales en los [ciclos de E2](04-CICLO-DE-IDENTIDAD-Y-COMBATE.md#grupo-e--producción-del-bosque-y-futuras-altas).
 
@@ -165,7 +165,16 @@ En **Menú → Gráficos · Experimental**, alterna **Original** y **Experimenta
 - [ ] **Mar y vegetación.** Navega entre las flores y mira la orilla con luz rasante. Comprueba el reflejo, las cáusticas al cruzar la superficie, la bruma entre ramas y la luz que atraviesa pétalos, vela y hojas.
 - [ ] **Combate.** En el apartado 14 compara el farol, las alas de la polilla, los huecos seguros y las cifras de daño mientras bajas el halo. Observa si la oclusión oscurece ojos o duplica el contorno.
 - [ ] **Rendimiento.** Activa **Mostrar rendimiento al jugar** y cierra el menú. Repite el mismo trayecto en baja, media y alta. Registra resolución efectiva, FPS, ms, dibujos, triángulos y cantidad de texturas. Anota cualquier aviso de retorno a Original. Al recargar, comprueba los ajustes guardados.
-- [ ] **Cuando esté disponible T2.** Verifica la novena silueta incluso en calidad baja y compara el mosaico mojado y seco desde el mismo ángulo.
+- [ ] **Cuando se integre el acertijo de T2.** Verifica la novena silueta incluso en calidad baja y compara el mosaico mojado y seco desde el mismo ángulo.
+
+## 16 · Isla II y caldera
+
+- [ ] **Vista rápida.** En «Construir escenario» abre «Vistas del bosque». Compara Panorámica, Pradera, Estanque y Caldera con «Luna llena» y «Ciclo natural». Al volver a navegar, revisa la posición del personaje y del velero.
+- [ ] **Viaje y partida anterior.** En el nivel del mar, busca el Embarcadero del Pulgar con M y «Marcar rumbo». Comprueba la lupa ×1, ×3 y ×9 y el regreso al Alba. En un guardado antiguo del bosque, revisa la llegada al nuevo amarre, el inventario y las zonas descubiertas.
+- [ ] **Cruce.** Desde E1 sigue el camino hacia la Casa de los Ocho y M2. Cruza el Puente de la Costura (548, −1637) hacia el este y gira al norte al llegar al pórtico. Anota el tiempo a pie, la lectura de los senderos, las pendientes y el contacto con el puente.
+- [ ] **Templos.** Visita Lluvia Guardada (447, −1840), Cristal Llovido (864, −1789), Astas Huecas (775, −1972) y Última Barca (576, −2010). Comprueba el reflejo de T2 desde la orilla, el paso bajo los aleros y el regreso con I.
+- [ ] **Caldera.** En (690, −1754), mira al norte. Revisa la luna detrás del templo, los bordes del patio de 64 m, los guardianes, el ascenso por los 25 escalones y la visibilidad desde el aire. Baphomet sigue fuera del encuentro.
+- [ ] **Rendimiento.** Compara costa, pradera, arboledas, cauces y T2 con los mismos ajustes. Anota tiempos de cuadro y cambios perceptibles de detalle en movimiento.
 
 ## Revisión visual de las correcciones
 

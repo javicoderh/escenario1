@@ -102,6 +102,7 @@ export function pavilion(kit,solid,center,w,d,levels,tone,ceremonial=false){
   }
   kit.oval(gold,x,top+.74,z,1.16,1.83,1.16);
   kit.cone(gold,x,top+1.89,z,.66,1.66,.66);
+  solid.ceiling(x,z,w+3,d+3,top+2.72);
 }
 
 function village(root,solid){
@@ -116,6 +117,7 @@ function village(root,solid){
       if(q>0)lantern(kit,a,y+2.23,b);
     }
     roof(kit,x,y+3.1,z,w+1.6,d+1.6,2.2,p===sites.E2?'#706642':'#af4939');
+    solid.ceiling(x,z,w+2,d+2,y+5.5);
     kit.box('#684444',x,y+1.38,z-d*.41,w*.84,2.76,.22,null,'TIMBER');
     solid(x,y,z-d*.41,w*.84,2.76,.22);
     for(let i=0;i<8;i++){

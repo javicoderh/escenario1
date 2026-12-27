@@ -70,14 +70,14 @@ test('charted areas accumulate per layer, survive reload, and do not reveal untr
   const same=discoverChart(progress,end);assert.equal(same,progress);
   progress=discoverChart(progress,{...start,y:15});assert.equal(isCharted(progress,{...start,y:15}),true);
   assert.deepEqual(parseWorldProgress(JSON.parse(JSON.stringify(progress))),progress);
-  assert.deepEqual(parseWorldProgress({version:1,charted:{0:[-1,0,0,399,400,'2'],15:[22],99:[1]}}).charted,{'0':[0,399],'15':[22]});
+  assert.deepEqual(parseWorldProgress({version:1,charted:{0:[-1,0,0,399,400,'2'],15:[22],99:[1]}}).charted,{'0':[1220,2379],'15':[1282]});
   assert.equal(discoverChart(progress,{...start,y:4}),progress);
 });
 
 test('horizontal navigation and collisions respect each layer without squeezing the circular map boundary',()=>{
   for(const {y} of WORLD_LEVELS){
     const state=createBoatState({x:0,z:0});state.position.set(NAVIGATION_RADIUS-1,y,0);
-    setBoatDestination(state,{x:2000,z:2000});assert.equal(state.destination.y,y);
+    setBoatDestination(state,{x:NAVIGATION_RADIUS,z:NAVIGATION_RADIUS});assert.equal(state.destination.y,y);
     for(let i=0;i<100;i++)stepBoat(state,{x:1,z:1},.05,12,[]);
     assert.equal(state.position.y,y);assert.ok(Math.hypot(state.position.x,state.position.z)<=NAVIGATION_RADIUS+1e-7);
     state.position.set(0,y,0);state.velocity.set(0,0,0);state.destination=null;

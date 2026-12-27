@@ -59,7 +59,7 @@ test('raised curves use 3D arc length, keep the map boundary, and land at sea le
   const high = pointOnOrbPath(path, 100);
   assert.ok(high.y > 30);
   assert.equal(orbLanding(high, []).y, 0);
-  const edge = buildOrbPath({ x: NAVIGATION_RADIUS - 2, z: 0 }, { x: 2000, z: 0 }, 0, new THREE.Vector3(0, 300, 0));
+  const edge = buildOrbPath({ x: NAVIGATION_RADIUS - 2, z: 0 }, { x: NAVIGATION_RADIUS + 100, z: 0 }, 0, new THREE.Vector3(0, 300, 0));
   assert.ok(edge.points.every(point => Math.hypot(point.x, point.z) <= NAVIGATION_RADIUS + 1e-7));
   assert.ok(edge.points.at(-1).y > 0);
 });

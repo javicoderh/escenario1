@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Vector3} from 'three';
 import {ALBA,ALBA_ENDINGS} from '../src/alba.js';
 import {HUNTING_ZONES,terrainHeight} from '../src/island.js';
-import {forestGround} from '../src/forest.js';
+import {CALDERA,forestGround} from '../src/forest.js';
 import {createForestPopulation} from '../src/forest-population.js';
 import {VESTIGES,storyKill,storyTarget,huntXp,resolveChapter,readStory} from '../src/island-story.js';
 import {characterStorage} from '../src/character-profiles.js';
@@ -103,7 +103,7 @@ test('Baphomet reaparece en el punto J3 del bosque quince segundos después de c
     assert.equal(huntXp(boss,22,0),33600);
     assert.equal(huntXp(boss,25,10),36960);
     const {home}=createForestPopulation(hero).members.find(member=>member.species==='J3');
-    assert.deepEqual(home,{x:300,z:-734});
+    assert.deepEqual(home,CALDERA);
     assert.deepEqual({x:boss.x,z:boss.z},home);
     assert.equal(boss.y,forestGround(home.x,home.z));
     const {x,y,z}=boss;

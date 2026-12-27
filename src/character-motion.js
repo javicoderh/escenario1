@@ -4,7 +4,7 @@ import {SAKURA,nearSakura,sakuraObstacles} from './sakura-lobo.js';
 import {BELL,nearBellFrame,bellFrameObstacles} from './bell-frame.js';
 import {sakuraJourney,restoreSakura} from './sakura-route.js';
 import {groundHeight} from './island.js';
-import {nearbyForestSolids} from './forest-solids.js';
+import {nearbyForestSolids,forestCeiling} from './forest-solids.js';
 import * as THREE from 'three';
 import { createShamanBody, GRAVITY, SHAMAN } from './physics/shaman-body.js';
 import { masa as dragonMass } from '../Fabrica de modelos/modelos/iguana-dragon/perfil.mjs';
@@ -30,6 +30,10 @@ function planReturn(start, anchor, lotuses, groundAt, island) {
     const sample={x:start.x+dx*i/samples,y:start.y,z:start.z+dz*i/samples};
     if(island && nearSakura(sample,2))altitude=Math.max(altitude,SAKURA.top+2);
     if(island && nearBellFrame(sample,2.6))altitude=Math.max(altitude,BELL.top+1);
+    if(island && sample.z< -1200){
+      const top=forestCeiling(sample.x,sample.z);
+      if(top)altitude=Math.max(altitude,top+2);
+    }
     const ground=groundAt(sample.x,sample.z);
     if(ground!==null && Math.max(start.y,end.y)>=0) altitude=Math.max(altitude,ground+1);
   }

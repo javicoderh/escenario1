@@ -11,11 +11,14 @@ const centers={
 };
 const guardians=['J1','J2'];
 
-// La población y cada encuentro usan el mismo origen en coordenadas mundiales.
+// La población, los claros y la cobertura usan el mismo origen.
+export function forestCenter(species){
+  return forestPoint(...centers[species]);
+}
 export function forestHome(species,index=0){
-  const [u,v]=centers[species],{count}=FOREST_ENEMIES[species];
+  const {count}=FOREST_ENEMIES[species];
   const angle=index*Math.PI*2/count,r=count>1?8:0;
-  const center=forestPoint(u,v);
+  const center=forestCenter(species);
   return {x:center.x+r*Math.cos(angle),z:center.z+r*Math.sin(angle)};
 }
 

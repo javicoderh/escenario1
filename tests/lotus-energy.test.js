@@ -75,7 +75,7 @@ test('transfer is stable across frame rates and validates persisted prototypes',
   }
   const layout=emptyLayout();layout.lotuses=Object.keys(LOTUS_SIZES).map((size,index)=>createWaterLotus({id:`l${index}`,size,energyRole:'taker'}));
   assert.deepEqual(parseLayout(JSON.parse(JSON.stringify(layout))),layout);
-  layout.lotuses.push({...layout.lotuses[0]},null,{id:'bad',x:2000,y:0,z:0});
+  layout.lotuses.push({...layout.lotuses[0]},null,{id:'bad',x:4000,y:0,z:0});
   assert.equal(parseLayout(layout).lotuses.length,6);
   const invalid=createWaterLotus({rate:-2,range:NaN,energy:Infinity,palette:'bad'});
   assert.ok(invalid.rate>0);assert.equal(invalid.range,30);assert.equal(invalid.palette,'ember');

@@ -3,7 +3,7 @@
 **Flamming Lottus · 26 de diciembre de 2026**  
 [Plan de la isla II](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md) · [Ciclo de movimiento](04-CICLO-DE-IDENTIDAD-Y-COMBATE.md) · [Bestiario](03-FICHAS-DEL-BESTIARIO.md#indice) · [Revisión en partida](PRUEBAS-ALBA-BOSQUE.md)
 
-**Prioridad actual · Etapa 11 del [plan oficial](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#impacto-y-ritmo).** Continuar el [piloto de la iguana](../Fabrica%20de%20modelos/ciclos/iguana-dragon.md). El paso 6c y el resto del trabajo sobre Baphomet quedan en pausa.
+**Prioridad actual.** Revisar en partida la primera versión del [paso 13b](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#paso-13b--primera-versión-en-la-rama-experimental). Después retomar el grupo E3 con M5 y M6, seguido de M7 y M8. El combate de Baphomet sigue en pausa en 6c.
 
 Esta ruta continúa los pasos 1–5 del plan principal. Los números con letra identifican entregas de esta lista. Las referencias 11.3–11.5 corresponden al apartado de combate. Al terminar una entrega, marcar su casilla y anotar la evidencia en el expediente del modelo o en el apartado de producción correspondiente. Actualizar el siguiente paso al interrumpir la sesión. Conservar abiertas las comprobaciones que dependen de la revisión del jugador.
 
@@ -15,7 +15,7 @@ Esta ruta continúa los pasos 1–5 del plan principal. Los números con letra i
 | Etapa 11 | 11.1 y 11.2 completos. [Nueve tareas del grupo A](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#grupo-a--contacto-en-movimiento-y-recepción--26-de-diciembre-de-2026) terminadas | 11.3 y 11.4 en curso. 11.5 requiere revisión en juego |
 | Modelos | [Iguana](../Fabrica%20de%20modelos/ciclos/iguana-dragon.md) C1–C3. [Baphomet](../Fabrica%20de%20modelos/ciclos/baphomet.md) y [chamán](../Fabrica%20de%20modelos/ciclos/orco-chaman.md) C1–C2 | Completar las fases por acción y variante. Registrar física y lectura visual por separado |
 | Jefes | Bronce está en el Mirador. El [controlador de Baphomet](../src/baphomet.js) usa el origen de J3 en la caldera | Adaptar las colisiones de la caldera y crear el encuentro en [la escena](../src/Garden.jsx) |
-| Bosque | Costa inicial, embarcadero, 58 puntos con reaparición y [31 criaturas de M1–M4](../src/forest-encounter.js) integradas | Revisar los combates, ampliar la isla en 13b y vincular los encuentros al relato en 14–15 |
+| Bosque | Costa ampliada ×10, templos, caldera, 58 puntos y [31 criaturas de M1–M4](../src/forest-encounter.js) integradas | Revisar 13b, terminar el bestiario y vincular los encuentros al relato en 14–15 |
 
 ## Orden de trabajo
 
@@ -31,7 +31,7 @@ Esta ruta continúa los pasos 1–5 del plan principal. Los números con letra i
 
 ### Paso 6 · Separar a J3 del Mirador
 
-- [x] **6a** Tomar el origen de J3 de la [población del bosque](../src/forest-population.js). [Baphomet](../src/baphomet.js) usa `forestHome('J3')` para aparecer, regresar y reaparecer. El punto local (0, −14) corresponde al mundial (300, −734). La altura procede del bosque y la patrulla conserva 10 m de radio.
+- [x] **6a** Tomar el origen de J3 de la [población del bosque](../src/forest-population.js). [Baphomet](../src/baphomet.js) usa `forestHome('J3')` para aparecer, regresar y reaparecer. El punto local (0, −14) corresponde al mundial (690, −1754,27). La altura procede del bosque y la patrulla conserva 10 m de radio.
 - [x] **6b** Conservar el identificador histórico `echo` y los [valores del jefe](../src/hunt-catalog.js). Nivel 22, 58.400 HP, escala ×2, masa 390 kg, daño 115, ARM 20, RES 16, velocidad de ataque ×5 y 33.600 XP base. [Revisión de identidad, combate y experiencia](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#j3--baphomet--isla-ii--nivel-propio-22--58400-hp).
 - [ ] **6c** Unificar el estado del ejemplar J3 y el reloj `baphometRespawnAt`. Impedir que el controlador y la población creen dos jefes o concedan dos recompensas. Conservar aparte a Bronce y `miradorRespawnAt`.
 
@@ -79,12 +79,13 @@ Esta ruta continúa los pasos 1–5 del plan principal. Los números con letra i
 
 ## Tercera entrega · Abrir la isla II misión por misión
 
-La producción de la isla puede avanzar en paralelo al trabajo de movimiento tras la revisión de diseño del paso 13a. Los números siguientes indican el orden de la historia. Cada criatura nueva lleva su propio ciclo de movimiento.
+El usuario adelantó la primera versión de 13b en la rama experimental y confirmó el aumento de superficie. Las decisiones abiertas de 13a siguen pendientes. Cada criatura nueva lleva su propio ciclo de movimiento.
 
 ### Paso 13 · Preparar el bosque y el progreso de campaña
 
 - [ ] **13a** Revisar y registrar la aprobación pendiente de los [diez apartados de diseño](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#decisiones-de-diseño) antes de la construcción definitiva. Distinguir los acuerdos de las propuestas abiertas.
-- [ ] **13b** Hacer la isla II mucho más grande que la planta provisional. Definir sus dimensiones y los tiempos de recorrido al trazar la costa, sin cambiar la escala de los personajes. Fijar el recorrido desde el Embarcadero del Pulgar hasta la caldera, los desniveles, templos, estatuas, rutas alternativas y puntos seguros. Ajustar los 58 puntos de aparición al terreno definitivo.
+- [x] **13b · Primera versión de la isla.** Completar las [seis tandas de terreno, ambientación y caldera](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#paso-13b--primera-versión-en-la-rama-experimental). La isla ocupa 503.243 m² en planta con los islotes. El itinerario por el oeste desde el amarre del Alba suma unos 1.236 m, unos 4 min 17 s a 4,8 m/s. Del Pulgar al patio por M2 y el Puente de la Costura hay unos 592 m, unos 2 min 9 s a 4,6 m/s. Estimaciones sin paradas, combate ni desvíos.
+- [ ] **13b · Revisión en partida.** Medir los [recorridos](PRUEBAS-ALBA-BOSQUE.md#16--isla-ii-y-caldera), perfilar los puntos seguros y las rutas alternativas, comprobar cámara y colisiones y ajustar los 58 puntos por especie. Quedan los interiores, los atajos y los accesos que dependen de misiones.
 - [ ] **13c** Guardar por personaje objetivos parciales, recompensas ya cobradas, estrofas, atajos y decisiones. Conservar viajes, inventario y progreso de las partidas anteriores. Vincular diario, mapa y ayudas al estado real.
 
 ### Paso 14 · Entregar el primer tramo jugable, Q1–Q3

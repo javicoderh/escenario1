@@ -4,11 +4,12 @@ import { MapCoasts, ZoneSectors } from './ZoneMap.jsx';
 import { zoneAt } from './world-zones.js';
 import React, { useState } from 'react';
 import {FOREST_CONTENT} from './forest.js';
+import {AtmosphereControls} from './AtmosphereControls.jsx';
 import { WORLD_RADIUS, GRID_STEP, LEVELS, isValidPosition } from './world-layout.js';
 import { LOTUS_DIAMETER } from './lotus-scale.js';
 
 export function WorldEditor({ layout, setLayout, selection, setSelection, flightSpeed, setFlightSpeed,
-  sceneRef, cameraPosition, storageStatus }) {
+  sceneRef, cameraPosition, storageStatus, skyMode, setSkyMode }) {
   const [name, setName] = useState(''), [selectedId, setSelectedId] = useState(null);
   const valid = isValidPosition(selection);
   const activeLevel = LEVELS.find(level => level.y === selection.y);
@@ -29,7 +30,7 @@ export function WorldEditor({ layout, setLayout, selection, setSelection, flight
   function exportLayout() {
     const blob = new Blob([JSON.stringify(layout, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob), link = document.createElement('a');
-    link.href = url; link.download = 'escenario-mar-1km.json'; link.click();
+    link.href = url; link.download = 'escenario-mar-3km.json'; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   const mapPoint = position => ({ x: 120 + position.x/MAP_UNIT, y: 120 + position.z/MAP_UNIT });
@@ -45,6 +46,15 @@ export function WorldEditor({ layout, setLayout, selection, setSelection, flight
   return <aside className="world-editor" aria-label="Diagrama del escenario">
     <div className="editor-heading"><div><span className="eyebrow">DIAGRAMA DEL MAR</span><h2>Un mundo por construir</h2></div><span className="meter-tag">1 u = 1 m</span></div>
     <p className="editor-description">Radio de 3.000 m · diámetro de 6 km.<br/>Selecciona una cota y marca el lugar de cada objeto.</p>
+    <details className="editor-section">
+      <summary className="editor-section-title">Vistas del bosque</summary>
+      <div className="editor-actions">
+        {[['coast','Panorámica'],['meadow','Pradera'],['pond','Estanque'],['caldera','Caldera']].map(([id,label])=>
+          <button type="button" key={id} onClick={()=>sceneRef.current?.viewForest(id)}>{label}</button>)}
+      </div>
+      <p className="editor-hint">Solo se mueve la cámara. El personaje y el velero conservan su posición.</p>
+      <AtmosphereControls mode={skyMode} onChange={setSkyMode}/>
+    </details>
     <div className="world-map">
       <svg viewBox="0 0 240 240" onClick={selectMap} aria-label="Mapa del área circular. X este, Z sur. Selecciona coordenadas con un clic o usa los campos de abajo.">
         <defs><pattern id="map-grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#84b7bd" strokeOpacity=".15" strokeWidth=".5"/></pattern></defs>
@@ -76,7 +86,7 @@ export function WorldEditor({ layout, setLayout, selection, setSelection, flight
       <input aria-label={`Coordenada ${axis.toUpperCase()}`} type="number" step="1" min={axis === 'y' ? -30 : -WORLD_RADIUS} max={axis === 'y' ? 30 : WORLD_RADIUS}
         readOnly={axis === 'y'} value={selection[axis]} onChange={event => setSelection(previous => ({ ...previous, [axis]: event.target.value === '' ? '' : Number(event.target.value) }))}/></label>)}</div>
     {!valid && <p className="editor-error" role="alert">Introduce X y Z dentro del círculo de 3.000 m de radio.</p>}
-    <div className="editor-actions"><button disabled={!valid} onClick={() => sceneRef.current?.goTo(selection)}>Ir a esta coordenada</button><button onClick={() => sceneRef.current?.overview()}>Vista superior · 2 km</button></div>
+    <div className="editor-actions"><button disabled={!valid} onClick={() => sceneRef.current?.goTo(selection)}>Ir a esta coordenada</button><button onClick={() => sceneRef.current?.overview()}>Vista superior · 6 km</button></div>
     <p className="editor-hint">Las cotas son referencias; puedes volar entre ellas. Usa el mapa para situar los puntos sobre el mar.</p>
     <div className="editor-section"><label className="editor-field">Nombre del punto<input value={name} maxLength={60} placeholder="Portal, plataforma, zona de juego…" onChange={event => setName(event.target.value)}/></label>
       <div className="editor-actions"><button disabled={!valid || layout.markers.length >= 200} onClick={addMarker}>+ Crear punto</button>{selectedId && <button disabled={!valid} onClick={saveMarker}>Actualizar punto</button>}</div>

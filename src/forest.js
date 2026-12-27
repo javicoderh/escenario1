@@ -1,10 +1,14 @@
-import {THUMB_DOCK,THUMB_MOORING,forestPoint,BRIDGE,floors} from './forest-plan.js';
+import {THUMB_DOCK,THUMB_MOORING,forestPoint,BRIDGE,floors,CALDERA} from './forest-plan.js';
 import {forestHeight} from './forest-terrain.js';
 export * from './forest-plan.js';
 export {forestHeight};
 
 export function forestGround(x,z){
   const land=forestHeight(x,z);
+  const north=CALDERA.z-z,lateral=Math.abs(x-CALDERA.x);
+  if(north>=32&&north<46.5&&lateral<=5)
+    return 12+5.76*Math.min(25,1+Math.floor((north-32)/.58))/25;
+  if(north>=46.5&&north<=68.5&&lateral<=14.5)return 17.76;
   if(land!==null)for(const p of floors){
     if(Math.abs(x-p.x)<=p.w/2&&Math.abs(z-p.z)<=p.d/2)return p.y+p.h;
   }

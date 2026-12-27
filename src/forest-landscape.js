@@ -2,8 +2,10 @@ import * as T from 'three';
 import {albaPaint} from './alba-ink.js';
 import {FOREST,FOREST_SCALE as S,pathDistance} from './forest-plan.js';
 import {TILE,HALF_X,HALF_Z,terrainVertex,coastDistance,ramp,riverSection,rivers} from './forest-terrain.js';
-import riverVertex from './graphics/river.vert.glsl?raw';
-import riverFragment from './graphics/river.frag.glsl?raw';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {forestShader} from './forest-shaders.js';
+
+const riverVertex=forestShader('river.vert'),riverFragment=forestShader('river.frag');
 
 const colors=['#edc287','#49846b','#6b9856','#235859','#a89a78','#55516a','#303246','#693239','#a27b5f'].map(hex=>new T.Color(hex));
 const [sand,jade,grass,fern,trail,slate,ash,wine,clay]=colors;
@@ -89,13 +91,22 @@ export function createLandscape(group){
     group.add(mesh);
     tiles.push({x,z,mesh,coarse});
   }
+  // A distancia la costa completa se dibuja de una vez, también en los reflejos.
+  const distant=new T.Mesh(mergeGeometries(tiles.map(t=>t.coarse)),earth);
+  distant.name='Silueta del bosque';
+  distant.visible=false;
+  group.add(distant);
   const last=new T.Vector3(Infinity,0,0);
   return {
     update(camera,time,light){
       water(time,light);
       if(last.distanceToSquared(camera.position)<36)return;
       last.copy(camera.position);
+      const far=Math.hypot(last.x-FOREST.x,last.z-FOREST.z,last.y)>780;
+      if(far&&distant.visible)return;
+      distant.visible=far;
       for(const tile of tiles){
+        tile.mesh.visible=!far;
         const d=Math.hypot(last.x-tile.x-32,last.z-tile.z-32,Math.max(0,last.y-50));
         if(d<155&&tile.mesh.geometry===tile.coarse)tile.mesh.geometry=patch(tile.x,tile.z,2);
         if(d>196&&tile.mesh.geometry!==tile.coarse){

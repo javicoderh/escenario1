@@ -24,6 +24,7 @@ export const FOREST_OBSTACLES=[...FOREST_COAST,...Array.from({length:6},(_,i)=>(
 
 // Las distancias de los patios, edificios y plantas siempre se expresan en metros.
 export const CALDERA=forestPoint(0,-14);
+export const MOON_TREE=forestPoint(-95,100);
 export const BRIDGE=forestPoint(-45,23);
 export const SHRINES=[
   ['Lluvia Guardada',16,11,2,'#277469'],['Cristal Llovido',13,16,2,'#405684'],

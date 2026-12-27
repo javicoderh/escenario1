@@ -1,16 +1,16 @@
 import * as T from 'three';
-import {FOREST,FOREST_SCALE as S,pathDistance,sites,forestPoint,CALDERA} from './forest-plan.js';
+import {FOREST,FOREST_SCALE as S,pathDistance,sites,CALDERA,MOON_TREE} from './forest-plan.js';
+import {forestCenter} from './forest-population.js';
 import {forestHeight,riverBank} from './forest-terrain.js';
 import {craft,seeded} from './forest-craft.js';
 import {treeGeometry,meadowGeometry} from './forest-botany.js';
-import vertexShader from './graphics/grove.vert.glsl?raw';
-import fragmentShader from './graphics/grove.frag.glsl?raw';
-import pollenVertex from './graphics/wood-pollen.vert.glsl?raw';
-import pollenFragment from './graphics/wood-pollen.frag.glsl?raw';
+import {forestShader} from './forest-shaders.js';
+
+const vertexShader=forestShader('grove.vert'),fragmentShader=forestShader('grove.frag');
+const pollenVertex=forestShader('wood-pollen.vert'),pollenFragment=forestShader('wood-pollen.frag');
 
 const sitesToKeep=Object.values(sites);
-const clearings=[[-109,66],[-82,31],[-97,-24],[57,-17],[92,46],[50,-84],[-36,-95],[-24,-36]]
-  .map(([u,v])=>forestPoint(u,v));
+const clearings=Array.from({length:8},(_,i)=>forestCenter('M'+(i+1)));
 const distance=(p,x,z)=>Math.hypot(p.x-x,p.z-z);
 const palette=['#de4158','#922244','#e65577','#c05590','#9c64bb','#6957a9','#457e78','#286760','#2d5659'];
 const blooms=['#fe4463','#ff7984','#f482bc','#fff3d5','#ffcf51','#9292fa','#55bffa'];
@@ -20,7 +20,7 @@ function vacant(x,z,u,v,grass=false){
   if(sitesToKeep.some(p=>distance(p,x,z)<p.r+(grass?0:4)))return false;
   if(clearings.some(p=>distance(p,x,z)<(grass?14:26)))return false;
   if(Math.abs(u+124)<2&&Math.abs(v-76)<5)return false;
-  return !(Math.abs(u)<8&&v< -21&&v> -39);
+  return !(Math.abs(u)<10&&v< -21&&v> -39);
 }
 function plantMaterial(common,motion,grass=false){
   const material=new T.ShaderMaterial({fog:true,vertexColors:true,side:T.DoubleSide,
@@ -42,7 +42,7 @@ function publish(mesh){
 }
 
 function meadow(group,common){
-  const blades=batch(group,meadowGeometry(false),plantMaterial(common,1,true),19500,'Pastos del valle');
+  const blades=batch(group,meadowGeometry(false),plantMaterial(common,1,true),24012,'Pastos del valle');
   const petals=batch(group,meadowGeometry(true),plantMaterial(common,.88,true),5500,'Pradera de flores');
   blades.userData.grass=petals.userData.grass=true;
   let lastX,lastZ,lastRange;
@@ -123,12 +123,13 @@ export function createGroves(group,solid){
     stamp.updateMatrix();
     trees.push({x,z,y,pine,matrix:stamp.matrix.clone(),color:new T.Color(color)});
     solid(x,y-.45,z,1.31*h,4.75*h);
+    solid.ceiling(x,z,10*h,10*h,y+(pine?13:10)*h);
   }
   // Distribución estable de bosques, claros y afloramientos entre rutas.
   for(let i=-23;i<=23;i++)for(let j=-22;j<=22;j++){
     const x=FOREST.x+20*(i+rnd()*.78),z=FOREST.z+20*(j+rnd()*.78);
     const u=(x-FOREST.x)/S,v=(z-FOREST.z)/S,y=forestHeight(x,z);
-    if(y===null||y<.6||!vacant(x,z,u,v))continue;
+    if(y===null||y<.6||!vacant(x,z,u,v)||distance(MOON_TREE,x,z)<32)continue;
     const r=distance(CALDERA,x,z),ridge=y>22,red=r<130,meadow=v>39;
     const grove=Math.sin(.093*u+.32*v)+Math.sin(.167*v-.05*u);
     const steep=Math.abs((forestHeight(x+2,z)??0)-y)>.94;
@@ -146,9 +147,10 @@ export function createGroves(group,solid){
     const h=Math.min(.8+rnd()*(meadow?.88:1.19),(54-y)/(pine?13:10));
     tree(x,z,y,h,palette[tone],pine);
   }
+  tree(MOON_TREE.x,MOON_TREE.z,forestHeight(MOON_TREE.x,MOON_TREE.z),1.48,'#cb2947',false);
   // Las copas enmarcan la fachada y dejan libre la línea central del patio.
   for(const side of [-1,1])for(let i=0;i<5;i++){
-    const x=CALDERA.x+side*(31+4*rnd()),z=CALDERA.z-48+i*17;
+    const x=CALDERA.x+side*(35+4*rnd()),z=CALDERA.z-48+i*17;
     tree(x,z,forestHeight(x,z),1.52+rnd()*.64,palette[i%3],false);
   }
   stone.finish();

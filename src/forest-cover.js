@@ -1,6 +1,6 @@
 import {Box3,Vector3} from 'three';
 import {THUMB_DOCK,forestHeight} from './forest.js';
-import {forestHome} from './forest-population.js';
+import {forestCenter,forestHome} from './forest-population.js';
 
 const beam=(x,y,z,w,h,d,trim=false)=>({x,y,z,w,h,d,trim,
   box:new Box3().setFromCenterAndSize(new Vector3(x,y,z),new Vector3(w,h,d))});
@@ -16,6 +16,14 @@ for(const id of ['M1','M3']){
 }
 for(const side of [-2.42,2.42])for(const dz of [-6,-2,2,6])
   dockPosts.push(beam(THUMB_DOCK.x+side,.2,THUMB_DOCK.z+dz,.27,3.6,.27));
+
+// Tras ampliar la costa el amarre queda fuera del alcance del topetazo.
+// Repetir sus postes junto al camino, dentro del claro de M1.
+const clearing=forestCenter('M1');
+for(const [dx,dz] of [[-11,-5],[-4,11],[5,-10],[10,8]]){
+  const x=clearing.x+dx,z=clearing.z+dz;
+  dockPosts.push(beam(x,forestHeight(x,z)+.6,z,.45,2.8,.45));
+}
 
 // Cuatro marcos de encuentro provisionales alrededor de los puntos M4.
 // El vano queda libre. La geometría visible y los impactos usan las mismas piezas.
