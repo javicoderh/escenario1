@@ -1,4 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import {GraphicsPanel,Metrics} from './graphics/GraphicsPanel.jsx';
+import {readGraphics} from './graphics/settings.js';
+import {createGraphics} from './graphics/pipeline.js';
 import { ArrowRight, Flower2, Plus } from 'lucide-react';
 import * as THREE from 'three';
 import { createCharacter } from './character.js';
@@ -37,6 +40,10 @@ function CharacterPreview({ name, classId }) {
     const light = new THREE.DirectionalLight(0xffebc6, 2);
     light.position.set(-3, 6, -5);
     scene.add(light);
+    const settings=readGraphics();
+    const graphics=createGraphics(renderer,scene,camera,{
+      sunDirection:light.position,sunColor:light.color,night:0,
+    });
 
     // El GLB del dragón llega de forma asíncrona. Usar la envolvente de la
     // ficha evita encuadrar una escena vacía durante la primera carga.
@@ -88,13 +95,14 @@ function CharacterPreview({ name, classId }) {
         character.group.rotation.y=THREE.MathUtils.lerp(turnStart,targetAngle,progress);
       }
       if (!reducedMotion.matches) character.update(time / 1000, { grounded: true });
-      renderer.render(scene, camera);
+      graphics.draw(settings,time/1000,center);
     });
     return () => {
       observer.disconnect();
       element.removeEventListener('wheel',wheel);
       element.removeEventListener('keydown',keydown);
       renderer.setAnimationLoop(null);
+      graphics.dispose();
       character.dispose();
       disposeMeshes(scene);
       renderer.dispose();
@@ -164,6 +172,9 @@ export function CharacterMenu({ characters, selectedId, onSelect, onCreate, onPl
             </button>)}
           </div>
           {selected && <button className="capture" onClick={() => onPlay(selected)}>Entrar al juego <ArrowRight size={17}/></button>}
+          {import.meta.env.DEV && selected && <button className="character-secondary" onClick={() => onPlay(selected,true)}>
+            Desafiar a Baphomet · Práctica sin guardar
+          </button>}
           <button className="character-secondary" onClick={() => setCreating(true)}><Plus size={17}/> Crear nuevo personaje</button>
         </section>}
       </div>
@@ -171,16 +182,22 @@ export function CharacterMenu({ characters, selectedId, onSelect, onCreate, onPl
   </div>;
 }
 
-export function GameMenu({ name, onOpenChange, onExit, onJournal }) {
+export function GameMenu({ name, onOpenChange, onExit, onJournal, graphics, setGraphics, sceneRef }) {
   const dialog = useRef(null);
+  const [settings,setSettings]=useState(false);
 
   return <>
+    {graphics.metrics&&!settings&&<Metrics sceneRef={sceneRef} compact/>}
     <button className="game-menu-launcher" onClick={() => { dialog.current.showModal(); onOpenChange(true); }}>Menú</button>
-    <dialog ref={dialog} className="modal game-menu" aria-label="Menú del personaje" onClose={() => onOpenChange(false)}>
+    <dialog ref={dialog} className={'modal game-menu'+(settings?' gfx-panel':'')} aria-label={settings?'Gráficos':'Menú del personaje'}
+      onClose={() => {setSettings(false);onOpenChange(false);}}>
+      {settings?<GraphicsPanel settings={graphics} change={setGraphics} sceneRef={sceneRef} close={()=>setSettings(false)}/>:<>
       <h2>{name}</h2>
       <button className="capture" onClick={() => dialog.current.close()}>Continuar</button>
+      <button className="character-secondary" onClick={()=>setSettings(true)}>Gráficos · Experimental</button>
       <button className="character-secondary" onClick={()=>{dialog.current.close();onJournal();}}>Diario → Misiones y tutoriales</button>
       <button className="character-secondary" onClick={onExit}>Salir del personaje</button>
+      </>}
     </dialog>
   </>;
 }

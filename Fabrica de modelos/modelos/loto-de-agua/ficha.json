@@ -7,9 +7,9 @@
     "referente": "orco-chaman",
     "perfil": "equipo",
     "identidad": {
-      "silueta": "Capullo fusiforme, copa de tres coronas y estrella de marfil en la misma planta.",
+      "silueta": "Capullo fusiforme, copa de tres coronas y estrella de color sobre una base de sépalos bajos.",
       "materiales": "Tinta ciruela sobre pétalos nacarados, filamentos y copa de oro. Sépalos de jade.",
-      "anclaje": "El pie del tallo sigue la normal del agua o el anclaje del velero.",
+      "anclaje": "Los sépalos descansan directamente sobre la hoja. En cubierta se apoyan en el anclaje del mástil.",
       "uso": "Abrir y cerrar en proporción a la carga. Las flores de una zona iluminada conservan la apertura."
     },
     "criterios": [
@@ -38,10 +38,10 @@
     "estudios": {
       "apertura": {
         "tipo": "transición",
-        "fuente": "modelos/loto-de-agua/modelo.blend · Corolas y Receptáculo de oro",
-        "tramo": "Fotogramas 1 a 61 a 30 fps",
-        "observacion": "La corola pasa de 1,96 m de ancho a 3,76 m en el cuadro 31 y a 6,57 m en el 61. Las puntas bajan al abrirse y dejan a la vista el receptáculo.",
-        "adaptacion": "Usar el tallo como punto de apoyo y comprobar las tres superficies del taller antes de aplicar la escala de juego.",
+        "fuente": "Lámina del loto, Corolas en modelo.blend, cuerpo.mjs, viento en src/ocean-waves.js y sakura-lobo/shaders/brisa.glsl.",
+        "tramo": "Apertura original a 30 fps, cuadros 1, 16, 31, 46 y 61. Flexión de la punta de cada pétalo entre la inserción y el extremo.",
+        "observacion": "La inserción permanece a 1,229 m en los cinco cuadros y la punta baja de 4,611 a 3,590 m. En el modelo cercano el arrastre varía con el viento y la distancia a la inserción. El lejano solo interpola la carga. El sakura desfasa la brisa por posición.",
+        "adaptacion": "Quitar el cilindro y bajar la copa 0,99 m hasta apoyar los sépalos en la hoja. Mantener fija la inserción, dejar que la ráfaga recorra cada lámina y reproducir la flexión también en las instancias lejanas.",
         "hitos": [[0,"Capullo"],[0.5,"Copa intermedia"],[1,"Corola abierta"]]
       }
     },
@@ -52,24 +52,24 @@
     "La lámina muestra tres aperturas y un centro de semillas y estambres de oro."
   ],
   "decisiones": [
-    "Mantener el marfil cálido de la flor abierta también en el capullo y la fase intermedia.",
+    "La indicación del jugador reemplaza el tallo de la lámina por el apoyo directo. La familia de color y la identidad de la flor determinan su tono, orientación, anchura y curvatura en las tres aperturas.",
     "Flor de referencia de 2 m de diámetro en el juego. La escala procede del nivel y la clase de loto.",
     "Tres coronas de nueve, nueve y siete pétalos. Cada lámina tiene nervio, reverso, torsión y flexión propios.",
     "Las hojas flotantes se dibujan en el mar. En cubierta se conserva la unión al mástil."
   ],
   "medidas": {
     "ancho": [6.5, 6.64],
-    "alto": [3.55, 3.63],
+    "alto": [2.54, 2.68],
     "fondo": [6.35, 6.5]
   },
   "cortes": [],
   "acabado": "Perfiles abiertos y cerrados en Blender. Color de pétalo, venas, gotas, halo y arcos de luz en GLSL.",
-  "persistentes": ["Tallo y sépalos", "Receptáculo de oro"],
+  "persistentes": ["Sépalos", "Receptáculo de oro"],
   "poses": {
     "reposo": {
       "fases": [0, 1],
       "estados": [
-        {"fase":0,"visibles":["Abierto","Receptáculo de oro","Tallo y sépalos"],"ocultos":["Capullo","Intermedio"]}
+        {"fase":0,"visibles":["Abierto","Receptáculo de oro","Sépalos"],"ocultos":["Capullo","Intermedio"]}
       ]
     },
     "apertura": {

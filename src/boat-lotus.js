@@ -17,7 +17,7 @@ export function createBoatLotus(renderer, palette, options = {}) {
   flower.group.scale.setScalar(scale); group.add(flower.group);
   return {
     group,
-    update(time, charge) { flower.setSaturation(charge); flower.update(time, charge, charge); group.userData.charge = charge; },
+    update(time, charge) { flower.setSaturation(charge); flower.update(time, charge, charge,false,'deck-lotus'); group.userData.charge = charge; },
     getLinkPosition(target) {
       return flower.group.localToWorld(target.set(0, CENTRO, 0));
     },

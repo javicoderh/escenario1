@@ -1,3 +1,4 @@
+import {MAP_UNIT,NAVIGATION_RADIUS} from './world-limits.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Compass, Map, X, Navigation, Flower2, ArrowRight } from 'lucide-react';
@@ -11,7 +12,7 @@ import { isCharted } from './world-discovery.js';
 
 import {ALBA,albaLevel} from './alba.js';
 import {huntXp,trainingAdvice} from './island-story.js';
-import {THUMB_DOCK} from './forest.js';
+import {THUMB_DOCK,FOREST} from './forest.js';
 import {WEST_PASS} from './sea-route.js';
 import {HUNTING_ZONES} from './island.js';
 
@@ -22,6 +23,7 @@ export function WorldMap({ boatState, exploration, content, initialId, paused, s
   const [selectedId, setSelectedId] = useState(initialId || null), [water, setWater] = useState(null);
   const [zoneId, setZoneId] = useState(() => content.find(point => point.id === initialId)?.zoneId || zoneAt(boatState).id);
   const [filter, setFilter] = useState('all'), [message, setMessage] = useState('');
+  const [zoom,setZoom]=useState(1);
   const playerLevel=boatState.levelY ?? boatState.y ?? 0;
   const [layerY,setLayerY]=useState(()=>content.find(point=>point.id===initialId)?.y ?? playerLevel);
   const known = visibleWorldContent(exploration, content).filter(point=>point.y===layerY);
@@ -58,17 +60,21 @@ export function WorldMap({ boatState, exploration, content, initialId, paused, s
   function selectWater(event) {
     const svg = event.currentTarget, matrix = svg.getScreenCTM(); if (!matrix) return;
     const point = svg.createSVGPoint(); point.x = event.clientX; point.y = event.clientY;
-    const local = point.matrixTransform(matrix.inverse()), x = (local.x - 120) * 10, z = (local.y - 120) * 10;
-    if (Math.hypot(x, z) > 997.5) return;
+    const local = point.matrixTransform(matrix.inverse()), x = (local.x - 120) * MAP_UNIT, z = (local.y - 120) * MAP_UNIT;
+    if (Math.hypot(x, z) > NAVIGATION_RADIUS) return;
     setWater({ x, y:layerY, z }); setSelectedId(null); setMessage('');
   }
   function travelNow() {
     const result = onTravel(selectedId);
     if (!result?.allowed) setMessage(result?.reason || 'No se pudo completar el viaje.');
   }
-  const target = selected || water;
-  const dockRoute=selected?.id===THUMB_DOCK.id && !boatState.character?.active && boatState.z>WEST_PASS.z;
-  const via=dockRoute?' L'+(120+WEST_PASS.x/10)+' '+(120+WEST_PASS.z/10):'';
+  const toForest=!boatState.character?.active&&(selected?.type==='temple'||selected?.id===FOREST.id);
+  const target = toForest?{...THUMB_DOCK,type:'dock',y:0}:selected||water;
+  const focus=selected??boatState,span=240/zoom;
+  const corner=v=>Math.max(0,Math.min(240-span,120+v/MAP_UNIT-span/2));
+  const pin=zoom===1 ? .48 : 1/zoom;
+  const dockRoute=target?.id===THUMB_DOCK.id && !boatState.character?.active && boatState.z>WEST_PASS.z;
+  const via=dockRoute?' L'+(120+WEST_PASS.x/MAP_UNIT)+' '+(120+WEST_PASS.z/MAP_UNIT):'';
   return createPortal(<div className="world-map-overlay" onPointerDown={event => event.stopPropagation()}>
     <section ref={dialog} className="atlas" role="dialog" aria-modal="true" aria-labelledby="atlas-title" onKeyDown={event => event.stopPropagation()}>
       <header className="atlas-header"><div className="atlas-heading"><Compass size={24}/><div><span>CARTOGRAFÍA DEL MUNDO</span><h2 id="atlas-title">Entre tinta y marea</h2></div></div>
@@ -79,8 +85,10 @@ export function WorldMap({ boatState, exploration, content, initialId, paused, s
         <nav className="atlas-zones" aria-label="Zonas del mundo">{ZONES.map(item => <button key={item.id} aria-pressed={zoneId === item.id} onClick={() => { setZoneId(item.id); setSelectedId(null); setWater(null); setMessage(''); }} style={{ '--zone-color': item.color }}>
           <b>{String(item.id).padStart(2, '0')}</b><span>{item.name}<small>{exploration.revealedZones.includes(item.id) ? 'Cartografiada' : 'Por revelar'}</small></span><span className="atlas-zone-state" aria-hidden="true">{exploration.checkpoints.includes(`zone-${item.id}-taker-1`) ? '✿' : '·'}</span>
         </button>)}</nav>
-        <div className="atlas-chart"><div className="atlas-chart-title"><span>{levelName(layerY).toUpperCase()}</span><small>Radio 1.000 m</small></div>
-          <svg className="atlas-svg" viewBox="0 0 240 240" onClick={selectWater} aria-label="Mapa del mundo. Selecciona un lugar o un punto del mapa para marcar un rumbo.">
+        <div className="atlas-chart"><div className="atlas-chart-title"><span>{levelName(layerY).toUpperCase()}</span>
+          <button type="button" onClick={()=>setZoom(zoom===1?3:zoom===3?9:1)} aria-label="Cambiar aumento del mapa">Lupa · ×{zoom}</button>
+          <small>Radio 3.000 m</small></div>
+          <svg className="atlas-svg" viewBox={`${corner(focus.x)} ${corner(focus.z)} ${span} ${span}`} onClick={selectWater} aria-label="Mapa del mundo. Selecciona un lugar o un punto del mapa para marcar un rumbo.">
             <defs><radialGradient id="atlas-water"><stop stopColor="#173f48"/><stop offset="1" stopColor="#091e2b"/></radialGradient></defs>
             <circle cx="120" cy="120" r="108" fill="none" stroke="#94b5b43b" strokeWidth=".4"/>
             <circle cx="120" cy="120" r="100" fill="url(#atlas-water)"/>
@@ -89,23 +97,23 @@ export function WorldMap({ boatState, exploration, content, initialId, paused, s
             <MapFog exploration={exploration} levelY={layerY}/>
             {layerY===0&&<MapCoasts known={known}/>}
             <g className="atlas-cardinals" pointerEvents="none"><text x="120" y="8">N</text><text x="232" y="122">E</text><text x="120" y="237">S</text><text x="8" y="122">O</text></g>
-            {(boatState.energy?.lotuses || []).filter(item => item.visible !== false && item.y === layerY && item.energyRole === 'giver' && isCharted(exploration,item,layerY)).map(item => <circle key={item.id} cx={120+item.x/10} cy={120+item.z/10} r=".9" fill="#efc78a" opacity=".65" pointerEvents="none"/>)}
+            {(boatState.energy?.lotuses || []).filter(item => item.visible !== false && item.y === layerY && item.energyRole === 'giver' && isCharted(exploration,item,layerY)).map(item => <circle key={item.id} cx={120+item.x/MAP_UNIT} cy={120+item.z/MAP_UNIT} r={.9*pin} fill="#efc78a" opacity=".65" pointerEvents="none"/>)}
             {points.map(point => {
               const unlocked = exploration.checkpoints.includes(point.id), chosen = selectedId === point.id;
               return <g key={point.id} data-point-id={point.id} role="button" tabIndex={0} aria-label={`${point.name} · ${CONTENT_TYPES[point.type].singular}${point.type === 'great-lotus' ? unlocked ? ' · checkpoint activado' : ' · pendiente de restaurar' : ''}`}
-                className={`atlas-marker ${chosen ? 'selected' : ''} ${unlocked ? 'activated' : ''}`} transform={`translate(${120+point.x/10} ${120+point.z/10})`}
+                className={`atlas-marker ${chosen ? 'selected' : ''} ${unlocked ? 'activated' : ''}`} transform={`translate(${120+point.x/MAP_UNIT} ${120+point.z/MAP_UNIT}) scale(${pin})`}
                 onClick={event => { event.stopPropagation(); select(point); }} onKeyDown={event => { if (['Enter', ' '].includes(event.key)) { event.preventDefault(); select(point); } }}>
                 <title>{point.name}{point.id===advice?.zoneId?' · Entrenamiento recomendado':''}</title>
                 {point.id===advice?.zoneId&&<circle r="4.6" fill="none" stroke="#ffd88c" strokeWidth=".6" pointerEvents="none"/>}
                 <circle r="5.3" className="atlas-hit"/><circle r="3.6" className="atlas-pin"/>
-                {point.type === 'hunting-zone' && <circle r={point.radius/10} fill="#ffa08314" stroke="#ffa08366" strokeWidth=".4" pointerEvents="none"/>}
+                {point.type === 'hunting-zone' && <circle r={point.radius/(MAP_UNIT*pin)} fill="#ffa08314" stroke="#ffa08366" strokeWidth=".4" pointerEvents="none"/>}
                 <text textAnchor="middle" dominantBaseline="central">{CONTENT_TYPES[point.type].symbol}</text>
               </g>;
             })}
-            {water && <circle cx={120+water.x/10} cy={120+water.z/10} r="2.8" fill="none" stroke="#d5fff0" strokeWidth=".7" pointerEvents="none"/>}
-            {boatState.tutorial?.boatUnlocked && boatState.character?.active && boatState.character.boat.y===layerY && <text x={120+boatState.character.boat.x/10} y={120+boatState.character.boat.z/10} fill="#b8d9fa" textAnchor="middle" pointerEvents="none"><title>Velero anclado</title>⚓</text>}
-            {target && layerY===playerLevel && <path d={`M${120+boatState.x/10} ${120+boatState.z/10}${via} L${120+target.x/10} ${120+target.z/10}`} fill="none" stroke="#d0e8df66" strokeWidth=".4" strokeDasharray="1.5 1.5" pointerEvents="none"/>}
-            {layerY===playerLevel && <g transform={`translate(${120+boatState.x/10} ${120+boatState.z/10})`} pointerEvents="none"><circle r="4" fill="#d9f5ef14" stroke="#d9f5ef77" strokeWidth=".3"/><path d="M0 -2.5 1.6 1.8 0 1 -1.6 1.8Z" transform={`rotate(${boatState.heading*180/Math.PI+180})`} fill="#ecfff3"/></g>}
+            {water && <circle cx={120+water.x/MAP_UNIT} cy={120+water.z/MAP_UNIT} r={2.8*pin} fill="none" stroke="#d5fff0" strokeWidth={.7*pin} pointerEvents="none"/>}
+            {boatState.tutorial?.boatUnlocked && boatState.character?.active && boatState.character.boat.y===layerY && <text x={120+boatState.character.boat.x/MAP_UNIT} y={120+boatState.character.boat.z/MAP_UNIT} style={{fontSize:6*pin}} fill="#b8d9fa" textAnchor="middle" pointerEvents="none"><title>Velero anclado</title>⚓</text>}
+            {target && layerY===playerLevel && <path d={`M${120+boatState.x/MAP_UNIT} ${120+boatState.z/MAP_UNIT}${via} L${120+target.x/MAP_UNIT} ${120+target.z/MAP_UNIT}`} fill="none" stroke="#d0e8df66" strokeWidth={.4*pin} strokeDasharray="1.5 1.5" pointerEvents="none"/>}
+            {layerY===playerLevel && <g transform={`translate(${120+boatState.x/MAP_UNIT} ${120+boatState.z/MAP_UNIT}) scale(${pin})`} pointerEvents="none"><circle r="4" fill="#d9f5ef14" stroke="#d9f5ef77" strokeWidth=".3"/><path d="M0 -2.5 1.6 1.8 0 1 -1.6 1.8Z" transform={`rotate(${boatState.heading*180/Math.PI+180})`} fill="#ecfff3"/></g>}
           </svg>
           <div className="atlas-chart-key"><span>✦ Fuentes de energía</span><span>✿ Grandes lotos</span><span>▴ Tu posición</span></div>
           <p className="atlas-chart-hint">{exploration.checkpoints.length===1?'Enciende otro Gran Loto para viajar':exploration.checkpoints.length>1?'A bordo, acércate a 30 m de un Gran Loto y elige otro encendido para viajar.':'Explora la costa para despejar el mapa de este nivel.'}</p>
@@ -120,7 +128,7 @@ export function WorldMap({ boatState, exploration, content, initialId, paused, s
               {combat&&` · +${huntXp(ALBA[hunt],combat.level,combat.trainingXp)} XP por baja`}
               {boatState.combat?.story?.chapter===hunt?' · Capítulo actual':boatState.combat?.story?.chapter>hunt?' · Recuerdo recuperado':''}</p>}
             {selected && ['cyclone','whirlpool'].includes(selected.type) && <p>Conecta con {levelName(selected.destinationY)}. Acércate a 20 m y pulsa E o el botón del acceso.</p>}
-            {target && <button className="atlas-route" disabled={routeBlocked} onClick={() => { if (!onNavigate(target)) setMessage('No se pudo marcar una ruta libre en este nivel.'); }}><Navigation size={14}/>Marcar rumbo</button>}
+            {target && <button className="atlas-route" disabled={routeBlocked} onClick={() => { if (!onNavigate(target)) setMessage('No se pudo marcar una ruta libre en este nivel.'); }}><Navigation size={14}/>{toForest?'Navegar al Embarcadero del Pulgar':'Marcar rumbo'}</button>}
             {target && layerY!==playerLevel && <small>Estás en {levelName(playerLevel)}. Usa un ciclón o remolino para llegar a este nivel.</small>}
             {selected?.type === 'great-lotus' && <><button className="atlas-travel" disabled={!travel.allowed} onClick={travelNow}><Flower2 size={15}/>Viajar al checkpoint</button><small>{travel.reason}</small></>}
             {target && <small>{dockRoute?'Rodea el Alba por el oeste. El velero puede llegar sin carga.':selected?.type==='dock'?'Los muelles tienen una ruta de aproximación.':'El rumbo directo puede encontrar obstáculos.'}</small>}

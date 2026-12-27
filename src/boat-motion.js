@@ -1,9 +1,8 @@
 import * as THREE from 'three';
-import { WORLD_RADIUS } from './world-layout.js';
+import {BOAT_RADIUS,NAVIGATION_RADIUS} from './world-limits.js';
 
 export const BOAT_SPEED = 4.8;
-export const BOAT_RADIUS = 2.5;
-export const NAVIGATION_RADIUS = WORLD_RADIUS - BOAT_RADIUS;
+export {BOAT_RADIUS,NAVIGATION_RADIUS};
 
 export function chargedBoatSpeed(baseSpeed, charge) {
   const fraction = Number.isFinite(charge) ? Math.max(0, Math.min(1, charge)) : 0;

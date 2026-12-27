@@ -60,6 +60,11 @@
 .editor-field>span{float:right;font:10px ui-monospace,monospace;color:#c5dcb7}
 .editor-field input[type=range]{accent-color:#c5dcb7;background:#3b5952;margin:18px 0 0}
 .editor-section-title{display:flex;justify-content:space-between;font-size:12px}
+.world-editor details.editor-section{margin:12px 0;padding:12px 0;border-bottom:1px solid #a2c0b91c}
+.world-editor summary.editor-section-title{cursor:pointer;color:#ebc77c}
+.world-editor summary.editor-section-title::after{content:'+'}
+.world-editor details[open] summary.editor-section-title::after{content:'−'}
+.world-editor details .segmented{margin-top:10px}
 .editor-section-title>span{font:10px ui-monospace,monospace;color:#8fac9f}
 .text-action{font-size:10px;padding:12px 0 0;color:#c0d5af}
 .anchor-list{padding:0;list-style:none;max-height:180px;overflow:auto;margin:14px 0 0}

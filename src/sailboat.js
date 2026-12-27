@@ -121,6 +121,7 @@ export function createSailboat(renderer, palette = 'ember', { textureCache } = {
     roughness: .53, sheen: .65, sheenRoughness: .7, sheenColor: '#ffe1b4',
     emissive: '#b9282d', emissiveMap: map, emissiveIntensity: .12,
   }), palette, 1);
+  sailMaterial.userData.translucency=.38;
   // Inlaid traces share the original silk texture, dither and ink shader.
   const silkCompile = sailMaterial.onBeforeCompile;
   sailMaterial.onBeforeCompile = shader => {

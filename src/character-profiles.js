@@ -27,6 +27,16 @@ export function characterStorage(id, storage = globalThis.localStorage) {
   };
 }
 
+// La práctica hereda el perfil actual. Las escrituras viven hasta salir al menú.
+export function practiceStorage(profile) {
+  const changes=new Map();
+  return {
+    caldera:true,
+    getItem:key=>changes.has(key)?changes.get(key):profile.getItem(key),
+    setItem:(key,value)=>changes.set(key,String(value)),
+  };
+}
+
 export function readCharacters() {
   try {
     const saved = JSON.parse(localStorage.getItem(ROSTER_KEY));

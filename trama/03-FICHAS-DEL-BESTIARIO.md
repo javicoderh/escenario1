@@ -31,22 +31,22 @@ Cada entrada separa ficha, lámina y modelo jugable. Para cerrar un modelo, apli
   - [ ] Cerrar la revisión física y visual del [modelo en partida](../Fabrica%20de%20modelos/ciclos/polilla-vitral.md).
 - [x] Ficha [M5 · Pantera de líquenes](#pantera-liquenes) · Nivel 21 · 3.100 HP
   - [x] [Lámina de Pantera de líquenes](../Fabrica%20de%20modelos/referencias/bosque/M5-pantera-liquenes.png)
-  - [ ] Crear el modelo 3D de Pantera de líquenes.
+  - [x] Crear el modelo 3D de Pantera de líquenes.
 - [x] Ficha [M6 · Ciervo del vaho](#ciervo-vaho) · Nivel 23 · 3.550 HP
   - [x] [Lámina de Ciervo del vaho](../Fabrica%20de%20modelos/referencias/bosque/M6-ciervo-vaho.png)
-  - [ ] Crear el modelo 3D de Ciervo del vaho.
+  - [x] Crear el modelo 3D de Ciervo del vaho.
 - [x] Ficha [M7 · Custodio de laterita](#custodio-laterita) · Nivel 25 · 5.100 HP
   - [x] [Lámina de Custodio de laterita](../Fabrica%20de%20modelos/referencias/bosque/M7-custodio-laterita.png)
-  - [ ] Crear el modelo 3D de Custodio de laterita.
+  - [x] Crear el modelo 3D de Custodio de laterita.
 - [x] Ficha [M8 · Ninfa de la muda](#ninfa-muda) · Nivel 27 · 4.700 HP
   - [x] [Lámina de Ninfa de la muda](../Fabrica%20de%20modelos/referencias/bosque/M8-ninfa-muda.png)
-  - [ ] Crear el modelo 3D de Ninfa de la muda.
+  - [x] Crear el modelo 3D de Ninfa de la muda.
 - [x] Ficha [J1 · Koru, el del dique](#koru) · Nivel 17 · 11.500 HP
   - [x] [Lámina de Koru](../Fabrica%20de%20modelos/referencias/bosque/J1-koru.png)
-  - [ ] Crear el modelo 3D de Koru.
+  - [x] Crear el modelo 3D de Koru.
 - [x] Ficha [J2 · Eira, la de los cauces](#eira) · Nivel 23 · 18.500 HP
   - [x] [Lámina de Eira](../Fabrica%20de%20modelos/referencias/bosque/J2-eira.png)
-  - [ ] Crear el modelo 3D de Eira.
+  - [x] Crear el modelo 3D de Eira.
 - [x] Ficha [J3 · Baphomet, director del coro](#baphomet) · Nivel 22 · 58.400 HP
   - [x] [Lámina complementaria de Baphomet](../Fabrica%20de%20modelos/referencias/bosque/J3-baphomet.png) · Se conserva el modelo existente.
 - [x] Ficha [SAR · Sárak, la cigarra de las ocho voces](#sarak) · Relato sin combate
@@ -82,6 +82,7 @@ Cada modelo nuevo se construye en la [Fábrica](../Fabrica%20de%20modelos/SKILL.
 2. **Peso y velocidad.** Usar los kg y m/s de la ficha. Ajustar fuerza, frenado y cadencia por especie. La distancia recorrida durante un ciclo debe coincidir con la zancada. Fijar cada apoyo al terreno hasta el despegue. Resolver la recepción desde el punto de contacto hasta el tronco. Aplicar [inercia amortiguada](../Fabrica%20de%20modelos/referencias/dinamica.md) a los apéndices, con límites y colisiones.
 3. **Animación y combate.** [Estudiar cada movimiento](../Fabrica%20de%20modelos/referencias/estandar.md#estudio-antes-de-animar) antes de animarlo. Registrar en la ficha de la Fábrica los apoyos, la transferencia del peso, el contacto y la recuperación. Distinguir marcha, carrera y acciones especiales. Vincular el daño al recorrido de la pieza que golpea y respetar el aviso y la recuperación de cada ataque.
 4. **Textura y shaders.** Pintar las texturas anime sobre las UV del modelo. Conservar marcas y asimetrías al girar. Usar GLSL externo con delineado grueso de tinta, líneas interiores más finas, sombras en tres tonos y brillos propios de cada material. La expresión y la silueta de ataque deben leerse desde la cámara de juego tanto al sol como en sombra.
+5. **Integración gráfica.** Registrar en el ciclo qué [capas gráficas](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#avance-en-la-rama-experimental) recibe o produce cada material y el motivo de las exclusiones. Identificar superficies delgadas, tinta, emisión y transparencias. Comparar el modelo de día y de noche en las tres calidades, con atención al aviso, al contacto y a la recuperación.
 
 **Fidelidad en movimiento.** Comparar vista frontal, ambos perfiles, dorso y detalles con la lámina a la misma escala. Mantener proporciones, marcas, materiales y articulaciones al girar. Para la [coreografía de combate](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#impacto-y-ritmo), exagerar la trayectoria y el cambio de ritmo según la destreza de cada especie. Una mantis puede cruzar las hoces en el aire y salir en salto lateral. Koru baja la cruz, embiste con todo el cuerpo y tarda en detenerse. El blanco acusa la fuerza en el punto de contacto, cede, recupera un apoyo y vuelve a la guardia.
 
@@ -517,7 +518,7 @@ Tres panteras llevan los tres ovillos de Q5. Material de taller por baja · 1 fi
 
 ### Rig, física y animación
 
-- [ ] Permitir el deslizamiento de las escápulas sobre el tórax. Flexionar la columna y empujar con las patas traseras al soltar la rama. La cola pierde su anclaje desde la punta y compensa el giro. Las patas delanteras amortiguan la caída.
+- [x] Permitir el deslizamiento de las escápulas sobre el tórax. Flexionar la columna y empujar con las patas traseras al soltar la rama. La cola pierde su anclaje desde la punta y compensa el giro. Las patas delanteras amortiguan la caída.
 
 ### Dirección de arte
 
@@ -586,7 +587,7 @@ Se siguen dos ciervos hasta los surcos antes de abrir las puertas. Material de t
 
 ### Rig, física y animación
 
-- [ ] Coordinar el cuello y las orejas con la dirección de la mirada. Al frenar, cargar las patas delanteras, abrir los dos dedos de cada pezuña y dejar que el racimo de semillas siga hacia delante. Los surcos nacen bajo los cascos.
+- [x] Coordinar el cuello y las orejas con la dirección de la mirada. Al frenar, cargar las patas delanteras, abrir los dos dedos de cada pezuña y dejar que el racimo de semillas siga hacia delante. Los surcos nacen bajo los cascos.
 
 ### Dirección de arte
 
@@ -655,7 +656,7 @@ Se detienen tres custodios para reconstruir el mosaico. Material de taller por b
 
 ### Rig, física y animación
 
-- [ ] Apoyar cada suela desde el borde hasta la planta y mover la pelvis sobre ese apoyo antes de alzar el otro pie. Conservar el eje de la rueda, la tensión de la soga y el contrapeso del puño. Al tocar un muro, transmitir el freno al tronco.
+- [x] Apoyar cada suela desde el borde hasta la planta y mover la pelvis sobre ese apoyo antes de alzar el otro pie. Conservar el eje de la rueda, la tensión de la soga y el contrapeso del puño. Al tocar un muro, transmitir el freno al tronco.
 
 ### Dirección de arte
 
@@ -724,7 +725,7 @@ Se superan tres ninfas. La máscara vacía concede 0 XP y carece de rastro invoc
 
 ### Rig, física y animación
 
-- [ ] Alternar las dos palas mientras las cuatro patas restantes empujan. Bajar el abdomen al excavar. Separar la cubierta vacía del cuerpo móvil durante la muda y conservar las membranas plegadas al salir.
+- [x] Alternar las dos palas mientras las cuatro patas restantes empujan. Bajar el abdomen al excavar. Separar la cubierta vacía del cuerpo móvil durante la muda y conservar las membranas plegadas al salir.
 
 ### Dirección de arte
 
@@ -794,7 +795,7 @@ Perder los tres cencerros o agotar los HP abre el yugo. Koru se duerme bajo el c
 
 ### Rig, física y animación
 
-- [ ] Coordinar pezuñas, cruz y cuello bajo el yugo. Apoyar y empujar antes de acelerar. Al chocar, comprimir los cuartos delanteros y dejar que los tres cencerros sigan por inercia. Cada uno necesita su propio anclaje de desprendimiento.
+- [x] Coordinar pezuñas, cruz y cuello bajo el yugo. Apoyar y empujar antes de acelerar. Al chocar, comprimir los cuartos delanteros y dejar que los tres cencerros sigan por inercia. Cada uno necesita su propio anclaje de desprendimiento.
 
 ### Dirección de arte
 
@@ -867,7 +868,7 @@ Al agotarse los HP se corta la cinta y la cierva acompaña a Iria. Reaparece com
 
 ### Rig, física y animación
 
-- [ ] Plegar las cuatro patas en suspensión y escalonar los dos apoyos al aterrizar. El cuello compensa la recepción y cada uno de los seis candiles oscila desde su anilla. La cinta sigue el tobillo posterior izquierdo.
+- [x] Plegar las cuatro patas en suspensión y escalonar los dos apoyos al aterrizar. El cuello compensa la recepción y cada uno de los seis candiles oscila desde su anilla. La cinta sigue el tobillo posterior izquierdo.
 
 ### Dirección de arte
 

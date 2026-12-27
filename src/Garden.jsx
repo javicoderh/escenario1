@@ -4,9 +4,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createLivingLotus, createLotusTextureCache } from './lotus.js';
 import { createPond, WATER_LEVEL } from './pond.js';
 import { createAtmosphere } from './atmosphere.js';
+import {createGraphics} from './graphics/pipeline.js';
 import { createFreeCamera } from './free-camera.js';
 import { createWorldGuides, disposeMeshes } from './world-guides.js';
-import { LOTUS_SCALE, LOTUS_DIAMETER } from './lotus-scale.js';
+import { LOTUS_SCALE, LOTUS_DIAMETER, PAD_HEIGHT } from './lotus-scale.js';
 import { createSailboat } from './sailboat.js';
 import { createBoatWake } from './boat-wake.js';
 import { createSailingControls } from './sailing-controls.js';
@@ -36,7 +37,9 @@ import { createWingTrail } from './wing-trail.js';
 import {createIsland} from './island-visual.js';
 import {createForest} from './forest-visual.js';
 import {createForestEncounter} from './forest-encounter.js';
-import {FOREST,THUMB_DOCK,THUMB_MOORING,atForestMooring} from './forest.js';
+import {createBaphomet} from './baphomet.js';
+import {WORLD_RADIUS,NAVIGATION_RADIUS} from './world-limits.js';
+import {FOREST,FOREST_SCALE,CALDERA,THUMB_DOCK,THUMB_MOORING,atForestMooring,restoreForestLocation,MOON_TREE,sites} from './forest.js';
 import {planSeaRoute,WEST_PASS} from './sea-route.js';
 import {createTrainingDummy} from './training-dummy.js';
 import {atAlbaDock,MOORING,terrainHeight,onPier,groundHeight,HUNTING_ZONES,islandObstacles} from './island.js';
@@ -108,7 +111,7 @@ export function Garden(props) {
     const scene = new THREE.Scene(); scene.add(field.group);
     const camera = new THREE.PerspectiveCamera(options.current.editing ? 65 : options.current.navigating ? 55 : 38, 1, .1, 24000); camera.layers.enable(1);
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true; controls.minDistance = LOTUS_SCALE; controls.maxDistance = 4000;
+    controls.enableDamping = true; controls.minDistance = LOTUS_SCALE; controls.maxDistance = WORLD_RADIUS*5;
     controls.maxPolarAngle = Math.PI; controls.enablePan = true;
     const flight = createFreeCamera(camera, renderer.domElement, message => options.current.onFlightStatus(message));
     const sailing = createSailingControls(camera, renderer.domElement, options.current.layout.lotus,
@@ -116,6 +119,8 @@ export function Garden(props) {
     const storage=props.storage ?? globalThis.localStorage;
     const saveCombat=state=>writeCombat(state,storage);
     const combat=readCombat(storage,props.classId), targets=new Map(), orbHits=new Set();
+    const inPractice=storage.caldera===true;
+    if(inPractice)combat.baphometRespawnAt=0;
     const spiritFocus=createSpiritFocus();
     const pet=createWolfCompanion(combat,hitSummonTarget,renderer);
     scene.add(pet.group,pet.effects);
@@ -281,11 +286,12 @@ export function Garden(props) {
       damageNumbers.show(object,dealt,type,camera,{critical,point,aura:combatStatsNow().spiritLevel>0});
       if(skeletons && target.hp===0) recordRemains(combat.necromancy,target,object.name,huntNow());
       target.onHit?.(dealt,target.hp,impact,secondary);
-      if (target.hp===0 && !target.training){
-        const reward=grantHuntXp(combat,target,combatStatsNow().trainingXp,storage);
-        if(reward)lastHunt={...reward,until:actorTime+5};
-      }
+      if (target.hp===0 && !target.training)awardHunt(target);
       return dealt;
+    }
+    function awardHunt(target){
+      const reward=grantHuntXp(combat,target,combatStatsNow().trainingXp,storage);
+      if(reward)lastHunt={...reward,until:actorTime+5};
     }
     if(combat.classId==='archer') sailing.orb.configureCombat({
       aim(ray){
@@ -322,6 +328,7 @@ export function Garden(props) {
     const passageVisual=createPassageVisual(),layerAtmosphere=createLayerAtmosphere();scene.add(passageVisual.group,layerAtmosphere.group);
     let exploration = readWorldProgress(storage), worldContent = [], migratedExploration = false, pendingDestination = null;
     let tutorial=readTutorial(exploration,storage);
+    if(inPractice)tutorial.boatUnlocked=true;
     let folded=false,showHistory=false;
     persistTutorial();
     sailing.setIslandEnabled(true);
@@ -332,7 +339,7 @@ export function Garden(props) {
       return tutorialTarget(currentStep(),waterLotuses,{...sailing.state.position,
         onFoot:sailing.character.active,charge:resonance.energy/boatStats(resonance).capacity});
     }
-    const island=createIsland(),forest=createForest();scene.add(island.group,forest);
+    const island=createIsland(),forest=createForest();scene.add(island.group,forest.group);
     const dummy=createTrainingDummy(registerCombatTarget);
     scene.add(dummy.group);
     function registerCombatTarget(object, target) {
@@ -397,7 +404,7 @@ export function Garden(props) {
     const obsidianGolems=createObsidianGolems(combat,registerCombatTarget,damagePlayer,saveCombat);
     const dragons=createSandstoneDragons(combat,registerCombatTarget,damagePlayer,saveCombat,renderer);
     const lunarDragons=createLunarDragons(combat,registerCombatTarget,damagePlayer,saveCombat,renderer);
-    let mirador=null,woodland=null,chapterNotice=null,lastHunt=null;
+    let mirador=null,woodland=null,baphomet=null,chapterNotice=null,lastHunt=null;
     function takePlate(drop){
       const taken=mirador?.loot(drop,sailing.character.active?sailing.state.position:null);
       options.current.onSailingStatus(taken?'Placa de la guadaña recogida · ver diario':'Acércate a la placa de la guadaña.');
@@ -446,6 +453,12 @@ export function Garden(props) {
     }
     const atmosphere = createAtmosphere(scene, options.current.skyMode);
     const pond = createPond(); scene.add(pond.surface);
+    const graphics=createGraphics(renderer,scene,camera,atmosphere.light,pond);
+    function drawGarden(){
+      const o=options.current;
+      renderer.info.reset();
+      graphics.draw(o.graphics,t,o.editing?null:o.navigating?sailing.state.position:controls.target);
+    }
     const wind = {};
     let t = 0, actorTime = 0, lastLotusHeight = 0;
     const lotusWater = {}, waterUp = new THREE.Vector3(0, 1, 0), lotusNormal = new THREE.Vector3();
@@ -545,8 +558,14 @@ export function Garden(props) {
       const key = `${item.id}:${item.energy.toFixed(1)}:${Math.ceil(item.refillLeft || 0)}:${connected}:${Math.round(x)}:${Math.round(y)}`;
       if (key !== hoverKey) { hoverKey = key; setHover({ lotus: { ...item }, connected, x, y }); }
     }
-    if(tutorial.boatUnlocked || savedProgress.location?.vessel)
-      sailing.character.restoreLocation(savedProgress.location);
+    function enterCaldera(){
+      const {x,z}=CALDERA;
+      pet.selected=false;
+      sailing.startOnLand({x,z:z+29},THUMB_MOORING);
+    }
+    if(inPractice)enterCaldera();
+    else if(tutorial.boatUnlocked || savedProgress.location?.vessel)
+      sailing.character.restoreLocation(restoreForestLocation(savedProgress,tutorial.arrival));
     if(!tutorial.boatUnlocked && !sailing.character.active)sailing.startInAlba();
     if(sailing.character.active && combat.classId==='necromancer')attacking=true;
     if(!tutorial.boatUnlocked)options.current.onSailingStatus('Sigue las luces hacia la Pradera del Despertar.');
@@ -554,7 +573,7 @@ export function Garden(props) {
     function saveEnergy() {
       try { storage.setItem(ENERGY_KEY, JSON.stringify({ version:2, energy: resonance.energy, received:resonance.received, level:resonance.level,
         delivered: resonance.delivered, restored: resonance.restored,
-        location: sailing.character.saveLocation(),
+        forestVersion:2,location: sailing.character.saveLocation(),
         lotuses: Object.fromEntries(waterLotuses.map(item => [item.id, { energy: item.energy, signature: item.signature, refillLeft: item.refillLeft, waitForExit: item.waitForExit }])) })); } catch {}
     }
     window.addEventListener('pagehide', saveEnergy);
@@ -588,18 +607,34 @@ export function Garden(props) {
     function focusLotus() {
       const p = options.current.layout.lotus;
       const swell = p.y === 0 ? oceanHeight(p.x, p.z, t) : 0; lastLotusHeight = swell;
-      pose(new THREE.Vector3(p.x + 5.8 * LOTUS_SCALE, p.y + swell + 3.3 * LOTUS_SCALE, p.z + 10.6 * LOTUS_SCALE), new THREE.Vector3(p.x, p.y + swell + 1.15 * LOTUS_SCALE, p.z));
+      pose(new THREE.Vector3(p.x + 5.8 * LOTUS_SCALE, p.y + swell + 3.3 * LOTUS_SCALE, p.z + 10.6 * LOTUS_SCALE),
+        new THREE.Vector3(p.x,p.y+swell+PAD_HEIGHT+LOTUS_CENTER*LOTUS_SCALE,p.z));
     }
     function overview() {
-      const distance = 1100 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.min(camera.aspect, 1);
-      pose(new THREE.Vector3(0, Math.min(distance, 3400), .01), new THREE.Vector3());
+      const distance = (WORLD_RADIUS*1.1) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.min(camera.aspect, 1);
+      pose(new THREE.Vector3(0, Math.min(distance, controls.maxDistance), .01), new THREE.Vector3());
     }
     function goTo(p) {
       if (!['x','y','z'].every(axis => Number.isFinite(p[axis]))) return;
-      pose(new THREE.Vector3(p.x, p.y + 3, p.z + 12), new THREE.Vector3(p.x, p.y, p.z));
+      const land=p.y===0?groundHeight(p.x,p.z):null;
+      const y=land??p.y,offset=land===null?12:27;
+      const eye=Math.max(y,groundHeight(p.x,p.z+offset)??y)+(land===null?3:7);
+      pose(new THREE.Vector3(p.x,eye,p.z+offset),new THREE.Vector3(p.x,y,p.z));
     }
     props.sceneRef.current = {
       startFlight: flight.start, focusLotus, overview, goTo,
+      viewForest(view){
+        if(!options.current.editing)return;
+        // Cámaras de inspección del editor. No cambian la ubicación de la partida.
+        const [point,dx,dz,h,aim]={
+          coast:[FOREST,-185,560,535,6],
+          meadow:[MOON_TREE,2,26,2.3,6],
+          pond:[sites.T2,0,15,1.65,3.15],
+          caldera:[sites.J3,0,22,2.15,6.3],
+        }[view];
+        const {x,z}=point,y=groundHeight(x,z)??0;
+        pose(new THREE.Vector3(x+dx,(groundHeight(x+dx,z+dz)??0)+h,z+dz),new THREE.Vector3(x,y+aim,z));
+      },
       focusBoat: () => sailing.focus(), stopBoat: () => {cancelCombatOrder(); sailing.stop();},
       cancelAttackOrder: () => {if(pet.selected)pet.clear();else cancelCombatOrder();},
       toggleAutoAttack(){
@@ -660,7 +695,8 @@ export function Garden(props) {
         if (!combatActive()||combat.hp>0) return;
         const stats=combatStatsNow();
         combat.hp=stats.maxHp; combat.mana=stats.maxMana; combat.engaged=0;
-        if(!tutorial.boatUnlocked || (sailing.character.onLand && !combat.story.ending)){
+        if(inPractice)enterCaldera();
+        else if(!tutorial.boatUnlocked || (sailing.character.onLand && !combat.story.ending)){
           const anchor=sailing.character.saveLocation().vessel;
           sailing.startInAlba();
           if(tutorial.boatUnlocked && anchor)sailing.character.restoreLocation({...sailing.character.saveLocation(),vessel:anchor});
@@ -894,11 +930,11 @@ export function Garden(props) {
       },
       requestMapDestination(point) {
         if (!options.current.navigating || !options.current.playing || options.current.infoOpen || contextLost) return false;
-        if (!Number.isFinite(point?.x) || !Number.isFinite(point?.z) || Math.hypot(point.x, point.z) > 997.5) return false;
+        if (!Number.isFinite(point?.x) || !Number.isFinite(point?.z) || Math.hypot(point.x, point.z) > NAVIGATION_RADIUS) return false;
         if (sailing.character.sakura || sailing.state.transit || (!sailing.character.onLand && (point.y ?? sailing.state.position.y)!==sailing.state.position.y)) return false;
         if (point.id && !visibleWorldContent(exploration, worldContent).some(item => item.id === point.id)) return false;
-        if(!sailing.character.active && point.type==='dock'){
-          const target=point.id===THUMB_DOCK.id?THUMB_MOORING:point.id==='zone-1-dock-alba'?MOORING:point;
+        if(!sailing.character.active && (point.type==='dock'||point.type==='temple'||point.id===FOREST.id)){
+          const target=point.id===THUMB_DOCK.id||point.type==='temple'||point.id===FOREST.id?THUMB_MOORING:point.id==='zone-1-dock-alba'?MOORING:point;
           const course=planSeaRoute(sailing.state.position,target,waterLotuses);
           if(!course)return false;
           cancelCombatOrder();pendingDestination={course};return true;
@@ -923,12 +959,13 @@ export function Garden(props) {
       returnBoat: () => { if(!tutorial.boatUnlocked)return; mindfocus=false; cancelCombatOrder(); sailing.returnToLotus(options.current.layout.lotus); pond.invalidate(); },
       resetView: () => options.current.navigating ? sailing.focus() : focusLotus(),
       getPerformance: () => ({ fps: measuredFps, pixelRatio: renderer.getPixelRatio(), detailedLotuses: field.detailedCount,
+        width:renderer.domElement.width,height:renderer.domElement.height,hdr:graphics.hdr,graphicsFallback:graphics.failed,
         calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries,
         textures: renderer.info.memory.textures, programs: renderer.info.programs.length, contextLost }),
       getSeaState: () => ({ time: t, boat: { x: boat.group.position.x, y: boat.group.position.y, z: boat.group.position.z,
         pitch: boat.group.rotation.x, roll: boat.group.rotation.z, heading: boat.group.rotation.y },
         waterHeight: oceanHeight(boat.group.position.x, boat.group.position.z, t) }),
-      capture: () => { pond.invalidate(); renderer.info.reset(); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); },
+      capture: () => { graphics.invalidate(); drawGarden(); return renderer.domElement.toDataURL('image/png'); },
     };
     let viewportWidth=0,viewportHeight=0,nextPixelRatio=maxPixelRatio,resizePending=false;
     const resize = () => {
@@ -946,7 +983,7 @@ export function Garden(props) {
     const resetTiming = () => { last = performance.now(); sampleTime = 0; sampleFrames = 0; stableWindows = 0; };
     document.addEventListener('visibilitychange', resetTiming);
     const onContextLost = event => { event.preventDefault(); contextLost = true; options.current.onReady(false); saveEnergy(); };
-    const onContextRestored = () => { contextLost = false; resetTiming(); pond.invalidate(); options.current.onReady(true); };
+    const onContextRestored = () => { contextLost = false; resetTiming(); graphics.invalidate(); options.current.onReady(true); };
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
     function animate(now) {
@@ -990,13 +1027,13 @@ export function Garden(props) {
       const simulationDt = o.playing && !o.suspended ? dt * o.speed : 0;
       t += simulationDt;
       sampleSeaWind(t,wind);
-      atmosphere.update(o.skyMode,simulationDt,t,dt);
+      atmosphere.update(o.skyMode,simulationDt,t,dt,camera.position);
       actorTime += navigating ? (o.playing && !o.suspended ? dt : 0) : simulationDt;
       opening = THREE.MathUtils.damp(opening, o.bloom, 5, dt);
       const origin = o.layout.lotus;
       if (origin.y === 0) sampleOcean(origin.x, origin.z, t, lotusWater);
       else { lotusWater.height = lotusWater.slopeX = lotusWater.slopeZ = 0; }
-      lotusAnchor.position.set(origin.x, origin.y + lotusWater.height, origin.z);
+      lotusAnchor.position.set(origin.x, origin.y + lotusWater.height + PAD_HEIGHT, origin.z);
       lotusNormal.set(-lotusWater.slopeX, 1, -lotusWater.slopeZ).normalize();
       lotusAnchor.quaternion.setFromUnitVectors(waterUp, lotusNormal);
       if (controls.enabled) {
@@ -1105,8 +1142,16 @@ export function Garden(props) {
         scene.add(mirador.group);
       }
       mirador?.update(awake&&navigating,combatActive(),dt,hero,chooseVictim,pet.deployed?pet.state.position:null,skeletons?.positions,camera,spawnOccupants);
-      if(!woodland&&navigating&&hero&&Math.hypot(hero.x-FOREST.x,hero.z-FOREST.z)<190){
-        woodland=createForestEncounter(combat,registerCombatTarget,damagePlayer,saveCombat);
+      const inArena=inPractice&&navigating&&!!hero&&Math.hypot(hero.x-CALDERA.x,hero.z-CALDERA.z)<45;
+      if(inArena&&!baphomet){
+        baphomet=createBaphomet(combat,registerCombatTarget,damagePlayer,saveCombat,renderer);
+        scene.add(baphomet.group);
+        baphomet.ready.catch(error=>console.error('Carga de Baphomet',error));
+      }
+      baphomet?.update(inArena,combatActive(),dt,hero,chooseVictim,pet.deployed?pet.state.position:null,
+        skeletons?.positions??[],camera,spawnOccupants);
+      if(!inPractice&&!woodland&&navigating&&hero&&Math.hypot(hero.x-FOREST.x,hero.z-FOREST.z)<190*FOREST_SCALE){
+        woodland=createForestEncounter(combat,registerCombatTarget,damagePlayer,saveCombat,awardHunt);
         scene.add(woodland.group);
       }
       woodland?.update(combatActive(),dt,navigating?hero:null,chooseVictim,pet.deployed?pet.state.position:null,
@@ -1170,7 +1215,7 @@ export function Garden(props) {
       const atForest=!onFoot&&atForestMooring(boatState.position);
       const objective=tracking?storyTarget(combat.story,hero,targets):null;
       island.update(navigating||editing,actorTime,combat.story);
-      forest.visible=navigating||editing;
+      forest.group.visible=navigating||editing;
       const west=step==='V7'&&!onFoot&&boatState.position.z>WEST_PASS.z+5;
       const guideTarget=objective || (step==='V7'&&boatState.destination) || (west?WEST_PASS:lessonTarget());
       route.visible=navigating&&!!guideTarget;
@@ -1194,7 +1239,7 @@ export function Garden(props) {
       layerAtmosphere.update(boatState.position,t,navigating && !sailing.character.onLand);
       const stats = boatStats(resonance), charge = resonance.energy / stats.capacity;
       const originPower = waterLotuses[0].energy / waterLotuses[0].capacity;
-      originLight.position.copy(lotusAnchor.position); originLight.position.y += LOTUS_CENTER * LOTUS_SCALE;
+      lotusAnchor.localToWorld(originLight.position.set(0,LOTUS_CENTER,0));
       originLight.color.set({ ember: '#ff692b', sakura: '#f6a0a4', moon: '#d1abe7' }[currentPalette]);
       originLight.intensity = o.layout.lotus.visible ? originPower * 18 * LOTUS_SCALE ** 2 : 0;
       lotus.setSaturation(originPower);
@@ -1303,8 +1348,10 @@ export function Garden(props) {
       }
       const previousSource = resonance.linkPosition;
       if (previousSource) {
-        const sourceWave = previousSource.y === 0 ? oceanHeight(previousSource.x, previousSource.z, t) : 0;
-        linkSource.set(previousSource.x, previousSource.y + sourceWave + LOTUS_CENTER * previousSource.diameter / LOTUS_REFERENCE_DIAMETER, previousSource.z);
+        const surface=previousSource.y===0?sampleOcean(previousSource.x,previousSource.z,t,lotusWater):null;
+        lotusNormal.set(-(surface?.slopeX??0),1,-(surface?.slopeZ??0)).normalize();
+        linkSource.set(previousSource.x,previousSource.y+PAD_HEIGHT+(surface?.height??0),previousSource.z)
+          .addScaledVector(lotusNormal,LOTUS_CENTER*previousSource.diameter/LOTUS_REFERENCE_DIAMETER);
       }
       electricLink.update(t, previousSource ? (resonance.linkRole === 'taker' ? linkTarget : linkSource) : null,
         resonance.linkRole === 'taker' ? linkSource : linkTarget, resonance.linkOpacity);
@@ -1326,8 +1373,9 @@ export function Garden(props) {
       if (camera.position.y < WATER_LEVEL) { scene.fog.color.set('#092c3c'); scene.fog.density = navigating ? .009 : .00065; }
       if (controls.enabled) controls.update(dt); else if (editing) flight.update(dt, o.flightSpeed);
       pond.update(t,atmosphere.light,wind,simulationDt,opening,o.layout.lotus,camera);
+      if(forest.group.visible)forest.update(camera,t,atmosphere.light,wind,o.graphics);
       guides.update(o, camera);
-      renderer.info.reset(); renderer.render(scene, camera);
+      drawGarden();
       updateHover(now,o,!navigating || boatState.position.y===0);
       if (now - lastHud > 250) {
         if (editing) o.onCameraPosition({ x: camera.position.x, y: camera.position.y, z: camera.position.z }); lastHud = now;
@@ -1383,6 +1431,7 @@ export function Garden(props) {
       selectHighlight(null);
       saveEnergy();
       saveCombat(combat);
+      baphomet?.dispose();
       persistTutorial();dummy.dispose();island.dispose();encounter.dispose();wolves.dispose();golems.dispose();obsidianGolems.dispose();dragons.dispose();lunarDragons.dispose();mirador?.dispose();woodland?.dispose();pet.dispose();skeletons?.dispose();
       window.removeEventListener('pagehide', saveEnergy);
       document.removeEventListener('visibilitychange', saveWhenHidden);
@@ -1394,7 +1443,7 @@ export function Garden(props) {
       renderer.domElement.removeEventListener('pointerleave', clearHover);
       observer.disconnect(); sailing.dispose(); flight.dispose(); controls.dispose(); lotus.dispose(); deckLotus.dispose(); character.dispose(); boat.dispose(); pond.dispose();
       archery?.dispose();damageNumbers.dispose();heroBar.dispose();
-      disposeMeshes(scene); textureCache.dispose(); renderer.dispose(); el.removeChild(renderer.domElement); props.sceneRef.current = null;
+      atmosphere.dispose();forest.dispose();graphics.dispose();disposeMeshes(scene); textureCache.dispose(); renderer.dispose(); el.removeChild(renderer.domElement); props.sceneRef.current = null;
     };
   }, []);
   return <><div ref={host} className="garden-canvas">

@@ -53,7 +53,7 @@ function firstTouch(start, travel, radius, triangle, limit, result) {
 
 // One tracker per swing. Keep the last transform of each moving part so a
 // lunging or turning creature contributes to the relative velocity.
-export function createContactTracker(target) {
+export function createContactTracker(target,shield=null) {
   const parts=new Map(), bounds=new Box3(), triBounds=new Box3();
   const tri=new Triangle(), start=new Vector3(), travel=new Vector3();
   const localStart=new Vector3(), localEnd=new Vector3(), scale=new Vector3();
@@ -62,7 +62,7 @@ export function createContactTracker(target) {
     target.updateWorldMatrix(true,true);
     if(reset)parts.clear();
     for(const state of parts.values()) state.visible=false;
-    target.traverseVisible(mesh=>{
+    function track(mesh){
       if(!isContactMesh(mesh)) return;
       let state=parts.get(mesh);
       if(!state){
@@ -74,7 +74,12 @@ export function createContactTracker(target) {
       state.visible=true;
       state.before.copy(state.now);
       state.now.copy(mesh.matrixWorld).invert();
-    });
+    }
+    target.traverseVisible(track);
+    if(shield){
+      shield.updateWorldMatrix(true,true);
+      shield.traverseVisible(track);
+    }
     for(const [mesh,state] of parts) if(!state.visible) parts.delete(mesh);
   }
   const tmp=new Vector3();
@@ -120,7 +125,7 @@ export function createContactTracker(target) {
       }
     }
     if(hit.fraction>1)return null;
-    hit.blocked=!torsoPart(target,hit.mesh);
+    hit.blocked=hit.mesh===shield||!torsoPart(target,hit.mesh);
     hit.speed=hit.closing/dt;
     return hit;
   }

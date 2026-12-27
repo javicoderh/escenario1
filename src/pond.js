@@ -32,6 +32,7 @@ function createRippleTexture() {
 
 export function createPond() {
   const resolution = 256;
+  let reflectionHz=15;
   const surface = new Reflector(createOceanGeometry(), {
     textureWidth: resolution, textureHeight: resolution,
     multisample: 0, clipBias: .003, color: '#397568',
@@ -47,6 +48,8 @@ export function createPond() {
           uLotusPosition: { value: new THREE.Vector2() }, uLotusVisible: { value: 0 },
           uLotusScale: { value: LOTUS_SCALE },
           uTexel: { value: new THREE.Vector2(1 / resolution, 1 / resolution) },
+          uMirror: {value:1},uRim: {value:1},uShallows: {value:0},
+          uWaterDetail: {value:new THREE.Vector3(1,1,1)},
           uDeep: { value: new THREE.Color('#173f3e') },
           uShallow: { value: new THREE.Color('#649b8b') },
           uSky: { value: new THREE.Color('#dbb09b') },
@@ -85,6 +88,10 @@ export function createPond() {
         uniform vec3 uMoonDirection;
         uniform vec3 uMoon;
         uniform vec2 uTexel;
+        uniform float uMirror;
+        uniform float uRim;
+        uniform float uShallows;
+        uniform vec3 uWaterDetail;
         uniform float uTime;
         uniform float uNight;
         uniform sampler2D uRipples;
@@ -106,7 +113,7 @@ export function createPond() {
           float footprint = max(length(dFdx(p)),length(dFdy(p)));
           float detail = 1.0 - smoothstep(.10,1.6,footprint);
           float strength = .75 + .45 * smoothstep(2.0,7.0,uWindSpeed);
-          vec2 slope = swellSlope + strength * (.125 * (broad.rg * crossWind) + .093 * fine.rg * detail);
+          vec2 slope = swellSlope + uWaterDetail.y * strength * (.125 * (broad.rg * crossWind) + .093 * fine.rg * detail);
           rippleHeight = .60*broad.b + .40*fine.b*detail;
           vec2 local = (p - uLotusPosition) / uLotusScale;
           float radius = length(local);
@@ -135,9 +142,9 @@ export function createPond() {
           vec3 normal = waterNormal(p, swell.yz, rippleHeight);
           vec3 viewDirection = normalize(cameraPosition - vWaterPosition);
           float facing = clamp(dot(normal, viewDirection), 0.0, 1.0);
-          float fresnel = 0.035 + 0.965 * pow(1.0 - facing, 5.0);
+          float fresnel = 0.035 + uRim * 0.965 * pow(1.0 - facing, 5.0);
           float patches = sin(p.x * 0.63 + sin(p.y * 0.41)) * sin(p.y * 0.55 - uTime * 0.09);
-          vec3 base = mix(uDeep, color, 0.55 + patches * 0.10 + rippleHeight * .14);
+          vec3 base = mix(uDeep, color, 0.55 + uWaterDetail.x*(patches * 0.10 + rippleHeight * .14));
           base = mix(base, uShallow, exp(-radius * 0.23) * 0.18);
           base *= mix(vec3(1.12, 0.94, 0.88), vec3(0.80, 0.88, 1.0), uNight);
           vec3 skyTint = mix(uSky, uMoon * 0.44, uNight);
@@ -152,11 +159,12 @@ export function createPond() {
           float mirrorCoverage=smoothstep(.01,.05,min(border.x,border.y))
             * smoothstep(.02,.18,vReflection.w) * smoothstep(0.0,.16,cameraPosition.y);
           reflectionUV = clamp(reflectionUV, uTexel * 5.0, vec2(1.0) - uTexel * 5.0);
-          vec2 blur = uTexel * vec2(1.2, 1.8) * (1.3 + facing * 1.2);
-          vec4 reflected = softReflection(reflectionUV, blur);
+          vec2 blur = uTexel * vec2(1.2, 1.8) * (1.3 + facing * 1.2)*mix(.1,1.,uWaterDetail.z);
+          vec4 reflected = vec4(0.);
+          if(uMirror>0.)reflected=softReflection(reflectionUV, blur);
           float luminance = dot(reflected.rgb, vec3(0.2126, 0.7152, 0.0722));
           reflected.rgb = mix(reflected.rgb, vec3(luminance), 0.12);
-          float reflectionStrength = (.36 + fresnel * .34) * mirrorCoverage;
+          float reflectionStrength = (.36 + fresnel * .34) * mirrorCoverage * uMirror;
           // Composite over the pond so the transparent sky does not turn black.
           vec3 water = base * (1.0 - clamp(reflected.a, 0.0, 1.0) * reflectionStrength)
             + reflected.rgb * reflectionStrength;
@@ -177,7 +185,9 @@ export function createPond() {
           water = mix(water,foam,spindrift*.38);
           float contact = exp(-dot(local, local) * 5.5) * 0.30 * uLotusVisible;
           water *= 1.0 - contact;
-          gl_FragColor = vec4(water, 1.0);
+          float nearby=1.-smoothstep(6.,35.,length(cameraPosition-vWaterPosition));
+          float clarity=uShallows*nearby*facing*facing;
+          gl_FragColor = vec4(water, 1.0-.32*clarity);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
           #include <fog_fragment>
@@ -219,6 +229,8 @@ export function createPond() {
   const lastSunDirection = new THREE.Vector3();
   let lastReflection = -Infinity, dirty = true, lastTime = -1, lastNight = -1;
   surface.onBeforeRender = function(renderer, scene, camera) {
+    if(camera.userData.inlandMirror)return;
+    if(surface.material.uniforms.uMirror.value<=0)return;
     if (camera.matrixWorld.elements[13] <= WATER_LEVEL) {
       dirty = true; lastReflection = -Infinity;
       return;
@@ -229,7 +241,7 @@ export function createPond() {
     const lightingChanged = Math.abs(uniforms.uNight.value - lastNight) > .008
       || lastSunDirection.distanceToSquared(uniforms.uSunDirection.value) > .000025;
     const animationChanged = uniforms.uTime.value !== lastTime;
-    if (now - lastReflection < 1000 / 15) return;
+    if (now - lastReflection < 1000 / reflectionHz) return;
     if (!dirty && !moved && !lightingChanged && !animationChanged) return;
     reflect.call(this, renderer, scene, camera);
     // World-space projection stays aligned when the dense mesh follows the camera.
@@ -243,6 +255,25 @@ export function createPond() {
 
   return {
     surface,
+    configure({mirror=resolution,hz=15,reflection=1,rim=1,clarity=0,detail=[1,1,1]}={}){
+      const uniforms=surface.material.uniforms,target=surface.getRenderTarget();
+      if(target.width!==mirror){
+        target.setSize(mirror,mirror);
+        uniforms.uTexel.value.setScalar(1/mirror);
+      }
+      reflectionHz=hz;
+      uniforms.uMirror.value=reflection;
+      uniforms.uRim.value=rim;
+      uniforms.uWaterDetail.value.fromArray(detail);
+      uniforms.uShallows.value=clarity;
+      // El fondo opaco recibe las cáusticas antes del mar. Conservar la
+      // escritura de profundidad para ocultar efectos detrás de la superficie.
+      const translucent=clarity>0;
+      if(surface.material.transparent!==translucent){
+        surface.material.transparent=translucent;surface.material.needsUpdate=true;
+      }
+      dirty=true;lastReflection=-Infinity;
+    },
     update(time, light, wind, dt, bloom, lotus, camera) {
       const uniforms = surface.material.uniforms;
       uniforms.uTime.value = time;
@@ -252,6 +283,7 @@ export function createPond() {
       uniforms.uSun.value.copy(light.sunColor);
       uniforms.uSunDirection.value.copy(light.sunDirection);
       uniforms.uMoonDirection.value.copy(light.moonDirection);
+      if(light.moonColor)uniforms.uMoon.value.copy(light.moonColor);
       uniforms.uWindSpeed.value = Math.hypot(wind.x, wind.z);
       uniforms.uDrift.value.x += wind.x * dt * .16;
       uniforms.uDrift.value.y += wind.z * dt * .16;

@@ -5,8 +5,8 @@ import { sampleSeaWind } from '../../../src/ocean-waves.js';
 const TAU = Math.PI * 2;
 const mix = THREE.MathUtils.lerp;
 const smooth = THREE.MathUtils.smoothstep;
-export const CENTRO = 2.05;
-const base = 1.23;
+export const base = .24;
+export const CENTRO = base+.82;
 /** A closed, cupped petal with rounded edges, a fine tip and smooth skinning. */
 export function createPetalGeometry({ length, width, phase, segments = 18, rows = 96, columns = 24 }) {
   const positions = [], uvs = [], indices = [], skinIndices = [], weights = [], colors = [];
@@ -97,7 +97,7 @@ export function alturaMedia(t,layer,ripple=0) {
 
 // Radial and vertical coordinates relative to the calyx. The three profiles
 // share each petal's attachment and preserve a closed seam at the bud's tip.
-function profile(p, t, a, b, out) {
+export function profile(p, t, a, b, out) {
   const { layer, phase, length } = p;
   const arch = Math.sin(Math.PI*t), ripple = Math.sin(phase)*.07;
   const budR = (.95-layer*.19)*arch*(1.08-.38*t) - p.radius*t;
@@ -108,27 +108,35 @@ function profile(p, t, a, b, out) {
   const openY = alturaAbierta(t,layer,ripple);
   const tip = t*t;
   out.set((p.sway + .052*Math.sin(phase)*a)*tip,
-    mix(mix(budY,cupY,a),openY,b) - p.flex*tip*b,
+    mix(mix(budY,cupY,a),openY*(p.curl??1),b) - p.flex*tip*b,
     mix(mix(budR,cupR,a),openR,b) + p.flex*tip*(1-b));
 }
 
-export function corolas(materials,detail='high') {
-  const petals=[];
+export function* disenoCorolas() {
+  let index=0;
   for (let layer=0;layer<3;layer++) {
     const count=[9,9,7][layer];
     for(let i=0;i<count;i++){
-      const phase=(petals.length+1)*2.39996;
-      const p=makePetal({
+      const phase=++index*2.39996;
+      yield {
         layer, phase, angle:i*TAU/count+[.04,.38,.14][layer]+.03*Math.sin(phase),
         radius:.18+layer*.045, height:base+layer*.085,
         length:[3.12,2.44,1.61][layer]+.06*Math.sin(phase),
         width:[1.12,1.03,.91][layer],
-        ...(detail==='high'?{rows:68,columns:20}:{rows:22,columns:10,segments:8}),
-      },materials[petals.length%materials.length]);
-      p.mesh.name='Pétalo '+(petals.length+1);
-      p.pivot.name='Inserción '+(petals.length+1);
-      petals.push(p);
+      };
     }
+  }
+}
+
+export function corolas(materials,detail='high') {
+  const petals=[];
+  for (const design of disenoCorolas()) {
+    const p=makePetal({
+      ...design, ...(detail==='high'?{rows:68,columns:20}:{rows:22,columns:10,segments:8}),
+    },materials[petals.length%materials.length]);
+    p.mesh.name='Pétalo '+(petals.length+1);
+    p.pivot.name='Inserción '+(petals.length+1);
+    petals.push(p);
   }
   return petals;
 }
@@ -137,17 +145,18 @@ export function corolas(materials,detail='high') {
 // damped cantilever. Successive bone frames follow its bent center line.
 const here=new THREE.Vector3(),next=new THREE.Vector3(),delta=new THREE.Vector3();
 const orientation=new THREE.Quaternion(),inverse=new THREE.Quaternion(),rotation=new THREE.Euler();
-export function posarPetalo(p,charge,time,dt,wind) {
+export function posarPetalo(p,charge,time,dt,wind,variety) {
   const {bones,layer,phase,angle}=p;
   const c=THREE.MathUtils.clamp(charge + charge*(1-charge)*(.16-layer*.16),0,1);
   const a=smooth(c,0,.5), b=smooth(c,.5,1);
   const sa=Math.sin(angle),ca=Math.cos(angle);
   const along=wind.x*sa+wind.z*ca, cross=wind.x*ca-wind.z*sa;
-  const drag=(.08+.92*c)*(.86+.14*Math.sin(phase))*(1-layer*.17);
+  const breeze=time*2.36+phase+(variety?.phase??0);
+  const drag=(.12+.88*c)*(.86+.14*Math.sin(phase))*(1-layer*.17);
   const omega=6.4+layer*1.3+.7*Math.cos(phase);
-  const flutter=.016*Math.sin(time*4.8+phase)*Math.min(1,Math.hypot(wind.x,wind.z)/4);
-  const bend=drag*(.0034*along*Math.abs(along)+flutter);
-  const twist=drag*(.003*cross*Math.abs(cross)+flutter*.7);
+  const flutter=(.058*Math.sin(breeze)+.021*Math.sin(2.1*breeze))*Math.min(1,Math.hypot(wind.x,wind.z)/4);
+  const bend=drag*(.0051*along*Math.abs(along)+flutter);
+  const twist=drag*(.0046*cross*Math.abs(cross)+flutter*.72);
   if(dt<0 || dt>.35){p.flex=p.speed=p.sway=p.lateral=0;}
   for(let rest=Math.min(dt,.2);rest>0;){
     const h=Math.min(rest,1/90);rest-=h;
@@ -155,7 +164,8 @@ export function posarPetalo(p,charge,time,dt,wind) {
     p.lateral+=(omega*omega*(twist-p.sway)-1.05*omega*p.lateral)*h;
     p.flex+=h*p.speed;p.sway+=h*p.lateral;
   }
-  p.pivot.scale.x=mix(mix(.46,.77,a),1,b);
+  p.pivot.scale.x=mix(mix(.46,.77,a),1,b)*(1+((variety?.width??1)-1)*a);
+  p.curl=variety?.curl??1;
   const n=bones.length-1;
   inverse.identity();
   for(let i=0;i<=n;i++){
@@ -165,7 +175,7 @@ export function posarPetalo(p,charge,time,dt,wind) {
     delta.subVectors(next,here);
     const pitch=-Math.atan2(delta.y,delta.z);
     rotation.set(pitch,Math.atan2(delta.x,Math.hypot(delta.y,delta.z)),
-      (.08*Math.sin(phase)*c+p.sway)*t*t,'XYZ');
+      (.08*Math.sin(phase)*c+p.sway+.56*flutter*drag*Math.sin(breeze-2.1*t))*t*t,'XYZ');
     orientation.setFromEuler(rotation);
     const bone=bones[i];
     if(i>0){
@@ -206,21 +216,20 @@ export function construirCentro() {
   function ball(x,y,z,w,h,color) {
     add(new THREE.SphereGeometry(1,9,6).scale(w,h,w).translate(x,y,z),color);
   }
-  add(new THREE.CylinderGeometry(.102,.142,1.32,16).translate(0,.66,0),0x568637);
-  ball(0,1.20,0,.27,.21,0x6e9b30);
+  ball(0,.21,0,.27,.21,0x6e9b30);
   for(let j=0;j<8;j++){
     const a=TAU*j/8;
     const g=new THREE.SphereGeometry(1,12,9);
     const pos=g.attributes.position;
     for(let i=0;i<pos.count;i++){
       const t=pos.getY(i)*.5+.5;
-      pos.setXYZ(i,pos.getX(i)*.285*(1.24-t),1.09+t*.84,
+      pos.setXYZ(i,pos.getX(i)*.285*(1.24-t),.10+t*.84,
         .15+.81*t+pos.getZ(i)*.105+.085*Math.sin(Math.PI*t));
     }
     g.computeVertexNormals();
     add(g.rotateY(a),j%2?0x80ac36:0x699627);
   }
-  const stem=surface('Tallo y sépalos');
+  const sepals=surface('Sépalos');
   add(new THREE.CylinderGeometry(.48,.205,.46,40).translate(0,.57,0),0xe69a22);
   add(new THREE.TorusGeometry(.463,.026,6,44).rotateX(Math.PI/2).translate(0,.80,0),0xffdd61);
   for(let i=0;i<9;i++){
@@ -239,5 +248,5 @@ export function construirCentro() {
   }
   const disk=surface('Receptáculo de oro');
   disk.position.y=base;
-  return [stem,disk];
+  return [sepals,disk];
 }

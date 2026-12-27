@@ -3,6 +3,7 @@ import {groundHeight} from './island.js';
 import {moveBoatWithCollisions} from './boat-motion.js';
 import {sakuraObstacles} from './sakura-lobo.js';
 import {bellFrameObstacles} from './bell-frame.js';
+import {nearbyForestSolids} from './forest-solids.js';
 import {GRAVITY} from './physics/shaman-body.js';
 import {duracionReaccion,perfilesImpacto,sumarReaccion} from '../Fabrica de modelos/lib/reaccion.mjs';
 
@@ -190,6 +191,7 @@ export function stepImpact(body,dt){
   const radius=body.radius??.5,height=2*(body.centerY??.8),margin=delta.length();
   const tree=sakuraObstacles(position,oldY,radius,height,margin);
   const frame=bellFrameObstacles(position,oldY,radius,height,margin);
+  nearbyForestSolids(position,margin+radius,frame);
   if(tree.length||frame.length)moveBoatWithCollisions({position,velocity,radius},delta,tree,frame);
   else position.add(delta);
   const floor=groundHeight(position.x,position.z);

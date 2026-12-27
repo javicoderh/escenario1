@@ -22,6 +22,15 @@ void main(){
   #ifdef FIBRA
     c*=.96+.09*veta;
     c+=.067*canto;
+    // Rosetas abiertas de la pantera sobre el pigmento índigo.
+    if(colorBase.b>colorBase.r*1.65&&colorBase.b>colorBase.g*1.6){
+      vec2 uv=pigmento*vec2(8.,4.);
+      uv.x+=.44*sin(uv.y*3.14);
+      vec2 q=fract(uv)-.5;
+      float a=atan(q.y,q.x);
+      float d=abs(length(q)-.31-.048*sin(4.*a+floor(uv.x)));
+      c*=1.-.73*(1.-smoothstep(.052,.108,d))*smoothstep(-1.,-.58,cos(a+floor(uv.y)));
+    }
   #else
     c+=vec3(1.,.91,.74)*(.11*step(.89,reflejo)+.42*step(.975,reflejo)+.08*canto);
   #endif

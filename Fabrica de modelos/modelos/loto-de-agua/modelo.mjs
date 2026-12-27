@@ -63,7 +63,7 @@ function superficie(petals,c,name) {
     }
     g.deleteAttribute('skinIndex');g.deleteAttribute('skinWeight');
     g.computeVertexNormals();
-    const rgb=g.attributes.color, tone=new THREE.Color(0xffe5cb);
+    const rgb=g.attributes.color, tone=new THREE.Color(0xef6795);
     for(let i=0;i<rgb.count;i++){
       const shade=(.55+.45*g.attributes.uv.getY(i))*rgb.getX(i);
       rgb.setXYZ(i,tone.r*shade,tone.g*shade,tone.b*shade);
@@ -78,15 +78,15 @@ function superficie(petals,c,name) {
 
 export function crearModelo({original=false}={}) {
   const grupo=new THREE.Group();grupo.name='Loto de agua';
-  const [stem,disk]=construirCentro();
+  const [sepals,disk]=construirCentro();
   const mat=new THREE.MeshStandardMaterial();
   const petals=corolas([mat],'medium');
   const poses=[superficie(petals,0,'Capullo'),superficie(petals,.5,'Intermedio'),superficie(petals,1,'Abierto')];
-  grupo.add(stem,disk,...poses);
+  grupo.add(sepals,disk,...poses);
   for(const p of petals){p.mesh.geometry.dispose();p.mesh.skeleton.dispose();}
   mat.dispose();
   if(!original)poses.forEach((o,i)=>o.visible=i===2);
-  return {grupo,listo:Promise.resolve(),rig:{stem,disk},
+  return {grupo,listo:Promise.resolve(),rig:{sepals,disk},
     posar(nombre,fase){
       if(original)return;
       const c=nombre==='apertura'?fase:1;

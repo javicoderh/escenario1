@@ -37,7 +37,7 @@ Seguir el [orden de implementación y compatibilidad](#orden-de-implementación-
 - [x] 4b · Revisar la presentación de los tres lotos, el panel unificado, el botín y el diario. Registrar el salto en el momento del traslado incluso con la ayuda cerrada.
 - [x] 5 · Comprobar las cuatro clases y los dos finales hasta iniciar «El dedo del puerto», con guardados anteriores y visitas tempranas.
 
-**Pausa al terminar el grupo 1–5.** La [lista de pruebas manuales](PRUEBAS-ALBA-BOSQUE.md) queda disponible para revisión. El último estado jugable de este grupo es Q1, «Amarras liberadas · 0/4». Siguen pendientes los cabos, el arte definitivo del bosque y el traslado de Baphomet.
+**Pausa al terminar el grupo 1–5.** La [lista de pruebas manuales](PRUEBAS-ALBA-BOSQUE.md) queda disponible para revisión. El último estado jugable de este grupo es Q1, «Amarras liberadas · 0/4». Siguen pendientes los cabos, el arte definitivo del bosque y la activación de Baphomet en Q9.
 
 **Verificación.** [Las pruebas del recorrido](../tests/campaign.test.js) simulan las bajas y los desplazamientos a los recuerdos. Ejercitan la progresión, el guardado, la navegación, las transferencias, el salto, el amarre y el inicio de Q1. En Edge se revisaron escenas concretas en escritorio y con ancho móvil. La compilación terminó correctamente. Al inicio había 13 fallos. Tras adaptar las pruebas de lotos y nenúfares al modelo local en curso, quedaban siete fallos de personajes.
 
@@ -62,7 +62,7 @@ Las [tres tareas de progresión](#progresion) están completas. Las entregas del
 
 Las [seis tareas de reaparición](#reaparicion) están marcadas. Cada punto de aparición tiene un plazo de 15 s. El botín y el rastro invocable de cada baja duran hasta 120 s desde la muerte. El jugador puede saquear por unidades o recoger todo. El botón muestra el cuerpo elegido y el tiempo disponible. Las criaturas vivas tienen prioridad al apuntar.
 
-**Alcance jugable.** Se aplicó el cambio a las siete especies del Alba y a Bronce en el Mirador. Los slimes rubí y de jade conservan sus tablas de botín. Se separó el plazo de Baphomet. Los [58 puntos del bosque](../src/forest-population.js) tienen estado y guardado por ejemplar. Se probaron mediante simulación, incluidos los ecos de Koru y Eira. Los centros de aparición son provisionales hasta integrar los modelos y los combates del bosque en la escena.
+**Alcance jugable.** Se aplicó el cambio a las siete especies del Alba y a Bronce en el Mirador. Los slimes rubí y de jade conservan sus tablas de botín. Se separó el plazo de Baphomet. Los [58 puntos del bosque](../src/forest-population.js) tienen estado y guardado por ejemplar. Se probaron mediante simulación, incluidos los ecos de Koru y Eira. Los centros se trasladaron en 13b. Queda revisar su ubicación en partida.
 
 **Verificación.** Las [pruebas de reaparición](../tests/respawn.test.js) cubren los segundos 14, 15, 119, 120 y 140, además del saqueo parcial, la invocación en ambos órdenes y la recarga. Pasaron las 263 pruebas del juego y la Fábrica. Se comprobó en Edge con ancho móvil que se puede retirar una moneda, recoger el resto y alzar un solo esqueleto. La compilación conserva el aviso de tamaño del paquete principal.
 
@@ -76,7 +76,7 @@ Las [seis tareas de reaparición](#reaparicion) están marcadas. Cada punto de a
 - [x] Crear las [13 láminas de referencia](03-FICHAS-DEL-BESTIARIO.md#indice) de M1–M8, J0–J3 y Sárak y la [lámina de efectos](../Fabrica%20de%20modelos/referencias/bosque/FX-bosque.png).
 - [x] Definir el [estándar de los modelos jugables](03-FICHAS-DEL-BESTIARIO.md#estandar-3d) con el orco chamán, el guerrero iguana dragón y Baphomet como referentes de rig, peso, velocidad, animación y acabado anime.
 
-**Pausa para revisión visual.** Cada [ficha](03-FICHAS-DEL-BESTIARIO.md) incluye la lámina y las indicaciones de rig y física. Quedan pendientes los 12 modelos nuevos, su animación y la integración. Baphomet conserva su modelo y su combate.
+**Producción del bestiario.** Bronce, M1–M8, Koru y Eira tienen modelos, animaciones y combates en el mapa. Baphomet conserva su modelo y sus cuatro ataques en la caldera de desarrollo. Sárak queda pendiente como personaje del relato. Revisar la lectura física y visual por acción en la [guía de partida](PRUEBAS-ALBA-BOSQUE.md#17--criaturas-y-guardianes-del-bosque).
 
 La [etapa 11](#impacto-y-ritmo) reúne el trabajo de empuje físico y coreografía para las cuatro clases, los acompañantes y todos los enemigos.
 
@@ -85,7 +85,7 @@ La [etapa 11](#impacto-y-ritmo) reúne el trabajo de empuje físico y coreograf�
 - [x] Elegir un bosque vivo, dioses olvidados, arquitectura inspirada en Laos y estatuas monumentales absorbidas por la selva.
 - [x] Mantener el acabado anime detallado de los personajes y del sakura lobo.
 - [x] Compartir la zona I entre ambas islas y presentar el velero al terminar la aventura del Alba.
-- [x] Reservar a Baphomet para la isla II con su nivel y potencia actuales y asignar el Mirador a Bronce. La [integración de J3 en el mapa](05-PROXIMOS-PASOS.md#primera-entrega--baphomet-en-la-caldera-de-desarrollo) sigue pendiente.
+- [x] Reservar a Baphomet para la isla II con su nivel y potencia actuales y asignar el Mirador a Bronce. La [integración de J3 en el mapa](05-PROXIMOS-PASOS.md#primera-entrega--baphomet-en-la-caldera-de-desarrollo) está disponible en práctica. La campaña lo reserva para Q9.
 - [x] Fijar reapariciones a 15 s y vencimiento de cuerpos sin saquear a 120 s en las dos islas.
 - [ ] Aprobar los diez apartados antes de pasar a la construcción de la isla.
 
@@ -233,7 +233,7 @@ La última diosa dejó una parte humana en tierra para seguir remando. Es **Iria
 | Isla I · Isla del Alba | I · Cuna del Alba | 170, −410 | Inicio en tierra. Costa local y lugares conocidos. |
 | Muelle del Alba | I · Cuna del Alba | 170, −307 | Costa inicial. La presentación del velero ocurre después de la campana. |
 | Primer Gran Loto | I · Cuna del Alba | 61, −148 | Objetivo de la primera travesía. Es el checkpoint común a las dos islas. |
-| Isla II · Bosque de los dioses olvidados | I · Cuna del Alba | 300, −720 | Al iluminar la zona se ve completa, con E1 en 176, −644. |
+| Isla II · Bosque de los dioses olvidados | I · Cuna del Alba | 690, −1710 | Al iluminar la zona se ve completa, con E1 en 298, −1470. |
 
 - [x] **Separar islas y zonas.** Mantener `zone-1-island-tutorial` para el Alba y proponer `zone-1-island-bosque` para el bosque. Ambas usan `zoneId = 1`. Jardín de Bruma sigue siendo la zona II. La numeración de las islas indica el orden de la aventura.
 - [x] **Aplicar la misma regla a las ocho zonas.** I Cuna del Alba, II Jardín de Bruma, III Bahía de Seda, IV Mareas de Ámbar, V Santuario Esmeralda, VI Mar de los Colosos, VII Abismo Estelar y VIII Corona del Loto. Cada zona tiene un Gran Loto propio y un estado de iluminación persistente.
@@ -263,7 +263,20 @@ La última diosa dejó una parte humana en tierra para seguir remando. Es **Iria
                   \_______/    ◇ Bajío
 ```
 
-- [ ] **Implantación.** Probar el centro mundial en X 300, Z −720, al noreste del Alba. El rectángulo de estudio mide 300 × 280 m. Usar X local −150 a +150 y Z local −140 a +140. Sumar los desplazamientos al centro. Y es altura absoluta sobre el mar. Las cuatro esquinas quedan en [Cuna del Alba](../src/world-zones.js), con X entre 150 y 450 y Z entre −860 y −580. La más distante queda a 970,6 m del centro del mundo, dentro del límite navegable de 997,5 m. Dejar libre el canal de 86 m entre el borde norte del Alba y el borde sur del rectángulo de estudio. Comprobar posiciones editadas de cada partida antes de fijar la costa.
+#### Paso 13b · Primera versión en la rama experimental
+
+El [plano](../src/forest-plan.js) usa coordenadas locales de autoría. Para situar un centro en el mundo se calcula X = 690 + √10 × X local y Z = −1710 + √10 × Z local. Las alturas, los edificios, los radios de combate y los personajes mantienen sus dimensiones en metros.
+
+- [x] **13b.1 · Implantación.** Multiplicar por diez la superficie en planta de la unión de los 19 discos, incluidos los tres islotes. De 50.324,33 m² a 503.243,31 m², aproximadamente 901 × 838 m entre extremos. Separar los centros de las dos islas 1.400 m. Ampliar el radio del mundo a 3.000 m, adaptar carta, editor, amarre y guardados.
+- [x] **13b.2 · Terreno.** Construir el [relieve](../src/forest-terrain.js), los caminos, dos cauces con rápidos y cascadas, las terrazas y el suelo de combate de la caldera. Compartir la altura con el apoyo de pies.
+- [x] **13b.3 · Vegetación.** Distribuir [arboledas](../src/forest-groves.js), praderas, flores al viento, pinos, raíces y afloramientos. Mantener despejados el recorrido y los claros de encuentro.
+- [x] **13b.4 · Noche.** Acercar la luna coral al horizonte norte con una transición local, nubes, bruma entre las copas, partículas y reflejos en los cauces. Conservar el cielo del Alba.
+- [x] **13b.5 · Hitos.** Construir una primera versión de [T1–T4, E2–E4 y el estanque de T2](../src/forest-architecture.js) y de [A1–A4](../src/forest-monuments.js). El espejo de T2 utiliza su propia cota. La novena silueta y los acertijos pertenecen a las misiones.
+- [x] **13b.6 · Caldera.** Situar el [templo carmesí](../src/forest-caldera.js) de cinco niveles al norte de J3. Integrar escalinata, guardianes de piedra, arces, patio de 64 m y nueve círculos de cobre. Trasladar los 58 puntos de población conservando sus identificadores. La exploración incluye M1–M8, J1 y J2. J3 usa una partida de práctica.
+- [ ] **Revisión de 13b.** [Recorrer la isla](PRUEBAS-ALBA-BOSQUE.md#16--isla-ii-y-caldera), medir tiempos y rendimiento, revisar cámara, apoyos y coberturas. Terminar puntos seguros, geometría de cuevas y atajos con las misiones. Conservar los pendientes de diseño y artes finales de cada lugar.
+
+#### Detalles del paisaje por completar
+
 - [ ] **Silueta de tierra.** Dibujar una hoja rasgada por el río. Un cabo delgado al norte, costa oriental con dos puntas de roca caliza, entrada de mar de 55 m por el oeste y fiordo de 80 m desde el sur. Mantener una bahía de maniobra de 32 m ante E1. Dos playas pequeñas solo se ven al rodear el cabo. Unificar los tres islotes por color de roca, variar sus perfiles.
 - [ ] **Relieve.** Romper la continuidad de las pendientes con fallas y terrazas. Construir arcos de caliza, voladizos y túneles con suelo y techo propios. La senda sobre la ceja de A1 cruza la cueva Q8 a distinta altura. El personaje dentro de la cueva conserva apoyo en el piso inferior. La lluvia se encauza en surcos visibles desde el norte hasta la costa.
 - [ ] **Escala vertical.** Mantener los caminos por debajo de Y 44 y las siluetas principales por debajo de Y 55. Quedan al menos 5 m para pasar por arriba con el [techo de vuelo actual](../src/character-motion.js). Distribuir los tres puntos más altos entre crestas distintas. El borde sur se mantiene bajo para conservar la vista desde cubierta.
@@ -278,7 +291,7 @@ La última diosa dejó una parte humana en tierra para seguir remando. Es **Iria
 | 6 · Cresta de la Sed | +50, −84 | 27–39 | T3 en +27, −75. A4 sobre un saliente a Y 39. Sus astas alcanzan Y 51,8. Patio de 42 × 34 m en la terraza inferior. |
 | 7 · Espalda de la Ceiba | −36, −95 | 30–37 | T4 ocupa una arista. La semilla de oro llega a Y 52,5. Desde su cámara se ve el dorso de A1 entre dos raíces. |
 | 8 · Bajo la Mejilla | −72, +88 | 3–6 | Cavidad con dos bocas, 7 m de gálibo y pared de ámbar translúcido. Luz rasante desde la playa. Salida al borde sur de la caldera. |
-| 9 · Oído del Bosque | 0, −14 | 12 | Caldera de contorno irregular. Suelo útil de 58 m de diámetro, tres lomos de piedra, agua en el borde y garganta de salida al sur. |
+| 9 · Oído del Bosque | 0, −14 | 12 | Caldera de contorno irregular. Suelo útil de 64 m de diámetro, tres lomos de piedra, agua en el borde y garganta de salida al sur. |
 
 ### Itinerarios y lugares de concentración
 
@@ -374,17 +387,17 @@ Velocidades en m/s. La primera es de patrulla y la segunda de persecución. El c
   - [x] **Aguja de luz** · 67 M · 0,52 / 0,58. Une las antenas. Una aguja de 0,2 m de radio viaja 15 m a 13 m/s. La interceptan los marcos de las ventanas.
   - [x] **Rosetón** · 48 M por pulso, máximo dos · 1,10 / 2,20 · CD 7 s. Cuatro sectores de 45° alternan con huecos de igual tamaño en 6 m de radio. Repite a los 0,65 s sin rotar. Termina en el suelo con las alas plegadas. Atacar desde un hueco. En patrulla vuela a 2,8 m, al disparar baja el tórax a 1,4 m.
 - [ ] **M5 · Pantera de líquenes.** Enseñar a identificar el punto de llegada en el follaje.
-  - [ ] **Desgarro** · 78 F · 0,38 / 0,50. Recoge el hombro opuesto y barre con una pata, 100° y 2,3 m. La cola señala hacia el lado seguro.
-  - [ ] **Salto de musgo** · 132 F · 0,95 / 1,15 · CD 8 s. Se suelta de la rama. Hojas blancas delimitan un disco de radio 2 m hasta a 9 m. Fija destino 0,5 s antes del impacto. Salir hacia el origen y castigar el aterrizaje.
+  - [x] **Desgarro** · 78 F · 0,38 / 0,50. Recoge el hombro opuesto y barre con una pata, 100° y 2,3 m. La cola señala hacia el lado seguro.
+  - [x] **Salto de musgo** · 132 F · 0,95 / 1,15 · CD 8 s. Se suelta de la rama. Hojas blancas delimitan un disco de radio 2 m hasta a 9 m. Fija destino 0,5 s antes del impacto. Salir hacia el origen y castigar el aterrizaje.
 - [ ] **M6 · Ciervo del vaho.** Presentar los surcos que usa Eira.
-  - [ ] **Testuz** · 92 F · 0,52 / 0,65. Las semillas se balancean. Asta de lado a lado, 125° y 2,7 m. Avanza 0,8 m con el pie delantero.
-  - [ ] **Cauce doble** · 112 M por descarga · 1,05 / 1,25 · CD 8 s. Dos líneas de 12 × 1,6 m separadas por una franja seca de 2,4 m. El agua avanza a 9 m/s. Una sola aplicación por blanco aunque cruce ambas líneas. Aprovechar el centro.
+  - [x] **Testuz** · 92 F · 0,52 / 0,65. Las semillas se balancean. Asta de lado a lado, 125° y 2,7 m. Avanza 0,8 m con el pie delantero.
+  - [x] **Cauce doble** · 112 M por descarga · 1,05 / 1,25 · CD 8 s. Dos líneas de 12 × 1,6 m separadas por una franja seca de 2,4 m. El agua avanza a 9 m/s. Una sola aplicación por blanco aunque cruce ambas líneas. Aprovechar el centro.
 - [ ] **M7 · Custodio de laterita.** Enseñar a provocar un fallo de un enemigo pesado.
-  - [ ] **Martillo de esclusa** · 124 F · 0,75 / 0,95. El contrapeso sube antes de caer en un rectángulo de 3,6 × 2 m. El pie opuesto aguanta la inercia. Rodear la cadera.
-  - [ ] **Rueda libre** · 160 F · 1,30 / 1,80 · CD 10 s. La cuerda de la rodilla se tensa y el brazo de madera recorre 270° en 0,85 s a 4,4 m de alcance. El cuarto trasero queda abierto. La rueda se frena al tocar un muro. Puede golpear a media altura.
+  - [x] **Martillo de esclusa** · 124 F · 0,75 / 0,95. El contrapeso sube antes de caer en un rectángulo de 3,6 × 2 m. El pie opuesto aguanta la inercia. Rodear la cadera.
+  - [x] **Rueda libre** · 160 F · 1,30 / 1,80 · CD 10 s. La cuerda de la rodilla se tensa y el brazo de madera recorre 270° en 0,85 s a 4,4 m de alcance. El cuarto trasero queda abierto. La rueda se frena al tocar un muro. Puede golpear a media altura.
 - [ ] **M8 · Ninfa de la muda.** Ensayar la pausa que libera a Sárak antes del último combate.
-  - [ ] **Pala gemela** · 55 + 62 F · 0,40 / 0,54. Abre un surco de 2,4 × 1,3 m y cruza las palas 0,30 s después. Retroceder por fuera del surco.
-  - [ ] **Piel vacía** · 143 M · 1,40 / 1,20 · CD 9 s. La ninfa excava hasta 5 m y deja una máscara. Ocho pulsos rápidos tensan la sutura. En la pausa, la máscara estalla en un radio de 3,6 m. Seguir la sombra hasta la salida permite atacar al cuerpo real. La máscara no otorga XP.
+  - [x] **Pala gemela** · 55 + 62 F · 0,40 / 0,54. Abre un surco de 2,4 × 1,3 m y cruza las palas 0,30 s después. Retroceder por fuera del surco.
+  - [x] **Piel vacía** · 143 M · 1,40 / 1,20 · CD 9 s. La ninfa excava hasta 5 m y deja una máscara. Ocho pulsos rápidos tensan la sutura. En la pausa, la máscara estalla en un radio de 3,6 m. Seguir la sombra hasta la salida permite atacar al cuerpo real. La máscara no otorga XP.
 
 ### Criterios de producción y pruebas de impacto
 
@@ -512,26 +525,26 @@ Las nuevas láminas usan el encargo común del apartado 05. Añadir una vista de
 
 - [x] **[Referencia de Koru](03-FICHAS-DEL-BESTIARIO.md#koru).** Búfalo de agua de 2,25 m a la cruz, 4,6 m de largo y 1.180 kg. Frente ancha, pelo corto empapado en mechones, cuernos de esmalte oscuro de 3,9 m entre puntas. Un yugo de madera roja aprieta la nuca. Lleva tres compuertas en miniatura como cencerros, una de bronce. Ojo izquierdo redondo, derecho cubierto de limo. Mostrar la cruz levantando el yugo y el cuello al quedar libre. Primer plano del agua que se acumula en la cara cóncava del cuerno.
 - [ ] **Patio de T1.** Dejar dos contrafuertes firmes y un poste de yugo quebradizo en cada lateral. El búfalo protege la salida del agua. Al aproximarse Cala, intenta romper el yugo contra la puerta y rebota. El jugador puede aprovechar esa conducta.
-- [ ] **Cornada de arrastre** · 84 F · 0,55 / 0,82. Entierra el cuerno en el barro y barre 135° a 3,2 m. El cuello se estira hasta alinear el ojo con la punta. Salir hacia la pata trasera.
-- [ ] **Abrir el dique** · 145 F · 1,35 / 1,50 · CD 9 s. Rasca dos veces. Carga 15 m a 10 m/s en una franja de 3,4 m. Fija dirección al segundo raspado. Si choca, pierde un cencerro y queda 3 s de costado con el cuello expuesto a un 25 % más de daño.
-- [ ] **Chorro del cuerno** · 92 M · 0,95 / 1,10 · CD 6 s. Inclina la cabeza y proyecta agua en una línea de 1,4 m de ancho a 14 m/s, hasta 22 m en tres dimensiones. Esquivar de lado o cubrirse con un contrafuerte.
+- [x] **Cornada de arrastre** · 84 F · 0,55 / 0,82. Entierra el cuerno en el barro y barre 135° a 3,2 m. El cuello se estira hasta alinear el ojo con la punta. Salir hacia la pata trasera.
+- [x] **Abrir el dique** · 145 F · 1,35 / 1,50 · CD 9 s. Rasca dos veces. Carga 15 m a 10 m/s en una franja de 3,4 m. Fija dirección al segundo raspado. Si choca, pierde un cencerro y queda 3 s de costado con el cuello expuesto a un 25 % más de daño.
+- [x] **Chorro del cuerno** · 92 M · 0,95 / 1,10 · CD 6 s. Inclina la cabeza y proyecta agua en una línea de 1,4 m de ancho a 14 m/s, hasta 22 m en tres dimensiones. Esquivar de lado o cubrirse con un contrafuerte.
 - [ ] **Secuencia.** Dos cornadas → carga → vuelta a la puerta. Por debajo del 55 % de HP añadir un chorro antes de la carga. Contra vuelo sostenido, usar el chorro en cuanto esté disponible. Al perder los tres cencerros o agotar HP se abre el yugo. Ambos métodos conceden la misma victoria una sola vez. Koru se queda dormido bajo el canal.
 
 ### J2 · Eira, la de los cauces · nivel 23 · 18.500 HP
 
 - [x] **[Referencia de Eira](03-FICHAS-DEL-BESTIARIO.md#eira).** Cierva viva de 1,95 m a la cruz, 3,65 m hasta las astas y 310 kg. Pelaje de crema a gris lluvia, largas patas oscuras, garganta de pelo rizado y pupila horizontal jade. Seis candiles de semilla cuelgan de las astas huecas como gotas pesadas. Una cinta roja atada al tobillo denuncia una antigua herida. Mostrar salto con patas plegadas, aterrizaje asimétrico, interior de un asta y reflejo invertido. Diferenciarla de A4 por la calidez del pelaje, los candiles y la escala.
 - [ ] **Patio de T3.** Tres canales a ras del suelo y dos plataformas secas. Los reflejos señalan la siguiente carrera. Cada salto termina en una zona que se alcanza caminando.
-- [ ] **Aguja de asta** · 102 F · 0,50 / 0,75. Dos patas se abren y la testuz avanza por un corredor de 4,2 × 1,6 m. Dejar pasar la punta y entrar junto al cuello.
-- [ ] **Salto del afluente** · 158 F · 1,15 / 1,45 · CD 8 s. Salta hasta 11 m y aterriza en un radio de 3,4 m. El primer casco produce polvo. El segundo activa el impacto. Un reguero de semillas anticipa la dirección.
-- [ ] **Seis brazos de agua** · 126 M · 1,40 / 1,60 · CD 10 s. Seis radios de 16 × 1,8 m se iluminan de dos en dos y descargan juntos a 11 m/s. Un impacto por blanco. Un corredor despejado apunta al costado de la cierva.
-- [ ] **Gota al cielo** · 99 M · 0,90 / 0,80 · CD 6 s. Una semilla se eleva, fija la posición del blanco y sale a 15 m/s, radio 0,45 m, recorrido máximo 26 m. Volar perpendicular a la línea de polen.
+- [x] **Aguja de asta** · 102 F · 0,50 / 0,75. Dos patas se abren y la testuz avanza por un corredor de 4,2 × 1,6 m. Dejar pasar la punta y entrar junto al cuello.
+- [x] **Salto del afluente** · 158 F · 1,15 / 1,45 · CD 8 s. Salta hasta 11 m y aterriza en un radio de 3,4 m. El primer casco produce polvo. El segundo activa el impacto. Un reguero de semillas anticipa la dirección.
+- [x] **Seis brazos de agua** · 126 M · 1,40 / 1,60 · CD 10 s. Seis radios de 16 × 1,8 m se iluminan de dos en dos y descargan juntos a 11 m/s. Un impacto por blanco. Un corredor despejado apunta al costado de la cierva.
+- [x] **Gota al cielo** · 99 M · 0,90 / 0,80 · CD 6 s. Una semilla se eleva, fija la posición del blanco y sale a 15 m/s, radio 0,45 m, recorrido máximo 26 m. Volar perpendicular a la línea de polen.
 - [ ] **Secuencia.** Aguja → salto → seis brazos. Gota reemplaza a la aguja si el blanco se aleja más de 8 m. Al 50 % de HP los reflejos de los canales secos imitan el salto con 0,6 s de retraso. Solo la figura con cinta arroja sombra, desplaza agua y hace daño. A cero HP se corta la cinta y Eira guía a Iria hacia el asiento de A4.
 
 ### J3 · Baphomet · Isla II · nivel propio 22 · 58.400 HP
 
 **Integrar a Baphomet en el Oído del Bosque.** Bronce ya ocupa el Mirador. El [catálogo de caza](../src/hunt-catalog.js) fija el nivel de J3 en 22. El personaje llega entre los niveles 25 y 35, con una referencia de 30. Conservar la ficha aunque cambie el orden de las misiones. La [ruta de trabajo](05-PROXIMOS-PASOS.md) separa el acceso de desarrollo del encuentro de Q9.
 
-**Avance 6a.** La [población](../src/forest-population.js) y el [controlador de J3](../src/baphomet.js) comparten el origen de la caldera. Bronce conserva la octava zona de caza del Alba. Quedan pendientes los obstáculos propios de la caldera y la activación del encuentro en el mapa.
+**Avance 6a y 6c–8c.** El [controlador de J3](../src/baphomet.js) utiliza el ejemplar y el reloj de la [población](../src/forest-population.js). La caldera tiene tres lomos de roca y una entrada segura al sur. En desarrollo, elige «Desafiar a Baphomet» desde el selector de personaje. La práctica lee el perfil elegido y descarta su progreso al salir. El paso 8d requiere revisión en partida.
 
 **Avance 6b · Revisión del código.** Los valores de la [ficha J3](03-FICHAS-DEL-BESTIARIO.md#baphomet) coinciden con los del encuentro. Se mantienen los siguientes vínculos.
 
@@ -539,8 +552,8 @@ Las nuevas láminas usan el encargo común del apartado 05. Añadir una vista de
 - **Combate.** [El controlador](../src/baphomet.js) aplica la escala ×2, fija la masa en 390 kg y toma del catálogo 58.400 HP, 115 de daño base, ARM 20 y RES 16. Las duraciones de la [guadaña](../Fabrica%20de%20modelos/modelos/baphomet/ficha.json) divididas por la velocidad ×5 coinciden con los cuatro tiempos de la tabla.
 - **Experiencia.** La [vista del objetivo](../src/Garden.jsx) y el [pago al derrotarlo](../src/combat.js) usan [huntReward](../src/island-story.js) con nivel de jefe 22 y 33.600 XP base. La fórmula da 10.500 XP para un personaje de nivel 30 sin entrenamiento. Las 1.200 XP de Q9 corresponden a la entrega de la misión.
 
-- [ ] **Encuentro.** Centro local de la caldera en X 0, Z −14, punto mundial X 300, Z −734. Mantener la zona de maniobra despejada en el centro. Colocar los tres lomos de roca fuera del barrido normal. Sustituir las referencias al suelo del Alba, el índice de su octava zona de caza y los postes del Mirador por el terreno, límites y colisiones de la caldera. Conservar 10 m de radio de patrulla respecto del origen, incluso en retroceso.
-- [ ] **Conservar el [modelo](../Fabrica%20de%20modelos/modelos/baphomet/modelo.mjs) y el [combate](../src/baphomet.js).** Escala ×2, masa 390 kg, 115 de daño base, ARM 20, RES 16, 33.600 XP base, velocidad de ataque ×5. Misma guadaña, ojos turquesa, llama, estelas anime, extensión de brazos, apoyo de pezuñas, pasos laterales y cambios de guardia. La reaparición solicitada pasa de 10 a 15 s.
+- [x] **Encuentro.** Centro local de la caldera en X 0, Z −14, punto mundial aproximado X 690, Z −1754. Mantener la zona de maniobra despejada en el centro. Colocar los tres lomos de roca fuera del barrido normal. Sustituir las referencias al suelo del Alba, el índice de su octava zona de caza y los postes del Mirador por el terreno, límites y colisiones de la caldera. Conservar 10 m de radio de patrulla respecto del origen, incluso en retroceso.
+- [x] **Conservar el [modelo](../Fabrica%20de%20modelos/modelos/baphomet/modelo.mjs) y el [combate](../src/baphomet.js).** Escala ×2, masa 390 kg, 115 de daño base, ARM 20, RES 16, 33.600 XP base, velocidad de ataque ×5. Misma guadaña, ojos turquesa, llama, estelas anime, extensión de brazos, apoyo de pezuñas, pasos laterales y cambios de guardia. La reaparición solicitada pasa de 10 a 15 s.
 - [ ] **Comparar el contacto.** Respetar el alcance preferido de 6,10 m, el paso de acecho de hasta 2 m y la detección inicial a 13,5 m con persecución hasta 26 m. Conservar la elección de media luna ante distancia o altura, la fijación del rumbo al 48 % de la animación y el registro de blancos por corte. Probar contactos en pendiente, bajo el filo y al esquivar hacia un costado.
 
 | Acción actual | Multiplicador | Daño bruto redondeado | Duración de la animación a ×5 |
@@ -922,6 +935,7 @@ El [guardián del chamán](../Fabrica%20de%20modelos/ciclos/guardian-espectral.m
 
 - [x] D2 · Catalogar las tres acciones del [lobo juvenil feroz](../Fabrica%20de%20modelos/ciclos/lobo-juvenil-feroz.md) y las nueve del [lobo espíritu negro](../Fabrica%20de%20modelos/ciclos/lobo-espiritu-negro.md). Se conservan en archivo. El wargo y el lobo de sombras mantienen sus funciones en partida.
 - [x] D3 · Medir la apertura del [loto de agua](../Fabrica%20de%20modelos/ciclos/loto-de-agua.md) en Blender y documentar la escala y los anclajes de la flor de origen, el campo y la cubierta.
+- [x] D3 · Quitar el tallo, apoyar los sépalos en el nenúfar y variar el tono y la forma por flor. Compartir el viento y las tres coronas entre el modelo cercano y el lejano. Reubicar la luz y el enlace de energía.
 - [x] D3 · Registrar las raíces, la colisión, la trepa, el acceso aéreo y la meditación del [sakura lobo](../Fabrica%20de%20modelos/ciclos/sakura-lobo.md). Corregir la descripción de uso de la ficha. El árbol y la flor quedan fuera del combate.
 - [ ] 11.5 · [Revisar en partida](PRUEBAS-ALBA-BOSQUE.md#13--loto-de-agua-y-sakura-lobo) el apoyo y la apertura del loto, la inversión de la trepa, el asiento y la lectura del personaje entre las ramas. Registrar ambas auditorías.
 
@@ -936,7 +950,16 @@ El [guardián del chamán](../Fabrica%20de%20modelos/ciclos/guardian-espectral.m
 - [x] **Tanda 1.** [M1 · Escarabajo candil](../Fabrica%20de%20modelos/ciclos/escarabajo-candil.md) y [M2 · Mantis de bambú](../Fabrica%20de%20modelos/ciclos/mantis-bambu.md). Construir los modelos, integrar el topetazo, la carga y el vuelco ante un pilote, los dos cortes con rumbo fijo y el salto de la mantis.
 - [x] **Tanda 2.** [M3 · Sapo odre](../Fabrica%20de%20modelos/ciclos/sapo-odre.md) y [M4 · Polilla vitral](../Fabrica%20de%20modelos/ciclos/polilla-vitral.md). Integrar sacos y barro, recepción de Desborde, tiro entre marcos y dos pulsos con los mismos huecos.
 - [x] Vincular los [31 ejemplares](../src/forest-encounter.js) a los puntos provisionales, las defensas, el empuje, la experiencia y la reaparición a los 15 s. Las ocho acciones de 06 quedan implementadas. Las casillas de encuentro siguen abiertas hasta revisar su lectura en las misiones.
-- [ ] **11.5.** [Revisar las dos tandas en partida](PRUEBAS-ALBA-BOSQUE.md#14--primeras-criaturas-del-bosque) y registrar C6–C8 por especie. Repetir la revisión de apoyos, cobertura y distancias al ampliar la isla en 13b.
+- [ ] **11.5.** [Revisar las dos tandas en partida](PRUEBAS-ALBA-BOSQUE.md#14--primeras-criaturas-del-bosque) y registrar C6–C8 por especie. Revisar apoyos, cobertura y distancias en la costa ampliada de 13b.
+
+### Grupo E · E3, E4 y caldera · 27 de diciembre de 2026
+
+- [x] **Tanda 1 · E3.** [Pantera de líquenes](../Fabrica%20de%20modelos/ciclos/pantera-liquenes.md) y [Ciervo del vaho](../Fabrica%20de%20modelos/ciclos/ciervo-vaho.md). Seis ejemplares por especie. Integrar desgarro, salto, testuz y cauce doble.
+- [x] **Tanda 2 · E3.** Cinco [Custodios de laterita](../Fabrica%20de%20modelos/ciclos/custodio-laterita.md) y siete [Ninfas de la muda](../Fabrica%20de%20modelos/ciclos/ninfa-muda.md). Integrar puño, rueda, palas y muda. El centro de M7 queda unos 25 m al sur de T4.
+- [x] **Tanda 3 · E4.** [Koru](../Fabrica%20de%20modelos/ciclos/koru.md) y el dique. Resolver la victoria por daño o por tres cencerros y registrar la liberación.
+- [x] **Tanda 4 · E4.** [Eira](../Fabrica%20de%20modelos/ciclos/eira.md) y los canales. Integrar los cuatro ataques y el reflejo retardado. Ambos guardianes vuelven como ecos tras 15 s.
+- [x] **Tanda 5 · J3.** [Baphomet](../Fabrica%20de%20modelos/ciclos/baphomet.md) en práctica aislada. Mantener a Bronce en el Mirador.
+- [ ] **Revisión en partida.** [Comprobar las cinco tandas](PRUEBAS-ALBA-BOSQUE.md#17--criaturas-y-guardianes-del-bosque), anotar hallazgos de física y lectura visual y revisar la integración de las secuencias con Cala, Iria y Sárak cuando se implementen sus misiones.
 
 ### Seguimiento de combate
 
@@ -959,6 +982,26 @@ Tomar el golpe al muñeco de entrenamiento como referencia de respuesta inmediat
 **Alcance.** Cubrir el contenido existente y futuro de todas las islas, las zonas marítimas, los interiores y las escenas del relato. Revisar las doce capas para cada familia de elementos. Definir por material qué efectos recibe, cuáles produce y con qué intensidad. Por ejemplo, el agua refleja un templo y proyecta cáusticas sobre sus pilares sumergidos. La tinta del personaje y el texto del diario conservan su contraste.
 
 **Punto de partida.** El [renderizador](../src/Garden.jsx) ya configura ACES. El [agua](../src/pond.js) usa normales procedurales, Fresnel y reflexión planar. La [atmósfera](../src/atmosphere.js) tiene sol, luna y niebla de distancia. El [entorno](../src/alba-ink.js) y las [criaturas del bosque](../Fabrica%20de%20modelos/lib/shaders/selva.frag.glsl) usan direcciones de luz fijas distintas. Algunos [materiales de la Fábrica](../Fabrica%20de%20modelos/lib/glsl.mjs) omiten el mapeo de tonos. Las casillas siguientes miden la integración en todo el juego, incluida la revisión de lo que ya existe.
+
+### Avance en la rama experimental
+
+La rama `experimental/12-capas-graficas` parte de `4a478de`. Estas casillas registran el código integrado. Las casillas numeradas de las fases 1–4 conservan su alcance de revisión global. Quedan abiertas hasta comprobar cada efecto en las escenas correspondientes.
+
+- [x] **12.1–12.3** · Proyectar sombras locales filtradas desde el sol o la luna, graduar el borde según la superficie y aplicar ACES al componer la escena lineal. [Implementación](../src/graphics/pipeline.js) · `c4975e2`.
+- [x] **12.4–12.7** · Generar el [mapa compartido](../src/graphics/grain.js) de pigmento, normales y rugosidad con perfiles por material. Calcular oclusión a partir de la profundidad de pantalla. `74ad26e`.
+- [x] **12.8–12.9** · Aproximar la dispersión por contraluz y grosor artístico. Extraer y filtrar el [halo](../src/graphics/glow.js) antes de ACES, conservando la emisión de origen. `1bcbddb`.
+- [x] **12.10–12.12** · Regular el reflejo del [mar](../src/pond.js), proyectar cáusticas con las olas y calcular la [bruma](../src/graphics/mist.glsl) por altura, zona y luz visible. `1a7a757`.
+- [x] **D3** · Actualizar el loto de origen, el campo y la cubierta. El nuevo modelo, la variación de color y la brisa permanecen en ambos modos de comparación. `c276e12`.
+- [x] **Controles** · Integrar el [panel](../src/graphics/GraphicsPanel.jsx) en el menú, las tres calidades, las métricas en partida, el selector de personaje y el retorno a Original si la GPU rechaza un shader experimental.
+- [ ] **Revisión en partida** · Registrar los resultados de los [apartados 13 y 15](PRUEBAS-ALBA-BOSQUE.md#15--comparación-gráfica) y repetir las vistas afectadas por correcciones.
+
+| Familia | Tratamiento en esta rama | Límites de la revisión |
+|---|---|---|
+| Personajes, criaturas, equipo y objetos sólidos | Luz, relieve, rugosidad, bandas y borde en materiales estándar y shaders compatibles. Sombras locales y oclusión en pantalla. | Las líneas interiores pintadas mantienen su diseño. Comparar las cuatro clases y E2 en movimiento. |
+| Vegetación, pétalos, alas, membranas y vela | Contraluz por material. Las instancias lejanas de lotos priorizan color, forma y movimiento. | La flor lejana prescinde del relieve fino y del esqueleto. Los objetos translúcidos no proyectan sombras opacas. |
+| Terreno, construcciones y mar | Perfiles de tierra, madera y metal. El mar usa sus propios mapas y reflejo. Las cáusticas llegan a superficies sumergidas compatibles. | El estanque de T2 y las cascadas tienen su primera versión. Quedan la pista de la novena silueta y las cuevas. |
+| Cielo, magia, partículas y avisos | Composición de luz, niebla, halo y color. Se conservan los shaders aditivos de los efectos. | Revisar en combate el contraste de las señales y la visibilidad de los huecos seguros. |
+| Selector 3D e interfaz | El selector comparte el acabado del personaje y la luz de estudio. Los textos, iconos y menús HTML quedan fuera de los efectos 3D. | El selector carece de mar y bruma ambiental. Comparar la legibilidad sobre escenas claras y oscuras. |
 
 ### Fase 1 · Luz común, color y silueta
 

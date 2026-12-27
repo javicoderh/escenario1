@@ -1,5 +1,11 @@
 # Flamming Lottus
 
+## Gráficos de la rama experimental
+
+Abre **Menú → Gráficos · Experimental** para comparar **Original** y **Experimental** desde la misma cámara. Elige calidad baja, media o alta y regula las doce capas, el delineado y las bandas de sombra. Desmarcar una capa conserva su intensidad. **Mostrar rendimiento al jugar** mantiene las métricas visibles al cerrar el menú. Los ajustes se guardan en el navegador por separado de la partida.
+
+Los dos modos incluyen los nuevos lotos. Cada flor conserva su color, giro y silueta al cambiar de distancia. Los sépalos descansan en el nenúfar y los pétalos se flexionan con el viento. En cubierta se conserva el anclaje del velero.
+
 ## Autoataque y acercamiento
 
 Con el personaje fuera del velero, pulsa **Z** o toca **Autoataque** para fijar un área de **16 m de radio** centrada en tu posición. El personaje elige al enemigo más cercano, mantiene su objetivo mientras siga en el área y busca otro cuando cae o se aleja. Si no hay enemigos, espera a que aparezcan. **Pulsa Z de nuevo para detenerlo**. Salir del área también lo desactiva.
@@ -141,7 +147,7 @@ Al cargar un personaje existente, el juego calcula las estadísticas con las fó
 
 Liberarlo otorga 1.800 XP base y registra la placa de la guadaña en el diario. El objeto se puede recoger durante dos minutos. La elección entre alarma y pétalos en Mind Focus entrega 500 XP fijas una sola vez. Bronce reaparece a los 15 s y espera mientras decides. [Expediente y acciones de Bronce](./Fabrica%20de%20modelos/ciclos/bronce.md).
 
-**Baphomet** queda reservado para la segunda isla.
+**Baphomet** ocupa la caldera de la segunda isla en el modo de práctica. La campaña reserva el encuentro para Q9.
 
 En la [mesa de la Fábrica](./Fabrica%20de%20modelos/visor.html), selecciona **Baphomet** y elige **combo de guadaña** o **media luna**. El [archivo de Blender](./Fabrica%20de%20modelos/modelos/baphomet/modelo.blend) contiene la armadura de pose, las dos láminas y marcadores de animación. La [ficha](./Fabrica%20de%20modelos/modelos/baphomet/ficha.json) registra las referencias y los hitos de cada acción.
 
@@ -375,7 +381,13 @@ La lógica está en `src/lotus-energy.js` y la siembra en `src/world-zones.js`. 
 
 ## Escenario marino y modo de construcción
 
-En **Construir escenario** está disponible la cámara de vuelo libre, y **Contemplar loto** centra la vista orbital en la flor. El loto conserva su coordenada guardada. El espacio de trabajo es un círculo de **1.000 metros de radio** (2 km de diámetro); el mar continúa más allá de ese límite. Una unidad del mundo equivale a un metro.
+En **Construir escenario** está disponible la cámara de vuelo libre y **Contemplar loto** centra la vista orbital en la flor. El loto conserva su coordenada guardada. El espacio de trabajo es un círculo de **3.000 metros de radio** (6 km de diámetro). El mar continúa más allá de ese límite. Una unidad del mundo equivale a un metro.
+
+En la rama experimental, abre **Construir escenario → Vistas del bosque** para mirar la isla II desde la costa, la pradera, el estanque de T2 o la caldera. El selector de atmósfera permite ver la luna coral. Estas vistas conservan la posición del personaje y del velero.
+
+Para llegar jugando, abre el mapa con **M**, selecciona **Cuna del Alba → Embarcadero del Pulgar → Marcar rumbo** cuando esté revelado. El amarre se encuentra cerca de X 298, Z −1455. Sigue el sendero hacia el Puente de la Costura y la caldera, en X 690, Z −1754. El bosque contiene 55 monstruos de ocho especies, Koru en el dique y Eira en los cauces. Consulta las [coordenadas de los encuentros](./trama/PRUEBAS-ALBA-BOSQUE.md#17--criaturas-y-guardianes-del-bosque).
+
+**Práctica de Baphomet.** En el servidor de desarrollo, selecciona tu personaje y pulsa **Desafiar a Baphomet · Práctica sin guardar**. Aparecerás 29 m al sur del jefe con el nivel y el equipo del perfil. Si caes, reapareces en el borde del patio. Al salir al menú se descarta el progreso de la práctica, incluidos objetos, experiencia y posición.
 
 Coordenadas: **X** crece hacia el este, **Z** hacia el sur y **Y** hacia arriba. El origen `(0, 0, 0)` está en el centro del área al nivel del mar. Las cinco cotas están separadas por 15 metros:
 

@@ -1,4 +1,4 @@
-import {FOREST} from './forest.js';
+import {forestPoint} from './forest.js';
 import {FOREST_ENEMIES} from './hunt-catalog.js';
 import {deathOf,readRespawns} from './hunt-time.js';
 import {revive} from './respawn.js';
@@ -6,16 +6,21 @@ import {revive} from './respawn.js';
 // Centros locales de los encuentros y sus elementos de cobertura.
 const centers={
   M1:[-109,66],M2:[-82,31],M3:[-97,-24],M4:[57,-17],
-  M5:[92,46],M6:[50,-84],M7:[-36,-95],M8:[-24,-36],
+  M5:[92,46],M6:[50,-84],M7:[-36,-87],M8:[-24,-36],
   J1:[-77,-34],J2:[27,-75],J3:[0,-14],
 };
 const guardians=['J1','J2'];
+export const CALDERA_PATROL=10;
 
-// La población y cada encuentro usan el mismo origen en coordenadas mundiales.
+// La población, los claros y la cobertura usan el mismo origen.
+export function forestCenter(species){
+  return forestPoint(...centers[species]);
+}
 export function forestHome(species,index=0){
-  const [u,v]=centers[species],{count}=FOREST_ENEMIES[species];
+  const {count}=FOREST_ENEMIES[species];
   const angle=index*Math.PI*2/count,r=count>1?8:0;
-  return {x:FOREST.x+u+r*Math.cos(angle),z:FOREST.z+v+r*Math.sin(angle)};
+  const center=forestCenter(species);
+  return {x:center.x+r*Math.cos(angle),z:center.z+r*Math.sin(angle)};
 }
 
 export function readForestHunt(saved,now){
@@ -33,15 +38,16 @@ export function createForestPopulation(combat,speciesInScene=null){
     if(speciesInScene&&!speciesInScene.has(species))continue;
     for(let index=0;index<count;index++){
       const home=forestHome(species,index);
-      members.push({species,index,home,name,hp:0,maxHp:hp,radius:count>1?.9:2});
+      // La casilla J3 conserva su identidad aunque el combate use el alias histórico echo.
+      members.push({slot:species,species,index,home,name,hp:0,maxHp:hp,radius:count>1?.9:2});
     }
   }
-  function deadline({species,index}){
-    return species==='J3'?combat.baphometRespawnAt:respawns[species][index];
+  function deadline({slot,index}){
+    return slot==='J3'?combat.baphometRespawnAt:respawns[slot][index];
   }
-  function setDeadline({species,index},end){
-    if(species==='J3')combat.baphometRespawnAt=end;
-    else respawns[species][index]=end;
+  function setDeadline({slot,index},end){
+    if(slot==='J3')combat.baphometRespawnAt=end;
+    else respawns[slot][index]=end;
   }
   function resolve(member,now){
     // El registro de restos del nigromante puede haber creado ya la muerte
@@ -56,10 +62,11 @@ export function createForestPopulation(combat,speciesInScene=null){
   function update(now,actors=[]){
     const occupied=[...members,...actors];
     for(const member of members){
-      if(member.hp>0||deadline(member)>now||!revive(member,member.home,occupied))continue;
+      const limit=member.slot==='J3'?CALDERA_PATROL:Infinity;
+      if(member.hp>0||deadline(member)>now||!revive(member,member.home,occupied,limit))continue;
       setDeadline(member,0);
-      member.echo=released.includes(member.species);
-      member.name=(member.echo?'Eco de ':'')+FOREST_ENEMIES[member.species].name;
+      member.echo=released.includes(member.slot);
+      member.name=(member.echo?'Eco de ':'')+FOREST_ENEMIES[member.slot].name;
     }
   }
   return {members,resolve,update};

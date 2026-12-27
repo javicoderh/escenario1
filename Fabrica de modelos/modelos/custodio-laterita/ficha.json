@@ -1,0 +1,486 @@
+{
+  "nombre": "Custodio de laterita",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "frente": "-Z",
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "criatura",
+    "identidad": {
+      "personalidad": "Avanza midiendo la carga del brazo.",
+      "silueta": "Pelvis compacta, mano pétrea y rueda vertical a la izquierda.",
+      "rostro": "Dos rendijas encendidas bajo una visera de laterita.",
+      "superficie": "Placas porosas rojas, radios de madera, cinchos de bronce y musgo.",
+      "postura": "Carga un borde de la suela antes de bascular toda la pelvis."
+    },
+    "criterios": [
+      "forma",
+      "rostro",
+      "integracion",
+      "recorrido",
+      "dinamica",
+      "detalle",
+      "ataque"
+    ],
+    "dinamica": {
+      "volumenes": [],
+      "inercia": []
+    },
+    "detalle": {
+      "media": 9,
+      "lejana": 19,
+      "omitir": []
+    },
+    "recorrido": {
+      "divisiones": 30,
+      "ejes": [],
+      "alcance": [],
+      "suelo": [
+        {
+          "piezas": [
+            "PieD1",
+            "PieI1"
+          ],
+          "margen": 0.025,
+          "acciones": [
+            "reposo",
+            "marcha",
+            "carrera"
+          ]
+        }
+      ]
+    },
+    "estudios": {
+      "reposo": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "wargo 1–121",
+        "observacion": "Respiración de baja amplitud y mirada lateral.",
+        "adaptacion": "Avanza midiendo la carga del brazo.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.275,
+            "Transfiere peso"
+          ],
+          [
+            0.5,
+            "Inspira"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "marcha": {
+        "tipo": "desplazamiento",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "orco-chaman 225–256",
+        "observacion": "Pecho a 1,42–1,47 m. La planta sube tras la transferencia.",
+        "adaptacion": "Carga un borde de la suela antes de bascular toda la pelvis.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.297,
+            "Transfiere peso"
+          ],
+          [
+            0.54,
+            "Cambia el apoyo"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "carrera": {
+        "tipo": "desplazamiento",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "orco-chaman 257–288",
+        "observacion": "La suela sube a 71 cm y la cintura se inclina.",
+        "adaptacion": "Acortar la suspensión bajo la rueda.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.1925,
+            "Transfiere peso"
+          ],
+          [
+            0.35,
+            "Empuje"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "alerta": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 191–203",
+        "observacion": "Los extremos suben primero.",
+        "adaptacion": "Dirigir la mirada hacia la amenaza con la base plantada.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.22,
+            "Transfiere peso"
+          ],
+          [
+            0.4,
+            "Orienta"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "frenada": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 204–211",
+        "observacion": "Centro de 79 a 73 cm, recuperación en cuatro cuadros.",
+        "adaptacion": "Absorber el avance en el primer par de apoyos.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.2585,
+            "Transfiere peso"
+          ],
+          [
+            0.47,
+            "Carga"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "reaccion": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 212–218",
+        "observacion": "La hoja recoge seis centímetros de avance.",
+        "adaptacion": "Respuesta local del pecho separada del impulso de raíz.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.1375,
+            "Transfiere peso"
+          ],
+          [
+            0.25,
+            "Repliegue"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "derrota": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 219–238",
+        "observacion": "El centro baja mientras los extremos se separan.",
+        "adaptacion": "Ceder sobre el costado y retirar el blanco.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.451,
+            "Transfiere peso"
+          ],
+          [
+            0.82,
+            "Cede"
+          ],
+          [
+            1,
+            "Fin"
+          ]
+        ]
+      },
+      "martillo": {
+        "tipo": "ataque",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "orco-chaman 65–96",
+        "observacion": "El arma sube a 244 cm y termina a 25 cm, con el pecho inclinado sobre el apoyo opuesto.",
+        "adaptacion": "Subir el contrapeso del puño, descargar y arrastrar el cuerpo al recobrar.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.2427,
+            "Transfiere peso"
+          ],
+          [
+            0.4412,
+            "Puño en la esclusa"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "rueda": {
+        "tipo": "ataque",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "orco-chaman 33–64 y 538–555",
+        "observacion": "El bastón pasa del lado izquierdo al derecho antes de la recuperación del pie.",
+        "adaptacion": "Tensar la soga, barrer 270° en 0,85 s y detener la rueda contra mampostería.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.181,
+            "Transfiere peso"
+          ],
+          [
+            0.3291,
+            "Inicia el arco"
+          ],
+          [
+            0.5443,
+            "Freno"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      }
+    },
+    "planos": {}
+  },
+  "rasgos": [
+    "Pelvis compacta, mano pétrea y rueda vertical a la izquierda.",
+    "Dos rendijas encendidas bajo una visera de laterita.",
+    "Placas porosas rojas, radios de madera, cinchos de bronce y musgo."
+  ],
+  "decisiones": [
+    "690 kg. Frente −Z. Izquierda anatómica a la derecha en vista frontal.",
+    "Altura de referencia de 2,85 m.",
+    "Punto móvil en Pectoral. Carga un borde de la suela antes de bascular toda la pelvis."
+  ],
+  "medidas": {
+    "ancho": [2.053,2.8],
+    "alto": [2.501,3.41],
+    "fondo": [1.108,1.511]
+  },
+  "cortes": [],
+  "acabado": "Pigmento por vértice, UV, iluminación de selva, veta, emisión y contorno GLSL sobre las superficies del GLB.",
+  "persistentes": [
+    "Pectoral"
+  ],
+  "poses": {
+    "reposo": {
+      "duracion": 2.4,
+      "fases": [
+        0,
+        0.275,
+        0.5,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.5,
+          "visibles": [
+            "Pectoral"
+          ]
+        }
+      ]
+    },
+    "marcha": {
+      "duracion": 0.96,
+      "fases": [
+        0,
+        0.297,
+        0.54,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.54,
+          "visibles": [
+            "Pectoral"
+          ]
+        }
+      ]
+    },
+    "carrera": {
+      "duracion": 0.54,
+      "fases": [
+        0,
+        0.1925,
+        0.35,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.35,
+          "visibles": [
+            "Pectoral"
+          ]
+        }
+      ]
+    },
+    "alerta": {
+      "duracion": 0.4,
+      "fases": [
+        0,
+        0.22,
+        0.4,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.4,
+          "visibles": [
+            "Pectoral"
+          ]
+        }
+      ]
+    },
+    "frenada": {
+      "duracion": 0.24,
+      "fases": [
+        0,
+        0.2585,
+        0.47,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.47,
+          "visibles": [
+            "Pectoral"
+          ]
+        }
+      ]
+    },
+    "reaccion": {
+      "duracion": 0.2,
+      "fases": [
+        0,
+        0.1375,
+        0.25,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.25,
+          "visibles": [
+            "Pectoral"
+          ]
+        }
+      ]
+    },
+    "derrota": {
+      "duracion": 0.64,
+      "fases": [
+        0,
+        0.451,
+        0.82,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.82,
+          "visibles": [
+            "Pectoral"
+          ]
+        }
+      ]
+    },
+    "martillo": {
+      "duracion": 1.7,
+      "fases": [
+        0,
+        0.2427,
+        0.4412,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.4412,
+          "visibles": [
+            "Pectoral"
+          ]
+        }
+      ]
+    },
+    "rueda": {
+      "duracion": 3.95,
+      "fases": [
+        0,
+        0.181,
+        0.3291,
+        0.5443,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.3291,
+          "visibles": [
+            "Pectoral"
+          ]
+        }
+      ]
+    }
+  },
+  "presupuesto": {
+    "triangulos": 92000,
+    "pasadas": 124,
+    "materiales": 16,
+    "geometrias": 62
+  }
+}

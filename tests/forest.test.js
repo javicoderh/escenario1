@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {FOREST,THUMB_DOCK,THUMB_MOORING,FOREST_COAST,forestHeight,atForestMooring} from '../src/forest.js';
+import {FOREST,THUMB_DOCK,THUMB_MOORING,FOREST_COAST,CALDERA,forestHeight,atForestMooring} from '../src/forest.js';
+import {NAVIGATION_RADIUS} from '../src/world-limits.js';
 import {createForest} from '../src/forest-visual.js';
 import {groundHeight,MOORING,ISLAND,islandObstacles} from '../src/island.js';
 import {createSailingControls} from '../src/sailing-controls.js';
@@ -16,17 +17,20 @@ import {readStory,saveStory} from '../src/island-story.js';
 
 test('el terreno, los pies y la carta comparten el muelle y la caldera en Cuna del Alba',()=>{
   const forest=createForest();
-  assert.ok(forest.children.every(mesh=>mesh.geometry.attributes.position.array.every(Number.isFinite)));
+  forest.group.traverse(mesh=>{
+    if(mesh.geometry)assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite));
+  });
+  forest.dispose();
   for(const p of FOREST_COAST){
     assert.equal(zoneAt(p).id,1);
-    assert.ok(Math.hypot(p.x,p.z)+p.diameter/2<997.5);
+    assert.ok(Math.hypot(p.x,p.z)+p.diameter/2<NAVIGATION_RADIUS);
     assert.ok(p.z+p.diameter/2<ISLAND.z-ISLAND.radius-86);
   }
-  assert.equal(forestHeight(300,-734),12);
+  assert.equal(forestHeight(CALDERA.x,CALDERA.z),12);
   assert.equal(groundHeight(THUMB_MOORING.x,THUMB_MOORING.z),null);
   for(let z=THUMB_DOCK.z+7;z>=THUMB_DOCK.z-17;z-=.25){
-    assert.ok(groundHeight(176,z)>0);
-    assert.equal(supportHeight(176,z),groundHeight(176,z));
+    assert.ok(groundHeight(THUMB_DOCK.x,z)>0);
+    assert.equal(supportHeight(THUMB_DOCK.x,z),groundHeight(THUMB_DOCK.x,z));
   }
 });
 
@@ -69,7 +73,7 @@ test('ida al Pulgar y regreso al muelle a velocidad base por el oeste, incluso c
         const course=planSeaRoute(controls.state.position,port,lotuses);
         assert.ok(controls.followRoute(course));
         let west=false;
-        for(let i=0;controls.state.destination && i<5000;i++){
+        for(let i=0;controls.state.destination && i<9000;i++){
           controls.update(.05,4.8,true,lotuses);
           assert.equal(controls.state.blocked,false);
           const {x,z}=controls.state.position;

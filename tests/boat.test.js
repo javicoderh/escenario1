@@ -22,7 +22,7 @@ test('sailing supports destinations, manual override, braking and normalized dia
 });
 
 test('spawn, destinations and manual movement stay inside the world boundary', () => {
-  const state = createBoatState({ x: 1000, z: 0 });
+  const state = createBoatState({ x: NAVIGATION_RADIUS + 2.5, z: 0 });
   assert.ok(state.position.length() <= NAVIGATION_RADIUS + 1e-9);
   setBoatDestination(state, { x: 5000, z: 5000 });
   assert.ok(state.destination.length() <= NAVIGATION_RADIUS + 1e-9);

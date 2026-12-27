@@ -315,11 +315,13 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
       if(!value){orb.dismiss();orb.setEnabled(false);returnFromTree=false;}
     },
     startInAlba(){
+      this.startOnLand(ALBA_START,MOORING);
+    },
+    startOnLand({x,z},mooring){
       clear();orb.dismiss();cameraTransfer=null;companion=null;
-      const {x,z}=ALBA_START;
       character.restoreLocation({
         player:{position:[x,surfaceAt(x,z),z],heading:0},
-        vessel:{position:[MOORING.x,0,MOORING.z],heading:Math.PI},
+        vessel:{position:[mooring.x,0,mooring.z],heading:Math.PI},
         grounded:true,flying:false,
       });
       surfaceHeight=0;

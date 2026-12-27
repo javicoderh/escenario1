@@ -1,3 +1,4 @@
+import {NAVIGATION_RADIUS} from './world-limits.js';
 import { ZONES, zoneAt } from './world-zones.js';
 import { seededPassages } from './world-passages.js';
 import { validLevel } from './world-levels.js';
@@ -5,6 +6,7 @@ import { FOREST_CONTENT } from './forest.js';
 import { ISLAND_CONTENT } from './island.js';
 
 export const CONTENT_TYPES = {
+  temple: {label:'Santuarios',singular:'Santuario',symbol:'⛩'},
   island: { label: 'Islas', singular: 'Isla', symbol: '▲' },
   dock: { label: 'Muelles', singular: 'Muelle', symbol: '⚓' },
   dungeon: { label: 'Dungeons', singular: 'Dungeon', symbol: '▣' },
@@ -24,7 +26,7 @@ export function parseWorldContent(values) {
     if (!item || !validContentId(item.id) || ids.has(item.id) || !Object.hasOwn(CONTENT_TYPES, item.type)
       || item.type === 'great-lotus' || !ZONES.some(zone => zone.id === item.zoneId)
       || !['x', 'y', 'z'].every(axis => Number.isFinite(item[axis]))
-      || !validLevel(item.y) || Math.hypot(item.x, item.z) > 997.5
+      || !validLevel(item.y) || Math.hypot(item.x, item.z) > NAVIGATION_RADIUS
       || (['cyclone','whirlpool'].includes(item.type) && (!validLevel(item.destinationY) || Math.abs(item.destinationY-item.y)!==15))
       || zoneAt(item).id !== item.zoneId) return false;
     ids.add(item.id); return true;

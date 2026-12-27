@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createLotusMagic } from './lotus-magic.js';
+import {lotusVariety} from './lotus-variety.js';
 import { corolas, brisaLocal, posarPetalo, CENTRO } from '../Fabrica de modelos/modelos/loto-de-agua/cuerpo.mjs';
 import { montarCentro, shaderLoto } from '../Fabrica de modelos/modelos/loto-de-agua/modelo.mjs';
 export { createPetalGeometry } from '../Fabrica de modelos/modelos/loto-de-agua/cuerpo.mjs';
@@ -28,7 +29,9 @@ export function addInkOutline(material, palette, variant = 0, { petalEdges = tru
     shader.uniforms.lotusSaturation = material.userData.saturation || { value: 1 };
     if (material.userData.glow) {
       shader.uniforms.lotusGlow = material.userData.glow;
-      shader.fragmentShader = 'uniform float lotusGlow;\n'+shader.fragmentShader;
+      shader.uniforms.lotusPetal=material.userData.petal;
+      shader.uniforms.lotusBlush=material.userData.blush;
+      shader.fragmentShader = 'uniform float lotusGlow; uniform vec3 lotusPetal, lotusBlush;\n'+shader.fragmentShader;
     }
     shader.uniforms.lotusInk = { value: ink };
     shader.uniforms.lotusGlint = { value: glint };
@@ -69,7 +72,7 @@ export function addInkOutline(material, palette, variant = 0, { petalEdges = tru
       #include <opaque_fragment>
     `);
   };
-  material.customProgramCacheKey = () => material.userData.glow ? 'lotus-ivory-v1' : 'lotus-brush-outline-glints-v2';
+  material.customProgramCacheKey = () => material.userData.glow ? 'lotus-variety-v2' : 'lotus-brush-outline-glints-v2';
   return material;
 }
 
@@ -97,10 +100,10 @@ export function petalMaps(palette, variant, anisotropy) {
       const centralVein = Math.exp(-midrib * midrib * 3500);
       const branch = Math.pow(Math.max(0, Math.cos((t - Math.abs(s) * .23 + Math.sin(t * 13) * .008) * 125)), 22);
       const filaments = Math.pow(Math.max(0, Math.sin(s * 130 + t * 20 + Math.sin(t * 17))), 12);
-      const edge = smooth(.68, 1, Math.abs(s));
+      const edge = smooth(Math.abs(s),.68,1);
       // Wide color ribbons, a darker root, peach/lilac edges and ivory tips.
       let tone = .17 + t * .59 + clouds * .075 + flames * .035;
-      tone += edge * .10 + smooth(.80, 1, t) * .10;
+      tone += edge * .10 + smooth(t,.80,1) * .10;
       tone += centralVein * .08 - branch * .045 + filaments * .014;
       tone += (variant - 2.5) * .023 + (grain - .5) * .018;
       const dither = (BAYER[(x % 4) + (y % 4) * 4] / 16 - .5) / 30;
@@ -174,7 +177,9 @@ export function createLivingLotus(palette, renderer, worldScale = 1, { powerCont
     }), palette, variant));
   }
   const glow={value:0}, saturation={value:1};
-  for (const m of materials) Object.assign(m.userData,{glow,saturation});
+  let variety=lotusVariety(palette,'water-lotus');
+  const petal={value:variety.petal},blush={value:variety.tip};
+  for (const m of materials) Object.assign(m.userData,{glow,saturation,petal,blush});
   const petals=corolas(materials,detail);
   const crown=new THREE.Group();
   group.add(crown);
@@ -185,25 +190,29 @@ export function createLivingLotus(palette, renderer, worldScale = 1, { powerCont
   if(pointLight)crown.add(heartLight);
   const magic=createLotusMagic(COLORS[palette],{detail,electric});
   group.add(magic.group);
-  const sample=brisaLocal(group);
+  const sample=brisaLocal(crown);
   const wind={};
   let previousTime=null,lastId;
   return {
     group,
     setSaturation(value){ saturation.value=value; },
-    update(time,bloom,energy=1,restored=false,id=null){
+    update(time,bloom,energy=1,restored=false,id='water-lotus'){
       const c=clamp(bloom,0,1);
       const power=powerControlled ? clamp(energy,0,1) : 1;
       const dt=previousTime===null || lastId!==id ? -1 : time-previousTime;
+      if(lastId!==id){
+        variety=lotusVariety(palette,id);
+        petal.value=variety.petal;blush.value=variety.tip;
+        crown.rotation.y=variety.angle;
+        heartLight.color.copy(variety.petal);
+      }
       lastId=id;previousTime=time;
       glow.value=power*(restored?2.4:1);
       for(const material of materials)material.emissiveIntensity=.055*glow.value;
       const local=sample(time);
       wind.strength=Math.hypot(local.x,local.z)/8;
-      wind.direction=Math.atan2(local.x,local.z);
-      for(const p of petals)posarPetalo(p,c,time,dt,local);
-      // Wind load on the stem acts about the attachment, including on the heeling deck.
-      crown.rotation.set(local.z*.004,0,-local.x*.004);
+      wind.direction=Math.atan2(local.x,local.z)+variety.angle;
+      for(const p of petals)posarPetalo(p,c,time,dt,local,variety);
       center.update(c,glow.value);
       heartLight.intensity=glow.value*18*worldScale**2;
       magic.update(time,c,wind,power,restored?2.4:1);

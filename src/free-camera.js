@@ -83,7 +83,7 @@ export function createFreeCamera(camera, canvas, onStatus) {
       camera.position.addScaledVector(right, input.x * distance).addScaledVector(forward, input.z * distance);
       camera.position.y += input.y * distance;
       // The camera can inspect the disk from outside; object coordinates stay inside it.
-      camera.position.clamp(new THREE.Vector3(-5000, -500, -5000), new THREE.Vector3(5000, 3500, 5000));
+      camera.position.clamp(new THREE.Vector3(-5000, -500, -5000), new THREE.Vector3(5000, 15000, 5000));
     },
     dispose() {
       if (locked()) document.exitPointerLock();

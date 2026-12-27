@@ -1,0 +1,576 @@
+{
+  "nombre": "Koru, el del dique",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "frente": "-Z",
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "criatura",
+    "identidad": {
+      "personalidad": "Protege la compuerta y busca librarse de su yugo.",
+      "silueta": "Cruz elevada y frente ancha entre dos cuernos cóncavos.",
+      "rostro": "Ojo izquierdo redondo, el derecho velado por el limo.",
+      "superficie": "Pelaje violeta mojado, tres cencerros y yugo de madera roja.",
+      "postura": "Descarga sobre los cuartos delanteros y rasca dos veces."
+    },
+    "criterios": [
+      "forma",
+      "rostro",
+      "integracion",
+      "recorrido",
+      "dinamica",
+      "detalle",
+      "ataque"
+    ],
+    "dinamica": {
+      "volumenes": [],
+      "inercia": []
+    },
+    "detalle": {
+      "media": 9,
+      "lejana": 19,
+      "omitir": []
+    },
+    "recorrido": {
+      "divisiones": 30,
+      "ejes": [],
+      "alcance": [],
+      "suelo": [
+        {
+          "piezas": [
+            "PieD1",
+            "PieD2",
+            "PieI1",
+            "PieI2"
+          ],
+          "margen": 0.025,
+          "acciones": [
+            "reposo",
+            "marcha",
+            "carrera"
+          ]
+        }
+      ]
+    },
+    "estudios": {
+      "reposo": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "wargo 1–121",
+        "observacion": "Respiración de baja amplitud y mirada lateral.",
+        "adaptacion": "Protege la compuerta y busca librarse de su yugo.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.275,
+            "Transfiere peso"
+          ],
+          [
+            0.5,
+            "Inspira"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "marcha": {
+        "tipo": "desplazamiento",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "wargo 122–177",
+        "observacion": "En dos ciclos la frente oscila 3 cm, cada diagonal se despega por turno.",
+        "adaptacion": "Descarga sobre los cuartos delanteros y rasca dos veces.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.297,
+            "Transfiere peso"
+          ],
+          [
+            0.54,
+            "Cambia el apoyo"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "carrera": {
+        "tipo": "desplazamiento",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "wargo 246–279",
+        "observacion": "Trote corto, la huella sube unos 11 cm y la testuz apenas oscila.",
+        "adaptacion": "Flexionar el lomo y recoger los apoyos antes de la extensión.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.1925,
+            "Transfiere peso"
+          ],
+          [
+            0.35,
+            "Empuje"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "alerta": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 191–203",
+        "observacion": "Los extremos suben primero.",
+        "adaptacion": "Dirigir la mirada hacia la amenaza con la base plantada.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.22,
+            "Transfiere peso"
+          ],
+          [
+            0.4,
+            "Orienta"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "frenada": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 204–211",
+        "observacion": "Centro de 79 a 73 cm, recuperación en cuatro cuadros.",
+        "adaptacion": "Absorber el avance en el primer par de apoyos.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.2585,
+            "Transfiere peso"
+          ],
+          [
+            0.47,
+            "Carga"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "reaccion": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 212–218",
+        "observacion": "La hoja recoge seis centímetros de avance.",
+        "adaptacion": "Respuesta local del pecho separada del impulso de raíz.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.1375,
+            "Transfiere peso"
+          ],
+          [
+            0.25,
+            "Repliegue"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "derrota": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "wargo 392–512",
+        "observacion": "Cabeza a la mitad de altura, grupa baja.",
+        "adaptacion": "Soltar el yugo y doblar las patas.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.451,
+            "Transfiere peso"
+          ],
+          [
+            0.82,
+            "Cede"
+          ],
+          [
+            1,
+            "Fin"
+          ]
+        ]
+      },
+      "cornada": {
+        "tipo": "ataque",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "orco-chaman 33–64 y wargo 344–366",
+        "observacion": "El barrido atraviesa el eje después de retrasar el hombro. La testuz asciende más de 20 cm.",
+        "adaptacion": "Hundirse antes del arco de 135° y estirar el cuello a la altura de la punta.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.2208,
+            "Transfiere peso"
+          ],
+          [
+            0.4015,
+            "Levanta el cuerno"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "dique": {
+        "tipo": "ataque",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "bronce 184–303 y wargo 280–305",
+        "observacion": "Los apoyos se despegan sin levantar la campana y la grupa empuja el pecho.",
+        "adaptacion": "Dos raspados, bajar la nuca y acelerar sobre la franja fijada.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.1707,
+            "Transfiere peso"
+          ],
+          [
+            0.3103,
+            "Empuje"
+          ],
+          [
+            0.65,
+            "Frenada"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "chorro": {
+        "tipo": "ataque",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "bronce 476–530",
+        "observacion": "La frente gira 22 cm al lado y baja antes de recobrar el eje.",
+        "adaptacion": "Inclinar el cuerno cóncavo que sostiene el agua. Disparar desde su punta.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.2549,
+            "Transfiere peso"
+          ],
+          [
+            0.4634,
+            "Sale el agua"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "choque": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "bronce 304–379 y 531–603",
+        "observacion": "Frente ladeada, tarso fijo. La campana sube de 131 a 263 cm sin arrastrar al portador.",
+        "adaptacion": "Ladear el cuello, soltar un cencerro y ceder en la primera pareja de cascos.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.0825,
+            "Transfiere peso"
+          ],
+          [
+            0.15,
+            "Se desprende el cencerro"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      }
+    },
+    "planos": {}
+  },
+  "rasgos": [
+    "Cruz elevada y frente ancha entre dos cuernos cóncavos.",
+    "Ojo izquierdo redondo, el derecho velado por el limo.",
+    "Pelaje violeta mojado, tres cencerros y yugo de madera roja."
+  ],
+  "decisiones": [
+    "1180 kg. Frente −Z. Izquierda anatómica a la derecha en vista frontal.",
+    "Cruz 2,25 m, longitud 4,60 m, cuernos de 3,90 m entre puntas.",
+    "Punto móvil en Pecho. Descarga sobre los cuartos delanteros y rasca dos veces."
+  ],
+  "medidas": {
+    "ancho": [3.436,4.686],
+    "alto": [2.445,3.334],
+    "fondo": [4.098,5.588]
+  },
+  "cortes": [],
+  "acabado": "Pigmento por vértice, UV, iluminación de selva, veta, emisión y contorno GLSL sobre las superficies del GLB.",
+  "persistentes": [
+    "Pecho"
+  ],
+  "poses": {
+    "reposo": {
+      "duracion": 2.4,
+      "fases": [
+        0,
+        0.275,
+        0.5,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.5,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "marcha": {
+      "duracion": 1.1,
+      "fases": [
+        0,
+        0.297,
+        0.54,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.54,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "carrera": {
+      "duracion": 0.5,
+      "fases": [
+        0,
+        0.1925,
+        0.35,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.35,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "alerta": {
+      "duracion": 0.4,
+      "fases": [
+        0,
+        0.22,
+        0.4,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.4,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "frenada": {
+      "duracion": 0.24,
+      "fases": [
+        0,
+        0.2585,
+        0.47,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.47,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "reaccion": {
+      "duracion": 0.2,
+      "fases": [
+        0,
+        0.1375,
+        0.25,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.25,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "derrota": {
+      "duracion": 0.64,
+      "fases": [
+        0,
+        0.451,
+        0.82,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.82,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "cornada": {
+      "duracion": 1.37,
+      "fases": [
+        0,
+        0.2208,
+        0.4015,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.4015,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "dique": {
+      "duracion": 4.35,
+      "fases": [
+        0,
+        0.1707,
+        0.3103,
+        0.65,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.3103,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "chorro": {
+      "duracion": 2.05,
+      "fases": [
+        0,
+        0.2549,
+        0.4634,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.4634,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    },
+    "choque": {
+      "duracion": 3,
+      "fases": [
+        0,
+        0.0825,
+        0.15,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.15,
+          "visibles": [
+            "Pecho"
+          ]
+        }
+      ]
+    }
+  },
+  "presupuesto": {
+    "triangulos": 92000,
+    "pasadas": 124,
+    "materiales": 16,
+    "geometrias": 62
+  }
+}
