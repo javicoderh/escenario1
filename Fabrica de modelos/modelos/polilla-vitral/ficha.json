@@ -1,0 +1,441 @@
+{
+  "nombre": "Polilla vitral",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "frente": "-Z",
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "criatura",
+    "identidad": {
+      "personalidad": "Escucha en el aire y cae al agotar la luz.",
+      "silueta": "Dos alas lanceoladas y dos redondeadas.",
+      "rostro": "Grandes ojos rubí con dos mandíbulas pequeñas.",
+      "superficie": "Latón opaco y vetas sobre vidrio fino.",
+      "postura": "Dos batidos y un planeo con patas plegadas."
+    },
+    "criterios": [
+      "forma",
+      "rostro",
+      "integracion",
+      "recorrido",
+      "dinamica",
+      "detalle",
+      "ataque"
+    ],
+    "dinamica": {
+      "volumenes": [],
+      "inercia": [
+        {"nodo":"AntenaD","punta":[0.281,0.61,-0.091],"rigidez":315,"amortiguacion":24,"limite":0.083},
+        {"nodo":"AntenaI","punta":[-0.281,0.61,-0.091],"rigidez":315,"amortiguacion":24,"limite":0.083}
+      ]
+    },
+    "detalle": {
+      "media": 6,
+      "lejana": 14,
+      "omitir": []
+    },
+    "recorrido": {
+      "divisiones": 30,
+      "ejes": [],
+      "alcance": [],
+      "suelo": []
+    },
+    "estudios": {
+      "vuelo": {
+        "tipo": "desplazamiento",
+        "fuente": "referencia.png · M4 y escenas del taller indicadas en el tramo",
+        "tramo": "Última fila, dos ciclos de ala de iguana 182–204.",
+        "observacion": "La punta cae de 2,14 a 0,81 m mientras la pelvis pasa de 0,93 a 1,01 m. La polilla abre cuatro paneles y planea.",
+        "adaptacion": "Retrasar las alas traseras y alternar dos impulsos con un planeo.",
+        "hitos": [
+          [
+            0,
+            "Levanta"
+          ],
+          [
+            0.18,
+            "Primer golpe"
+          ],
+          [
+            0.34,
+            "Recoge"
+          ],
+          [
+            0.52,
+            "Segundo golpe"
+          ],
+          [
+            0.72,
+            "Planea"
+          ],
+          [
+            1,
+            "Recoge"
+          ]
+        ]
+      },
+      "aguja": {
+        "tipo": "ataque",
+        "fuente": "referencia.png · M4 y escenas del taller indicadas en el tramo",
+        "tramo": "Lámina de antenas y descenso. Iguana 292–340.",
+        "observacion": "El emisor avanza antes de la recuperación de la cabeza. Las plumas convergen sobre la frente.",
+        "adaptacion": "Bajar el tórax a 1,4 m y disparar desde las antenas a 0,52 s.",
+        "hitos": [
+          [
+            0,
+            "Mira"
+          ],
+          [
+            0.36,
+            "Junta"
+          ],
+          [
+            0.4727,
+            "Dispara"
+          ],
+          [
+            0.7,
+            "Abre"
+          ],
+          [
+            1,
+            "Sube"
+          ]
+        ]
+      },
+      "roseton": {
+        "tipo": "ataque",
+        "fuente": "referencia.png · M4 y escenas del taller indicadas en el tramo",
+        "tramo": "Paneles traseros y recepción de la última fila. Iguana 182–204 y 738.",
+        "observacion": "Las patas se abren antes del aterrizaje y las alas se recogen hacia atrás.",
+        "adaptacion": "Dos destellos con los mismos cuatro huecos. Plegar las alas tras el segundo y recobrar altura al final.",
+        "hitos": [
+          [
+            0,
+            "Extiende"
+          ],
+          [
+            0.2785,
+            "Primer pulso"
+          ],
+          [
+            0.443,
+            "Segundo pulso"
+          ],
+          [
+            0.59,
+            "Posa"
+          ],
+          [
+            0.89,
+            "Abre"
+          ],
+          [
+            1,
+            "Vuela"
+          ]
+        ]
+      },
+      "alerta": {
+        "tipo": "gesto",
+        "fuente": "Wargo, modelo.blend del taller",
+        "tramo": "Wargo 528–536 y lámina propia.",
+        "observacion": "El pecho baja de 0,74 a 0,68 m antes de extenderse. La intención empieza antes del impulso.",
+        "adaptacion": "Alzar la cabeza entre dos batidos.",
+        "hitos": [
+          [
+            0,
+            "Percibe"
+          ],
+          [
+            0.35,
+            "Recoge"
+          ],
+          [
+            1,
+            "Mira"
+          ]
+        ]
+      },
+      "frenada": {
+        "tipo": "transición",
+        "fuente": "Wargo, modelo.blend del taller",
+        "tramo": "Wargo 542–552.",
+        "observacion": "El pecho sigue avanzando hasta el cuadro 542 y cede 27 cm hasta 546. Vuelve a la vertical en 552.",
+        "adaptacion": "Recoger el tórax entre los batidos antes del giro.",
+        "hitos": [
+          [
+            0,
+            "Extensión"
+          ],
+          [
+            0.47,
+            "Frena"
+          ],
+          [
+            1,
+            "Centra"
+          ]
+        ]
+      },
+      "reaccion": {
+        "tipo": "gesto",
+        "fuente": "Wargo, modelo.blend del taller",
+        "tramo": "Wargo 544–552.",
+        "observacion": "Entre 544 y 546 el pecho absorbe el golpe. La recuperación se reparte en seis cuadros.",
+        "adaptacion": "Inclinar el tórax y ceder con el cuello manteniendo el desplazamiento del impacto en el juego.",
+        "hitos": [
+          [
+            0,
+            "Recibe"
+          ],
+          [
+            0.25,
+            "Cede"
+          ],
+          [
+            1,
+            "Se estabiliza"
+          ]
+        ]
+      },
+      "derrota": {
+        "tipo": "transición",
+        "fuente": "Wargo, modelo.blend del taller y Bronce, modelo.blend",
+        "tramo": "Bronce 304–379 y Wargo 542–546.",
+        "observacion": "El caparazón gira con el peso y el pecho cede hasta apoyarse en la recepción del Wargo.",
+        "adaptacion": "Abatir las alas mientras el tórax baja al suelo.",
+        "hitos": [
+          [
+            0,
+            "Pierde apoyo"
+          ],
+          [
+            0.42,
+            "Flexiona"
+          ],
+          [
+            0.86,
+            "Cae"
+          ],
+          [
+            1,
+            "Inmóvil"
+          ]
+        ]
+      }
+    },
+    "planos": {
+      "Mirada": {
+        "nodo": "Cabeza",
+        "radio": 0.33
+      },
+      "Contacto": {
+        "nodo": "Emisor",
+        "radio": 0.528,
+        "vista": "Perfil",
+        "pose": "aguja",
+        "fase": 0.42
+      }
+    }
+  },
+  "rasgos": [
+    "Cuatro paneles de vidrio vino",
+    "Ojos cerrados en las alas inferiores",
+    "Gorguera crema y antenas plumosas"
+  ],
+  "decisiones": [
+    "12 kg. Escala mundial en metros con frente hacia −Z.",
+    "La pose de taller toma el suelo como origen. En vuelo el controlador coloca el tórax a la cota de patrulla."
+  ],
+  "medidas": {
+    "ancho": [
+      3.09,
+      3.37
+    ],
+    "alto": [
+      1.38,
+      2.3
+    ],
+    "fondo": [
+      0.9,
+      1.48
+    ]
+  },
+  "cortes": [],
+  "acabado": "Tinta ciruela, tres planos de luz y pigmentos por vértice con grano UV. Los brillos de aristas se separan de las señales de combate.",
+  "persistentes": [
+    "Raiz",
+    "Centro",
+    "Cabeza",
+    "Gorguera",
+    "Emisor"
+  ],
+  "poses": {
+    "reposo": {
+      "duracion": 2.4,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0,
+          "visibles": [
+            "Gorguera",
+            "Emisor"
+          ]
+        }
+      ],
+      "ciclo": true
+    },
+    "vuelo": {
+      "duracion": 0.72,
+      "fases": [
+        0,
+        0.18,
+        0.34,
+        0.52,
+        0.72,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.18,
+          "visibles": [
+            "Gorguera",
+            "Emisor"
+          ]
+        }
+      ]
+    },
+    "aguja": {
+      "duracion": 1.1,
+      "fases": [
+        0,
+        0.36,
+        0.4727,
+        0.7,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.36,
+          "visibles": [
+            "Gorguera",
+            "Emisor"
+          ]
+        }
+      ]
+    },
+    "roseton": {
+      "duracion": 3.95,
+      "fases": [
+        0,
+        0.2785,
+        0.443,
+        0.59,
+        0.89,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.2785,
+          "visibles": [
+            "Gorguera",
+            "Emisor"
+          ]
+        }
+      ]
+    },
+    "alerta": {
+      "duracion": 0.4,
+      "fases": [
+        0,
+        0.35,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.35,
+          "visibles": [
+            "Gorguera"
+          ]
+        }
+      ]
+    },
+    "frenada": {
+      "duracion": 0.24,
+      "fases": [
+        0,
+        0.47,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.47,
+          "visibles": [
+            "Gorguera"
+          ]
+        }
+      ]
+    },
+    "reaccion": {
+      "duracion": 0.2,
+      "fases": [
+        0,
+        0.25,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.25,
+          "visibles": [
+            "Gorguera"
+          ]
+        }
+      ]
+    },
+    "derrota": {
+      "duracion": 0.64,
+      "fases": [
+        0,
+        0.42,
+        0.86,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.42,
+          "visibles": [
+            "Gorguera"
+          ]
+        }
+      ]
+    }
+  },
+  "presupuesto": {
+    "triangulos": 76000,
+    "pasadas": 112,
+    "materiales": 14,
+    "geometrias": 56
+  }
+}

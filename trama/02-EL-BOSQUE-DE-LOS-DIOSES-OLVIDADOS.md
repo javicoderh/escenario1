@@ -89,7 +89,7 @@ La [etapa 11](#impacto-y-ritmo) reúne el trabajo de empuje físico y coreograf�
 - [x] Fijar reapariciones a 15 s y vencimiento de cuerpos sin saquear a 120 s en las dos islas.
 - [ ] Aprobar los diez apartados antes de pasar a la construcción de la isla.
 
-[01 Arte](#arte) · [02 Guion](#guion) · [03 Geografía](#geografia) · [04 Personajes](#personajes) · [05 Bestiario](#bestiario) · [06 Combate](#combate) · [07 Misiones](#misiones) · [08 Jefes](#jefes) · [09 Botín](#botin) · [10 Balance](#balance)
+[01 Arte](#arte) · [02 Guion](#guion) · [03 Geografía](#geografia) · [04 Personajes](#personajes) · [05 Bestiario](#bestiario) · [06 Combate](#combate) · [07 Misiones](#misiones) · [08 Jefes](#jefes) · [09 Botín](#botin) · [10 Balance](#balance) · [11 Impacto y ritmo](#impacto-y-ritmo) · [12 Capas gráficas](#capas-graficas)
 
 **Balance de las dos islas** · [Niveles y farmeo](#progresion) · [Jefes](#jefes) · [Habilidades y Spirit](#habilidades) · [Reaparición y saqueo](#reaparicion)
 
@@ -362,17 +362,17 @@ Velocidades en m/s. La primera es de patrulla y la segunda de persecución. El c
 ### Encuentros de camino
 
 - [ ] **M1 · Escarabajo candil.** Enseñar a leer una carga en la primera amarra.
-  - [ ] **Topetazo** · 44 F · 0,40 / 0,60. Baja la luz, clava las patas traseras y levanta el cuerno. Arco de 65° y 1,6 m.
-  - [ ] **Mecha encendida** · 74 F · 0,90 / 1,10 · CD 6 s. La raya de luz del suelo se queda fija los últimos 0,45 s. Corre 6 m a 8 m/s en una franja de 1,4 m de ancho. Al chocar con un pilote vuelca y muestra el vientre durante 2 s. Desplazarse de lado.
+  - [x] **Topetazo** · 44 F · 0,40 / 0,60. Baja la luz, clava las patas traseras y levanta el cuerno. Arco de 65° y 1,6 m.
+  - [x] **Mecha encendida** · 74 F · 0,90 / 1,10 · CD 6 s. La raya de luz del suelo se queda fija los últimos 0,45 s. Corre 6 m a 8 m/s en una franja de 1,4 m de ancho. Al chocar con un pilote vuelca y muestra el vientre durante 2 s. Desplazarse de lado.
 - [ ] **M2 · Mantis de bambú.** Enseñar a esperar la segunda mano.
-  - [ ] **Tijera** · 32 + 37 F · 0,36 / 0,48. Abre los codos violetas. Dos arcos opuestos de 85° y 2,2 m separados por 0,32 s. El segundo mantiene la orientación del primero. Cruzar hacia el hombro de la hoz mellada.
-  - [ ] **Corte de tallo** · 91 F · 0,85 / 1,05 · CD 7 s. Recoge las cuatro patas, salta 4 m y corta una diagonal de 2,6 m de alto por 1,2 m de ancho. El bambú inclinado señala el destino. Entrar al espacio que dejó.
+  - [x] **Tijera** · 32 + 37 F · 0,36 / 0,48. Abre los codos violetas. Dos arcos opuestos de 85° y 2,2 m separados por 0,32 s. El segundo mantiene la orientación del primero. Cruzar hacia el hombro de la hoz mellada.
+  - [x] **Corte de tallo** · 91 F · 0,85 / 1,05 · CD 7 s. Recoge las cuatro patas, salta 4 m y corta una diagonal de 2,6 m de alto por 1,2 m de ancho. El bambú inclinado señala el destino. Entrar al espacio que dejó.
 - [ ] **M3 · Sapo odre.** Enseñar la diferencia entre una trayectoria y una superficie.
-  - [ ] **Escupitajo** · 60 M · 0,55 / 0,70. Se hincha un saco. Bola de 0,3 m de radio lanzada a 10 m/s hacia la posición vista, hasta 13 m. Deja barro en 1,8 m de radio durante 3 s. Reduce la marcha un 20 % mientras se pise.
-  - [ ] **Desborde** · 111 F · 1,15 / 1,30 · CD 8 s. Infla ambos sacos durante 0,55 s. Tras 0,60 s en el aire, cae en un círculo de radio 3,2 m a un máximo de 7 m. El chapoteo exterior es inocuo. Salir del círculo al encogerse los muslos.
+  - [x] **Escupitajo** · 60 M · 0,55 / 0,70. Se hincha un saco. Bola de 0,3 m de radio lanzada a 10 m/s hacia la posición vista, hasta 13 m. Deja barro en 1,8 m de radio durante 3 s. Reduce la marcha un 20 % mientras se pise.
+  - [x] **Desborde** · 111 F · 1,15 / 1,30 · CD 8 s. Infla ambos sacos durante 0,55 s. Tras 0,60 s en el aire, cae en un círculo de radio 3,2 m a un máximo de 7 m. El chapoteo exterior es inocuo. Salir del círculo al encogerse los muslos.
 - [ ] **M4 · Polilla vitral.** Enseñar a bajar a un enemigo volador.
-  - [ ] **Aguja de luz** · 67 M · 0,52 / 0,58. Une las antenas. Una aguja de 0,2 m de radio viaja 15 m a 13 m/s. La interceptan los marcos de las ventanas.
-  - [ ] **Rosetón** · 48 M por pulso, máximo dos · 1,10 / 2,20 · CD 7 s. Cuatro sectores de 45° alternan con huecos de igual tamaño en 6 m de radio. Repite a los 0,65 s sin rotar. Termina en el suelo con las alas plegadas. Atacar desde un hueco. En patrulla vuela a 2,8 m, al disparar baja el tórax a 1,4 m.
+  - [x] **Aguja de luz** · 67 M · 0,52 / 0,58. Une las antenas. Una aguja de 0,2 m de radio viaja 15 m a 13 m/s. La interceptan los marcos de las ventanas.
+  - [x] **Rosetón** · 48 M por pulso, máximo dos · 1,10 / 2,20 · CD 7 s. Cuatro sectores de 45° alternan con huecos de igual tamaño en 6 m de radio. Repite a los 0,65 s sin rotar. Termina en el suelo con las alas plegadas. Atacar desde un hueco. En patrulla vuela a 2,8 m, al disparar baja el tórax a 1,4 m.
 - [ ] **M5 · Pantera de líquenes.** Enseñar a identificar el punto de llegada en el follaje.
   - [ ] **Desgarro** · 78 F · 0,38 / 0,50. Recoge el hombro opuesto y barre con una pata, 100° y 2,3 m. La cola señala hacia el lado seguro.
   - [ ] **Salto de musgo** · 132 F · 0,95 / 1,15 · CD 8 s. Se suelta de la rama. Hojas blancas delimitan un disco de radio 2 m hasta a 9 m. Fija destino 0,5 s antes del impacto. Salir hacia el origen y castigar el aterrizaje.
@@ -931,6 +931,13 @@ El [guardián del chamán](../Fabrica%20de%20modelos/ciclos/guardian-espectral.m
 - [x] Resolver el contacto del barrido y la carrera con el volumen de cada víctima. Mantener el arco de 95°, la franja de 2,4 × 9 m y un impacto por víctima y ataque.
 - [ ] 11.5 · [Revisar los flancos en partida](PRUEBAS-ALBA-BOSQUE.md#9--bronce-en-el-mirador). Registrar los resultados de contacto, esquiva, choque y lectura visual en el [ciclo de Bronce](../Fabrica%20de%20modelos/ciclos/bronce.md).
 
+### Grupo E · E2 · Primeras criaturas del bosque · 27 de diciembre de 2026
+
+- [x] **Tanda 1.** [M1 · Escarabajo candil](../Fabrica%20de%20modelos/ciclos/escarabajo-candil.md) y [M2 · Mantis de bambú](../Fabrica%20de%20modelos/ciclos/mantis-bambu.md). Construir los modelos, integrar el topetazo, la carga y el vuelco ante un pilote, los dos cortes con rumbo fijo y el salto de la mantis.
+- [x] **Tanda 2.** [M3 · Sapo odre](../Fabrica%20de%20modelos/ciclos/sapo-odre.md) y [M4 · Polilla vitral](../Fabrica%20de%20modelos/ciclos/polilla-vitral.md). Integrar sacos y barro, recepción de Desborde, tiro entre marcos y dos pulsos con los mismos huecos.
+- [x] Vincular los [31 ejemplares](../src/forest-encounter.js) a los puntos provisionales, las defensas, el empuje, la experiencia y la reaparición a los 15 s. Las ocho acciones de 06 quedan implementadas. Las casillas de encuentro siguen abiertas hasta revisar su lectura en las misiones.
+- [ ] **11.5.** [Revisar las dos tandas en partida](PRUEBAS-ALBA-BOSQUE.md#14--primeras-criaturas-del-bosque) y registrar C6–C8 por especie. Repetir la revisión de apoyos, cobertura y distancias al ampliar la isla en 13b.
+
 ### Seguimiento de combate
 
 El [sistema de empuje](../src/impact-motion.js) está conectado al combate actual. Las [pruebas automáticas de impacto](../tests/impact-motion.test.js) cubren la onda, el peso, los impactos secundarios, las cuatro clases y el frenado ante obstáculos. Los valores por especie son iniciales y quedan sujetos a [revisión manual](PRUEBAS-ALBA-BOSQUE.md#8--empuje-y-recuperación-en-combate).
@@ -942,3 +949,47 @@ Tomar el golpe al muñeco de entrenamiento como referencia de respuesta inmediat
 - [ ] **11.3 · Ajuste individual del empuje.** Probar las cuatro clases, el wargo, los esqueletos, los monstruos del Alba, M1–M8 y J0–J3 con cada ataque básico y habilidad ofensiva. Ajustar por acción cuánto retrocede cada cuerpo, cuánto se levanta y cuándo recupera el apoyo. Las mejoras pasivas acompañan al golpe que modifican. Registrar los valores elegidos y conservar el alcance de los combos.
 - [ ] **11.4 · Coreografía acrobática.** Estudiar los movimientos de cada especie y preparar anticipación, entrada explosiva, contacto y salida enlazada. Exagerar el desplazamiento del atacante con giros, saltos, barridos y cambios de nivel adecuados a su anatomía. Encadenar el paso de recuperación con la siguiente guardia. Mantener la dirección de ataque legible, los apoyos y la silueta fieles a cada lámina.
 - [ ] **11.5 · Revisión en juego.** Comparar frontal, flanco y espalda a 20, 30 y 60 fps en llano, pendiente, frente a un obstáculo y cerca de un borde. Medir desplazamiento máximo y tiempo hasta recuperar el control. Verificar varios blancos en Stomp, golpes consecutivos, evasión, vuelo, pausa, muerte y reaparición. Evitar desplazamientos a través del escenario y cadenas que impidan al jugador responder.
+
+<a id="capas-graficas"></a>
+
+## 12 · Doce capas gráficas para todo Flamming Lottus
+
+**Objetivo artístico.** Dar profundidad a la luz, el agua y los materiales conservando el acabado anime. Mantener el delineado de tinta de grosor variable, las líneas interiores finas, las tres bandas de luz y sombra, las sombras cromáticas, los brillos dibujados y las pinceladas de combate. La expresión del rostro y la anticipación de un ataque deben leerse tanto a pleno sol como a contraluz.
+
+**Alcance.** Cubrir el contenido existente y futuro de todas las islas, las zonas marítimas, los interiores y las escenas del relato. Revisar las doce capas para cada familia de elementos. Definir por material qué efectos recibe, cuáles produce y con qué intensidad. Por ejemplo, el agua refleja un templo y proyecta cáusticas sobre sus pilares sumergidos. La tinta del personaje y el texto del diario conservan su contraste.
+
+**Punto de partida.** El [renderizador](../src/Garden.jsx) ya configura ACES. El [agua](../src/pond.js) usa normales procedurales, Fresnel y reflexión planar. La [atmósfera](../src/atmosphere.js) tiene sol, luna y niebla de distancia. El [entorno](../src/alba-ink.js) y las [criaturas del bosque](../Fabrica%20de%20modelos/lib/shaders/selva.frag.glsl) usan direcciones de luz fijas distintas. Algunos [materiales de la Fábrica](../Fabrica%20de%20modelos/lib/glsl.mjs) omiten el mapeo de tonos. Las casillas siguientes miden la integración en todo el juego, incluida la revisión de lo que ya existe.
+
+### Fase 1 · Luz común, color y silueta
+
+- [ ] **12.1 · Sombras direccionales suaves.** Compartir la dirección y el color del sol y la luna entre escenario, personajes, objetos y agua. Proyectar sombras suaves y mantener el contacto bajo pies, patas y objetos. Al saltar o volar debe apreciarse la separación del suelo.
+- [ ] **12.2 · Luz de borde Fresnel.** Graduar el borde según la vista, la luz y el material. Distinguir piel, cabello, metal, vidrio y agua. Conservar la línea de tinta cuando el fondo sea claro y evitar que el borde borre ojos o dedos.
+- [ ] **12.3 · Mapeo de tonos ACES.** Revisar exposición y conversión de color de los materiales propios. Aplicar el mapeo una sola vez donde corresponda. Conservar la paleta de la interfaz y comprobar blancos, piel, sombras y destellos de día y de noche.
+
+### Fase 2 · Relieve y acabado de superficies
+
+- [ ] **12.4 · Ruido procedural.** Variar piedra, corteza, musgo, suelo, tela, oleaje y espuma a la escala de cada superficie. Fijar el patrón al objeto o al terreno para que permanezca estable durante el movimiento.
+- [ ] **12.5 · Mapas de normales.** Añadir relieve a escamas, nervaduras, tallas, tablones y armaduras. Atenuar el detalle a distancia para conservar las bandas de sombra y evitar parpadeos.
+- [ ] **12.6 · Mapas de rugosidad.** Controlar la anchura y la forma de los brillos. Diferenciar bronce pulido, cuero, pelo, tela y roca húmeda. Comparar el mosaico seco y mojado del Templo del Cristal Llovido desde la misma cámara.
+- [ ] **12.7 · Oclusión ambiental.** Reforzar el contacto en pliegues, juntas de armadura, raíces, grietas y uniones de edificios. Evitar que la oclusión duplique el contorno o ensucie rostros y superficies transparentes.
+
+### Fase 3 · Luz a través de los materiales y emisión
+
+- [ ] **12.8 · Dispersión subsuperficial.** Graduar la difusión de luz en piel, pétalos, hojas y membranas según su grosor. Comparar el sakura, los lotos y las orejas de los personajes a contraluz. Mantener la separación de colores en las alas de la polilla vitral.
+- [ ] **12.9 · Resplandor emisivo.** Separar el núcleo luminoso del halo en magia, ojos, faroles, cristales, armas y lotos. Graduar ambos durante carga, impacto y recuperación. La franja del escarabajo y los huecos seguros del Rosetón deben seguir visibles.
+
+### Fase 4 · Agua y profundidad atmosférica
+
+- [ ] **12.10 · Reflejos planares.** Extender la reflexión existente a los estanques y otras superficies reflectantes. Ajustar resolución y frecuencia según distancia y calidad. Proteger la pista de la novena silueta en el estanque de T2 incluso en calidad baja.
+- [ ] **12.11 · Cáusticas.** Proyectar la luz ondulante sobre fondos, rocas, pilares y cuerpos sumergidos. Sincronizarla con el oleaje y atenuarla según profundidad, sombra y hora del día. Respetar la línea de agua al entrar y salir.
+- [ ] **12.12 · Niebla volumétrica.** Graduar la bruma por altura y zona. Mostrar haces entre las copas, humedad junto a cascadas y profundidad en cuevas. Mantener reconocibles las rutas, los enemigos, las señales de peligro y los puntos de navegación.
+
+### Fase 5 · Cobertura, rendimiento y revisión en partida
+
+Registrar por familia las capas aplicadas, los ajustes de estilo y la escena revisada. Cuando una capa quede fuera de un material, anotar el motivo. Incorporar estos criterios al [estándar de producción](03-FICHAS-DEL-BESTIARIO.md#estandar-3d) para las altas futuras.
+
+- [ ] **Personajes y criaturas.** Cubrir las cuatro clases, personajes del relato, acompañantes, invocaciones, fauna, enemigos, jefes y variantes. Comparar rostro, silueta, cabello, alas, equipo y armas en el visor y en partida.
+- [ ] **Mundo y navegación.** Cubrir cielo, mar, aguas interiores, fondos, costas, relieve, vegetación, arquitectura, estatuas, interiores, embarcaciones, muelles y las tres funciones del loto. Revisar desde tierra, cubierta, vuelo y bajo el agua.
+- [ ] **Objetos, efectos e interfaz.** Cubrir botín, objetos interactivos, proyectiles, partículas, estelas, avisos de área, escenas narrativas y previsualizaciones. Comprobar la legibilidad de mapa, diario, menús, barras, iconos y cifras de daño sobre fondos claros y oscuros.
+- [ ] **Calidad baja, media y alta.** Medir tiempo por fotograma, llamadas de dibujo y memoria de texturas en los mismos recorridos. Ajustar sombras, reflejos, oclusión, niebla y halos junto con la resolución adaptativa. Conservar en los tres niveles el delineado, la lectura del combate y las pistas de misión.
+- [ ] **Cierre visual.** Comparar las mismas cámaras antes y después, de día, al atardecer y de noche. Revisar el muelle del Alba, la navegación entre lotos, un combate con varios enemigos y el estanque de T2. Registrar las observaciones del jugador y repetir las vistas afectadas tras cada corrección.

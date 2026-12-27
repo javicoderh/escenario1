@@ -1,0 +1,543 @@
+{
+  "nombre": "Escarabajo candil",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "frente": "-Z",
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "criatura",
+    "identidad": {
+      "personalidad": "Custodia el nudo y escarba antes de cargar.",
+      "silueta": "Dorso abovedado y cuña frontal.",
+      "rostro": "Ojos miel bajo cejas de esmalte y mandíbulas curvadas.",
+      "superficie": "Laca verde botella, membrana plegada y vientre de farol.",
+      "postura": "Seis patas en trípodes alternos."
+    },
+    "criterios": [
+      "forma",
+      "rostro",
+      "integracion",
+      "recorrido",
+      "dinamica",
+      "detalle",
+      "ataque"
+    ],
+    "dinamica": {
+      "volumenes": [],
+      "inercia": [
+        {"nodo":"Cabo","punta":[-0.224,-0.072,0.032],"rigidez":244,"amortiguacion":24,"limite":0.054}
+      ]
+    },
+    "detalle": {
+      "media": 6,
+      "lejana": 14,
+      "omitir": []
+    },
+    "recorrido": {
+      "divisiones": 30,
+      "ejes": [],
+      "alcance": [],
+      "suelo": [
+        {
+          "piezas": [
+            "PieD1",
+            "PieD2",
+            "PieD3",
+            "PieI1",
+            "PieI2",
+            "PieI3"
+          ],
+          "margen": 0.014,
+          "acciones": [
+            "reposo",
+            "marcha",
+            "carrera"
+          ]
+        }
+      ]
+    },
+    "estudios": {
+      "marcha": {
+        "tipo": "desplazamiento",
+        "fuente": "referencia.png · M1 y escenas del taller indicadas en el tramo",
+        "tramo": "Lámina de perfil y dos ciclos de apoyo de Bronce, cuadros 153–174 repetidos.",
+        "observacion": "En la marcha los apoyos se solapan y una pata recoge mientras la contigua aguanta el peso.",
+        "adaptacion": "Trípodes enfrentados, 0,504 m por ciclo.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.28,
+            "Pasa el cuerpo"
+          ],
+          [
+            0.5,
+            "Relevo"
+          ],
+          [
+            0.78,
+            "Recoge"
+          ],
+          [
+            1,
+            "Vuelve al apoyo"
+          ]
+        ]
+      },
+      "carrera": {
+        "tipo": "desplazamiento",
+        "fuente": "referencia.png · M1 y escenas del taller indicadas en el tramo",
+        "tramo": "Lámina de impulso y dos ciclos de trote de Bronce, 175–183 repetidos.",
+        "observacion": "El tronco desciende y vuelve a subir entre apoyos más breves. La zancada aumenta.",
+        "adaptacion": "Reducir la fase de apoyo y avanzar 0,861 m por vuelta.",
+        "hitos": [
+          [
+            0,
+            "Recibe"
+          ],
+          [
+            0.23,
+            "Empuja"
+          ],
+          [
+            0.5,
+            "Cambia el apoyo"
+          ],
+          [
+            0.76,
+            "Extiende"
+          ],
+          [
+            1,
+            "Recibe"
+          ]
+        ]
+      },
+      "topetazo": {
+        "tipo": "ataque",
+        "fuente": "referencia.png · M1 y escenas del taller indicadas en el tramo",
+        "tramo": "Lámina inferior, apoyo y salida. Iguana 714–746, recepción.",
+        "observacion": "El cuerno se recoge entre las patas antes de subir. En 738 el apoyo frena la caída del pecho.",
+        "adaptacion": "Bajar el farol, elevar el extremo de ámbar a 0,40 s y amortiguar.",
+        "hitos": [
+          [
+            0,
+            "Mira"
+          ],
+          [
+            0.28,
+            "Clava"
+          ],
+          [
+            0.4,
+            "Alza"
+          ],
+          [
+            0.56,
+            "Frena"
+          ],
+          [
+            1,
+            "Recoge"
+          ]
+        ]
+      },
+      "mecha": {
+        "tipo": "ataque",
+        "fuente": "referencia.png · M1 y escenas del taller indicadas en el tramo",
+        "tramo": "Viñetas de carga y Bronce 184–303.",
+        "observacion": "Las patas traseras extienden y el resto se repliega. Bronce recoge los ojos antes del impulso.",
+        "adaptacion": "Fijar la línea a los 0,45 s, correr 6 m entre 0,90 y 1,65 s.",
+        "hitos": [
+          [
+            0,
+            "Baja"
+          ],
+          [
+            0.1636,
+            "Fija"
+          ],
+          [
+            0.3273,
+            "Arranca"
+          ],
+          [
+            0.6,
+            "Frena"
+          ],
+          [
+            1,
+            "Guardia"
+          ]
+        ]
+      },
+      "vuelco": {
+        "tipo": "transición",
+        "fuente": "referencia.png · M1 y escenas del taller indicadas en el tramo",
+        "tramo": "Última viñeta del candil y Bronce 304–379.",
+        "observacion": "La caída empieza por un costado. El vientre queda alto con las seis garras sueltas.",
+        "adaptacion": "Girar sobre el dorso, exponer la lámpara dos segundos y hacer palanca para volver.",
+        "hitos": [
+          [
+            0,
+            "Choque"
+          ],
+          [
+            0.1,
+            "Dorso"
+          ],
+          [
+            0.87,
+            "Palanca"
+          ],
+          [
+            1,
+            "Apoyo"
+          ]
+        ]
+      },
+      "alerta": {
+        "tipo": "gesto",
+        "fuente": "Wargo, modelo.blend del taller",
+        "tramo": "Wargo 528–536 y lámina propia.",
+        "observacion": "El pecho baja de 0,74 a 0,68 m antes de extenderse. La intención empieza antes del impulso.",
+        "adaptacion": "Separar las placas y buscar con el cuerno.",
+        "hitos": [
+          [
+            0,
+            "Percibe"
+          ],
+          [
+            0.35,
+            "Recoge"
+          ],
+          [
+            1,
+            "Mira"
+          ]
+        ]
+      },
+      "frenada": {
+        "tipo": "transición",
+        "fuente": "Wargo, modelo.blend del taller",
+        "tramo": "Wargo 542–552.",
+        "observacion": "El pecho sigue avanzando hasta el cuadro 542 y cede 27 cm hasta 546. Vuelve a la vertical en 552.",
+        "adaptacion": "Frenar en los apoyos anteriores y devolver el peso al centro.",
+        "hitos": [
+          [
+            0,
+            "Extensión"
+          ],
+          [
+            0.47,
+            "Frena"
+          ],
+          [
+            1,
+            "Centra"
+          ]
+        ]
+      },
+      "reaccion": {
+        "tipo": "gesto",
+        "fuente": "Wargo, modelo.blend del taller",
+        "tramo": "Wargo 544–552.",
+        "observacion": "Entre 544 y 546 el pecho absorbe el golpe. La recuperación se reparte en seis cuadros.",
+        "adaptacion": "Inclinar la coraza y ceder con el cuello manteniendo el desplazamiento del impacto en el juego.",
+        "hitos": [
+          [
+            0,
+            "Recibe"
+          ],
+          [
+            0.25,
+            "Cede"
+          ],
+          [
+            1,
+            "Se estabiliza"
+          ]
+        ]
+      },
+      "derrota": {
+        "tipo": "transición",
+        "fuente": "Wargo, modelo.blend del taller y Bronce, modelo.blend",
+        "tramo": "Bronce 304–379 y Wargo 542–546.",
+        "observacion": "El caparazón gira con el peso y el pecho cede hasta apoyarse en la recepción del Wargo.",
+        "adaptacion": "Apagar el farol y dejar la coraza de lado.",
+        "hitos": [
+          [
+            0,
+            "Pierde apoyo"
+          ],
+          [
+            0.42,
+            "Flexiona"
+          ],
+          [
+            0.86,
+            "Cae"
+          ],
+          [
+            1,
+            "Inmóvil"
+          ]
+        ]
+      }
+    },
+    "planos": {
+      "Mirada": {
+        "nodo": "Cabeza",
+        "radio": 0.34
+      },
+      "Contacto": {
+        "nodo": "Cuerno",
+        "radio": 0.544,
+        "vista": "Perfil",
+        "pose": "topetazo",
+        "fase": 0.42
+      }
+    }
+  },
+  "rasgos": [
+    "Cuerno romo de ámbar fracturado",
+    "Élitros acanalados con cantos de cobre",
+    "Cabo húmedo en la pata delantera izquierda"
+  ],
+  "decisiones": [
+    "34 kg. Escala mundial en metros con frente hacia −Z.",
+    "La pata izquierda corresponde al lado derecho de la vista frontal.",
+    "El farol se apaga antes del arranque y queda expuesto al volcar."
+  ],
+  "medidas": {
+    "ancho": [
+      0.92,
+      1.38
+    ],
+    "alto": [
+      0.71,
+      0.82
+    ],
+    "fondo": [
+      1.29,
+      1.48
+    ]
+  },
+  "cortes": [],
+  "acabado": "Tinta ciruela, tres planos de luz y pigmentos por vértice con grano UV. Los brillos de aristas se separan de las señales de combate.",
+  "persistentes": [
+    "Raiz",
+    "Centro",
+    "Cabeza",
+    "Farol",
+    "Cuerno"
+  ],
+  "poses": {
+    "reposo": {
+      "duracion": 2.4,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0,
+          "visibles": [
+            "Farol",
+            "Cuerno"
+          ]
+        }
+      ],
+      "ciclo": true
+    },
+    "marcha": {
+      "duracion": 0.42,
+      "fases": [
+        0,
+        0.28,
+        0.5,
+        0.78,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.28,
+          "visibles": [
+            "Farol",
+            "Cuerno"
+          ]
+        }
+      ]
+    },
+    "carrera": {
+      "duracion": 0.21,
+      "fases": [
+        0,
+        0.23,
+        0.5,
+        0.76,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.23,
+          "visibles": [
+            "Farol",
+            "Cuerno"
+          ]
+        }
+      ]
+    },
+    "topetazo": {
+      "duracion": 1,
+      "fases": [
+        0,
+        0.28,
+        0.4,
+        0.56,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.28,
+          "visibles": [
+            "Farol",
+            "Cuerno"
+          ]
+        }
+      ]
+    },
+    "mecha": {
+      "duracion": 2.75,
+      "fases": [
+        0,
+        0.1636,
+        0.3273,
+        0.6,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.1636,
+          "visibles": [
+            "Farol",
+            "Cuerno"
+          ]
+        }
+      ]
+    },
+    "vuelco": {
+      "duracion": 2.6,
+      "fases": [
+        0,
+        0.1,
+        0.87,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.1,
+          "visibles": [
+            "Farol",
+            "Cuerno"
+          ]
+        }
+      ]
+    },
+    "alerta": {
+      "duracion": 0.4,
+      "fases": [
+        0,
+        0.35,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.35,
+          "visibles": [
+            "Farol"
+          ]
+        }
+      ]
+    },
+    "frenada": {
+      "duracion": 0.24,
+      "fases": [
+        0,
+        0.47,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.47,
+          "visibles": [
+            "Farol"
+          ]
+        }
+      ]
+    },
+    "reaccion": {
+      "duracion": 0.2,
+      "fases": [
+        0,
+        0.25,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.25,
+          "visibles": [
+            "Farol"
+          ]
+        }
+      ]
+    },
+    "derrota": {
+      "duracion": 0.64,
+      "fases": [
+        0,
+        0.42,
+        0.86,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.42,
+          "visibles": [
+            "Farol"
+          ]
+        }
+      ]
+    }
+  },
+  "presupuesto": {
+    "triangulos": 76000,
+    "pasadas": 112,
+    "materiales": 14,
+    "geometrias": 56
+  }
+}

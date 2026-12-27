@@ -15,16 +15,20 @@ Cada entrada separa ficha, lámina y modelo jugable. Para cerrar un modelo, apli
   - [x] [Modelo 3D de Bronce y nueve acciones](../Fabrica%20de%20modelos/ciclos/bronce.md).
 - [x] Ficha [M1 · Escarabajo candil](#escarabajo-candil) · Nivel 13 · 1.450 HP
   - [x] [Lámina de Escarabajo candil](../Fabrica%20de%20modelos/referencias/bosque/M1-escarabajo-candil.png)
-  - [ ] Crear el modelo 3D de Escarabajo candil.
+  - [x] Crear el [modelo 3D de Escarabajo candil](../Fabrica%20de%20modelos/modelos/escarabajo-candil/modelo.blend).
+  - [ ] Cerrar la revisión física y visual del [modelo en partida](../Fabrica%20de%20modelos/ciclos/escarabajo-candil.md).
 - [x] Ficha [M2 · Mantis de bambú](#mantis-bambu) · Nivel 15 · 1.850 HP
   - [x] [Lámina de Mantis de bambú](../Fabrica%20de%20modelos/referencias/bosque/M2-mantis-bambu.png)
-  - [ ] Crear el modelo 3D de Mantis de bambú.
+  - [x] Crear el [modelo 3D de Mantis de bambú](../Fabrica%20de%20modelos/modelos/mantis-bambu/modelo.blend).
+  - [ ] Cerrar la revisión física y visual del [modelo en partida](../Fabrica%20de%20modelos/ciclos/mantis-bambu.md).
 - [x] Ficha [M3 · Sapo odre](#sapo-odre) · Nivel 17 · 2.450 HP
   - [x] [Lámina de Sapo odre](../Fabrica%20de%20modelos/referencias/bosque/M3-sapo-odre.png)
-  - [ ] Crear el modelo 3D de Sapo odre.
+  - [x] Crear el [modelo 3D de Sapo odre](../Fabrica%20de%20modelos/modelos/sapo-odre/modelo.blend).
+  - [ ] Cerrar la revisión física y visual del [modelo en partida](../Fabrica%20de%20modelos/ciclos/sapo-odre.md).
 - [x] Ficha [M4 · Polilla vitral](#polilla-vitral) · Nivel 19 · 2.150 HP
   - [x] [Lámina de Polilla vitral](../Fabrica%20de%20modelos/referencias/bosque/M4-polilla-vitral.png)
-  - [ ] Crear el modelo 3D de Polilla vitral.
+  - [x] Crear el [modelo 3D de Polilla vitral](../Fabrica%20de%20modelos/modelos/polilla-vitral/modelo.blend).
+  - [ ] Cerrar la revisión física y visual del [modelo en partida](../Fabrica%20de%20modelos/ciclos/polilla-vitral.md).
 - [x] Ficha [M5 · Pantera de líquenes](#pantera-liquenes) · Nivel 21 · 3.100 HP
   - [x] [Lámina de Pantera de líquenes](../Fabrica%20de%20modelos/referencias/bosque/M5-pantera-liquenes.png)
   - [ ] Crear el modelo 3D de Pantera de líquenes.

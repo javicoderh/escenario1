@@ -203,7 +203,9 @@ Los [cambios del grupo A](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#grupo-a--conta
 ### Grupo E · Producción del bosque y futuras altas
 
 - [ ] **E1 · J0 Bronce.** [Expediente de Bronce](../Fabrica%20de%20modelos/ciclos/bronce.md). Vuelta 4 · Corregidos el acercamiento lateral de la iguana, el giro previo al corte y el contacto de pinza y carrera. Quedan las auditorías de ambos flancos y la lectura física y visual de cada acción en el Mirador.
-- [ ] **E2 · M1–M4.** Escarabajo, mantis, sapo y polilla. Un ciclo por criatura, con carga, tijera, salto o vuelo como primer gesto.
+- [ ] **E2 · M1–M4.** C1–C5 registradas en ambas tandas. Faltan la [revisión en partida](PRUEBAS-ALBA-BOSQUE.md#14--primeras-criaturas-del-bosque) y el cierre C6–C8 por especie.
+  - [x] Construcción e integración de [M1 · Escarabajo candil](../Fabrica%20de%20modelos/ciclos/escarabajo-candil.md) y [M2 · Mantis de bambú](../Fabrica%20de%20modelos/ciclos/mantis-bambu.md).
+  - [x] Construcción e integración de [M3 · Sapo odre](../Fabrica%20de%20modelos/ciclos/sapo-odre.md) y [M4 · Polilla vitral](../Fabrica%20de%20modelos/ciclos/polilla-vitral.md).
 - [ ] **E3 · M5–M8.** Pantera, ciervo, custodio y ninfa. Un ciclo por criatura, empezando por acecho, frenada, giro de rueda o excavación.
 - [ ] **E4 · J1 Koru y J2 Eira.** Un expediente por guardián. Repetir con los ecos, la embestida del búfalo y el salto de la cierva.
 - [ ] **E5 · Sárak y personajes del relato.** Auditar la tensión de la hebra, los ocho pulsos, el despegue y la actuación de Iria, Cala y Nilo en sus propias escalas.

@@ -1,0 +1,507 @@
+{
+  "nombre": "Mantis de bambú",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "frente": "-Z",
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "criatura",
+    "identidad": {
+      "personalidad": "Sigue primero con la cabeza y espera inmóvil.",
+      "silueta": "Cuello tubular y abdomen puntiagudo.",
+      "rostro": "Máscara triangular, ojos lima y dos luces por ojo.",
+      "superficie": "Sílice marfil y codos violetas acanalados.",
+      "postura": "Dos diagonales portantes y brazos libres."
+    },
+    "criterios": [
+      "forma",
+      "rostro",
+      "integracion",
+      "recorrido",
+      "dinamica",
+      "detalle",
+      "ataque"
+    ],
+    "dinamica": {
+      "volumenes": [],
+      "inercia": [
+        {"nodo":"AntenaD","punta":[0.415,0.279,0.247],"rigidez":244,"amortiguacion":24,"limite":0.143},
+        {"nodo":"AntenaI","punta":[-0.415,0.279,0.247],"rigidez":244,"amortiguacion":24,"limite":0.143}
+      ]
+    },
+    "detalle": {
+      "media": 6,
+      "lejana": 14,
+      "omitir": []
+    },
+    "recorrido": {
+      "divisiones": 30,
+      "ejes": [],
+      "alcance": [],
+      "suelo": [
+        {
+          "piezas": [
+            "PieD1",
+            "PieD2",
+            "PieI1",
+            "PieI2"
+          ],
+          "margen": 0.014,
+          "acciones": [
+            "reposo",
+            "marcha",
+            "carrera"
+          ]
+        }
+      ]
+    },
+    "estudios": {
+      "marcha": {
+        "tipo": "desplazamiento",
+        "fuente": "referencia.png · M2 y escenas del taller indicadas en el tramo",
+        "tramo": "Lámina de perfil y dos ciclos de apoyo de Bronce, cuadros 153–174 repetidos.",
+        "observacion": "En la marcha los apoyos se solapan y una pata recoge mientras la contigua aguanta el peso.",
+        "adaptacion": "Alternar diagonales sobre 0,736 m.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.28,
+            "Pasa el cuerpo"
+          ],
+          [
+            0.5,
+            "Relevo"
+          ],
+          [
+            0.78,
+            "Recoge"
+          ],
+          [
+            1,
+            "Vuelve al apoyo"
+          ]
+        ]
+      },
+      "carrera": {
+        "tipo": "desplazamiento",
+        "fuente": "referencia.png · M2 y escenas del taller indicadas en el tramo",
+        "tramo": "Lámina de impulso y dos ciclos de trote de Bronce, 175–183 repetidos.",
+        "observacion": "El tronco desciende y vuelve a subir entre apoyos más breves. La zancada aumenta.",
+        "adaptacion": "Inclinar la caña y alargar a 1,32 m por ciclo.",
+        "hitos": [
+          [
+            0,
+            "Recibe"
+          ],
+          [
+            0.23,
+            "Empuja"
+          ],
+          [
+            0.5,
+            "Cambia el apoyo"
+          ],
+          [
+            0.76,
+            "Extiende"
+          ],
+          [
+            1,
+            "Recibe"
+          ]
+        ]
+      },
+      "tijera": {
+        "tipo": "ataque",
+        "fuente": "referencia.png · M2 y escenas del taller indicadas en el tramo",
+        "tramo": "Viñeta inferior de cruce e iguana 544–577.",
+        "observacion": "Las manos invierten sus lados en 560,5 y el peso cae al recuperar en 568,5.",
+        "adaptacion": "Separar las hojas en altura y diferir el segundo corte 0,32 s sobre el mismo rumbo. En la primera toma propia el filo derecho ya volvía al pecho en 108. Extender el codo y retrasar el final de cada cruce para contactar en 108 y 117.",
+        "hitos": [
+          [
+            0,
+            "Rastrea"
+          ],
+          [
+            0.2,
+            "Abre"
+          ],
+          [
+            0.3103,
+            "Derecha"
+          ],
+          [
+            0.5862,
+            "Izquierda"
+          ],
+          [
+            0.8,
+            "Recoge"
+          ],
+          [
+            1,
+            "Oculta"
+          ]
+        ]
+      },
+      "tallo": {
+        "tipo": "ataque",
+        "fuente": "referencia.png · M2 y escenas del taller indicadas en el tramo",
+        "tramo": "Última viñeta de la mantis e iguana 714–746.",
+        "observacion": "El cuerpo se alinea con la salida y las patas se pliegan bajo el abdomen. La recepción baja el pecho después de plantar.",
+        "adaptacion": "Inclinar el tórax, salvar cuatro metros en salto y cerrar en diagonal al llegar. En el cuadro 159 de la toma inicial los filos bajaban 15 cm bajo el apoyo. Elevar los brazos y girar el tórax en la recepción. En la segunda toma los filos quedan entre 1,20 y 1,39 m delante de la raíz. Retraer el apoyo antes del salto para cortar sobre la marca.",
+        "hitos": [
+          [
+            0,
+            "Apunta"
+          ],
+          [
+            0.21,
+            "Flexiona"
+          ],
+          [
+            0.34,
+            "Vuelo"
+          ],
+          [
+            0.4474,
+            "Corta"
+          ],
+          [
+            0.6,
+            "Recibe"
+          ],
+          [
+            1,
+            "Camufla"
+          ]
+        ]
+      },
+      "alerta": {
+        "tipo": "gesto",
+        "fuente": "Wargo, modelo.blend del taller",
+        "tramo": "Wargo 528–536 y lámina propia.",
+        "observacion": "El pecho baja de 0,74 a 0,68 m antes de extenderse. La intención empieza antes del impulso.",
+        "adaptacion": "Alzar la máscara sin mover las hoces.",
+        "hitos": [
+          [
+            0,
+            "Percibe"
+          ],
+          [
+            0.35,
+            "Recoge"
+          ],
+          [
+            1,
+            "Mira"
+          ]
+        ]
+      },
+      "frenada": {
+        "tipo": "transición",
+        "fuente": "Wargo, modelo.blend del taller",
+        "tramo": "Wargo 542–552.",
+        "observacion": "El pecho sigue avanzando hasta el cuadro 542 y cede 27 cm hasta 546. Vuelve a la vertical en 552.",
+        "adaptacion": "Frenar en los apoyos anteriores y devolver el peso al centro.",
+        "hitos": [
+          [
+            0,
+            "Extensión"
+          ],
+          [
+            0.47,
+            "Frena"
+          ],
+          [
+            1,
+            "Centra"
+          ]
+        ]
+      },
+      "reaccion": {
+        "tipo": "gesto",
+        "fuente": "Wargo, modelo.blend del taller",
+        "tramo": "Wargo 544–552.",
+        "observacion": "Entre 544 y 546 el pecho absorbe el golpe. La recuperación se reparte en seis cuadros.",
+        "adaptacion": "Inclinar el tallo y ceder con el cuello manteniendo el desplazamiento del impacto en el juego.",
+        "hitos": [
+          [
+            0,
+            "Recibe"
+          ],
+          [
+            0.25,
+            "Cede"
+          ],
+          [
+            1,
+            "Se estabiliza"
+          ]
+        ]
+      },
+      "derrota": {
+        "tipo": "transición",
+        "fuente": "Wargo, modelo.blend del taller y Bronce, modelo.blend",
+        "tramo": "Bronce 304–379 y Wargo 542–546.",
+        "observacion": "El caparazón gira con el peso y el pecho cede hasta apoyarse en la recepción del Wargo.",
+        "adaptacion": "Abatir el tallo de lado y bajar la máscara.",
+        "hitos": [
+          [
+            0,
+            "Pierde apoyo"
+          ],
+          [
+            0.42,
+            "Flexiona"
+          ],
+          [
+            0.86,
+            "Cae"
+          ],
+          [
+            1,
+            "Inmóvil"
+          ]
+        ]
+      }
+    },
+    "planos": {
+      "Mirada": {
+        "nodo": "Cabeza",
+        "radio": 0.34
+      },
+      "Contacto": {
+        "nodo": "FiloD",
+        "radio": 0.544,
+        "vista": "Perfil",
+        "pose": "tijera",
+        "fase": 0.42
+      }
+    }
+  },
+  "rasgos": [
+    "Tórax de caña con anillos dorados",
+    "Cuatro patas de apoyo",
+    "Mella solo en la hoz derecha"
+  ],
+  "decisiones": [
+    "52 kg. Escala mundial en metros con frente hacia −Z.",
+    "La segunda hoja conserva el objetivo del primer tajo.",
+    "La altura incluye las antenas."
+  ],
+  "medidas": {
+    "ancho": [
+      1.32,
+      1.87
+    ],
+    "alto": [
+      1.83,
+      2.03
+    ],
+    "fondo": [
+      1.11,
+      1.84
+    ]
+  },
+  "cortes": [],
+  "acabado": "Tinta ciruela, tres planos de luz y pigmentos por vértice con grano UV. Los brillos de aristas se separan de las señales de combate.",
+  "persistentes": [
+    "Raiz",
+    "Centro",
+    "Cabeza",
+    "Caña",
+    "FiloD"
+  ],
+  "poses": {
+    "reposo": {
+      "duracion": 2.4,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0,
+          "visibles": [
+            "Caña",
+            "FiloD"
+          ]
+        }
+      ],
+      "ciclo": true
+    },
+    "marcha": {
+      "duracion": 0.46,
+      "fases": [
+        0,
+        0.28,
+        0.5,
+        0.78,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.28,
+          "visibles": [
+            "Caña",
+            "FiloD"
+          ]
+        }
+      ]
+    },
+    "carrera": {
+      "duracion": 0.24,
+      "fases": [
+        0,
+        0.23,
+        0.5,
+        0.76,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.23,
+          "visibles": [
+            "Caña",
+            "FiloD"
+          ]
+        }
+      ]
+    },
+    "tijera": {
+      "duracion": 1.16,
+      "fases": [
+        0,
+        0.2,
+        0.3103,
+        0.5862,
+        0.8,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.2,
+          "visibles": [
+            "Caña",
+            "FiloD"
+          ]
+        }
+      ]
+    },
+    "tallo": {
+      "duracion": 1.9,
+      "fases": [
+        0,
+        0.21,
+        0.34,
+        0.4474,
+        0.6,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.21,
+          "visibles": [
+            "Caña",
+            "FiloD"
+          ]
+        }
+      ]
+    },
+    "alerta": {
+      "duracion": 0.4,
+      "fases": [
+        0,
+        0.35,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.35,
+          "visibles": [
+            "Caña"
+          ]
+        }
+      ]
+    },
+    "frenada": {
+      "duracion": 0.24,
+      "fases": [
+        0,
+        0.47,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.47,
+          "visibles": [
+            "Caña"
+          ]
+        }
+      ]
+    },
+    "reaccion": {
+      "duracion": 0.2,
+      "fases": [
+        0,
+        0.25,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.25,
+          "visibles": [
+            "Caña"
+          ]
+        }
+      ]
+    },
+    "derrota": {
+      "duracion": 0.64,
+      "fases": [
+        0,
+        0.42,
+        0.86,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.42,
+          "visibles": [
+            "Caña"
+          ]
+        }
+      ]
+    }
+  },
+  "presupuesto": {
+    "triangulos": 76000,
+    "pasadas": 112,
+    "materiales": 14,
+    "geometrias": 56
+  }
+}

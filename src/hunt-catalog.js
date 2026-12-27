@@ -6,10 +6,14 @@ export const BAPHOMET={id:'echo',name:'Baphomet',level:22,scale:2,hp:58400,damag
   count:1,attackRate:5,respawnSeconds:RESPAWN_SECONDS,armor:20,resistance:16,xp:33600};
 
 export const FOREST_ENEMIES={
-  M1:{count:9,hp:1450,name:'Escarabajo candil',level:13,xp:340},
-  M2:{count:7,hp:1850,name:'Mantis de bambú',level:15,xp:410},
-  M3:{count:6,hp:2450,name:'Sapo odre',level:17,xp:600},
-  M4:{count:9,hp:2150,name:'Polilla vitral',level:19,xp:480},
+  M1:{count:9,hp:1450,name:'Escarabajo candil',level:13,xp:340,armor:10,resistance:6,
+    mass:34,radius:.48,centerY:.38,walk:1.2,run:4.1,interval:1.65,alert:9,leash:18},
+  M2:{count:7,hp:1850,name:'Mantis de bambú',level:15,xp:410,armor:12,resistance:8,
+    mass:52,radius:.44,centerY:1.08,walk:1.6,run:5.5,interval:1.30,alert:12,leash:22},
+  M3:{count:6,hp:2450,name:'Sapo odre',level:17,xp:600,armor:15,resistance:7,
+    mass:126,radius:.63,centerY:.57,walk:.8,run:3.4,interval:2.20,alert:14,leash:22},
+  M4:{count:9,hp:2150,name:'Polilla vitral',level:19,xp:480,armor:8,resistance:15,
+    mass:12,radius:.43,centerY:.713,walk:2.4,run:5.8,interval:1.8,alert:15,leash:24},
   M5:{count:6,hp:3100,name:'Pantera de líquenes',level:21,xp:690},
   M6:{count:6,hp:3550,name:'Ciervo del vaho',level:23,xp:740},
   M7:{count:5,hp:5100,name:'Custodio de laterita',level:25,xp:920},

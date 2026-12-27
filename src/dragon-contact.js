@@ -1,7 +1,7 @@
 import {MathUtils,Raycaster,Vector3} from 'three';
 import {orientar} from '../Fabrica de modelos/modelos/iguana-dragon/combo.mjs';
 import {createContactTracker,isContactMesh} from './melee-contact.js';
-import {hasTorso,torsoSurface} from './torso-contact.js';
+import {aimAt,hasTorso,torsoSurface} from './torso-contact.js';
 
 const ray=new Raycaster(),hits=[],meshes=[];
 const center=new Vector3(),side=new Vector3();
@@ -39,7 +39,9 @@ export function mouthContact(target,mouth,centerPoint){
 export function clawSurface(target,enemy,origin){
   if(!target || !(enemy?.hp>0) || !target.visible)return null;
   if(hasTorso(target))return torsoSurface(target,origin,1.18);
-  target.getWorldPosition(center);
+  const forest=enemy.species==='M1'||enemy.species==='M2'||enemy.species==='M3'||enemy.species==='M4';
+  if(forest)aimAt(target,enemy.centerY,center);
+  else target.getWorldPosition(center);
   const normal=new Vector3().subVectors(origin,center).setY(0);
   const distance=normal.length(),span=6+(enemy.radius??0);
   if(distance>span)return null;
@@ -53,7 +55,8 @@ export function clawSurface(target,enemy,origin){
   if(shell)collect(shell);
   else target.traverseVisible(collect);
   side.set(normal.z,0,-normal.x);
-  const height=MathUtils.clamp(center.y+(enemy.centerY??1)-origin.y,.94,1.52);
+  const height=forest?MathUtils.clamp(center.y-origin.y,.26,1.52):
+    MathUtils.clamp(center.y+(enemy.centerY??1)-origin.y,.94,1.52);
   let hit;
   // Si la línea central cae entre las piernas, buscar apoyo lateral.
   for(const [offset,y] of [[0,height],[0,1.22],[0,.84],[.32,height],[-.32,height],[.62,1],[-.62,1],[.94,1.1],[-.94,1.1]]){

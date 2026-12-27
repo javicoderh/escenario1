@@ -1,0 +1,501 @@
+{
+  "nombre": "Sapo odre",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "frente": "-Z",
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "criatura",
+    "identidad": {
+      "personalidad": "Parpadea tarde y traga antes de saltar.",
+      "silueta": "Dos globos gulares bajo una boca ancha.",
+      "rostro": "Párpados pesados y pupilas horizontales.",
+      "superficie": "Piel húmeda, paladar estriado y membranas con línea de agua.",
+      "postura": "Muslos recogidos, dedos abiertos y vientre bajo."
+    },
+    "criterios": [
+      "forma",
+      "rostro",
+      "integracion",
+      "recorrido",
+      "dinamica",
+      "detalle",
+      "ataque"
+    ],
+    "dinamica": {
+      "volumenes": [],
+      "inercia": [
+        {"nodo":"SacoD","punta":[0.018,-0.163,-0.042],"rigidez":244,"amortiguacion":24,"limite":0.115},
+        {"nodo":"SacoI","punta":[-0.018,-0.163,-0.042],"rigidez":244,"amortiguacion":24,"limite":0.115}
+      ]
+    },
+    "detalle": {
+      "media": 6,
+      "lejana": 14,
+      "omitir": []
+    },
+    "recorrido": {
+      "divisiones": 30,
+      "ejes": [],
+      "alcance": [],
+      "suelo": [
+        {
+          "piezas": [
+            "PieD1",
+            "PieD2",
+            "PieI1",
+            "PieI2"
+          ],
+          "margen": 0.014,
+          "acciones": [
+            "reposo",
+            "marcha",
+            "carrera"
+          ]
+        }
+      ]
+    },
+    "estudios": {
+      "marcha": {
+        "tipo": "desplazamiento",
+        "fuente": "referencia.png · M3 y escenas del taller indicadas en el tramo",
+        "tramo": "Lámina de perfil y dos ciclos de apoyo de Bronce, cuadros 153–174 repetidos.",
+        "observacion": "En la marcha los apoyos se solapan y una pata recoge mientras la contigua aguanta el peso.",
+        "adaptacion": "Avanzar 0,536 m con apoyo de los discos.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.28,
+            "Pasa el cuerpo"
+          ],
+          [
+            0.5,
+            "Relevo"
+          ],
+          [
+            0.78,
+            "Recoge"
+          ],
+          [
+            1,
+            "Vuelve al apoyo"
+          ]
+        ]
+      },
+      "carrera": {
+        "tipo": "desplazamiento",
+        "fuente": "referencia.png · M3 y escenas del taller indicadas en el tramo",
+        "tramo": "Lámina de impulso y dos ciclos de trote de Bronce, 175–183 repetidos.",
+        "observacion": "El tronco desciende y vuelve a subir entre apoyos más breves. La zancada aumenta.",
+        "adaptacion": "Recoger las ancas y empujar en saltos cortos de 1,122 m.",
+        "hitos": [
+          [
+            0,
+            "Recibe"
+          ],
+          [
+            0.23,
+            "Empuja"
+          ],
+          [
+            0.5,
+            "Cambia el apoyo"
+          ],
+          [
+            0.76,
+            "Extiende"
+          ],
+          [
+            1,
+            "Recibe"
+          ]
+        ]
+      },
+      "escupitajo": {
+        "tipo": "ataque",
+        "fuente": "referencia.png · M3 y escenas del taller indicadas en el tramo",
+        "tramo": "Detalle del paladar y la garganta. Iguana 292–340.",
+        "observacion": "La cabeza pasa de −0,06 a −0,53 en Z mientras el pie permanece fijo. La lámina separa el nivel de agua de la piel.",
+        "adaptacion": "Inflar solo el saco izquierdo, adelantar la boca y disparar a 0,55 s.",
+        "hitos": [
+          [
+            0,
+            "Traga"
+          ],
+          [
+            0.31,
+            "Infla"
+          ],
+          [
+            0.44,
+            "Dispara"
+          ],
+          [
+            0.59,
+            "Retrocede"
+          ],
+          [
+            1,
+            "Cierra"
+          ]
+        ]
+      },
+      "desborde": {
+        "tipo": "ataque",
+        "fuente": "referencia.png · M3 y escenas del taller indicadas en el tramo",
+        "tramo": "Fila inferior del sapo e iguana 714–746.",
+        "observacion": "Las ancas se extienden detrás de la cabeza elevada. En la caída el vientre se ensancha tras plantar los dedos.",
+        "adaptacion": "Hinchado bilateral de 0,55 s, vuelo de 0,60 s y recepción amplia.",
+        "hitos": [
+          [
+            0,
+            "Mira"
+          ],
+          [
+            0.2245,
+            "Impulso"
+          ],
+          [
+            0.347,
+            "Cima"
+          ],
+          [
+            0.4694,
+            "Impacto"
+          ],
+          [
+            0.52,
+            "Aplasta"
+          ],
+          [
+            1,
+            "Recupera"
+          ]
+        ]
+      },
+      "alerta": {
+        "tipo": "gesto",
+        "fuente": "Wargo, modelo.blend del taller",
+        "tramo": "Wargo 528–536 y lámina propia.",
+        "observacion": "El pecho baja de 0,74 a 0,68 m antes de extenderse. La intención empieza antes del impulso.",
+        "adaptacion": "Elevar la mirada sobre los sacos.",
+        "hitos": [
+          [
+            0,
+            "Percibe"
+          ],
+          [
+            0.35,
+            "Recoge"
+          ],
+          [
+            1,
+            "Mira"
+          ]
+        ]
+      },
+      "frenada": {
+        "tipo": "transición",
+        "fuente": "Wargo, modelo.blend del taller",
+        "tramo": "Wargo 542–552.",
+        "observacion": "El pecho sigue avanzando hasta el cuadro 542 y cede 27 cm hasta 546. Vuelve a la vertical en 552.",
+        "adaptacion": "Frenar en los apoyos anteriores y devolver el peso al centro.",
+        "hitos": [
+          [
+            0,
+            "Extensión"
+          ],
+          [
+            0.47,
+            "Frena"
+          ],
+          [
+            1,
+            "Centra"
+          ]
+        ]
+      },
+      "reaccion": {
+        "tipo": "gesto",
+        "fuente": "Wargo, modelo.blend del taller",
+        "tramo": "Wargo 544–552.",
+        "observacion": "Entre 544 y 546 el pecho absorbe el golpe. La recuperación se reparte en seis cuadros.",
+        "adaptacion": "Inclinar el lomo y ceder con el cuello manteniendo el desplazamiento del impacto en el juego.",
+        "hitos": [
+          [
+            0,
+            "Recibe"
+          ],
+          [
+            0.25,
+            "Cede"
+          ],
+          [
+            1,
+            "Se estabiliza"
+          ]
+        ]
+      },
+      "derrota": {
+        "tipo": "transición",
+        "fuente": "Wargo, modelo.blend del taller y Bronce, modelo.blend",
+        "tramo": "Bronce 304–379 y Wargo 542–546.",
+        "observacion": "El caparazón gira con el peso y el pecho cede hasta apoyarse en la recepción del Wargo.",
+        "adaptacion": "Comprimir el cuerpo y cerrar los párpados.",
+        "hitos": [
+          [
+            0,
+            "Pierde apoyo"
+          ],
+          [
+            0.42,
+            "Flexiona"
+          ],
+          [
+            0.86,
+            "Cae"
+          ],
+          [
+            1,
+            "Inmóvil"
+          ]
+        ]
+      }
+    },
+    "planos": {
+      "Mirada": {
+        "nodo": "Cabeza",
+        "radio": 0.56
+      },
+      "Contacto": {
+        "nodo": "Boca",
+        "radio": 0.8960000000000001,
+        "vista": "Perfil",
+        "pose": "escupitajo",
+        "fase": 0.42
+      }
+    }
+  },
+  "rasgos": [
+    "Verrugas sobre piel azul petróleo",
+    "Saco izquierdo mayor",
+    "Dedos de ventosa y barro ocre"
+  ],
+  "decisiones": [
+    "126 kg. Escala mundial en metros con frente hacia −Z.",
+    "El agua mantiene la horizontal en coordenadas de mundo."
+  ],
+  "medidas": {
+    "ancho": [
+      1.52,
+      2.15
+    ],
+    "alto": [
+      1.12,
+      1.26
+    ],
+    "fondo": [
+      1.28,
+      1.84
+    ]
+  },
+  "cortes": [],
+  "acabado": "Tinta ciruela, tres planos de luz y pigmentos por vértice con grano UV. Los brillos de aristas se separan de las señales de combate.",
+  "persistentes": [
+    "Raiz",
+    "Centro",
+    "Cabeza",
+    "Lomo",
+    "Boca"
+  ],
+  "poses": {
+    "reposo": {
+      "duracion": 2.4,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0,
+          "visibles": [
+            "Lomo",
+            "Boca"
+          ]
+        }
+      ],
+      "ciclo": true
+    },
+    "marcha": {
+      "duracion": 0.67,
+      "fases": [
+        0,
+        0.28,
+        0.5,
+        0.78,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.28,
+          "visibles": [
+            "Lomo",
+            "Boca"
+          ]
+        }
+      ]
+    },
+    "carrera": {
+      "duracion": 0.33,
+      "fases": [
+        0,
+        0.23,
+        0.5,
+        0.76,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.23,
+          "visibles": [
+            "Lomo",
+            "Boca"
+          ]
+        }
+      ]
+    },
+    "escupitajo": {
+      "duracion": 1.25,
+      "fases": [
+        0,
+        0.31,
+        0.44,
+        0.59,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.31,
+          "visibles": [
+            "Lomo",
+            "Boca"
+          ]
+        }
+      ]
+    },
+    "desborde": {
+      "duracion": 2.45,
+      "fases": [
+        0,
+        0.2245,
+        0.347,
+        0.4694,
+        0.52,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.2245,
+          "visibles": [
+            "Lomo",
+            "Boca"
+          ]
+        }
+      ]
+    },
+    "alerta": {
+      "duracion": 0.4,
+      "fases": [
+        0,
+        0.35,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.35,
+          "visibles": [
+            "Lomo"
+          ]
+        }
+      ]
+    },
+    "frenada": {
+      "duracion": 0.24,
+      "fases": [
+        0,
+        0.47,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.47,
+          "visibles": [
+            "Lomo"
+          ]
+        }
+      ]
+    },
+    "reaccion": {
+      "duracion": 0.2,
+      "fases": [
+        0,
+        0.25,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.25,
+          "visibles": [
+            "Lomo"
+          ]
+        }
+      ]
+    },
+    "derrota": {
+      "duracion": 0.64,
+      "fases": [
+        0,
+        0.42,
+        0.86,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.42,
+          "visibles": [
+            "Lomo"
+          ]
+        }
+      ]
+    }
+  },
+  "presupuesto": {
+    "triangulos": 76000,
+    "pasadas": 112,
+    "materiales": 14,
+    "geometrias": 56
+  }
+}

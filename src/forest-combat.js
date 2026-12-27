@@ -1,0 +1,319 @@
+import {MathUtils,Vector3} from 'three';
+import {groundHeight} from './island.js';
+import {stepImpact} from './impact-motion.js';
+import {forestAttacks as attacks,repertoire,firstContact,yaw,wrap,distance,mud} from './forest-attacks.js';
+import {dockPosts,windowFrames,roofs,intercept} from './forest-cover.js';
+import {groundMark,missile,flare} from './forest-effects.js';
+import {disposeMeshes} from './world-guides.js';
+
+const {clamp,smoothstep}=MathUtils;
+const point=p=>new Vector3(p.x,p.y,p.z);
+const floor=p=>groundHeight(p.x,p.z)??0;
+const facing=y=>new Vector3(-Math.sin(y),0,-Math.cos(y));
+const hitHeight=p=>p.y-floor(p);
+const terrain=(x,z)=>groundHeight(x,z);
+const beamSet=[...dockPosts,...windowFrames,...roofs];
+
+export function createForestCombat(group,damage){
+  const shots=[],patches=[],strong=new Map();
+  let clock=0,bursts=[],victims=[],pet;
+  function hit(e,a,index,p,where,dir){
+    damage(a.damage[index],a.type,e,p,where,{power:a.power,direction:dir,gesture:a.name});
+    bursts.push(flare(group,where,a.type==='magic'));
+  }
+  function launch(actor,m){
+    const {enemy:e,model}=actor,a=m.a;
+    const p=model.rig[a.muzzle].getWorldPosition(new Vector3());
+    const dir=m.mark.clone().sub(p).normalize();
+    const mesh=missile(group,m.id==='escupitajo');
+    mesh.position.copy(p);mesh.lookAt(m.mark);
+    shots.push({e,a,dir,mesh,left:a.length});
+  }
+  function updateShots(dt){
+    for(let i=shots.length-1;i>=0;i--){
+      const s=shots[i],p=s.mesh.position,a=s.a;
+      const step=Math.min(s.left,dt*a.speed),next=p.clone().addScaledVector(s.dir,step);
+      const spit=a===attacks.escupitajo;
+      let u=intercept(beamSet,p,next,a.radius),target=null;
+      const h=hitHeight(p)-a.radius,h1=hitHeight(next)-a.radius;
+      if(h1<=0)u=Math.min(u,h<=0?0:h/(h-h1));
+      for(const v of victims){
+        const t=firstContact(p,next,a.radius,v,pet);
+        if(t<u){u=t;target=v;}
+      }
+      s.left-=step;
+      if(u>1&&s.left>1e-6){p.copy(next);continue;}
+      const end=p.clone().lerp(next,Math.min(1,u));
+      if(target)hit(s.e,a,0,target,end,s.dir);
+      else bursts.push(flare(group,end,true));
+      if(spit&&terrain(end.x,end.z)!=null){
+        const mark=groundMark(group,mud.radius);
+        mark.set(end,0,mud.radius,5,1);
+        patches.push({end,mark,expires:clock+mud.duration});
+      }
+      s.mesh.removeFromParent();disposeMeshes(s.mesh);shots.splice(i,1);
+    }
+  }
+  function step(dt,targets,companion){
+    victims=targets;pet=companion;clock+=dt;
+    bursts=bursts.filter(update=>update(dt));
+    updateShots(dt);
+    for(let i=patches.length-1;i>=0;i--){
+      if(clock<patches[i].expires)continue;
+      patches[i].mark.dispose();patches.splice(i,1);
+    }
+  }
+  function speedAt(p){
+    return hitHeight(p)<.16&&patches.some(b=>distance(p,b.end)<=mud.radius)?mud.multiplier:1;
+  }
+  function prepare(actor,id,target){
+    const e=actor.enemy,a=attacks[id],origin=point(e),dir=facing(e.heading);
+    const m=actor.move={id,a,origin,dir,t:0,yaw:e.heading,hits:new Set(),previous:[],index:-1};
+    actor.brake=0;
+    e.action=a.name;
+    if(a.cooldown){actor.special=a.cooldown;strong.set(e.species,clock+.9);}
+    else actor.wait=e.interval;
+    if(a.muzzle)m.mark=point(target).add(new Vector3(0,target===pet?.65:.87,0));
+    if(a.takeoff){
+      const length=id==='tallo'?a.length:Math.min(a.length,distance(e,target));
+      m.departure=origin.clone();
+      if(id==='tallo'){
+        // La raíz salta cuatro metros y la hoz llega 1,24 m más lejos.
+        // Recoger el cuerpo antes del despegue para cortar sobre el aviso.
+        const back=origin.clone().addScaledVector(dir,-1.24);
+        if(terrain(back.x,back.z)!==null&&intercept(beamSet,origin,back,e.radius)>1)m.departure=back;
+      }
+      m.landing=m.departure.clone().addScaledVector(dir,length);
+      m.landing.y=floor(m.landing);
+      if(id==='tallo'){
+        m.cut=m.landing.clone().addScaledVector(dir,1.24);
+        m.cut.y=floor(m.cut);
+      }
+    }
+    if(a.reach){
+      // Acompañar el arma con un paso de todo el cuerpo, sin estirar las juntas.
+      const gap=distance(e,target)-(id==='tijera'?1.26:.77);
+      m.stride=clamp(gap,id==='tijera'?-.63:-.24,a.reach);
+    }
+  }
+  function markMove(actor,m){
+    const {id,t,a,origin,yaw:y}=m,mark=actor.warning;
+    const first=a.times[0];
+    if(a.muzzle||id==='vuelco'){mark.hide();return;}
+    const last=a.times.at(-1);
+    if(t>last+(id==='mecha'?a.length/a.speed:.095)){mark.hide();return;}
+    const phase=t<=first?t/first:last>first?(t-first)/(last-first):1;
+    if(a.angle&&a.reach)mark.set(origin,y,a.reach+actor.enemy.radius,1,phase,0,a.angle);
+    if(id==='mecha')mark.set(origin,y,a.length,2,phase,a.width);
+    if(id==='tallo')mark.set(m.cut,y,.35,4,phase,a.width);
+    if(id==='desborde')mark.set(m.landing,y,a.radius,0,phase);
+    if(id==='roseton')mark.set(origin,y,a.radius,3,phase,0,a.angle);
+  }
+  function area(actor,m,i){
+    const {a,landing,origin,id}=m,e=actor.enemy,center=m.cut??landing??origin;
+    for(const v of victims){
+      const d=distance(center,v),theta=wrap(yaw(center,v)-m.yaw);
+      if(id==='tallo'){
+        const radius=v===pet?.58:.38;
+        if(Math.abs(d*Math.sin(theta))>a.width*.5+radius||Math.abs(d*Math.cos(theta))>.35+radius||
+            v.y>center.y+a.height||v.y+1.32<center.y)continue;
+      }else{
+        if(hitHeight(v)>.65||d>a.radius)continue;
+        if(id==='roseton'&&Math.abs(wrap(4*theta))>2*a.angle)continue;
+      }
+      const p=point(v);p.y+=id==='tallo'?.79:.16;
+      hit(e,a,i,v,p,point(v).sub(center).setY(0).normalize());
+    }
+    if(id==='desborde')bursts.push(flare(group,center,true));
+  }
+  function sweep(actor,m,before){
+    const {a,t,id}=m;
+    const i=a.times.findIndex(x=>t>=x-.135&&before<x+.08);
+    if(i<0)return;
+    if(m.index!==i){m.hits.clear();m.previous=[];m.index=i;}
+    const r=actor.model.rig,l=i?'I':'D',horn=id==='topetazo';
+    const root=(horn?r.Cabeza:r['Hoz'+l]).getWorldPosition(new Vector3());
+    const end=(horn?r.Testa:r['Filo'+l]).getWorldPosition(new Vector3());
+    const samples=[root,root.clone().lerp(end,.5),end];
+    if(m.previous.length&&t>=a.times[i]){
+      for(const v of victims){
+        const d=distance(v,m.origin);
+        if(m.hits.has(v)||d>a.reach+actor.enemy.radius+.38||
+           Math.abs(wrap(yaw(m.origin,v)-m.yaw))>a.angle*.5)continue;
+        for(let j=0;j<samples.length;j++){
+          const p=m.previous[j],q=samples[j];
+          const u=firstContact(p,q,horn?.15:.105,v,pet);
+          if(u>1||intercept(beamSet,p,q,.05)<u)continue;
+          const contact=p.clone().lerp(q,u);
+          if(intercept(beamSet,root,contact,.045)<=1)continue;
+          m.hits.add(v);
+          hit(actor.enemy,a,i,v,contact,q.clone().sub(p).normalize());break;
+        }
+      }
+    }
+    // Conservar el inicio del cruce. Publicar el contacto al cumplirse el
+    // aviso, aunque el filo haya cruzado el eje entre dos fotogramas.
+    if(!m.previous.length||t<=a.times[i]-.036||t>=a.times[i])m.previous=samples;
+  }
+  function place(e,p){
+    const y=terrain(p.x,p.z);
+    if(y===null)return false;
+    e.x=p.x;e.z=p.z;e.y=y+(e.motion?.offset.y??0);
+    return true;
+  }
+  function charge(actor,m,before){
+    const {a,t,dir}=m,e=actor.enemy;
+    const metres=s=>clamp((s-a.times[0])*a.speed,0,a.length);
+    const delta=metres(t)-metres(before);
+    if(delta<=0)return;
+    const from=point(e),to=from.clone().addScaledVector(dir,delta);
+    const block=intercept(dockPosts,from,to,e.radius);
+    if(block<=1)to.lerp(from,1-block);
+    if(!place(e,to))return;
+    for(const v of victims){
+      if(m.hits.has(v)||hitHeight(v)>1.05)continue;
+      const rel=point(v).sub(m.origin),along=rel.dot(dir);
+      if(Math.abs(rel.x*dir.z-rel.z*dir.x)>a.width*.5||along<0||along>a.length)continue;
+      if(firstContact(from,to,e.radius,v,pet)>1)continue;
+      m.hits.add(v);hit(e,a,0,v,point(v).add(new Vector3(0,.49,0)),dir);
+    }
+    if(block<=1){bursts.push(flare(group,to,false));prepare(actor,'vuelco');}
+  }
+  function steer(e,target,dt,speed){
+    const change=wrap(yaw(e,target)-e.heading);
+    e.heading+=clamp(change,-speed*dt,speed*dt);
+    return Math.abs(change)<=speed*dt+.01;
+  }
+  function advance(actor,dt,target){
+    const m=actor.move,{id,a}=m,e=actor.enemy,before=m.t;
+    const t=m.t=Math.min(a.duration,before+dt);
+    if(id==='mecha'){
+      if(before<a.lock&&target){
+        steer(e,target,Math.min(dt,a.lock-before),4.8);
+        m.yaw=e.heading;m.dir=facing(e.heading);
+      }
+      if(before<a.times[0])m.origin.copy(e);
+      charge(actor,m,before);
+      if(actor.move!==m){actor.warning.hide();actor.pose('vuelco',0,dt);return;}
+    }else if(a.reach){
+      const lunge=time=>smoothstep(time,a.times[0]-.16,a.times[0])*
+        (1-smoothstep(time,a.times.at(-1)+.085,a.duration));
+      const next=point(e).addScaledVector(m.dir,(lunge(t)-lunge(before))*m.stride);
+      if(intercept(beamSet,point(e),next,.08)>1)place(e,next);
+    }else if(a.takeoff){
+      const u=clamp((t-a.takeoff)/(a.times[0]-a.takeoff),0,1);
+      const next=t<a.takeoff?m.origin.clone().lerp(m.departure,smoothstep(t,0,a.takeoff)):
+        m.departure.clone().lerp(m.landing,u);
+      if(place(e,next))e.y+=.5*18*(a.times[0]-a.takeoff)**2*u*(1-u);
+    }
+    if(e.species==='M4'){
+      const lower=id==='aguja'?smoothstep(t,0,.49)*(1-smoothstep(t,.6,1.1)):
+        smoothstep(t,1.75,2.36)*(1-smoothstep(t,3.46,3.95));
+      e.y=floor(e)+(2.8-e.centerY)-(id==='aguja'?1.4:2.8-e.centerY)*lower+(e.motion?.offset.y??0);
+    }
+    actor.pose(id,t/a.duration,dt);
+    markMove(actor,m);
+    if(a.reach)sweep(actor,m,before);
+    for(const [i,when] of a.times.entries()){
+      if(before>=when||t<when)continue;
+      if(a.muzzle)launch(actor,m);
+      else if(a.takeoff||id==='roseton')area(actor,m,i);
+    }
+    if(t>=a.duration){
+      actor.move=null;e.action=null;actor.warning.hide();
+    }
+  }
+
+  function waitForTurn(actor,dt){
+    if(actor.brake>0){
+      actor.brake=Math.max(0,actor.brake-dt);
+      actor.pose('frenada',1-actor.brake/.24,dt);
+    }else if(actor.angry){
+      actor.alertTime=Math.min(.4,actor.alertTime+dt);
+      actor.pose('alerta',actor.alertTime/.4,dt);
+    }else{
+      const flying=actor.enemy.species==='M4';
+      actor.pose(flying?'vuelo':'reposo',actor.time/(flying?.72:2.4)%1,dt);
+    }
+  }
+  function walk(actor,p,dt,run){
+    const e=actor.enemy,flying=e.species==='M4',d=distance(p,e);
+    const aligned=steer(e,p,dt,run?5.8:3.4);
+    if(!aligned||d<.06){waitForTurn(actor,dt);return;}
+    actor.brake=.24;actor.alertTime=0;
+    const step=Math.min(d,(run?e.run:e.walk)*dt);
+    const next=point(e).addScaledVector(facing(e.heading),step);
+    if(!flying&&intercept(dockPosts,point(e),next,e.radius*.6)<=1){
+      e.heading+=.66;
+      next.copy(e).addScaledVector(facing(e.heading),step);
+    }
+    if(place(e,next)){
+      actor.walk=(actor.walk+step/(run?actor.runStride:actor.walkStride))%1;
+      if(flying)e.y+=2.8-e.centerY;
+    }
+    actor.pose(flying?'vuelo':run?'carrera':'marcha',flying?actor.time/.72%1:actor.walk,dt);
+  }
+
+  function decide(actor,dt,target){
+    const e=actor.enemy,id=e.species,flying=id==='M4';
+    if(flying)e.y=floor(e)+2.8-e.centerY+(e.motion?.offset.y??0);
+    if(!target||distance(e.home,target)>e.leash){
+      actor.angry=false;actor.high=0;actor.alertTime=0;actor.look=0;
+      if(distance(e,e.home)>(flying?2.6:.25)){walk(actor,e.home,dt,false);return;}
+      if(flying){
+        const s=actor.time*.68+e.index;
+        walk(actor,{x:e.home.x+1.65*Math.sin(s),z:e.home.z+1.65*Math.cos(s)},dt,false);
+      }else waitForTurn(actor,dt);
+      return;
+    }
+    const [basic,special]=repertoire[id],a=attacks[basic],b=attacks[special],d=distance(target,e);
+    const high=hitHeight(target)>1.2;
+    const outOfReach=high&&(id==='M1'||id==='M3'&&Math.hypot(d,target.y-e.y)>a.length);
+    actor.high=outOfReach?actor.high+dt:0;
+    if(actor.high>=3){
+      walk(actor,actor.cover,dt,true);return;
+    }
+    const canUse=actor.special<=0 && (strong.get(id)??0)<=clock;
+    let choice=null;
+    if(canUse&&(
+      id==='M1'&&!high&&d>2&&d<=b.length||
+      id==='M2'&&d>2.35&&Math.abs(d-b.length)<.68||
+      id==='M3'&&!high&&d<=b.length||
+      id==='M4'&&!high&&d<=b.radius))choice=special;
+    else if(a.muzzle?Math.hypot(d,target.y-e.y)<=a.length:d<=a.reach+e.radius&&!outOfReach)choice=basic;
+    if(!choice&&!outOfReach){walk(actor,target,dt,true);return;}
+    actor.look=clamp(wrap(yaw(e,target)-e.heading),-.6,.6);
+    if(steer(e,target,dt,id==='M2'?4.2:5.5)&&choice&&actor.wait<=0){
+      actor.look=0;
+      prepare(actor,choice,target);
+      advance(actor,dt,target);
+    }else waitForTurn(actor,dt);
+  }
+
+  function update(actor,dt,target){
+    const e=actor.enemy;
+    for(let left=dt;left>1e-8;){
+      const real=Math.min(left,1/60);
+      left-=real;
+      if(e.motion){
+        const lift=e.y-floor(e)-e.motion.offset.y;
+        stepImpact(e,real);
+        e.y+=lift;
+      }
+      actor.wound=Math.max(0,actor.wound-real*5);
+      const speed=e.dragonStun>0?0:clamp(1-Math.max(e.graveCurse?.slow??0,e.dragonSlow??0),0,1);
+      if(speed<=0){
+        if(actor.move)actor.pose(actor.move.id,actor.move.t/actor.move.a.duration,real);
+        else actor.pose(e.species==='M4'?'vuelo':'reposo',actor.time%1,real);
+        continue;
+      }
+      const tick=real*speed;
+      actor.time+=tick;
+      actor.wait=Math.max(0,actor.wait-tick);
+      actor.special=Math.max(0,actor.special-tick);
+      if(actor.move)advance(actor,tick,target);
+      else decide(actor,tick,target);
+    }
+  }
+  return {step,update,speedAt};
+}

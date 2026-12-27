@@ -145,6 +145,17 @@ La prueba manual de las criaturas del bosque queda para cuando estén presentes 
 - [ ] **Raíces y trepa.** Con el personaje a pie, selecciona una raíz delantera y luego una trasera en recorridos separados. Deja pasar los cinco pasos automáticos. Detén el ascenso e invierte el sentido a media altura. Sigue de perfil las manos y los pies en la corteza hasta volver al suelo.
 - [ ] **Lomo y vuelo.** Llega al asiento por trepa y en vuelo desde debajo de la copa. Compara la transición a la postura de loto, la visibilidad de la cara entre las flores y la salida por encima de las ramas. Con el chamán, observa también el guardián y el aro. Comprueba que seleccionar el árbol inicie la visita sin aplicar un golpe.
 
+## 14 · Primeras criaturas del bosque
+
+Los pares indican el centro provisional de cada grupo en coordenadas mundiales X, Z. Desembarca en el Pulgar. El contador de amarras pertenece al paso 14a.
+
+- [ ] **M1 · Escarabajo candil (191, −654).** Acércate por ambos lados. Prueba con la iguana contra la coraza baja. Espera el alzamiento del cuerno y luego aléjate unos 5 m. Sal de la franja cuando deje de girar. Alinea la siguiente carga con un pilote y comprueba los 2 s de vientre expuesto.
+- [ ] **M2 · Mantis de bambú (218, −689).** Busca la mella derecha. Cruza hacia ese hombro al primer corte. Comprueba que el segundo llegue 0,32 s después, sobre el mismo rumbo. A unos 4 m, sal de la marca hacia el hueco que deja al saltar. Revisa de perfil los filos y el apoyo al caer.
+- [ ] **M3 · Sapo odre (203, −744).** Compara un saco hinchado con dos. Esquiva la bola y cruza el barro a pie. La marcha debe recuperarse al salir o a los 3 s. Al saltar el sapo, sal del círculo antes del aterrizaje y comprueba que el chapoteo exterior sea inocuo.
+- [ ] **M4 · Polilla vitral (357, −737).** Compara la altura de patrulla con la del disparo. Interpón una viga y después el vano. Quédate en un hueco durante ambos pulsos, separados 0,65 s. Comprueba el descenso y el repliegue antes de atacar.
+- [ ] **Grupo y vuelta.** Entra a pie sin atacar. Deben empezar a perseguirte como máximo dos por grupo y separar sus habilidades fuertes al menos 0,9 s. Aléjate y observa la frenada y el regreso. Vuela fuera de alcance durante 3 s para revisar la búsqueda de cubierta de M1 y M3.
+- [ ] **Contacto y guardado.** Prueba frente, flancos y espalda con las cuatro clases, el wargo y los esqueletos. Compara golpe normal, crítico y excepcional. Comprueba una recompensa por derrota y una reaparición a los 15 s, también al recargar. Registra por separado el contacto y la lectura de las señales en los [ciclos de E2](04-CICLO-DE-IDENTIDAD-Y-COMBATE.md#grupo-e--producción-del-bosque-y-futuras-altas).
+
 ## Revisión visual de las correcciones
 
 - [ ] **Cazadora.** Observa los codos al caminar, las muñecas al volar y las alas al apuntar. Mira desde atrás y de perfil cómo la mano acompaña la cuerda y se separa al soltarla.

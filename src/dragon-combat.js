@@ -69,7 +69,7 @@ export function createDragonCombat(state,targets,{hit,practice,message}){
   const reset=()=>{index=0;comboTarget=null;timeout=0;};
   function forget(enemy){
     affected.delete(enemy);
-    delete enemy.dragonStun;delete enemy.dragonSlow;delete enemy.dragonSlows;
+    delete enemy.dragonStun;delete enemy.dragonSlow;delete enemy.dragonSlows;delete enemy.stunLock;
   }
   function slow(enemy,object,id,amount,seconds){
     const effects=enemy.dragonSlows??={};
@@ -119,13 +119,14 @@ export function createDragonCombat(state,targets,{hit,practice,message}){
     for(const [enemy,obj] of affected){
       if(!valid(obj)){forget(enemy);continue;}
       enemy.dragonStun=Math.max(0,(enemy.dragonStun??0)-dt);
+      if(enemy.stunLock)enemy.stunLock=Math.max(0,enemy.stunLock-dt);
       let strongest=0;
       for(const [id,effect] of Object.entries(enemy.dragonSlows??{})){
         if((effect.seconds-=dt)<=0)delete enemy.dragonSlows[id];
         else strongest=Math.max(strongest,effect.amount);
       }
       enemy.dragonSlow=strongest;
-      if(!enemy.dragonStun&&!strongest)forget(enemy);
+      if(!enemy.dragonStun&&!enemy.stunLock&&!strongest)forget(enemy);
     }
     for(let i=bursts.length-1;i>=0;i--)if((bursts[i].time-=dt)<=0)bursts.splice(i,1);
     // Los encuentros mueven a los blancos entre advance y update.
@@ -284,8 +285,9 @@ export function createDragonCombat(state,targets,{hit,practice,message}){
     if(rank&&enemy.hp>0){
       const magic=clawDamage(rank,stats.int)*stats.auraMultiplier;
       hit(target,magic,'magic',null,contact,null,true);
-      if(enemy.hp>0 && Math.random()*100<stunChance(rank)){
+      if(enemy.hp>0 && !enemy.stunLock && Math.random()*100<stunChance(rank)){
         enemy.dragonStun=CLAW_STUN;
+        if(enemy.stunRecovery)enemy.stunLock=CLAW_STUN+enemy.stunRecovery;
         affected.set(enemy,target);
         burst(contact,1.85);
       }

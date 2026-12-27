@@ -1,0 +1,50 @@
+// Las ventanas se miden desde el primer fotograma del aviso. En los
+// ataques de contacto el alcance se mide desde el borde del cuerpo.
+const deg=Math.PI/180;
+export const forestAttacks={
+  topetazo:{name:'Topetazo',type:'physical',damage:[44],times:[.4],duration:1,angle:65*deg,reach:1.6,power:.95},
+  mecha:{name:'Mecha encendida',type:'physical',damage:[74],times:[.9],duration:2.75,lock:.45,
+    length:6,width:1.4,speed:8,cooldown:6,power:1.47},
+  tijera:{name:'Tijera',type:'physical',damage:[32,37],times:[.36,.68],duration:1.16,angle:85*deg,reach:2.2,power:.81},
+  tallo:{name:'Corte de tallo',type:'physical',damage:[91],times:[.85],duration:1.9,length:4,width:1.2,
+    height:2.6,takeoff:.4,cooldown:7,power:1.35},
+  escupitajo:{name:'Escupitajo',type:'magic',damage:[60],times:[.55],duration:1.25,length:13,
+    speed:10,radius:.3,muzzle:'Boca',power:.69},
+  desborde:{name:'Desborde',type:'physical',damage:[111],times:[1.15],duration:2.45,length:7,
+    radius:3.2,takeoff:.55,cooldown:8,power:1.55},
+  aguja:{name:'Aguja de luz',type:'magic',damage:[67],times:[.52],duration:1.1,length:15,
+    speed:13,radius:.2,muzzle:'Emisor',power:.71},
+  roseton:{name:'Rosetón',type:'magic',damage:[48,48],times:[1.1,1.75],duration:3.95,radius:6,
+    angle:45*deg,cooldown:7,power:.85},
+  vuelco:{name:'Vuelco',duration:2.6,times:[]},
+};
+export const repertoire={M1:['topetazo','mecha'],M2:['tijera','tallo'],M3:['escupitajo','desborde'],M4:['aguja','roseton']};
+export const mud={radius:1.8,duration:3,multiplier:.8};
+export const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+export const yaw=(a,b)=>Math.atan2(a.x-b.x,a.z-b.z);
+export const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
+
+// Entrada de una esfera que se desplaza contra la altura real del receptor.
+// Devolver la fracción permite ordenar un cuerpo y un obstáculo en un paso.
+export function firstContact(a,b,r,p,pet){
+  const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,x=a.x-p.x,z=a.z-p.z;
+  const span=dx*dx+dz*dz,along=x*dx+z*dz,c=x*x+z*z-(r+(p===pet?.58:.38))**2;
+  let lo=0,hi=1;
+  if(span<1e-9){
+    if(c>0)return Infinity;
+  }else{
+    const det=along*along-span*c;
+    if(det<0)return Infinity;
+    const root=Math.sqrt(det);
+    lo=Math.max(lo,(-along-root)/span);
+    hi=Math.min(hi,(-along+root)/span);
+  }
+  const bottom=p.y-r,top=p.y+(p===pet?1.32:1.92)+r;
+  if(Math.abs(dy)<1e-8){
+    if(a.y<bottom||a.y>top)return Infinity;
+  }else{
+    const u=(bottom-a.y)/dy,v=(top-a.y)/dy;
+    lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v));
+  }
+  return lo<=hi?lo:Infinity;
+}

@@ -35,7 +35,8 @@ import { createShamanShadow } from './physics/shaman-shadow.js';
 import { createWingTrail } from './wing-trail.js';
 import {createIsland} from './island-visual.js';
 import {createForest} from './forest-visual.js';
-import {THUMB_DOCK,THUMB_MOORING,atForestMooring} from './forest.js';
+import {createForestEncounter} from './forest-encounter.js';
+import {FOREST,THUMB_DOCK,THUMB_MOORING,atForestMooring} from './forest.js';
 import {planSeaRoute,WEST_PASS} from './sea-route.js';
 import {createTrainingDummy} from './training-dummy.js';
 import {atAlbaDock,MOORING,terrainHeight,onPier,groundHeight,HUNTING_ZONES,islandObstacles} from './island.js';
@@ -192,8 +193,9 @@ export function Garden(props) {
       const rect=renderer.domElement.getBoundingClientRect();
       attackPointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
       attackRay.setFromCamera(attackPointer,camera);
+      const visibleTargets=[...targets.keys()].filter(isTargetVisible);
       if(pet.selected){
-        for(const hit of attackRay.intersectObjects([...targets.keys()],true)){
+        for(const hit of attackRay.intersectObjects(visibleTargets,true)){
           let object=hit.object;
           while(object && !targets.has(object))object=object.parent;
           if(targets.get(object)?.hp>0){pet.order(object);return true;}
@@ -203,7 +205,7 @@ export function Garden(props) {
       const tree=pickSakura(attackRay);
       let selected=null,corpse=null;
       const remains=new Map([...encounter.pickables,...(mirador?.pickables??[])]);
-      for (const hit of attackRay.intersectObjects([...targets.keys(),...remains.keys()],true)) {
+      for (const hit of attackRay.intersectObjects([...visibleTargets,...remains.keys()],true)) {
         if(tree&&tree.distance<hit.distance)break;
         let object=hit.object;
         while(object&&!targets.has(object)&&!remains.has(object)) object=object.parent;
@@ -395,7 +397,7 @@ export function Garden(props) {
     const obsidianGolems=createObsidianGolems(combat,registerCombatTarget,damagePlayer,saveCombat);
     const dragons=createSandstoneDragons(combat,registerCombatTarget,damagePlayer,saveCombat,renderer);
     const lunarDragons=createLunarDragons(combat,registerCombatTarget,damagePlayer,saveCombat,renderer);
-    let mirador=null,chapterNotice=null,lastHunt=null;
+    let mirador=null,woodland=null,chapterNotice=null,lastHunt=null;
     function takePlate(drop){
       const taken=mirador?.loot(drop,sailing.character.active?sailing.state.position:null);
       options.current.onSailingStatus(taken?'Placa de la guadaña recogida · ver diario':'Acércate a la placa de la guadaña.');
@@ -1025,6 +1027,8 @@ export function Garden(props) {
       dummy.update(navigating,combatActive()?dt:0);
       let approach=null,surface=null;
       const groundCombatStats=combatStats(combat);
+      if(woodland&&sailing.character.active&&sailing.character.grounded)
+        groundCombatStats.groundSpeedMultiplier=(groundCombatStats.groundSpeedMultiplier??1)*woodland.speedAt(sailing.state.position);
       if(!navigating && autoAttack.enabled) cancelCombatOrder();
       if(combatActive() && sailing.character.active && !pet.selected && combat.hp>0 && !inMindfocusPose()){
         const position=sailing.state.position;
@@ -1101,6 +1105,12 @@ export function Garden(props) {
         scene.add(mirador.group);
       }
       mirador?.update(awake&&navigating,combatActive(),dt,hero,chooseVictim,pet.deployed?pet.state.position:null,skeletons?.positions,camera,spawnOccupants);
+      if(!woodland&&navigating&&hero&&Math.hypot(hero.x-FOREST.x,hero.z-FOREST.z)<190){
+        woodland=createForestEncounter(combat,registerCombatTarget,damagePlayer,saveCombat);
+        scene.add(woodland.group);
+      }
+      woodland?.update(combatActive(),dt,navigating?hero:null,chooseVictim,pet.deployed?pet.state.position:null,
+        skeletons?.positions??[],camera,spawnOccupants);
       let startSwing=false;
       if (combatActive()) {
         const stats=combatStatsNow();
@@ -1373,7 +1383,7 @@ export function Garden(props) {
       selectHighlight(null);
       saveEnergy();
       saveCombat(combat);
-      persistTutorial();dummy.dispose();island.dispose();encounter.dispose();wolves.dispose();golems.dispose();obsidianGolems.dispose();dragons.dispose();lunarDragons.dispose();mirador?.dispose();pet.dispose();skeletons?.dispose();
+      persistTutorial();dummy.dispose();island.dispose();encounter.dispose();wolves.dispose();golems.dispose();obsidianGolems.dispose();dragons.dispose();lunarDragons.dispose();mirador?.dispose();woodland?.dispose();pet.dispose();skeletons?.dispose();
       window.removeEventListener('pagehide', saveEnergy);
       document.removeEventListener('visibilitychange', saveWhenHidden);
       field.dispose(); scene.remove(field.group);passageVisual.dispose();scene.remove(passageVisual.group);

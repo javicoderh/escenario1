@@ -15,7 +15,7 @@ Esta ruta continúa los pasos 1–5 del plan principal. Los números con letra i
 | Etapa 11 | 11.1 y 11.2 completos. [Nueve tareas del grupo A](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#grupo-a--contacto-en-movimiento-y-recepción--26-de-diciembre-de-2026) terminadas | 11.3 y 11.4 en curso. 11.5 requiere revisión en juego |
 | Modelos | [Iguana](../Fabrica%20de%20modelos/ciclos/iguana-dragon.md) C1–C3. [Baphomet](../Fabrica%20de%20modelos/ciclos/baphomet.md) y [chamán](../Fabrica%20de%20modelos/ciclos/orco-chaman.md) C1–C2 | Completar las fases por acción y variante. Registrar física y lectura visual por separado |
 | Jefes | Bronce está en el Mirador. El [controlador de Baphomet](../src/baphomet.js) usa el origen de J3 en la caldera | Adaptar las colisiones de la caldera y crear el encuentro en [la escena](../src/Garden.jsx) |
-| Bosque | Costa, relieve inicial, embarcadero y 58 puntos con estado de reaparición | Construir los encuentros visibles, los recorridos y las escenas del relato |
+| Bosque | Costa inicial, embarcadero, 58 puntos con reaparición y [31 criaturas de M1–M4](../src/forest-encounter.js) integradas | Revisar los combates, ampliar la isla en 13b y vincular los encuentros al relato en 14–15 |
 
 ## Orden de trabajo
 
@@ -84,7 +84,7 @@ La producción de la isla puede avanzar en paralelo al trabajo de movimiento tra
 ### Paso 13 · Preparar el bosque y el progreso de campaña
 
 - [ ] **13a** Revisar y registrar la aprobación pendiente de los [diez apartados de diseño](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#decisiones-de-diseño) antes de la construcción definitiva. Distinguir los acuerdos de las propuestas abiertas.
-- [ ] **13b** Fijar el recorrido desde el Embarcadero del Pulgar hasta la caldera, los desniveles, templos, estatuas, rutas alternativas y puntos seguros. Ajustar los 58 puntos de aparición al terreno definitivo.
+- [ ] **13b** Hacer la isla II mucho más grande que la planta provisional. Definir sus dimensiones y los tiempos de recorrido al trazar la costa, sin cambiar la escala de los personajes. Fijar el recorrido desde el Embarcadero del Pulgar hasta la caldera, los desniveles, templos, estatuas, rutas alternativas y puntos seguros. Ajustar los 58 puntos de aparición al terreno definitivo.
 - [ ] **13c** Guardar por personaje objetivos parciales, recompensas ya cobradas, estrofas, atajos y decisiones. Conservar viajes, inventario y progreso de las partidas anteriores. Vincular diario, mapa y ayudas al estado real.
 
 ### Paso 14 · Entregar el primer tramo jugable, Q1–Q3
@@ -122,3 +122,7 @@ La producción de la isla puede avanzar en paralelo al trabajo de movimiento tra
 - [ ] **19b** Completar equipo por clase, materiales, taller y botín. Separar los ingredientes de misión de las existencias del taller. Revisar los [premios por misión](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#ruta-principal).
 - [ ] **19c** Recorrer la campaña con las cuatro clases, guardados nuevos y anteriores, ambos órdenes de Q4 y Q5 y ambos finales. Comparar nivel de llegada a Bronce (10–15) y Baphomet (25–35), tiempo de combate y necesidad de farmeo.
 - [ ] **19d** Cerrar las tareas globales [11.3, 11.4 y 11.5](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#seguimiento-de-combate) solo al cubrir también M1–M8 y J0–J3. Tras cualquier cambio del terreno definitivo, repetir las revisiones de contacto y cámara afectadas.
+
+## Trabajo transversal · Acabado anime de todo el juego
+
+Seguir las [doce capas gráficas del apartado 12 del plan oficial](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#capas-graficas) para el contenido existente y futuro. Registrar allí el avance por capa, la cobertura de cada familia de elementos y la revisión en los tres niveles de calidad.
