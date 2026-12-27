@@ -1000,7 +1000,7 @@ export function Garden(props) {
       const simulationDt = o.playing && !o.suspended ? dt * o.speed : 0;
       t += simulationDt;
       sampleSeaWind(t,wind);
-      atmosphere.update(o.skyMode,simulationDt,t,dt);
+      atmosphere.update(o.skyMode,simulationDt,t,dt,camera.position);
       actorTime += navigating ? (o.playing && !o.suspended ? dt : 0) : simulationDt;
       opening = THREE.MathUtils.damp(opening, o.bloom, 5, dt);
       const origin = o.layout.lotus;
@@ -1407,7 +1407,7 @@ export function Garden(props) {
       renderer.domElement.removeEventListener('pointerleave', clearHover);
       observer.disconnect(); sailing.dispose(); flight.dispose(); controls.dispose(); lotus.dispose(); deckLotus.dispose(); character.dispose(); boat.dispose(); pond.dispose();
       archery?.dispose();damageNumbers.dispose();heroBar.dispose();
-      forest.dispose();graphics.dispose();disposeMeshes(scene); textureCache.dispose(); renderer.dispose(); el.removeChild(renderer.domElement); props.sceneRef.current = null;
+      atmosphere.dispose();forest.dispose();graphics.dispose();disposeMeshes(scene); textureCache.dispose(); renderer.dispose(); el.removeChild(renderer.domElement); props.sceneRef.current = null;
     };
   }, []);
   return <><div ref={host} className="garden-canvas">

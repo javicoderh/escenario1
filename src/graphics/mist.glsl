@@ -16,7 +16,7 @@ vec3 flAir(vec3 color,vec3 world){
   float span=min(115.,d)-2.;
   float stride=span/float(flSteps);
   float phase=.24+.76*pow(max(dot(ray,flSun),0.),6.);
-  float forest=1.-smoothstep(105.,165.,distance(eye.xz,flForest));
+  float forest=1.-smoothstep(420.,650.,distance(eye.xz,flForest));
   float jitter=fract(52.982*fract(dot(floor(gl_FragCoord.xy*.5),vec2(.06711,.00584))));
   float optical=0.,beam=0.;
   for(int i=0;i<12;i++){

@@ -282,6 +282,7 @@ export function createPond() {
       uniforms.uSun.value.copy(light.sunColor);
       uniforms.uSunDirection.value.copy(light.sunDirection);
       uniforms.uMoonDirection.value.copy(light.moonDirection);
+      if(light.moonColor)uniforms.uMoon.value.copy(light.moonColor);
       uniforms.uWindSpeed.value = Math.hypot(wind.x, wind.z);
       uniforms.uDrift.value.x += wind.x * dt * .16;
       uniforms.uDrift.value.y += wind.z * dt * .16;

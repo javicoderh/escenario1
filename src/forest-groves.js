@@ -5,6 +5,8 @@ import {craft,seeded} from './forest-craft.js';
 import {treeGeometry,meadowGeometry} from './forest-botany.js';
 import vertexShader from './graphics/grove.vert.glsl?raw';
 import fragmentShader from './graphics/grove.frag.glsl?raw';
+import pollenVertex from './graphics/wood-pollen.vert.glsl?raw';
+import pollenFragment from './graphics/wood-pollen.frag.glsl?raw';
 
 const sitesToKeep=Object.values(sites);
 const clearings=[[-109,66],[-82,31],[-97,-24],[57,-17],[92,46],[50,-84],[-36,-95],[-24,-36]]
@@ -90,6 +92,27 @@ function meadow(group,common){
   };
 }
 
+function canopyDrift(group,common,trees,rnd){
+  const pos=[],seeds=[],colors=[];
+  for(const tree of trees){
+    if(tree.pine)continue;
+    const h=tree.matrix.elements[5];
+    for(let i=0;i<16;i++){
+      pos.push(tree.x+(rnd()-.5)*8*h,tree.y+(4.65+rnd()*2)*h,tree.z+(rnd()-.5)*8*h);
+      seeds.push(rnd(),rnd(),rnd());
+      colors.push(.56+tree.color.r,.14+tree.color.g,.19+tree.color.b);
+    }
+  }
+  const geometry=new T.BufferGeometry();
+  for(const [name,list] of Object.entries({position:pos,color:colors,seed:seeds}))
+    geometry.setAttribute(name,new T.Float32BufferAttribute(list,3));
+  const points=new T.Points(geometry,new T.ShaderMaterial({vertexShader:pollenVertex,
+    fragmentShader:pollenFragment,uniforms:common,vertexColors:true,transparent:true,depthWrite:false}));
+  points.name='Pétalos y luciérnagas';
+  group.add(points);
+  return points;
+}
+
 export function createGroves(group,solid){
   const rnd=seeded(27149),trees=[],stamp=new T.Object3D();
   const common={clock:{value:0},wind:{value:new T.Vector2()},dayRay:{value:new T.Vector3()},
@@ -129,6 +152,7 @@ export function createGroves(group,solid){
     tree(x,z,forestHeight(x,z),1.52+rnd()*.64,palette[i%3],false);
   }
   stone.finish();
+  const drift=canopyDrift(group,common,trees,rnd);
   const bark=plantMaterial(common,0),leaves=plantMaterial(common,1.7);
   const sets=[];
   for(const pine of [false,true])for(const fine of [false,true]){
@@ -143,8 +167,10 @@ export function createGroves(group,solid){
   return (camera,time,light,wind,settings)=>{
     common.clock.value=time;common.wind.value.set(wind.x,wind.z);
     common.dayRay.value.copy(light.sunDirection.y<0?light.moonDirection:light.sunDirection);
-    common.tint.value.copy(light.sunColor);common.night.value=light.night;
+    common.tint.value.copy(light.sunDirection.y<0?light.moonColor:light.sunColor);
+    common.night.value=light.night;
     const p=camera.position,level=settings?.quality??'medium';
+    drift.visible=distance(FOREST,p.x,p.z)<665;
     field(p,level);
     if(quality===level&&last.distanceToSquared(p)<100)return;
     quality=level;last.copy(p);

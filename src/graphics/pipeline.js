@@ -50,7 +50,7 @@ export function createGraphics(renderer,scene,camera,light,pond){
     }
     const night=light.sunDirection.y<0;
     sun.copy(night?light.moonDirection:light.sunDirection).normalize();
-    tint.copy(night?moon:light.sunColor);
+    tint.copy(night?(light.moonColor??moon):light.sunColor);
     styles.update(settings,sun,tint,time,light.night,studio);
     if(!settings.active){
       renderer.render(scene,camera);

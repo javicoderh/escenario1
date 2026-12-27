@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import {FOREST} from './forest-plan.js';
+import {grainMap} from './graphics/grain.js';
+import forestSkyShader from './graphics/forest-sky.glsl?raw';
 
 export const DAY_LENGTH = 480;
 const presetPhase = { sunset: .49, moon: .74 };
@@ -14,11 +17,16 @@ export function createAtmosphere(scene, initialMode = 'cycle') {
     horizon: new THREE.Color(), sunColor: new THREE.Color(), night: 0, daylight: 0 };
   const night = { value: 0 };
   const time = { value: 0 };
+  const forestSky={value:0},cloudField=grainMap();
+  const coral=new THREE.Color('#ff9765'),silver=new THREE.Color('#c5d8ff');
+  const azure=new THREE.Color('#325184'),moonAxis=new THREE.Vector3();
+  light.moonColor=silver.clone();
   const sky = new THREE.Mesh(new THREE.SphereGeometry(80, 40, 24), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, depthTest: false,
     uniforms: {
       uNight: night,
       uTime: time,
+      forestSky,cloudField:{value:cloudField},
       uSunDirection: { value: light.sunDirection },
       uMoonDirection: { value: light.moonDirection },
       uMoon: { value: new THREE.Color('#e5eafa') },
@@ -53,6 +61,7 @@ export function createAtmosphere(scene, initialMode = 'cycle') {
       uniform vec3 uNightZenith;
       varying vec3 vSkyDirection;
 
+      ${forestSkyShader}
       float skyHash(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
       }
@@ -102,7 +111,7 @@ export function createAtmosphere(scene, initialMode = 'cycle') {
 
         vec3 moonRight = normalize(cross(vec3(0.0, 1.0, 0.0), uMoonDirection));
         vec3 moonUp = normalize(cross(uMoonDirection, moonRight));
-        vec2 moonUv = vec2(dot(direction, moonRight), dot(direction, moonUp)) / 0.024;
+        vec2 moonUv = vec2(dot(direction, moonRight), dot(direction, moonUp)) / mix(.024,.228,forestSky);
         float moonRadius = length(moonUv);
         float moonAA = max(fwidth(moonRadius), 0.008);
         float moonDisc = (1.0 - smoothstep(1.0 - moonAA, 1.0 + moonAA, moonRadius)) * step(0.0, moonFacing);
@@ -116,6 +125,7 @@ export function createAtmosphere(scene, initialMode = 'cycle') {
         float lunarShade = (0.82 + 0.18 * sqrt(max(0.0, 1.0 - moonRadius * moonRadius))) - maria + grain;
         midnight += uMoon * (moonGlow * 0.075 + exp((moonFacing - 1.0) * 1500.0) * 0.06);
         midnight = mix(midnight, uMoon * lunarShade * 1.35, moonDisc);
+        midnight=valleySky(midnight,direction,moonUv,moonDisc,moonFacing);
         gl_FragColor = vec4(mix(dusk, midnight, uNight), 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -148,7 +158,7 @@ export function createAtmosphere(scene, initialMode = 'cycle') {
   const duskZenith = skyUniforms.uZenith.value.clone(), dayZenith = new THREE.Color('#437daa');
   const warmSun = new THREE.Color('#ffbd86'), highSun = new THREE.Color('#fff0ce');
   scene.fog = new THREE.FogExp2(duskFog, .00028);
-  function update(mode, simulationDt, elapsed = 0, transitionDt = simulationDt) {
+  function update(mode, simulationDt, elapsed = 0, transitionDt = simulationDt,eye) {
     if (mode === 'cycle') phase += simulationDt / DAY_LENGTH;
     else {
       const target = presetPhase[mode] ?? phase;
@@ -160,6 +170,14 @@ export function createAtmosphere(scene, initialMode = 'cycle') {
     light.sunDirection.copy(east).multiplyScalar(Math.cos(angle)).addScaledVector(noon, Math.sin(angle));
     light.moonDirection.copy(light.sunDirection).negate();
     const altitude = light.sunDirection.y;
+    const near=eye?1-THREE.MathUtils.smoothstep(Math.hypot(eye.x-FOREST.x,eye.z-FOREST.z),500,940):0;
+    forestSky.value=near;
+    if(near>0&&altitude<0){
+      moonAxis.set(.08+Math.cos(angle)*.86,-altitude*.39,-1).normalize();
+      light.moonDirection.lerp(moonAxis,near*THREE.MathUtils.smoothstep(-altitude,0,.43)).normalize();
+    }
+    light.moonColor.copy(silver).lerp(coral,near);
+    moonlight.color.copy(light.moonColor);
     light.daylight = THREE.MathUtils.smoothstep(altitude, .035, .55);
     light.night = 1 - THREE.MathUtils.smoothstep(altitude, -.25, .065);
     night.value = light.night;
@@ -178,11 +196,12 @@ export function createAtmosphere(scene, initialMode = 'cycle') {
     hemisphere.intensity = THREE.MathUtils.lerp(1.05, .62, night.value);
     hemisphere.color.copy(duskSkyLight).lerp(daySkyLight, light.daylight).lerp(nightSkyLight, night.value);
     scene.fog.color.copy(duskFog).lerp(dayFog, light.daylight).lerp(nightFog, night.value);
-    scene.fog.density = THREE.MathUtils.lerp(.00035, .00028, night.value);
+    scene.fog.color.lerp(azure,.64*near*light.night);
+    scene.fog.density = THREE.MathUtils.lerp(.00035, .00028, night.value)+.0015*near;
   }
   update(initialMode, 0);
   return {
     group, light,
-    update,
+    update,dispose(){cloudField.dispose();},
   };
 }
