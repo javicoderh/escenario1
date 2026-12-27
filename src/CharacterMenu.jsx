@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {GraphicsPanel} from './graphics/GraphicsPanel.jsx';
+import {GraphicsPanel,Metrics} from './graphics/GraphicsPanel.jsx';
+import {readGraphics} from './graphics/settings.js';
+import {createGraphics} from './graphics/pipeline.js';
 import { ArrowRight, Flower2, Plus } from 'lucide-react';
 import * as THREE from 'three';
 import { createCharacter } from './character.js';
@@ -38,6 +40,10 @@ function CharacterPreview({ name, classId }) {
     const light = new THREE.DirectionalLight(0xffebc6, 2);
     light.position.set(-3, 6, -5);
     scene.add(light);
+    const settings=readGraphics();
+    const graphics=createGraphics(renderer,scene,camera,{
+      sunDirection:light.position,sunColor:light.color,night:0,
+    });
 
     // El GLB del dragón llega de forma asíncrona. Usar la envolvente de la
     // ficha evita encuadrar una escena vacía durante la primera carga.
@@ -89,13 +95,14 @@ function CharacterPreview({ name, classId }) {
         character.group.rotation.y=THREE.MathUtils.lerp(turnStart,targetAngle,progress);
       }
       if (!reducedMotion.matches) character.update(time / 1000, { grounded: true });
-      renderer.render(scene, camera);
+      graphics.draw(settings,time/1000,center);
     });
     return () => {
       observer.disconnect();
       element.removeEventListener('wheel',wheel);
       element.removeEventListener('keydown',keydown);
       renderer.setAnimationLoop(null);
+      graphics.dispose();
       character.dispose();
       disposeMeshes(scene);
       renderer.dispose();
@@ -177,6 +184,7 @@ export function GameMenu({ name, onOpenChange, onExit, onJournal, graphics, setG
   const [settings,setSettings]=useState(false);
 
   return <>
+    {graphics.metrics&&!settings&&<Metrics sceneRef={sceneRef} compact/>}
     <button className="game-menu-launcher" onClick={() => { dialog.current.showModal(); onOpenChange(true); }}>Menú</button>
     <dialog ref={dialog} className={'modal game-menu'+(settings?' gfx-panel':'')} aria-label={settings?'Gráficos':'Menú del personaje'}
       onClose={() => {setSettings(false);onOpenChange(false);}}>

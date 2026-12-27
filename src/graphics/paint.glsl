@@ -26,9 +26,9 @@ vec4 flReadGrain(vec3 view){
   vec4 b=texture2D(flGrain,p.zx);
   vec4 c=texture2D(flGrain,p.xy);
   vec4 texel=a*w.x+b*w.y+c*w.z;
-  float fade=(1.-smoothstep(.014,.17,length(fwidth(p))))*(1.-smoothstep(18.,80.,-view.z));
-  flPigment+=flChannels.x*flSurface.w*(texel.a-.5);
-  float shift=flChannels.z*(texel.b-.435)*.68;
+  float fade=(1.-smoothstep(.014,.17,length(fwidth(p))))*(1.-smoothstep(18.,80.,view.z));
+  flPigment+=flChannels.x*flSurface.w*(texel.a-.5)*fade;
+  float shift=flChannels.z*(texel.b-.435)*.68*fade;
   flGloss=flChannels.z*(1.-clamp(flSurface.z+shift,.04,1.));
   vec3 slope=vec3(0.,a.rg-.5)*w.x+vec3(b.g-.5,0.,b.r-.5)*w.y+vec3(c.rg-.5,0.)*w.z;
   vec3 dx=dFdx(p),dy=dFdy(p);
@@ -62,7 +62,8 @@ vec3 flPaint(vec3 paint,vec3 eyeNormal,vec3 eye){
     vec3 dye=sqrt(clamp(paint,vec3(0.),vec3(1.)))*vec3(1.13,.78,.59);
     c+=flTint*dye*flThin*flScatter*wrap*pigment;
   }
-  c+=flEdge*flTint*edge*(.085+.32*smoothstep(-.42,.45,lit))*pigment;
+  float rim=mix(1.25,.48,flSurface.z)*mix(1.,.78,flThin);
+  c+=flEdge*flTint*edge*rim*(.085+.32*smoothstep(-.42,.45,lit))*pigment;
   c+=flWaterLight(eye,N)*pigment;
   return max(c,vec3(0.));
 }

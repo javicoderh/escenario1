@@ -16,6 +16,23 @@ uniform float flGlow;
 uniform float flAo;
 uniform int flSamples;
 
+// Suavizar las diagonales del destino lineal sin ensanchar líneas rectas
+// ni difuminar trazos finos que tienen el mismo color a ambos lados.
+float flLuma(vec2 offset){
+  vec3 c=texture2D(flScene,flUv+offset*flPixel).rgb;
+  return dot(min(c,vec3(1.)),vec3(.2126,.7152,.0722));
+}
+vec4 flContour(vec4 source){
+  if(flSamples<8)return source;
+  vec2 gradient=vec2(flLuma(vec2(1.,0.))-flLuma(vec2(-1.,0.)),
+                     flLuma(vec2(0.,1.))-flLuma(vec2(0.,-1.)));
+  float amount=smoothstep(.09,.38,min(abs(gradient.x),abs(gradient.y)));
+  if(amount<=0.)return source;
+  vec2 stepAlong=normalize(vec2(gradient.y,-gradient.x))*.68*flPixel;
+  vec4 neighbors=texture2D(flScene,flUv-stepAlong)+texture2D(flScene,flUv+stepAlong);
+  return mix(source,.5*neighbors,.58*amount);
+}
+
 vec3 viewPoint(vec2 uv,float depth){
   vec4 p=flInverseProjection*vec4(uv*2.-1.,depth*2.-1.,1.);
   return p.xyz/max(p.w,.000001);
@@ -56,7 +73,7 @@ float ambientContact(vec3 view,vec3 normalView){
 
 // FL_AIR
 void main(){
-  vec4 source=texture2D(flScene,flUv);
+  vec4 source=flContour(texture2D(flScene,flUv));
   float depth=texture2D(flDepth,flUv).x;
   vec3 view=viewPoint(flUv,depth);
   vec3 world=(flCamera*vec4(view,1.)).xyz;

@@ -1,5 +1,11 @@
 # Flamming Lottus
 
+## Gráficos de la rama experimental
+
+Abre **Menú → Gráficos · Experimental** para comparar **Original** y **Experimental** desde la misma cámara. Elige calidad baja, media o alta y regula las doce capas, el delineado y las bandas de sombra. Desmarcar una capa conserva su intensidad. **Mostrar rendimiento al jugar** mantiene las métricas visibles al cerrar el menú. Los ajustes se guardan en el navegador por separado de la partida.
+
+Los dos modos incluyen los nuevos lotos. Cada flor conserva su color, giro y silueta al cambiar de distancia. Los sépalos descansan en el nenúfar y los pétalos se flexionan con el viento. En cubierta se conserva el anclaje del velero.
+
 ## Autoataque y acercamiento
 
 Con el personaje fuera del velero, pulsa **Z** o toca **Autoataque** para fijar un área de **16 m de radio** centrada en tu posición. El personaje elige al enemigo más cercano, mantiene su objetivo mientras siga en el área y busca otro cuando cae o se aleja. Si no hay enemigos, espera a que aparezcan. **Pulsa Z de nuevo para detenerlo**. Salir del área también lo desactiva.

@@ -40,7 +40,7 @@ export function graphicsSettings(input){
     values[id]=Number.isFinite(value)?Math.max(0,Math.min(max,value)):initial;
     enabled[id]=input?.enabled?.[id]!==false;
   }
-  return {active:input?.active!==false,quality,values,enabled};
+  return {active:input?.active!==false,metrics:input?.metrics===true,quality,values,enabled};
 }
 export function readGraphics(){
   try{return graphicsSettings(JSON.parse(localStorage.getItem(key)));}catch{return graphicsSettings();}

@@ -20,7 +20,7 @@ export function corolasLejanas(max) {
         const id=bud.length/3,w=k*(.004+p.width*arch*(1-.22*t));
         for(const target of [bud,cup,open]){
           profile(p,t,Number(target!==bud),Number(target===open),pos);
-          const width=target===bud?.46:target===cup?.77:1;
+          const width=target===bud ? .46 : target===cup ? .77 : 1;
           put(target,p.radius+pos.z,p.height+pos.y+.32*arch*k*k*(1-.19*t),p.angle,(pos.x+w)*width);
         }
         const light=.53+.36*t+.05*p.layer;
@@ -36,9 +36,14 @@ export function corolasLejanas(max) {
     for(let end=0;end<=1;end++){
       const id=rgb.length/3;
       for(const target of [bud,cup,open]){
-        const scale=target===bud?.51:target===cup?.71:1;
+        const opening=target===bud ? 0 : target===cup ? .5 : 1;
+        const scale=.51+.49*THREE.MathUtils.smoothstep(opening,.18,.93);
         if(gold)put(target,end*.56*scale,base+(CENTRO-base)*scale,a);
-        else put(target,end*(i%2?.4:.96),end*(i%2?.32:.94),a);
+        else {
+          // Igualar el repliegue de los sépalos en tinta.vert.glsl al abrir.
+          const h=i%2 ? .32 : .94;
+          put(target,end*(i%2 ? .4 : .96),end*(h-.72*opening*THREE.MathUtils.smoothstep(h,.19,.97)),a);
+        }
       }
       if(gold)rgb.push(1,.55,.04);
       else rgb.push(.13,.31,.024);

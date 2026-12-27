@@ -595,7 +595,8 @@ export function Garden(props) {
     function focusLotus() {
       const p = options.current.layout.lotus;
       const swell = p.y === 0 ? oceanHeight(p.x, p.z, t) : 0; lastLotusHeight = swell;
-      pose(new THREE.Vector3(p.x + 5.8 * LOTUS_SCALE, p.y + swell + 3.3 * LOTUS_SCALE, p.z + 10.6 * LOTUS_SCALE), new THREE.Vector3(p.x, p.y + swell + 1.15 * LOTUS_SCALE, p.z));
+      pose(new THREE.Vector3(p.x + 5.8 * LOTUS_SCALE, p.y + swell + 3.3 * LOTUS_SCALE, p.z + 10.6 * LOTUS_SCALE),
+        new THREE.Vector3(p.x,p.y+swell+PAD_HEIGHT+LOTUS_CENTER*LOTUS_SCALE,p.z));
     }
     function overview() {
       const distance = 1100 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.min(camera.aspect, 1);
@@ -930,6 +931,7 @@ export function Garden(props) {
       returnBoat: () => { if(!tutorial.boatUnlocked)return; mindfocus=false; cancelCombatOrder(); sailing.returnToLotus(options.current.layout.lotus); pond.invalidate(); },
       resetView: () => options.current.navigating ? sailing.focus() : focusLotus(),
       getPerformance: () => ({ fps: measuredFps, pixelRatio: renderer.getPixelRatio(), detailedLotuses: field.detailedCount,
+        width:renderer.domElement.width,height:renderer.domElement.height,hdr:graphics.hdr,graphicsFallback:graphics.failed,
         calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries,
         textures: renderer.info.memory.textures, programs: renderer.info.programs.length, contextLost }),
       getSeaState: () => ({ time: t, boat: { x: boat.group.position.x, y: boat.group.position.y, z: boat.group.position.z,

@@ -43,7 +43,8 @@ export function surfaceProfile(m){
   const d=m.defines??{};
   if(d.EARTH)return new T.Vector4(.18,.41,.83,.6);
   if(d.TIMBER||d.FIBRA)return new T.Vector4(.87,.21,.68,.29);
-  if(d.BRONZE||d.AMBAR)return new T.Vector4(1.25,.11,.31,.13);
+  if(d.BRONZE||d.AMBAR||m.uniforms?.campana)return new T.Vector4(1.25,.11,.31,.13);
+  if(/^Cabello/.test(m.name))return new T.Vector4(1.6,.04,.44,.07);
   if(d.VITRAL||d.OJO||d.SACO)return new T.Vector4(1,.03,.17,.025);
   if(m.uniforms?.flores?.value)return new T.Vector4(.74,.05,.68,.09);
   if(m.uniforms?.flores)return new T.Vector4(.3,.29,.86,.36);

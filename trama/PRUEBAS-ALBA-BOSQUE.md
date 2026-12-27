@@ -157,6 +157,16 @@ Los pares indican el centro provisional de cada grupo en coordenadas mundiales X
 - [ ] **Grupo y vuelta.** Entra a pie sin atacar. Deben empezar a perseguirte como máximo dos por grupo y separar sus habilidades fuertes al menos 0,9 s. Aléjate y observa la frenada y el regreso. Vuela fuera de alcance durante 3 s para revisar la búsqueda de cubierta de M1 y M3.
 - [ ] **Contacto y guardado.** Prueba frente, flancos y espalda con las cuatro clases, el wargo y los esqueletos. Compara golpe normal, crítico y excepcional. Comprueba una recompensa por derrota y una reaparición a los 15 s, también al recargar. Registra por separado el contacto y la lectura de las señales en los [ciclos de E2](04-CICLO-DE-IDENTIDAD-Y-COMBATE.md#grupo-e--producción-del-bosque-y-futuras-altas).
 
+## 15 · Comparación gráfica
+
+En **Menú → Gráficos · Experimental**, alterna **Original** y **Experimental** desde la misma cámara. Al desmarcar una capa se conserva su intensidad. Ambos modos incluyen los lotos del apartado 13.
+
+- [ ] **Muelle y personajes.** Compara a pleno sol, al atardecer y de noche. Observa el contacto de los pies al saltar, el borde de la cara y el cabello, la veta de los tablones y los brillos del bronce. Revisa también el selector de personaje.
+- [ ] **Mar y vegetación.** Navega entre las flores y mira la orilla con luz rasante. Comprueba el reflejo, las cáusticas al cruzar la superficie, la bruma entre ramas y la luz que atraviesa pétalos, vela y hojas.
+- [ ] **Combate.** En el apartado 14 compara el farol, las alas de la polilla, los huecos seguros y las cifras de daño mientras bajas el halo. Observa si la oclusión oscurece ojos o duplica el contorno.
+- [ ] **Rendimiento.** Activa **Mostrar rendimiento al jugar** y cierra el menú. Repite el mismo trayecto en baja, media y alta. Registra resolución efectiva, FPS, ms, dibujos, triángulos y cantidad de texturas. Anota cualquier aviso de retorno a Original. Al recargar, comprueba los ajustes guardados.
+- [ ] **Cuando esté disponible T2.** Verifica la novena silueta incluso en calidad baja y compara el mosaico mojado y seco desde el mismo ángulo.
+
 ## Revisión visual de las correcciones
 
 - [ ] **Cazadora.** Observa los codos al caminar, las muñecas al volar y las alas al apuntar. Mira desde atrás y de perfil cómo la mano acompaña la cuerda y se separa al soltarla.

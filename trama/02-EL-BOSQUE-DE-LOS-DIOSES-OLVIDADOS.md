@@ -961,6 +961,26 @@ Tomar el golpe al muñeco de entrenamiento como referencia de respuesta inmediat
 
 **Punto de partida.** El [renderizador](../src/Garden.jsx) ya configura ACES. El [agua](../src/pond.js) usa normales procedurales, Fresnel y reflexión planar. La [atmósfera](../src/atmosphere.js) tiene sol, luna y niebla de distancia. El [entorno](../src/alba-ink.js) y las [criaturas del bosque](../Fabrica%20de%20modelos/lib/shaders/selva.frag.glsl) usan direcciones de luz fijas distintas. Algunos [materiales de la Fábrica](../Fabrica%20de%20modelos/lib/glsl.mjs) omiten el mapeo de tonos. Las casillas siguientes miden la integración en todo el juego, incluida la revisión de lo que ya existe.
 
+### Avance en la rama experimental
+
+La rama `experimental/12-capas-graficas` parte de `4a478de`. Estas casillas registran el código integrado. Las casillas numeradas de las fases 1–4 conservan su alcance de revisión global. Quedan abiertas hasta comprobar cada efecto en las escenas correspondientes.
+
+- [x] **12.1–12.3** · Proyectar sombras locales filtradas desde el sol o la luna, graduar el borde según la superficie y aplicar ACES al componer la escena lineal. [Implementación](../src/graphics/pipeline.js) · `c4975e2`.
+- [x] **12.4–12.7** · Generar el [mapa compartido](../src/graphics/grain.js) de pigmento, normales y rugosidad con perfiles por material. Calcular oclusión a partir de la profundidad de pantalla. `74ad26e`.
+- [x] **12.8–12.9** · Aproximar la dispersión por contraluz y grosor artístico. Extraer y filtrar el [halo](../src/graphics/glow.js) antes de ACES, conservando la emisión de origen. `1bcbddb`.
+- [x] **12.10–12.12** · Regular el reflejo del [mar](../src/pond.js), proyectar cáusticas con las olas y calcular la [bruma](../src/graphics/mist.glsl) por altura, zona y luz visible. `1a7a757`.
+- [x] **D3** · Actualizar el loto de origen, el campo y la cubierta. El nuevo modelo, la variación de color y la brisa permanecen en ambos modos de comparación. `c276e12`.
+- [x] **Controles** · Integrar el [panel](../src/graphics/GraphicsPanel.jsx) en el menú, las tres calidades, las métricas en partida, el selector de personaje y el retorno a Original si la GPU rechaza un shader experimental.
+- [ ] **Revisión en partida** · Registrar los resultados de los [apartados 13 y 15](PRUEBAS-ALBA-BOSQUE.md#15--comparación-gráfica) y repetir las vistas afectadas por correcciones.
+
+| Familia | Tratamiento en esta rama | Límites de la revisión |
+|---|---|---|
+| Personajes, criaturas, equipo y objetos sólidos | Luz, relieve, rugosidad, bandas y borde en materiales estándar y shaders compatibles. Sombras locales y oclusión en pantalla. | Las líneas interiores pintadas mantienen su diseño. Comparar las cuatro clases y E2 en movimiento. |
+| Vegetación, pétalos, alas, membranas y vela | Contraluz por material. Las instancias lejanas de lotos priorizan color, forma y movimiento. | La flor lejana prescinde del relieve fino y del esqueleto. Los objetos translúcidos no proyectan sombras opacas. |
+| Terreno, construcciones y mar | Perfiles de tierra, madera y metal. El mar usa sus propios mapas y reflejo. Las cáusticas llegan a superficies sumergidas compatibles. | El estanque de T2, las cascadas y las cuevas definitivas dependen de la ambientación de la isla. |
+| Cielo, magia, partículas y avisos | Composición de luz, niebla, halo y color. Se conservan los shaders aditivos de los efectos. | Revisar en combate el contraste de las señales y la visibilidad de los huecos seguros. |
+| Selector 3D e interfaz | El selector comparte el acabado del personaje y la luz de estudio. Los textos, iconos y menús HTML quedan fuera de los efectos 3D. | El selector carece de mar y bruma ambiental. Comparar la legibilidad sobre escenas claras y oscuras. |
+
 ### Fase 1 · Luz común, color y silueta
 
 - [ ] **12.1 · Sombras direccionales suaves.** Compartir la dirección y el color del sol y la luna entre escenario, personajes, objetos y agua. Proyectar sombras suaves y mantener el contacto bajo pies, patas y objetos. Al saltar o volar debe apreciarse la separación del suelo.

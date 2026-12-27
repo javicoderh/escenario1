@@ -37,16 +37,15 @@ function lightDirection(code){
     const value='normalize(vec3('+tuple+'))';
     code=code.replaceAll(value,'mix('+value+',flSun,flActive)');
   }
-  for(const tuple of ['-.41,.83,.39','-.48,.78,.39','-.42,.8,.41','-.4,.82,.48','-.36,.76,.51']){
+  for(const tuple of ['-.41,.83,.39','-.48,.78,.39','-.42,.8,.41','-.4,.82,.48','-.36,.76,.51','-.46,.77,.45']){
     const value='normalize(vec3('+tuple+'))';
     code=code.replaceAll(value,'mix('+value+',mat3(viewMatrix)*flSun,flActive)');
   }
   return code;
 }
 const main=/void\s+main\s*\(\s*(?:void)?\s*\)\s*\{/;
-function dress(shader,uniforms,standard,ink){
+function dress(shader,standard,ink){
   if(shader.vertexShader.includes('uniform float flInk;'))return;
-  Object.assign(shader.uniforms,uniforms);
   let v=shader.vertexShader,f=shader.fragmentShader;
   if(ink){
     v=v.replace(/\bgrosor\s*\*/g,'flInk*grosor*')
@@ -59,6 +58,13 @@ function dress(shader,uniforms,standard,ink){
   const token=standard?'#include <opaque_fragment>':'#include <colorspace_fragment>';
   if(!f.includes(token)||!main.test(v))return;
   v=lightDirection(v).replace(main,m=>m+'\n'+capture);
+  // Los discos de las hojas se curvan en el vértice. El relieve, la luz y
+  // la profundidad deben usar la posición desplazada por la ola.
+  if(v.includes('varying vec2 vLeaf;')){
+    v=v.replace('vLight = clamp(',`flView=-(viewMatrix*world).xyz;
+        flNormal=mat3(viewMatrix)*normalize(vec3(-water.y,1.,-water.z));
+        vLight = clamp(`);
+  }
   f=lightDirection(f)
     .replace('lotusInkMask * 0.94','clamp(lotusInkMask * 0.94 * flInk,0.,1.)')
     .replace('smoothstep(.27-aa,.27+aa,incidencia)','smoothstep(.27*flInk-aa,.27*flInk+aa,incidencia)');
@@ -92,12 +98,14 @@ function translucency(m,mesh){
   return 0;
 }
 
-export function surfaceStyles(){
+export function surfaceStyles(shadow){
   const seen=new WeakMap();
+  const decorated=new Map();
   const grain=grainMap();
   const uniforms={flSun:{value:new T.Vector3()},flTint:{value:new T.Color()},
     flGrain:{value:grain},flChannels:{value:new T.Vector3()},flScatter:{value:0},
     flCaustics:{value:0},flWaterTime:{value:0},
+    flSunDepth:{value:shadow.map.depthTexture},flSunProjection:{value:shadow.matrix},flSunShade:{value:0},
     flActive:{value:1},flInk:{value:1},flEdge:{value:0},flBands:{value:0}};
   function prepare(m,mesh){
     if(!m)return false;
@@ -107,29 +115,47 @@ export function surfaceStyles(){
     const surface=m.isShaderMaterial&&!m.isRawShaderMaterial&&m.depthTest&&
       (m.depthWrite||m.name==='selva')&&m.blending===T.NormalBlending&&
       m.fragmentShader.includes('#include <colorspace_fragment>');
-    const solid=!ink&&m.depthWrite&&m.depthTest&&!m.transparent&&m.visible&&m.side!==T.BackSide;
+    // La superficie de la hoja se curva en GPU. El disco de reposo estaría bajo la ola.
+    const solid=!ink&&m.depthWrite&&m.depthTest&&!m.transparent&&m.visible&&m.side!==T.BackSide&&
+      !m.vertexShader?.includes('varying vec2 vLeaf;');
     seen.set(m,solid);
     if(!(standard||ink||surface))return solid;
-    const previous=m.onBeforeCompile,baseKey=m.customProgramCacheKey();
+    const previous=m.onBeforeCompile,originalKey=m.customProgramCacheKey,baseKey=m.customProgramCacheKey();
     const local={...uniforms,flSurface:{value:surfaceProfile(m)},flThin:{value:translucency(m,mesh)}};
     m.onBeforeCompile=function(shader,renderer){
       previous.call(this,shader,renderer);
-      dress(shader,local,standard,ink);
+      // Three comparte los uniformes de cada material entre los programas
+      // en caché. Conservar las referencias al alternar Original y Experimental.
+      shader.uniforms={...shader.uniforms,...local};
+      if(uniforms.flActive.value)dress(shader,standard,ink);
     };
-    m.customProgramCacheKey=()=>baseKey+'-fl-paint-'+(ink?'ink':'surface');
+    m.customProgramCacheKey=()=>uniforms.flActive.value?baseKey+'-fl-paint-'+(ink?'ink':'surface'):baseKey;
+    function release(){
+      m.removeEventListener('dispose',release);
+      m.onBeforeCompile=previous;
+      m.customProgramCacheKey=originalKey;
+      seen.delete(m);
+      decorated.delete(m);
+    }
+    decorated.set(m,release);
+    m.addEventListener('dispose',release);
     m.needsUpdate=true;
     return solid;
   }
   return {
-    dispose(){grain.dispose();},
-    update(settings,sun,tint,time,night){
-      uniforms.flActive.value=Number(settings.active);
+    dispose(){for(const release of decorated.values())release();grain.dispose();},
+    update(settings,sun,tint,time,night,studio){
+      if(uniforms.flActive.value!==Number(settings.active)){
+        uniforms.flActive.value=Number(settings.active);
+        for(const m of decorated.keys())m.needsUpdate=true;
+      }
       uniforms.flInk.value=settings.active?strength(settings,'ink'):1;
       uniforms.flEdge.value=strength(settings,'fresnel');
       uniforms.flBands.value=strength(settings,'cel');
       uniforms.flScatter.value=strength(settings,'scatter');
       uniforms.flWaterTime.value=time;
-      uniforms.flCaustics.value=strength(settings,'caustics')*(1-.87*night)*T.MathUtils.smoothstep(sun.y,.02,.29);
+      uniforms.flCaustics.value=studio?0:strength(settings,'caustics')*(1-.87*night)*T.MathUtils.smoothstep(sun.y,.02,.29);
+      uniforms.flSunShade.value=strength(settings,'shadows')*T.MathUtils.smoothstep(sun.y,0,.18);
       uniforms.flChannels.value.set(strength(settings,'noise'),strength(settings,'normals'),strength(settings,'roughness'));
       uniforms.flSun.value.copy(sun);
       uniforms.flTint.value.copy(tint);

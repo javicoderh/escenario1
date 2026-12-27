@@ -1,6 +1,8 @@
 # Flamming Lottus · Próxima sesión · 27 de diciembre de 2026
 
-**Punto de reanudación · Etapa 11, grupo E del ciclo de combate.** Las dos tandas de E2 ya están integradas en el código. Falta verlas en partida. Si el usuario trae observaciones, retoma la criatura y la acción indicadas. Si pide seguir con los monstruos, el siguiente grupo es **E3, empezando por M5 · Pantera de líquenes**.
+**Punto de reanudación · Rama local `experimental/12-capas-graficas` desde `4a478de`.** El salto de sprint dejó las [doce capas](trama/02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#avance-en-la-rama-experimental) implementadas para comparación en **Menú → Gráficos · Experimental**. La calidad inicial es media. Ambos modos incluyen los lotos sin tallo, con color y forma por identidad, apoyo en la hoja y viento de cerca y lejos. El [ciclo del loto](Fabrica%20de%20modelos/ciclos/loto-de-agua.md) está en la vuelta 2. Quedan la evaluación del jugador y las mediciones de los [apartados 13 y 15](trama/PRUEBAS-ALBA-BOSQUE.md#15--comparación-gráfica). T2 sigue pendiente de ambientación.
+
+**Etapa 11, grupo E del ciclo de combate.** Las dos tandas de E2 ya están integradas en el código. Falta verlas en partida. Si el usuario trae observaciones, retoma la criatura y la acción indicadas. Si pide seguir con los monstruos, el siguiente grupo es **E3, empezando por M5 · Pantera de líquenes**.
 
 ## 1 · Antes de hacer cambios
 
