@@ -1,0 +1,498 @@
+{
+  "nombre": "Ninfa de la muda",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "frente": "-Z",
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "criatura",
+    "identidad": {
+      "personalidad": "Escarba ocultando el cuerpo vivo.",
+      "silueta": "Tórax ancho dividido por una sutura carmín y dos palas dentadas.",
+      "rostro": "Ojos vino, mandíbulas curvas y frente perlada.",
+      "superficie": "Cubierta de ámbar y dos membranas malva plegadas.",
+      "postura": "Cuatro patas empujan mientras las dos palas se alternan."
+    },
+    "criterios": [
+      "forma",
+      "rostro",
+      "integracion",
+      "recorrido",
+      "dinamica",
+      "detalle",
+      "ataque"
+    ],
+    "dinamica": {
+      "volumenes": [],
+      "inercia": []
+    },
+    "detalle": {
+      "media": 9,
+      "lejana": 19,
+      "omitir": []
+    },
+    "recorrido": {
+      "divisiones": 30,
+      "ejes": [],
+      "alcance": [],
+      "suelo": [
+        {
+          "piezas": [
+            "PieD1",
+            "PieD2",
+            "PieI1",
+            "PieI2"
+          ],
+          "margen": 0.025,
+          "acciones": [
+            "reposo",
+            "marcha",
+            "carrera"
+          ]
+        }
+      ]
+    },
+    "estudios": {
+      "reposo": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "wargo 1–121",
+        "observacion": "Respiración de baja amplitud y mirada lateral.",
+        "adaptacion": "Escarba ocultando el cuerpo vivo.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.275,
+            "Transfiere peso"
+          ],
+          [
+            0.5,
+            "Inspira"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "marcha": {
+        "tipo": "desplazamiento",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 74–88",
+        "observacion": "El tórax oscila de 77 a 83 cm, alterna diagonales.",
+        "adaptacion": "Cuatro patas empujan mientras las dos palas se alternan.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.297,
+            "Transfiere peso"
+          ],
+          [
+            0.54,
+            "Cambia el apoyo"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "carrera": {
+        "tipo": "desplazamiento",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 89–96",
+        "observacion": "El mismo apoyo se recoge en ocho cuadros.",
+        "adaptacion": "Cerrar las palas hacia el pecho.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.1925,
+            "Transfiere peso"
+          ],
+          [
+            0.35,
+            "Empuje"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "alerta": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 191–203",
+        "observacion": "Los extremos suben primero.",
+        "adaptacion": "Dirigir la mirada hacia la amenaza con la base plantada.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.22,
+            "Transfiere peso"
+          ],
+          [
+            0.4,
+            "Orienta"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "frenada": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 204–211",
+        "observacion": "Centro de 79 a 73 cm, recuperación en cuatro cuadros.",
+        "adaptacion": "Absorber el avance en el primer par de apoyos.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.2585,
+            "Transfiere peso"
+          ],
+          [
+            0.47,
+            "Carga"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "reaccion": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 212–218",
+        "observacion": "La hoja recoge seis centímetros de avance.",
+        "adaptacion": "Respuesta local del pecho separada del impulso de raíz.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.1375,
+            "Transfiere peso"
+          ],
+          [
+            0.25,
+            "Repliegue"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "derrota": {
+        "tipo": "gesto",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 219–238",
+        "observacion": "El centro baja mientras los extremos se separan.",
+        "adaptacion": "Ceder sobre el costado y retirar el blanco.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.451,
+            "Transfiere peso"
+          ],
+          [
+            0.82,
+            "Cede"
+          ],
+          [
+            1,
+            "Fin"
+          ]
+        ]
+      },
+      "palas": {
+        "tipo": "ataque",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "mantis-bambu 97–132",
+        "observacion": "La primera hoz baja a 14 cm y la segunda a 17 cm en un cruce posterior.",
+        "adaptacion": "Abrir el suelo con la derecha y cruzar desde el otro lado 0,30 s después.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.1774,
+            "Transfiere peso"
+          ],
+          [
+            0.3226,
+            "Primer corte"
+          ],
+          [
+            0.5645,
+            "Segundo corte"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "muda": {
+        "tipo": "ataque",
+        "fuente": "referencia.png y curvas de modelo.blend del taller",
+        "tramo": "sapo-odre 145–219 y bronce 531–603",
+        "observacion": "La masa baja antes de extenderse. La campana sube independientemente del tórax.",
+        "adaptacion": "Separar la piel, alternar las palas al enterrarse, pulsar ocho veces y salir tras la pausa.",
+        "hitos": [
+          [
+            0,
+            "Apoyo inicial"
+          ],
+          [
+            0.2962,
+            "Transfiere peso"
+          ],
+          [
+            0.46,
+            "Pausa"
+          ],
+          [
+            0.5385,
+            "Estalla la exuvia"
+          ],
+          [
+            0.63,
+            "Salida"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      }
+    },
+    "planos": {}
+  },
+  "rasgos": [
+    "Tórax ancho dividido por una sutura carmín y dos palas dentadas.",
+    "Ojos vino, mandíbulas curvas y frente perlada.",
+    "Cubierta de ámbar y dos membranas malva plegadas."
+  ],
+  "decisiones": [
+    "64 kg. Frente −Z. Izquierda anatómica a la derecha en vista frontal.",
+    "Altura de referencia de 1,46 m.",
+    "Punto móvil en Torax. Cuatro patas empujan mientras las dos palas se alternan."
+  ],
+  "medidas": {
+    "ancho": [2.004,2.732],
+    "alto": [1.274,1.738],
+    "fondo": [2.308,3.148]
+  },
+  "cortes": [],
+  "acabado": "Pigmento por vértice, UV, iluminación de selva, veta, emisión y contorno GLSL sobre las superficies del GLB.",
+  "persistentes": [
+    "Torax"
+  ],
+  "poses": {
+    "reposo": {
+      "duracion": 2.4,
+      "fases": [
+        0,
+        0.275,
+        0.5,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.5,
+          "visibles": [
+            "Torax"
+          ]
+        }
+      ]
+    },
+    "marcha": {
+      "duracion": 0.51,
+      "fases": [
+        0,
+        0.297,
+        0.54,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.54,
+          "visibles": [
+            "Torax"
+          ]
+        }
+      ]
+    },
+    "carrera": {
+      "duracion": 0.29,
+      "fases": [
+        0,
+        0.1925,
+        0.35,
+        1
+      ],
+      "ciclo": true,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.35,
+          "visibles": [
+            "Torax"
+          ]
+        }
+      ]
+    },
+    "alerta": {
+      "duracion": 0.4,
+      "fases": [
+        0,
+        0.22,
+        0.4,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.4,
+          "visibles": [
+            "Torax"
+          ]
+        }
+      ]
+    },
+    "frenada": {
+      "duracion": 0.24,
+      "fases": [
+        0,
+        0.2585,
+        0.47,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.47,
+          "visibles": [
+            "Torax"
+          ]
+        }
+      ]
+    },
+    "reaccion": {
+      "duracion": 0.2,
+      "fases": [
+        0,
+        0.1375,
+        0.25,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.25,
+          "visibles": [
+            "Torax"
+          ]
+        }
+      ]
+    },
+    "derrota": {
+      "duracion": 0.64,
+      "fases": [
+        0,
+        0.451,
+        0.82,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.82,
+          "visibles": [
+            "Torax"
+          ]
+        }
+      ]
+    },
+    "palas": {
+      "duracion": 1.24,
+      "fases": [
+        0,
+        0.1774,
+        0.3226,
+        0.5645,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.3226,
+          "visibles": [
+            "Torax"
+          ]
+        }
+      ]
+    },
+    "muda": {
+      "duracion": 2.6,
+      "fases": [
+        0,
+        0.2962,
+        0.46,
+        0.5385,
+        0.63,
+        1
+      ],
+      "ciclo": false,
+      "controles": [],
+      "estados": [
+        {
+          "fase": 0.5385,
+          "visibles": [
+            "Torax"
+          ]
+        }
+      ]
+    }
+  },
+  "presupuesto": {
+    "triangulos": 92000,
+    "pasadas": 124,
+    "materiales": 16,
+    "geometrias": 62
+  }
+}

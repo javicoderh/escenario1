@@ -25,10 +25,18 @@ export const forestAttacks={
     power:1.28,blade:['Cabeza','PuntaD','PuntaI'],stride:.8,height:1.16},
   cauce:{name:'Cauce doble',type:'magic',damage:[112],times:[1.05],duration:2.3,length:12,width:1.6,
     speed:9,cooldown:8,power:1.12,lanes:2},
+  martillo:{name:'Martillo de esclusa',type:'physical',damage:[124],times:[.75],duration:1.7,box:true,
+    length:3.6,width:2,power:1.65,tool:'Impacto'},
+  rueda:{name:'Rueda libre',type:'physical',damage:[160],times:[1.3],duration:3.95,angle:270*deg,
+    length:4.4,swing:.85,cooldown:10,power:1.85},
+  palas:{name:'Pala gemela',type:'physical',damage:[55,62],times:[.4,.7],duration:1.24,box:true,
+    length:2.4,width:1.3,power:.87,tool:'DienteD'},
+  muda:{name:'Piel vacía',type:'magic',damage:[143],times:[1.4],duration:2.6,length:5,radius:3.6,cooldown:9,power:1.52},
 };
 export const repertoire={
   M1:['topetazo','mecha'],M2:['tijera','tallo'],M3:['escupitajo','desborde'],M4:['aguja','roseton'],
   M5:['desgarro','musgo'],M6:['testuz','cauce'],
+  M7:['martillo','rueda'],M8:['palas','muda'],
 };
 export const mud={radius:1.8,duration:3,multiplier:.8};
 export const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);

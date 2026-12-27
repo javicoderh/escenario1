@@ -33,6 +33,14 @@ void main(){
     c=mix(vec3(.28,.64,.09),vec3(1.),hoja);
     alpha=.13+.51*filo+.84*hoja;
   }
+  if(forma==10){
+    c=vec3(.085,.027,.073);
+    alpha=.8*(1.-smoothstep(.23,1.,d/radio));
+  }
+  if(forma==11){
+    c=mix(vec3(.76,.05,.31),vec3(1.,.88,.52),fase);
+    alpha=.13+.54*filo+.27*fase;
+  }
   gl_FragColor=vec4(c,alpha);
   #include <colorspace_fragment>
 }

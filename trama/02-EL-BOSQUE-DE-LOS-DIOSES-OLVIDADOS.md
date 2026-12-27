@@ -393,11 +393,11 @@ Velocidades en m/s. La primera es de patrulla y la segunda de persecución. El c
   - [x] **Testuz** · 92 F · 0,52 / 0,65. Las semillas se balancean. Asta de lado a lado, 125° y 2,7 m. Avanza 0,8 m con el pie delantero.
   - [x] **Cauce doble** · 112 M por descarga · 1,05 / 1,25 · CD 8 s. Dos líneas de 12 × 1,6 m separadas por una franja seca de 2,4 m. El agua avanza a 9 m/s. Una sola aplicación por blanco aunque cruce ambas líneas. Aprovechar el centro.
 - [ ] **M7 · Custodio de laterita.** Enseñar a provocar un fallo de un enemigo pesado.
-  - [ ] **Martillo de esclusa** · 124 F · 0,75 / 0,95. El contrapeso sube antes de caer en un rectángulo de 3,6 × 2 m. El pie opuesto aguanta la inercia. Rodear la cadera.
-  - [ ] **Rueda libre** · 160 F · 1,30 / 1,80 · CD 10 s. La cuerda de la rodilla se tensa y el brazo de madera recorre 270° en 0,85 s a 4,4 m de alcance. El cuarto trasero queda abierto. La rueda se frena al tocar un muro. Puede golpear a media altura.
+  - [x] **Martillo de esclusa** · 124 F · 0,75 / 0,95. El contrapeso sube antes de caer en un rectángulo de 3,6 × 2 m. El pie opuesto aguanta la inercia. Rodear la cadera.
+  - [x] **Rueda libre** · 160 F · 1,30 / 1,80 · CD 10 s. La cuerda de la rodilla se tensa y el brazo de madera recorre 270° en 0,85 s a 4,4 m de alcance. El cuarto trasero queda abierto. La rueda se frena al tocar un muro. Puede golpear a media altura.
 - [ ] **M8 · Ninfa de la muda.** Ensayar la pausa que libera a Sárak antes del último combate.
-  - [ ] **Pala gemela** · 55 + 62 F · 0,40 / 0,54. Abre un surco de 2,4 × 1,3 m y cruza las palas 0,30 s después. Retroceder por fuera del surco.
-  - [ ] **Piel vacía** · 143 M · 1,40 / 1,20 · CD 9 s. La ninfa excava hasta 5 m y deja una máscara. Ocho pulsos rápidos tensan la sutura. En la pausa, la máscara estalla en un radio de 3,6 m. Seguir la sombra hasta la salida permite atacar al cuerpo real. La máscara no otorga XP.
+  - [x] **Pala gemela** · 55 + 62 F · 0,40 / 0,54. Abre un surco de 2,4 × 1,3 m y cruza las palas 0,30 s después. Retroceder por fuera del surco.
+  - [x] **Piel vacía** · 143 M · 1,40 / 1,20 · CD 9 s. La ninfa excava hasta 5 m y deja una máscara. Ocho pulsos rápidos tensan la sutura. En la pausa, la máscara estalla en un radio de 3,6 m. Seguir la sombra hasta la salida permite atacar al cuerpo real. La máscara no otorga XP.
 
 ### Criterios de producción y pruebas de impacto
 

@@ -5,6 +5,8 @@ import {crearModelo as sapo} from '../Fabrica de modelos/modelos/sapo-odre/model
 import {crearModelo as polilla} from '../Fabrica de modelos/modelos/polilla-vitral/modelo.mjs';
 import {crearModelo as pantera} from '../Fabrica de modelos/modelos/pantera-liquenes/modelo.mjs';
 import {crearModelo as ciervo} from '../Fabrica de modelos/modelos/ciervo-vaho/modelo.mjs';
+import {crearModelo as custodio} from '../Fabrica de modelos/modelos/custodio-laterita/modelo.mjs';
+import {crearModelo as ninfa} from '../Fabrica de modelos/modelos/ninfa-muda/modelo.mjs';
 import {createForestPopulation} from './forest-population.js';
 import {createForestCombat} from './forest-combat.js';
 import {forestAttacks,repertoire,distance} from './forest-attacks.js';
@@ -26,6 +28,8 @@ const species={
   M4:[polilla,.72,.72,1.94,'Gorguera',.039,0],
   M5:[pantera,.72,.36,1.68,'Pecho',.02,-.44],
   M6:[ciervo,.74,.38,2.47,'Pecho',0,-.34],
+  M7:[custodio,.96,.54,3.22,'Pectoral',.51,0],
+  M8:[ninfa,.51,.29,1.7,'Torax',.06,-.21],
 };
 
 export function createForestEncounter(combat,register,damage,save){
@@ -42,7 +46,7 @@ export function createForestEncounter(combat,register,damage,save){
       radius:spec.radius,walk:spec.walk,run:spec.run,alert:spec.alert,leash:spec.leash,interval:spec.interval,stunRecovery:2,
       attackInterval:spec.interval,attackDamage:forestAttacks[repertoire[id][0]].damage[0],xp:spec.xp});
     const a={enemy:e,model,bar,lamp,cover:nearest??e.home,walkStride:walk*e.walk,runStride:run*e.run,
-      ready:false,live:false,warning:groundMark(group,id==='M1'||id==='M4'?6.1:3.4)};
+      ready:false,live:false,warning:groundMark(group,id==='M1'||id==='M4'?6.1:4.6)};
     body.visible=false;group.add(body);
     model.listo.then(()=>{
       if(closed)return;
@@ -63,7 +67,8 @@ export function createForestEncounter(combat,register,damage,save){
       if(!a.move&&a.wound>0&&action!=='derrota'){
         action='reaccion';phase=1-a.wound;
       }
-      model.posar(action,phase,{delta,tiempo:a.time,suelo:id==='M4'?null:slope,estado:{herida:a.wound,mirada:a.look}});
+      model.posar(action,phase,{delta,tiempo:a.time,suelo:id==='M4'?null:slope,
+        estado:{herida:a.wound,mirada:a.look,freno:a.move?.stop}});
     };
     a.reset=()=>{
       Object.assign(a,{live:true,time:e.index*.29,walk:0,wait:.3+e.index*.09,special:0,

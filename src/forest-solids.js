@@ -23,6 +23,7 @@ export function forestSolids(){
       if(!blocks.has(id))blocks.set(id,[]);
       blocks.get(id).push(item);
     });
+    return item;
   }
   solid.ceiling=ceiling;
   return solid;

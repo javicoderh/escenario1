@@ -6,7 +6,7 @@ import {revive} from './respawn.js';
 // Centros locales de los encuentros y sus elementos de cobertura.
 const centers={
   M1:[-109,66],M2:[-82,31],M3:[-97,-24],M4:[57,-17],
-  M5:[92,46],M6:[50,-84],M7:[-36,-95],M8:[-24,-36],
+  M5:[92,46],M6:[50,-84],M7:[-36,-87],M8:[-24,-36],
   J1:[-77,-34],J2:[27,-75],J3:[0,-14],
 };
 const guardians=['J1','J2'];

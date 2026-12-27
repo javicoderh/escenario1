@@ -37,10 +37,10 @@ Cada entrada separa ficha, lámina y modelo jugable. Para cerrar un modelo, apli
   - [x] Crear el modelo 3D de Ciervo del vaho.
 - [x] Ficha [M7 · Custodio de laterita](#custodio-laterita) · Nivel 25 · 5.100 HP
   - [x] [Lámina de Custodio de laterita](../Fabrica%20de%20modelos/referencias/bosque/M7-custodio-laterita.png)
-  - [ ] Crear el modelo 3D de Custodio de laterita.
+  - [x] Crear el modelo 3D de Custodio de laterita.
 - [x] Ficha [M8 · Ninfa de la muda](#ninfa-muda) · Nivel 27 · 4.700 HP
   - [x] [Lámina de Ninfa de la muda](../Fabrica%20de%20modelos/referencias/bosque/M8-ninfa-muda.png)
-  - [ ] Crear el modelo 3D de Ninfa de la muda.
+  - [x] Crear el modelo 3D de Ninfa de la muda.
 - [x] Ficha [J1 · Koru, el del dique](#koru) · Nivel 17 · 11.500 HP
   - [x] [Lámina de Koru](../Fabrica%20de%20modelos/referencias/bosque/J1-koru.png)
   - [ ] Crear el modelo 3D de Koru.
@@ -656,7 +656,7 @@ Se detienen tres custodios para reconstruir el mosaico. Material de taller por b
 
 ### Rig, física y animación
 
-- [ ] Apoyar cada suela desde el borde hasta la planta y mover la pelvis sobre ese apoyo antes de alzar el otro pie. Conservar el eje de la rueda, la tensión de la soga y el contrapeso del puño. Al tocar un muro, transmitir el freno al tronco.
+- [x] Apoyar cada suela desde el borde hasta la planta y mover la pelvis sobre ese apoyo antes de alzar el otro pie. Conservar el eje de la rueda, la tensión de la soga y el contrapeso del puño. Al tocar un muro, transmitir el freno al tronco.
 
 ### Dirección de arte
 
@@ -725,7 +725,7 @@ Se superan tres ninfas. La máscara vacía concede 0 XP y carece de rastro invoc
 
 ### Rig, física y animación
 
-- [ ] Alternar las dos palas mientras las cuatro patas restantes empujan. Bajar el abdomen al excavar. Separar la cubierta vacía del cuerpo móvil durante la muda y conservar las membranas plegadas al salir.
+- [x] Alternar las dos palas mientras las cuatro patas restantes empujan. Bajar el abdomen al excavar. Separar la cubierta vacía del cuerpo móvil durante la muda y conservar las membranas plegadas al salir.
 
 ### Dirección de arte
 

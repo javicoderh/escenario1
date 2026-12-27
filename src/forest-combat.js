@@ -7,6 +7,7 @@ import {groundMark,missile,flare} from './forest-effects.js';
 import {disposeMeshes} from './world-guides.js';
 import {forestBarriers} from './forest-solids.js';
 import {createCurrents} from './forest-currents.js';
+import {burrow,shed,wheel,strikeBox} from './forest-heavy.js';
 
 const {clamp,smoothstep}=MathUtils;
 const point=p=>new Vector3(p.x,p.y,p.z);
@@ -21,6 +22,7 @@ export function createForestCombat(group,damage){
   let clock=0,bursts=[],victims=[],pet;
   const currents=createCurrents(group,hit);
   function cancel(actor){
+    actor.move?.release?.();
     if(actor.move?.lines)currents.release(actor.move);
   }
   function clear(){
@@ -84,6 +86,7 @@ export function createForestCombat(group,damage){
     actor.brake=0;
     e.action=a.name;
     if(a.lanes)currents.prepare(m,e);
+    if(id==='muda')shed(group,actor,m);
     if(a.cooldown){actor.special=a.cooldown;strong.set(e.species,clock+.9);}
     else actor.wait=e.interval;
     if(a.muzzle)m.mark=point(target).add(new Vector3(0,target===pet?.65:.87,0));
@@ -112,6 +115,7 @@ export function createForestCombat(group,damage){
   }
   function markMove(actor,m){
     const {id,t,a,origin,yaw:y}=m,mark=actor.warning;
+    if(id==='rueda'||id==='muda')return;
     const first=a.times[0];
     if(a.muzzle||id==='vuelco'){mark.hide();return;}
     const last=a.times.at(-1);
@@ -119,6 +123,7 @@ export function createForestCombat(group,damage){
     const phase=t<=first?t/first:last>first?(t-first)/(last-first):1;
     if(a.angle&&a.reach)mark.set(origin,y,a.reach+actor.enemy.radius,1,phase,0,a.angle);
     if(id==='mecha')mark.set(origin,y,a.length,2,phase,a.width);
+    if(a.box)mark.set(origin,y,a.length,2,phase,a.width);
     if(id==='tallo')mark.set(m.cut,y,.35,4,phase,a.width);
     if(id==='desborde'||id==='musgo')mark.set(m.landing,y,a.radius,id==='musgo'?9:0,phase);
     if(id==='roseton')mark.set(origin,y,a.radius,3,phase,0,a.angle);
@@ -234,6 +239,8 @@ export function createForestCombat(group,damage){
     const m=actor.move,{id,a}=m,e=actor.enemy,before=m.t;
     const t=m.t=Math.min(a.duration,before+dt);
     if(a.lanes)currents.warn(m,before);
+    if(id==='rueda')wheel(group,actor,m,before,victims,hit,bursts);
+    if(id==='muda')burrow(actor,m,place);
     if(id==='mecha'){
       if(before<a.lock&&target){
         steer(e,target,Math.min(dt,a.lock-before),4.8);
@@ -270,9 +277,12 @@ export function createForestCombat(group,damage){
     for(const [i,when] of a.times.entries()){
       if(before>=when||t<when)continue;
       if(a.muzzle)launch(actor,m);
+      else if(a.box)strikeBox(actor,m,i,victims,hit,group,bursts);
+      else if(id==='muda'){area(actor,m,i);bursts.push(flare(group,m.origin,true));}
       else if(a.takeoff||id==='roseton')area(actor,m,i);
     }
     if(t>=a.duration){
+      cancel(actor);
       actor.move=null;e.action=null;actor.warning.hide();
     }
   }
@@ -321,7 +331,7 @@ export function createForestCombat(group,damage){
     }
     const [basic,special]=repertoire[id],a=attacks[basic],b=attacks[special],d=distance(target,e);
     const high=hitHeight(target)>1.2;
-    const outOfReach=high&&(id==='M1'||id==='M6'||id==='M3'&&Math.hypot(d,target.y-e.y)>a.length);
+    const outOfReach=high&&(id==='M1'||id==='M6'||id==='M7'&&hitHeight(target)>1.94||id==='M3'&&Math.hypot(d,target.y-e.y)>a.length);
     actor.high=outOfReach?actor.high+dt:0;
     if(actor.high>=3){
       walk(actor,actor.cover,dt,true);return;
@@ -334,8 +344,10 @@ export function createForestCombat(group,damage){
       id==='M3'&&!high&&d<=b.length||
       id==='M4'&&!high&&d<=b.radius||
       id==='M5'&&!high&&d>2.7&&d<=b.length||
-      id==='M6'&&!high&&d>3&&d<=b.length))choice=special;
-    else if(a.muzzle?Math.hypot(d,target.y-e.y)<=a.length:d<=a.reach+e.radius&&!outOfReach)choice=basic;
+      id==='M6'&&!high&&d>3&&d<=b.length||
+      id==='M7'&&!outOfReach&&d<=b.length||
+      id==='M8'&&!high&&d<=b.radius))choice=special;
+    else if(a.muzzle?Math.hypot(d,target.y-e.y)<=a.length:d<=(a.box?a.length:a.reach+e.radius)&&!outOfReach)choice=basic;
     if(!choice&&!outOfReach){walk(actor,target,dt,true);return;}
     actor.look=clamp(wrap(yaw(e,target)-e.heading),-.6,.6);
     if(steer(e,target,dt,id==='M2'?4.2:5.5)&&choice&&actor.wait<=0){
