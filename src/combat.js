@@ -12,6 +12,7 @@ import {DRAGON_SKILLS, DRAGON_SLOTS, DRAGON_TIME_EPSILON, learnDragonSkills, sto
 import {xpAtLevel} from './alba.js';
 import {huntNow,readDeadline,deathOf} from './hunt-time.js';
 import {readForestHunt} from './forest-population.js';
+import {readForestQuest} from './forest-quests.js';
 import {readStory,saveStory,storyKill,huntReward} from './island-story.js';
 export const MAX_SKILL_RANK = 20;
 export const STANDARD_ORB={cost:12,power:int=>24+1.6*int};
@@ -147,6 +148,7 @@ export function createCombat(save = {}, classId = 'archer',now=huntNow()) {
     miradorHunt:readHunt(save.miradorHunt,now,{zone:HUNTING_ZONES[7],size:1}),
     baphometRespawnAt:legacy?0:readDeadline(save.baphometRespawnAt,now),
     forestHunt:readForestHunt(save.forestHunt,now),
+    forestQuest:readForestQuest(save.forestQuest),
     petXp: Number.isSafeInteger(save.petXp) && save.petXp>=0 ? save.petXp : 0,
     petAuto: save.petAuto===true };
 }
@@ -156,8 +158,8 @@ export function readCombat(storage = globalThis.localStorage, classId = 'archer'
   catch { return createCombat({},classId,now); }
 }
 
-export function saveCombat({ xp, story, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, miradorRespawnAt, miradorHunt, baphometRespawnAt, forestHunt, petXp, petAuto, necromancy, proficiencies, skillRules }, storage = globalThis.localStorage) {
-  try { storage.setItem(SAVE_KEY, JSON.stringify({ huntVersion:2, xp, story:saveStory(story), gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, miradorRespawnAt, miradorHunt, baphometRespawnAt, forestHunt, petXp, petAuto, necromancy, proficiencies, skillRules })); }
+export function saveCombat({ xp, story, gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, miradorRespawnAt, miradorHunt, baphometRespawnAt, forestHunt, forestQuest, petXp, petAuto, necromancy, proficiencies, skillRules }, storage = globalThis.localStorage) {
+  try { storage.setItem(SAVE_KEY, JSON.stringify({ huntVersion:2, xp, story:saveStory(story), gear, ranks, allocations, inventory, hunt, jadeHunt, wolfRespawns, golemRespawns, obsidianRespawns, dragonRespawns, lunarDragonRespawns, miradorRespawnAt, miradorHunt, baphometRespawnAt, forestHunt, forestQuest, petXp, petAuto, necromancy, proficiencies, skillRules })); }
   catch {}
 }
 

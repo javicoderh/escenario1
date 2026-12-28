@@ -213,5 +213,7 @@ Los [cambios del grupo A](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#grupo-a--conta
   - [x] Integrar a [Koru](../Fabrica%20de%20modelos/ciclos/koru.md) y los choques contra el dique.
   - [x] Integrar a [Eira](../Fabrica%20de%20modelos/ciclos/eira.md), los dos apoyos y la cinta que delata al cuerpo real.
 - [ ] **E5 · Sárak y personajes del relato.** Auditar la tensión de la hebra, los ocho pulsos, el despegue y la actuación de Iria, Cala y Nilo en sus propias escalas.
+  - [x] C1–C5 de [Sárak](../Fabrica%20de%20modelos/ciclos/sarak.md). Vincular las celdas al compás y despegar al soltar la hebra.
+  - [x] C1–C5 de [Iria](../Fabrica%20de%20modelos/ciclos/iria.md), [Cala](../Fabrica%20de%20modelos/ciclos/cala.md) y [Nilo](../Fabrica%20de%20modelos/ciclos/nilo.md). Figuras provisionales a partir del guion. Faltan sus láminas propias y la revisión en partida.
 
 **Altas futuras.** Añadir todo nuevo modelo al grupo correspondiente con su ID estable. Incluir acciones de equipo, ataques, magia, evasión, reacción, recuperación y estados narrativos que correspondan. Si la pieza reutiliza un rig, registrar qué cambia y repetir los controles específicos de su variante.

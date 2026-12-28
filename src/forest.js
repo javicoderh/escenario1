@@ -1,10 +1,21 @@
-import {THUMB_DOCK,THUMB_MOORING,forestPoint,BRIDGE,floors,CALDERA} from './forest-plan.js';
+import {THUMB_DOCK,THUMB_MOORING,forestPoint,BRIDGE,floors,CALDERA,sites,PALM} from './forest-plan.js';
 import {forestHeight} from './forest-terrain.js';
 export * from './forest-plan.js';
 export {forestHeight};
 
+// La escalera asciende por el costado norte hasta el rellano entre las astas.
+export function antlerStep(x,z){
+  const p=sites.A4,d=p.z+3.5-z;
+  if(Math.abs(x-p.x)>1.36||d< -1.4||d>17.4)return null;
+  if(d<1.4)return p.y+7.75;
+  const n=Math.floor((d-1.4)/.5);
+  return p.y+7.75*(32-n)/33;
+}
 export function forestGround(x,z){
   const land=forestHeight(x,z);
+  if(Math.abs(x-PALM.x)<=PALM.w/2&&Math.abs(z-PALM.z)<=PALM.d/2)return PALM.y;
+  const stair=antlerStep(x,z);
+  if(stair!==null)return Math.max(land??0,stair);
   const north=CALDERA.z-z,lateral=Math.abs(x-CALDERA.x);
   if(north>=32&&north<46.5&&lateral<=5)
     return 12+5.76*Math.min(25,1+Math.floor((north-32)/.58))/25;

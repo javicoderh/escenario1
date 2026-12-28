@@ -1,4 +1,4 @@
-import {sites} from './forest-plan.js';
+import {sites,PALM} from './forest-plan.js';
 import {craft,seeded} from './forest-craft.js';
 const stone='#858389',light='#aaa19a',dark='#393846',moss='#397266',ivory='#e8ce9c',gold='#be9055';
 
@@ -32,6 +32,7 @@ function barquera(k,{x,y,z},solid){
   k.limb(light,[x+11,y+5,z+3],[x-1,y+2,z+8],2.19);
   k.limb(stone,[x-1,y+2,z+8],[x-15,y+1,z+9],1.85);
   k.oval(light,x-16.4,y+1.25,z+9,6.5,2.6,5.45);
+  k.box(light,PALM.x,PALM.y-.37,PALM.z,PALM.w,.74,PALM.d);
   for(let i=0;i<5;i++)k.oval(stone,x-20.2,y+1.18,z+6.88+i*1.13,6-Math.abs(i-2)*.57,1.51,1.15,[0,.11*(2-i),0]);
   k.limb(dark,[x-14,y+2.5,z+6.3],[x+14,y+5,z+7.4],.42);
   k.oval(stone,x+10,y+4.74,z+7.4,10,3.47,1.56,[0,0,.12]);
@@ -100,7 +101,17 @@ function stag(k,{x,y,z},solid){
       k.limb(i%2?ivory:moss,[a,b,c],[a+s*.63,b+1.61+.4*Math.sin(i+s),c+.62],.29,true);
     }
   }
-  solid(x,y,z,5.15,4,11);solid(x,y,z+4,3.84,7.31);
+  // La escalera sube por el lomo. Dejar libres los peldaños sobre el volumen central.
+  solid(x,y,z,5.15,3.25,11);solid(x,y,z+4,3.84,6.84);
+  k.box(dark,x,y+7.57,z+3.5,2.72,.36,2.8);
+  k.oval(gold,x,y+7.765,z+3.5,1.8,.032,1.8);
+  k.oval(moss,x,y+7.788,z+3.5,1.64,.03,1.64);
+  for(let i=0;i<32;i++){
+    const h=y+7.75*(32-i)/33,v=z+1.85-i*.5;
+    k.box(stone,x,h-.17,v,2.72,.34,.5);
+    k.box(i%4===0?gold:light,x,h-.04,v-.212,2.72,.08,.075);
+    if(i%4===0)for(const side of [-1,1])k.limb(dark,[x+side*1.19,y-.75,v],[x+side*1.19,h,v],.14);
+  }
 }
 
 export function createMonuments(root,solid){

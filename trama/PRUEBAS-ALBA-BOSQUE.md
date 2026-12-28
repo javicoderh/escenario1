@@ -1,6 +1,6 @@
 # Pruebas manuales · Del Alba al Embarcadero del Pulgar
 
-Estas casillas cubren las [cinco tareas del apartado 10](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#orden-de-implementación-futura-y-compatibilidad), las [tres de progresión](#6--progresión-y-caza-libre) y las [seis de reaparición y saqueo](#7--reaparición-y-saqueo). Marca cada una después de probarla. Termina al ver **El dedo del puerto · Amarras liberadas · 0/4**.
+Estas casillas cubren las [cinco tareas del apartado 10](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#orden-de-implementación-futura-y-compatibilidad), las [tres de progresión](#6--progresión-y-caza-libre) y las [seis de reaparición y saqueo](#7--reaparición-y-saqueo). Marca cada una después de probarla. Para continuar desde el embarcadero hasta Baphomet, usa el [apartado 18](#18--campaña-del-bosque).
 
 Abre el juego con `npm.cmd run dev` y usa la dirección local que muestre Vite. Crea personajes de prueba y conserva tus partidas antiguas. Para probar un guardado previo usa el mismo navegador, perfil, dirección y puerto donde jugaste. Prueba los dos finales en personajes distintos.
 
@@ -35,7 +35,7 @@ Abre el juego con `npm.cmd run dev` y usa la dirección local que muestre Vite. 
 
 - [ ] **Exploración anticipada.** Antes de encender Cuna del Alba, visita en velero el Embarcadero del Pulgar (X 298, Z −1470). El mapa debe conservar la visita al recargar. La llegada de historia debe esperar a que se resuelvan la campana y el Gran Loto.
 - [ ] **Ruta y amarre.** Con ambos requisitos cumplidos, usa «Marcar rumbo» en el embarcadero o sigue la ruta del diario. El velero debe bordear el Alba por el oeste incluso sin carga. En la aproximación (X 298, Z −1455) pulsa «Amarrar en el Embarcadero del Pulgar».
-- [ ] **Iria.** Comprueba que el relato de llegada recuerde la alarma o los pétalos. A bordo, pulsa «Hablar con Iria · Iniciar Q1». Recarga y verifica que «El dedo del puerto» siga en 0/4. La liberación de las amarras queda para otra etapa.
+- [ ] **Iria.** Comprueba que el relato de llegada recuerde la alarma o los pétalos. A bordo, pulsa «Hablar con Iria · Iniciar Q1». Recarga sin combatir y verifica que «El dedo del puerto» siga en 0/4. Continúa en el apartado 18.
 
 ## 6 · Progresión y caza libre
 
@@ -188,6 +188,22 @@ Coordenadas mundiales X, Z del centro de cada grupo. Los ejemplares aparecen en 
 - [ ] **J2 · Eira (775, −1947).** Comparar la llegada de ambos cascos con el impacto. Buscar el hueco entre seis cauces. Por debajo de media vida, distinguir la cinta roja y comprobar que el reflejo retrasado no causa daño ni recibe golpes.
 - [ ] **J3 · Baphomet (690, −1754).** En desarrollo, seleccionar **Desafiar a Baphomet**. Revisar el borde de entrada, el seguimiento de la cámara, la selección, los tres cortes y la media luna contra las rocas. Repetir con wargo y esqueletos. Comprobar pausa, retirada, reintento, patrulla de 10 m y un solo regreso tras 15 s.
 - [ ] **Persistencia y separación.** Anotar XP, inventario, ubicación y misiones antes de la práctica. Al volver al selector y entrar normalmente, comprobar esos datos y el Mirador de Bronce. Recargar tras liberar a cada guardián y verificar su eco.
+
+## 18 · Campaña del bosque
+
+Selecciona **Entrar al juego**. Recupera la ayuda desde **Menú → Diario** si estaba cerrada. Los aros dorados señalan las presas válidas. El signo de exclamación en el mapa sigue el objetivo. Para las acciones del diario, aterriza junto a la marca y controla a tu personaje.
+
+- [ ] **Q1 · El dedo del puerto.** Retomar una partida antigua en 0/4. Desembarcar en el Pulgar. Vencer a dos escarabajos marcados, recargar y volver a vencer a uno de esos mismos ejemplares. Debe seguir en 2/4. Soltar los otros dos cabos, tirar con Iria y tocar la muesca. Subir y bajar por el cabo azafrán en la palma de A1.
+- [ ] **Q2 · La cena que sobra.** Contar los cuencos en E2, seguir la sopa, recuperar tres varillas de mantis distintas y montar el bastidor. Revisar el noveno plato y la entrega del anillo.
+- [ ] **Q3 · Lo que se bebe el dique.** Aceptar el encargo de Cala, apartar dos sapos, equivocarse una vez y abrir los surcos corto, largo y reparado. Calmar a Koru y recoger el molde. Confirmar que se despeja la Costura y que aparecen Q4 y Q5.
+- [ ] **Q4 y Q5.** Alternar los encargos a mitad de la caza y recargar. Hacer primero Q4 en un personaje y Q5 en otro. En T2, vencer a cuatro polillas, orientar los espejos hacia dentro y calcar la mano. En E4, reunir tres ovillos de pantera, enhebrar de abajo hacia arriba en A3 y volver al taller. Q6 exige las dos estrofas.
+- [ ] **Q6 · El lugar donde calla Úmbar.** Vencer a dos ciervos. Copiar las notas de las tres puertas en T3, con pausa al final. Recargar entre puertas. Calmar a Eira, subir por el norte de A4, entrar en Mind Focus con Ctrl y escuchar la pausa.
+- [ ] **Guardianes liberados antes del encargo.** Repetir Q3 y Q6 con Koru o Eira ya libres. Tras resolver los mecanismos, comprobar que se puede continuar sin matar al eco.
+- [ ] **Q7 · Los dioses prestaron el cincel.** Vencer a tres custodios y ordenar el mosaico de T4 por desgaste. Pisar el remo y repetir con los ocho cuencos. Usar el atajo en ambos sentidos fuera de combate.
+- [ ] **Q8 · La piel de los nombres.** Hablar con Iria bajo A1, vencer a tres ninfas, extraer las hebras y unirlas con las ocho huellas. Probar una huella incorrecta y recargar con una hebra en la mano. Entregar el tejido a Cala al sur de A1.
+- [ ] **Premios e historial.** Revisar 7.900 XP de entregas aparte de la caza. Confirmar una unidad de anillo, botas, guantes y amuleto en la mochila, sin reemplazar el equipo actual. Revisar el historial, recargar y cambiar de personaje.
+- [ ] **Q9 · Sárak.** Antes de completar Q8 y liberar a Sárak, entrar en el patio y comprobar que J3 sigue ausente. En el pórtico sur (690, −1719), tocar el agua, soltar la hebra antes de tiempo y reintentar sin daño. Observar ocho lámparas, ondas y celdas. Soltar el cobre en los tres segundos de silencio y recargar antes de cruzar.
+- [ ] **Baphomet.** Entrar en el patio, caer y reintentar desde el borde sin repetir el rito. Ganar, recargar y revisar la victoria en el diario. Retirarse y volver tras 15 s. Repetir el combate y comprobar que solo cambia la recompensa de caza. La cena de Q9 queda para 18c.
 
 ## Revisión visual de las correcciones
 

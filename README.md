@@ -147,7 +147,7 @@ Al cargar un personaje existente, el juego calcula las estadísticas con las fó
 
 Liberarlo otorga 1.800 XP base y registra la placa de la guadaña en el diario. El objeto se puede recoger durante dos minutos. La elección entre alarma y pétalos en Mind Focus entrega 500 XP fijas una sola vez. Bronce reaparece a los 15 s y espera mientras decides. [Expediente y acciones de Bronce](./Fabrica%20de%20modelos/ciclos/bronce.md).
 
-**Baphomet** ocupa la caldera de la segunda isla en el modo de práctica. La campaña reserva el encuentro para Q9.
+**Baphomet** ocupa la caldera de la segunda isla en Q9. El duelo se abre al terminar Q8, liberar a Sárak y entrar en el patio del templo.
 
 En la [mesa de la Fábrica](./Fabrica%20de%20modelos/visor.html), selecciona **Baphomet** y elige **combo de guadaña** o **media luna**. El [archivo de Blender](./Fabrica%20de%20modelos/modelos/baphomet/modelo.blend) contiene la armadura de pose, las dos láminas y marcadores de animación. La [ficha](./Fabrica%20de%20modelos/modelos/baphomet/ficha.json) registra las referencias y los hitos de cada acción.
 
@@ -386,6 +386,10 @@ En **Construir escenario** está disponible la cámara de vuelo libre y **Contem
 En la rama experimental, abre **Construir escenario → Vistas del bosque** para mirar la isla II desde la costa, la pradera, el estanque de T2 o la caldera. El selector de atmósfera permite ver la luna coral. Estas vistas conservan la posición del personaje y del velero.
 
 Para llegar jugando, abre el mapa con **M**, selecciona **Cuna del Alba → Embarcadero del Pulgar → Marcar rumbo** cuando esté revelado. El amarre se encuentra cerca de X 298, Z −1455. Sigue el sendero hacia el Puente de la Costura y la caldera, en X 690, Z −1754. El bosque contiene 55 monstruos de ocho especies, Koru en el dique y Eira en los cauces. Consulta las [coordenadas de los encuentros](./trama/PRUEBAS-ALBA-BOSQUE.md#17--criaturas-y-guardianes-del-bosque).
+
+**Campaña del bosque.** Elige **Entrar al juego**. Tras resolver el Alba y encender el Gran Loto de Cuna del Alba, amarra en el Embarcadero del Pulgar y habla con Iria a bordo. Si el diario ya indica 0/4, pulsa **Desembarcar en el Pulgar**. Derrota a los cuatro escarabajos con aro dorado, vuelve al muelle, tira con Iria y toca la muesca. El mapa y el diario indican el siguiente objetivo. Puedes recuperar la ayuda en **Menú → Diario** y alternar Q4 y Q5 sin perder avances.
+
+Tras entregar el tejido de Q8, toca el agua al sur de la caldera (X 690, Z −1719). Espera a que se apaguen las ocho luces y pulsa **Soltar la hebra de cobre** durante el silencio. Cruza el pórtico para enfrentarte a Baphomet. Si caes, puedes reintentar desde el borde. La victoria queda registrada antes de la cena de Q9, que sigue pendiente. Consulta el [recorrido por misión](trama/PRUEBAS-ALBA-BOSQUE.md#18--campaña-del-bosque).
 
 **Práctica de Baphomet.** En el servidor de desarrollo, selecciona tu personaje y pulsa **Desafiar a Baphomet · Práctica sin guardar**. Aparecerás 29 m al sur del jefe con el nivel y el equipo del perfil. Si caes, reapareces en el borde del patio. Al salir al menú se descarta el progreso de la práctica, incluidos objetos, experiencia y posición.
 

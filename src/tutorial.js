@@ -41,10 +41,10 @@ export function readTutorial(progress,storage=globalThis.localStorage) {
   return {version:2,boatUnlocked:legacy,completed,arrival:null,q1Started:false,closed:[]};
 }
 
-export function campaignStep(t,story,onAlba=true){
+export function campaignStep(t,story,onAlba=true,forestStep='Q1'){
   if(!story.ending && (!t.boatUnlocked||onAlba))return 'alba-'+ALBA[story.chapter].id;
   if(!t.boatUnlocked)return 'AL4';
-  if(t.arrival && story.ending)return t.q1Started?'Q1':'arrival';
+  if(t.arrival && story.ending)return t.q1Started?forestStep:'arrival';
   const pending=seaSteps.find(id=>!t.completed.includes(id));
   if(!story.ending && (!pending||pending==='V7'))return 'return-alba';
   return pending??'arrival';
@@ -81,7 +81,7 @@ export function setHintClosed(t,id,closed){
 }
 
 export function tutorialTarget(step,lotuses,position){
-  if(step==='arrival'||step==='Q1')return null;
+  if(step==='arrival'||step?.startsWith('Q'))return null;
   if(step==='V7')return position.onFoot?null:THUMB_MOORING;
   if(step==='AL4')return DOCK;
   if(step==='return-alba')return position.onFoot?DOCK:MOORING;

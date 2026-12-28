@@ -1,0 +1,145 @@
+{
+  "nombre": "Nilo, el tejedor",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "frente": "-Z",
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "personaje",
+    "identidad": {
+      "personalidad": "Lee el mapa a contraluz",
+      "silueta": "Esbelto, dos mechones y túnica de algodón. 1,83 m.",
+      "rostro": "Sienes rapadas, pómulos altos.",
+      "vestuario": "Faja con cinco lanzaderas, dedos manchados de tinte y mapa.",
+      "postura": "Sostiene el rollo lejos de la túnica."
+    },
+    "criterios": [
+      "forma",
+      "rostro",
+      "integracion",
+      "recorrido",
+      "dinamica",
+      "detalle"
+    ],
+    "dinamica": {
+      "volumenes": [],
+      "inercia": []
+    },
+    "detalle": {
+      "media": 10,
+      "lejana": 30,
+      "omitir": []
+    },
+    "recorrido": {
+      "divisiones": 30,
+      "ejes": [],
+      "alcance": [],
+      "suelo": []
+    },
+    "estudios": {
+      "reposo": {
+        "tipo": "gesto",
+        "fuente": "orco-chaman/modelo.blend",
+        "tramo": "reposo 1–32",
+        "observacion": "El pecho varía cerca de 1 mm y la mano izquierda recorre entre 1,15 y 1,19 m.",
+        "adaptacion": "Sostiene el rollo lejos de la túnica.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.25,
+            "Intención"
+          ],
+          [
+            0.5,
+            "Acento"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "escucha": {
+        "tipo": "gesto",
+        "fuente": "orco-chaman/modelo.blend",
+        "tramo": "reposo 1–32",
+        "observacion": "El pecho varía cerca de 1 mm y la mano izquierda recorre entre 1,15 y 1,19 m.",
+        "adaptacion": "Sostiene el rollo lejos de la túnica.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.25,
+            "Intención"
+          ],
+          [
+            0.5,
+            "Acento"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      }
+    }
+  },
+  "rasgos": [
+    "Esbelto, dos mechones y túnica de algodón. 1,83 m.",
+    "Sienes rapadas, pómulos altos.",
+    "Faja con cinco lanzaderas, dedos manchados de tinte y mapa."
+  ],
+  "decisiones": [
+    "Sostiene el rollo lejos de la túnica.",
+    "Diseño provisional a partir de N1–N3. La lámina del chamán solo guía el acabado."
+  ],
+  "medidas": {
+    "ancho": [],
+    "alto": [],
+    "fondo": []
+  },
+  "cortes": [],
+  "acabado": "",
+  "persistentes": [
+    "Centro",
+    "Cabeza"
+  ],
+  "poses": {
+    "reposo": {
+      "duracion": 4,
+      "ciclo": true,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "controles": [],
+      "estados": []
+    },
+    "escucha": {
+      "duracion": 4,
+      "ciclo": false,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "controles": [],
+      "estados": []
+    }
+  },
+  "presupuesto": {
+    "triangulos": 108000,
+    "pasadas": 145,
+    "materiales": 18
+  }
+}

@@ -37,6 +37,7 @@ export const SITES={
   J1:[-77,-34,14,18],J2:[27,-75,31,20],J3:[0,-14,12,32],
 };
 export const sites=Object.fromEntries(Object.entries(SITES).map(([name,[u,v,y,r]])=>[name,{...forestPoint(u,v),y,r}]));
+export const PALM={x:sites.A1.x-16.4,y:sites.A1.y+3.06,z:sites.A1.z+9,w:3.4,d:2.8};
 export const floors=SHRINES.map(([,w,d],i)=>({...sites['T'+(i+1)],w,d,h:.36}));
 floors.push({...sites.E2,w:13,d:9,h:.58},{...sites.E4,w:9,d:6,h:.33});
 FOREST_CONTENT.push(...SHRINES.map(([name],i)=>({

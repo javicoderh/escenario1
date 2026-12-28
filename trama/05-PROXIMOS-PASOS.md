@@ -1,9 +1,9 @@
 # Próximos pasos · Del movimiento al Oído del Bosque
 
-**Flamming Lottus · 27 de diciembre de 2026**
+**Flamming Lottus · 28 de diciembre de 2026**
 [Plan de la isla II](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md) · [Ciclo de movimiento](04-CICLO-DE-IDENTIDAD-Y-COMBATE.md) · [Bestiario](03-FICHAS-DEL-BESTIARIO.md#indice) · [Revisión en partida](PRUEBAS-ALBA-BOSQUE.md)
 
-**Prioridad actual.** Revisar los [encuentros del bosque](PRUEBAS-ALBA-BOSQUE.md#17--criaturas-y-guardianes-del-bosque) y el acceso aislado de J3 en 8d. La valoración visual inicial de 13b fue favorable. Quedan recorridos, cámara y colisiones. El siguiente paso de campaña es 13c, seguido de las amarras de Q1 en 14a.
+**Prioridad actual.** Revisar [Q1–Q8, Sárak y Baphomet](PRUEBAS-ALBA-BOSQUE.md#18--campaña-del-bosque) en partida. La siguiente entrega narrativa es 18c, la cena con Iria y la elección final. Quedan abiertas la revisión de 13b, la práctica de 8d y las auditorías de los encuentros.
 
 Esta ruta continúa los pasos 1–5 del plan principal. Los números con letra identifican entregas de esta lista. Las referencias 11.3–11.5 corresponden al apartado de combate. Al terminar una entrega, marcar su casilla y anotar la evidencia en el expediente del modelo o en el apartado de producción correspondiente. Actualizar el siguiente paso al interrumpir la sesión. Conservar abiertas las comprobaciones que dependen de la revisión del jugador.
 
@@ -11,11 +11,11 @@ Esta ruta continúa los pasos 1–5 del plan principal. Los números con letra i
 
 | Área | Hecho | Pendiente |
 |---|---|---|
-| Campaña | Pasos 1–5, viaje al bosque e inicio de Q1 | Liberar las cuatro amarras. El diario muestra 0/4 |
+| Campaña | Q1–Q8, liberación de Sárak y primera victoria sobre J3 guardadas por personaje | 18c · Cena, elección y recompensas de Q9 |
 | Etapa 11 | 11.1 y 11.2 completos. [Nueve tareas del grupo A](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#grupo-a--contacto-en-movimiento-y-recepción--26-de-diciembre-de-2026) terminadas | 11.3 y 11.4 en curso. 11.5 requiere revisión en juego |
 | Modelos | [Iguana](../Fabrica%20de%20modelos/ciclos/iguana-dragon.md) C1–C3. [Baphomet](../Fabrica%20de%20modelos/ciclos/baphomet.md) y [chamán](../Fabrica%20de%20modelos/ciclos/orco-chaman.md) C1–C2 | Completar las fases por acción y variante. Registrar física y lectura visual por separado |
-| Jefes | Bronce en el Mirador, Koru y Eira en el bosque y [Baphomet](../src/baphomet.js) en la caldera de práctica | Revisar 8d, los ecos y los combates. El acceso de campaña a J3 corresponde a 18a |
-| Bosque | Costa ampliada ×10, templos, caldera y 58 puntos. [55 criaturas y dos guardianes](../src/forest-encounter.js) en exploración. J3 en práctica | Revisar 13b y vincular los encuentros al relato en 14–18 |
+| Jefes | Bronce en el Mirador, Koru y Eira en el bosque y [Baphomet](../src/baphomet.js) en la caldera de Q9 y en práctica | Revisar 8d, los ecos, los reintentos y la primera victoria |
+| Bosque | Costa ampliada ×10, templos, caldera y 58 puntos. Encuentros vinculados a la ruta principal | Revisar 13b y las interacciones en partida |
 
 ## Orden de trabajo
 
@@ -48,7 +48,7 @@ En el servidor de desarrollo selecciona un personaje y pulsa **Desafiar a Baphom
 - [x] **8a** Preparar un acceso de desarrollo a la caldera con una partida aislada. Mantener intactos los guardados de campaña, las misiones, los premios y la entrada normal desde el puerto.
 - [x] **8b** Conectar `createBaphomet` a [Garden.jsx](../src/Garden.jsx). Cargar el modelo, añadirlo a la escena, mostrar la barra de vida y registrar el blanco cuando esté disponible. Desactivar el encuentro al salir y liberar los recursos al desmontar la escena.
 - [x] **8c** Conectar al jugador, el wargo y los esqueletos como posibles objetivos. Impedir ataques desde el velero, durante una pausa o contra un actor oculto. Retirar los objetivos inválidos al caer o salir.
-- [ ] **8d** Revisar en el mapa que se pueda entrar, ver al jefe completo, seleccionarlo, combatir, retirarse y regresar sin duplicados. Confirmar que Bronce continúa en el Alba y que J3 sigue reservado en la campaña normal.
+- [ ] **8d** Revisar en el mapa que se pueda entrar, ver al jefe completo, seleccionarlo, combatir, retirarse y regresar sin duplicados. Confirmar que Bronce continúa en el Alba y que en campaña J3 solo se activa con Q8 resuelta y Sárak libre.
 
 ## Segunda entrega · Identidad y contacto del grupo A
 
@@ -87,36 +87,36 @@ El usuario adelantó la primera versión de 13b en la rama experimental y confir
 
 - [ ] **13a** Revisar y registrar la aprobación pendiente de los [diez apartados de diseño](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#decisiones-de-diseño) antes de la construcción definitiva. Distinguir los acuerdos de las propuestas abiertas.
 - [x] **13b · Primera versión de la isla.** Completar las [seis tandas de terreno, ambientación y caldera](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#paso-13b--primera-versión-en-la-rama-experimental). La isla ocupa 503.243 m² en planta con los islotes. El itinerario por el oeste desde el amarre del Alba suma unos 1.236 m, unos 4 min 17 s a 4,8 m/s. Del Pulgar al patio por M2 y el Puente de la Costura hay unos 592 m, unos 2 min 9 s a 4,6 m/s. Estimaciones sin paradas, combate ni desvíos.
-- [ ] **13b · Revisión en partida.** Medir los [recorridos](PRUEBAS-ALBA-BOSQUE.md#16--isla-ii-y-caldera), perfilar los puntos seguros y las rutas alternativas, comprobar cámara y colisiones y ajustar los 58 puntos por especie. Quedan los interiores, los atajos y los accesos que dependen de misiones.
-- [ ] **13c** Guardar por personaje objetivos parciales, recompensas ya cobradas, estrofas, atajos y decisiones. Conservar viajes, inventario y progreso de las partidas anteriores. Vincular diario, mapa y ayudas al estado real.
+- [ ] **13b · Revisión en partida.** Medir los [recorridos](PRUEBAS-ALBA-BOSQUE.md#16--isla-ii-y-caldera), perfilar los puntos seguros y las rutas alternativas, comprobar cámara y colisiones y ajustar los 58 puntos por especie. Quedan los interiores y la revisión de los accesos y atajos de la campaña.
+- [x] **13c** Guardar por personaje objetivos parciales, recompensas ya cobradas, estrofas, atajos y decisiones. Conservar viajes, inventario y progreso de las partidas anteriores. Vincular diario, mapa y ayudas al estado real.
 
 ### Paso 14 · Entregar el primer tramo jugable, Q1–Q3
 
-- [ ] **14a · Q1.** Integrar a Iria, el embarcadero y los escarabajos M1. Vincular cuatro enemigos a cuatro amarras distintas. Reemplazar el 0/4 fijo de [Tutorial.jsx](../src/Tutorial.jsx) por el progreso guardado. Reaparecer o recargar no debe liberar dos veces un cabo.
-- [ ] **14b · Q1.** Tirar con Iria del último cabo, revelar la uña y tocar la muesca. Entregar una vez 500 XP, el cabo azafrán y el desembarco permanente. Abrir Q2.
-- [ ] **14c · Q2.** Introducir a Cala y las mantis M2. Recuperar tres varillas, montar el bastidor y revelar el noveno plato. Dar el anillo de junco y la manivela de T1.
-- [ ] **14d · Q3.** Integrar sapos M3, compuertas y Koru. Guardar la liberación del guardián, permitir sus encuentros posteriores como eco y abrir Q4 y Q5 a la vez.
+- [x] **14a · Q1.** Integrar a Iria, el embarcadero y los escarabajos M1. Vincular cuatro enemigos a cuatro amarras distintas. Reemplazar el 0/4 fijo de [Tutorial.jsx](../src/Tutorial.jsx) por el progreso guardado. Reaparecer o recargar no debe liberar dos veces un cabo.
+- [x] **14b · Q1.** Tirar con Iria del último cabo, revelar la uña y tocar la muesca. Entregar una vez 500 XP, el cabo azafrán y el desembarco permanente. Abrir Q2.
+- [x] **14c · Q2.** Introducir a Cala y las mantis M2. Recuperar tres varillas, montar el bastidor y revelar el noveno plato. Dar el anillo de junco y la manivela de T1.
+- [x] **14d · Q3.** Integrar sapos M3, compuertas y Koru. Guardar la liberación del guardián, permitir sus encuentros posteriores como eco y abrir Q4 y Q5 a la vez.
 
 ### Paso 15 · Permitir ambos órdenes de investigación, Q4–Q6
 
-- [ ] **15a · Q4.** Integrar polillas M4, espejos de T2 y la estrofa del vidrio. Conservar la pista con cielo cubierto.
-- [ ] **15b · Q5.** Integrar a Nilo, panteras M5 y el bordado de Sira. Guardar la estrofa del hilo de forma independiente.
-- [ ] **15c · Q6.** Exigir ambas estrofas en cualquier orden. Integrar ciervos M6, puertas de T3, Eira y su eco. Activar Mind Focus en A4 y entregar el patrón de la pausa.
+- [x] **15a · Q4.** Integrar polillas M4, espejos de T2 y la estrofa del vidrio. Conservar la pista con cielo cubierto.
+- [x] **15b · Q5.** Integrar a Nilo, panteras M5 y el bordado de Sira. Guardar la estrofa del hilo de forma independiente.
+- [x] **15c · Q6.** Exigir ambas estrofas en cualquier orden. Integrar ciervos M6, puertas de T3, Eira y su eco. Activar Mind Focus en A4 y entregar el patrón de la pausa.
 
 ### Paso 16 · Abrir la caldera en campaña, Q7–Q8
 
-- [ ] **16a · Q7.** Integrar custodios M7, mosaico y pedales de T4. Entregar la lanzadera y abrir el atajo a la playa.
-- [ ] **16b · Q8.** Integrar ninfas M8 y el telar bajo A1. Asociar las ocho hebras a las huellas, entregar el tejido a Cala y guardar el acceso a la caldera.
+- [x] **16a · Q7.** Integrar custodios M7, mosaico y pedales de T4. Entregar la lanzadera y abrir el atajo a la playa.
+- [x] **16b · Q8.** Integrar ninfas M8 y el telar bajo A1. Asociar las ocho hebras a las huellas, entregar el tejido a Cala y guardar el acceso a la caldera.
 
 ### Paso 17 · Preparar el noveno compás
 
-- [ ] **17a** Integrar a Sárak y la hebra de cobre. Mostrar los ocho pulsos y el silencio mediante lámparas, agua y postura de Iria. Permitir repetir la acción sin daño y sin depender del sonido.
-- [ ] **17b** Guardar la liberación de Sárak una sola vez. Mantenerla fuera del registro de enemigos, recompensas y reapariciones.
+- [x] **17a** Integrar a Sárak y la hebra de cobre. Mostrar los ocho pulsos y el silencio mediante lámparas, agua y postura de Iria. Permitir repetir la acción sin daño y sin depender del sonido.
+- [x] **17b** Guardar la liberación de Sárak una sola vez. Mantenerla fuera del registro de enemigos, recompensas y reapariciones.
 
 ### Paso 18 · Activar a Baphomet y cerrar Q9
 
-- [ ] **18a** Habilitar el encuentro normal con Q8 resuelta y Sárak libre al entrar en el patio. Reutilizar el encuentro revisado en el paso 8. En caso de caída, reintentar desde el borde seguro sin repetir la escena.
-- [ ] **18b** Guardar la primera victoria antes de volver al puerto. Separar la recompensa de cada combate de la entrega única de Q9. Permitir salir del patio sin que la reaparición interrumpa el regreso.
+- [x] **18a** Habilitar el encuentro normal con Q8 resuelta y Sárak libre al entrar en el patio. Reutilizar el encuentro revisado en el paso 8. En caso de caída, reintentar desde el borde seguro sin repetir la escena.
+- [x] **18b** Guardar la primera victoria antes de volver al puerto. Separar la recompensa de cada combate de la entrega única de Q9. Permitir salir del patio sin que la reaparición interrumpa el regreso.
 - [ ] **18c** Resolver la cena con Iria y ambos finales. Conservar la consecuencia de la elección y entregar una vez 1.200 XP, la apariencia de clase, el título y la carta.
 
 ### Paso 19 · Completar contenido y validación

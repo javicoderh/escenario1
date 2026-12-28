@@ -8,7 +8,7 @@ import {createCaldera} from './forest-caldera.js';
 import {createDam} from './forest-dam.js';
 import {createChannels} from './forest-channels.js';
 import {albaPaint} from './alba-ink.js';
-import {FOREST,THUMB_DOCK} from './forest.js';
+import {FOREST,THUMB_DOCK,BRIDGE} from './forest.js';
 import {dockPosts,windowFrames,roofs} from './forest-cover.js';
 
 export function createForest(){
@@ -16,6 +16,9 @@ export function createForest(){
   group.name=FOREST.name;
   const land=createLandscape(group);
   const solid=forestSolids(),groves=createGroves(group,solid);
+  // La barrera de la Costura solo limita el paso a pie durante la investigación del dique.
+  const gate=solid(BRIDGE.x,11.6,BRIDGE.z,.34,1.7,4.51);
+  gate.disabled=true;
   const shrines=createShrines(group,solid);
   createDam(group,solid);
   createChannels(group);
@@ -39,7 +42,7 @@ export function createForest(){
     });
     group.add(batch);
   }
-  return {group,update(camera,time,light,wind,settings){
+  return {group,gate,update(camera,time,light,wind,settings){
     const range=Math.hypot(camera.position.x-FOREST.x,camera.position.z-FOREST.z);
     monuments.visible=range<878;
     caldera.visible=range<1300;

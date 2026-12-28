@@ -120,12 +120,18 @@ function village(root,solid){
     solid.ceiling(x,z,w+2,d+2,y+5.5);
     kit.box('#684444',x,y+1.38,z-d*.41,w*.84,2.76,.22,null,'TIMBER');
     solid(x,y,z-d*.41,w*.84,2.76,.22);
+    if(p===sites.E2){
+      kit.box(timber,x,y+.48,z,6.66,.19,1.2,null,'TIMBER');
+      for(const side of [-1,1])kit.box(ink,x+side*2.75,y+.22,z,.29,.5,.93);
+    }
     for(let i=0;i<8;i++){
       const a=x+(i-3.5)*w*.096,b=z-d*.37;
       if(p===sites.E2){
         kit.limb(gold,[a,y+.33,b],[a+.14,y+2.63,b],.054);
         kit.oval(i%2?'#9c3d37':'#bd8955',a,y+.79,b,.44,1.1,.14);
-        kit.oval('#deb893',a,y+.17,z,.36,.22,.36);
+        const seat=x+(i-3.5)*.74;
+        kit.oval('#ece2ca',seat,y+.64,z,.52,.23,.52);
+        kit.oval('#d99346',seat,y+.743,z,.4,.04,.4);
       }else kit.box(i%2?'#bd2546':'#c34e5a',a,y+1.55,b,.59,2.5-.12*(i%3),.11);
     }
     for(let i=0;i<3;i++)kit.box('#95654b',x,y-.1-i*.18,z+d*.5+i*.39,3,.2,.68);

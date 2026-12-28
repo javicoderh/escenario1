@@ -3,7 +3,7 @@
 **Flamming Lottus · Isla II · Zona I · Cuna del Alba**  
 **Guion de la subtrama «El noveno remo» · Diseño para revisión · Versión 3**
 
-**[Próximos pasos · 6–19](05-PROXIMOS-PASOS.md)** · Ruta propuesta desde el inicio de Q1. Los pasos 6–8 preparan el encuentro de desarrollo con Baphomet. El paso 18 lo habilita en la campaña de Q9.
+**[Próximos pasos · 6–19](05-PROXIMOS-PASOS.md)** · La ruta principal llega hasta el combate de Q9. Los pasos 6–8 preparan el encuentro de desarrollo con Baphomet. El paso 18 lo habilita en la campaña de Q9.
 
 > El personaje lanza el cabo desde su velero. Iria lo atrapa y lo ata a una columna de piedra cubierta de helechos. La marea baja. Aparece una uña del tamaño de un bote.  
 > —¿Siempre amarran aquí?  
@@ -37,7 +37,7 @@ Seguir el [orden de implementación y compatibilidad](#orden-de-implementación-
 - [x] 4b · Revisar la presentación de los tres lotos, el panel unificado, el botín y el diario. Registrar el salto en el momento del traslado incluso con la ayuda cerrada.
 - [x] 5 · Comprobar las cuatro clases y los dos finales hasta iniciar «El dedo del puerto», con guardados anteriores y visitas tempranas.
 
-**Pausa al terminar el grupo 1–5.** La [lista de pruebas manuales](PRUEBAS-ALBA-BOSQUE.md) queda disponible para revisión. El último estado jugable de este grupo es Q1, «Amarras liberadas · 0/4». Siguen pendientes los cabos, el arte definitivo del bosque y la activación de Baphomet en Q9.
+**Estado al 28 de diciembre.** Las partidas con «Amarras liberadas · 0/4» continúan en el embarcadero. La [ruta principal](#ruta-principal) permite llegar hasta la primera victoria sobre Baphomet. Quedan la cena, la elección y los premios finales de Q9. La [revisión en partida](PRUEBAS-ALBA-BOSQUE.md#18--campaña-del-bosque) sigue abierta.
 
 **Verificación.** [Las pruebas del recorrido](../tests/campaign.test.js) simulan las bajas y los desplazamientos a los recuerdos. Ejercitan la progresión, el guardado, la navegación, las transferencias, el salto, el amarre y el inicio de Q1. En Edge se revisaron escenas concretas en escritorio y con ancho móvil. La compilación terminó correctamente. Al inicio había 13 fallos. Tras adaptar las pruebas de lotos y nenúfares al modelo local en curso, quedaban siete fallos de personajes.
 
@@ -52,7 +52,7 @@ Seguir el [orden de implementación y compatibilidad](#orden-de-implementación-
 
 Las [tres tareas de progresión](#progresion) están completas. Las entregas del Alba tienen premio fijo y se cobran una sola vez. Cada baja usa el nivel previo a la victoria y el bono de práctica. El diario muestra la XP que falta y una presa de nivel cercano. El mapa destaca su zona si ya se descubrió. El séptimo recuerdo abre el Mirador sin exigir entrenamiento.
 
-**Alcance.** Bronce ocupa el Mirador con 25.200 HP, nivel 12 y 1.800 XP base. La elección final añade 500 XP una vez. La ficha de Baphomet se conserva para J3. El [catálogo](../src/hunt-catalog.js) incluye el bosque para probar las recompensas mediante simulación. El recorrido jugable se mantiene hasta el inicio de Q1.
+**Alcance.** Bronce ocupa el Mirador con 25.200 HP, nivel 12 y 1.800 XP base. La elección final añade 500 XP una vez. La ficha de Baphomet se conserva para J3. Las entregas de Q1–Q8 suman 7.900 XP fijos, aparte de las bajas del [catálogo](../src/hunt-catalog.js).
 
 **Verificación.** Pasaron las 255 pruebas del juego y la Fábrica. Las [pruebas de progresión](../tests/progression.test.js) reproducen cinco rutas en ambos órdenes de Q4 y Q5. Las [pruebas de campaña](../tests/campaign.test.js) comprueban el acceso al Mirador al nivel 9 con las cuatro clases y los dos finales. En Edge se revisaron el diario en dos tamaños de pantalla, el mapa y una baja adicional que subió a la cazadora de nivel sin superar la cuota de 10/10. Compilación correcta con aviso de tamaño del paquete principal.
 
@@ -76,7 +76,7 @@ Las [seis tareas de reaparición](#reaparicion) están marcadas. Cada punto de a
 - [x] Crear las [13 láminas de referencia](03-FICHAS-DEL-BESTIARIO.md#indice) de M1–M8, J0–J3 y Sárak y la [lámina de efectos](../Fabrica%20de%20modelos/referencias/bosque/FX-bosque.png).
 - [x] Definir el [estándar de los modelos jugables](03-FICHAS-DEL-BESTIARIO.md#estandar-3d) con el orco chamán, el guerrero iguana dragón y Baphomet como referentes de rig, peso, velocidad, animación y acabado anime.
 
-**Producción del bestiario.** Bronce, M1–M8, Koru y Eira tienen modelos, animaciones y combates en el mapa. Baphomet conserva su modelo y sus cuatro ataques en la caldera de desarrollo. Sárak queda pendiente como personaje del relato. Revisar la lectura física y visual por acción en la [guía de partida](PRUEBAS-ALBA-BOSQUE.md#17--criaturas-y-guardianes-del-bosque).
+**Producción del bestiario.** Bronce, M1–M8, Koru y Eira tienen modelos, animaciones y combates en el mapa. Baphomet conserva su modelo y sus cuatro ataques en la caldera, en práctica y en Q9. [Sárak](../Fabrica%20de%20modelos/ciclos/sarak.md) interviene en el rito previo al duelo. Revisar la lectura física y visual por acción en la [guía de partida](PRUEBAS-ALBA-BOSQUE.md#17--criaturas-y-guardianes-del-bosque).
 
 La [etapa 11](#impacto-y-ritmo) reúne el trabajo de empuje físico y coreografía para las cuatro clases, los acompañantes y todos los enemigos.
 
@@ -272,7 +272,7 @@ El [plano](../src/forest-plan.js) usa coordenadas locales de autoría. Para situ
 - [x] **13b.3 · Vegetación.** Distribuir [arboledas](../src/forest-groves.js), praderas, flores al viento, pinos, raíces y afloramientos. Mantener despejados el recorrido y los claros de encuentro.
 - [x] **13b.4 · Noche.** Acercar la luna coral al horizonte norte con una transición local, nubes, bruma entre las copas, partículas y reflejos en los cauces. Conservar el cielo del Alba.
 - [x] **13b.5 · Hitos.** Construir una primera versión de [T1–T4, E2–E4 y el estanque de T2](../src/forest-architecture.js) y de [A1–A4](../src/forest-monuments.js). El espejo de T2 utiliza su propia cota. La novena silueta y los acertijos pertenecen a las misiones.
-- [x] **13b.6 · Caldera.** Situar el [templo carmesí](../src/forest-caldera.js) de cinco niveles al norte de J3. Integrar escalinata, guardianes de piedra, arces, patio de 64 m y nueve círculos de cobre. Trasladar los 58 puntos de población conservando sus identificadores. La exploración incluye M1–M8, J1 y J2. J3 usa una partida de práctica.
+- [x] **13b.6 · Caldera.** Situar el [templo carmesí](../src/forest-caldera.js) de cinco niveles al norte de J3. Integrar escalinata, guardianes de piedra, arces, patio de 64 m y nueve círculos de cobre. Trasladar los 58 puntos de población conservando sus identificadores. La exploración incluye M1–M8, J1 y J2. J3 se activa en Q9 o desde la práctica aislada.
 - [ ] **Revisión de 13b.** [Recorrer la isla](PRUEBAS-ALBA-BOSQUE.md#16--isla-ii-y-caldera), medir tiempos y rendimiento, revisar cámara, apoyos y coberturas. Terminar puntos seguros, geometría de cuevas y atajos con las misiones. Conservar los pendientes de diseño y artes finales de cada lugar.
 
 #### Detalles del paisaje por completar
@@ -455,32 +455,34 @@ Velocidades en m/s. La primera es de patrulla y la segunda de persecución. El c
 
 ### Ruta principal
 
-- [ ] **Q1 · El dedo del puerto** · nivel 13 · Iria en E1.
-  - [ ] Soltar cuatro amarras ocupadas por M1. Cada escarabajo derrotado libera su cabo. Tirar con Iria del último para dejar al descubierto la uña.
-  - [ ] Tocar la muesca de la mano. Iria se frota el mismo dedo. Recibir **500 XP**, el **cabo azafrán** para trepar a la palma y acceso al desembarco permanente.
-- [ ] **Q2 · La cena que sobra** · nivel 15 · Cala en E2 · requiere Q1.
-  - [ ] Contar los cuencos, seguir las gotas de sopa hasta el bosque y recuperar tres varillas del bastidor de tres M2.
-  - [ ] Montar el bastidor sobre la mesa. La sombra dibuja un noveno plato. Recibir **700 XP**, el **anillo de junco** y la manivela de T1.
-- [ ] **Q3 · Lo que se bebe el dique** · nivel 17 · Cala en T1 · requiere Q2.
-  - [ ] Apartar dos M3. Abrir las compuertas en el orden de los surcos de A2, corto, largo y reparado. Al equivocarse, el chorro vuelve al primer surco y permite repetir.
-  - [ ] Calmar a Koru y recoger el molde de las nueve pisadas. Recibir **800 XP**, **botas del dique** y paso por E3. Habilitar simultáneamente Q4 y Q5.
-- [ ] **Q4 · La pasajera del reflejo** · nivel 19 · encargo de Iria en E3.
-  - [ ] Apartar cuatro M4 de los marcos de T2. Orientar dos espejos hasta que sus reflejos cierren la línea de la borda. Una sombra inmóvil indica el ángulo correcto también con cielo cubierto.
-  - [ ] Calcar la mano de la novena figura sobre la lámina de agua. Recibir **900 XP**, la **estrofa del vidrio** y un **prisma de ala**.
-- [ ] **Q5 · El reverso de la vela** · nivel 21 · Nilo en E4.
-  - [ ] Recuperar tres ovillos de tres M5. Pasar la hebra roja por las plumas de A3 de abajo hacia arriba. Volver al taller por la cortina de agua o los peldaños.
-  - [ ] Girar el bordado de Sira. Se distingue un remo sostenido desde fuera de la barca. Recibir **1.000 XP**, la **estrofa del hilo** y un **carrete carmesí**.
-- [ ] **Q6 · El lugar donde calla Úmbar** · nivel 23 · Iria en T3 · requiere ambas estrofas.
-  - [ ] Seguir dos M6 hasta los surcos y vencerlos. Abrir las tres puertas copiando en el suelo las dos estrofas y dejando libre la última losa. Calmar a Eira.
-  - [ ] Sentarse en Mind Focus sobre A4. En la pausa se ve a Iria empujar la barca con el agua hasta el cuello. Recibir **1.100 XP**, **guantes de cauce** y el patrón de la **pausa** para T4.
-- [ ] **Q7 · Los dioses prestaron el cincel** · nivel 25 · Nilo en la entrada de T4 · requiere Q6.
-  - [ ] Detener a tres M7. Reunir las piezas del mosaico en orden de desgaste. El cincel en manos de los dioses aparece al final.
-  - [ ] Pisar los ocho pedales con dibujo de cuenco. Dejar quieto el del remo. La urdimbre desciende por la raíz hueca. Recibir **1.300 XP**, la **lanzadera de Cala** y el atajo a la playa.
-- [ ] **Q8 · La piel de los nombres** · nivel 27 · Iria bajo A1 · requiere Q7.
-  - [ ] Superar a tres M8 y usar la lanzadera para sacar ocho hebras del extremo inferior del telar. Asociarlas a las ocho huellas bajo el remo. La forma de cada cuenco coincide con una palma.
-  - [ ] Entregar el tejido a Cala en la salida sur. Iria comprueba que la muesca de A1 le encaja en la cicatriz. Recibir **1.600 XP**, el **amuleto del noveno asiento** y el acceso a la caldera de Baphomet.
+El [estado de cada misión](../src/forest-quests.js) se guarda por personaje junto con los premios. El [diario](../src/ForestMission.jsx) permite cambiar entre Q4 y Q5. El mapa y los aros dorados señalan el objetivo actual. Los objetos de la trama desbloquean acciones y se registran en el historial. Las cuatro piezas equipables van a la mochila. Las casillas de esta ruta indican implementación jugable. Las actuaciones y el acabado visual se revisan aparte.
+
+- [x] **Q1 · El dedo del puerto** · nivel 13 · Iria en E1.
+  - [x] Soltar cuatro amarras ocupadas por M1. Cada escarabajo derrotado libera su cabo. Tirar con Iria del último para dejar al descubierto la uña.
+  - [x] Tocar la muesca de la mano. Iria se frota el mismo dedo. Recibir **500 XP**, el **cabo azafrán** para trepar a la palma y acceso al desembarco permanente.
+- [x] **Q2 · La cena que sobra** · nivel 15 · Cala en E2 · requiere Q1.
+  - [x] Contar los cuencos, seguir las gotas de sopa hasta el bosque y recuperar tres varillas del bastidor de tres M2.
+  - [x] Montar el bastidor sobre la mesa. La sombra dibuja un noveno plato. Recibir **700 XP**, el **anillo de junco** y la manivela de T1.
+- [x] **Q3 · Lo que se bebe el dique** · nivel 17 · Cala en T1 · requiere Q2.
+  - [x] Apartar dos M3. Abrir las compuertas en el orden de los surcos de A2, corto, largo y reparado. Al equivocarse, el chorro vuelve al primer surco y permite repetir.
+  - [x] Calmar a Koru y recoger el molde de las nueve pisadas. Recibir **800 XP**, **botas del dique** y paso por E3. Habilitar simultáneamente Q4 y Q5.
+- [x] **Q4 · La pasajera del reflejo** · nivel 19 · encargo de Iria en E3.
+  - [x] Apartar cuatro M4 de los marcos de T2. Orientar dos espejos hasta que sus reflejos cierren la línea de la borda. Una sombra inmóvil indica el ángulo correcto también con cielo cubierto.
+  - [x] Calcar la mano de la novena figura sobre la lámina de agua. Recibir **900 XP**, la **estrofa del vidrio** y un **prisma de ala**.
+- [x] **Q5 · El reverso de la vela** · nivel 21 · Nilo en E4.
+  - [x] Recuperar tres ovillos de tres M5. Pasar la hebra roja por las plumas de A3 de abajo hacia arriba. Volver al taller por la cortina de agua o los peldaños.
+  - [x] Girar el bordado de Sira. Se distingue un remo sostenido desde fuera de la barca. Recibir **1.000 XP**, la **estrofa del hilo** y un **carrete carmesí**.
+- [x] **Q6 · El lugar donde calla Úmbar** · nivel 23 · Iria en T3 · requiere ambas estrofas.
+  - [x] Seguir dos M6 hasta los surcos y vencerlos. Abrir las tres puertas copiando en el suelo las dos estrofas y dejando libre la última losa. Calmar a Eira.
+  - [x] Sentarse en Mind Focus sobre A4. En la pausa se ve a Iria empujar la barca con el agua hasta el cuello. Recibir **1.100 XP**, **guantes de cauce** y el patrón de la **pausa** para T4.
+- [x] **Q7 · Los dioses prestaron el cincel** · nivel 25 · Nilo en la entrada de T4 · requiere Q6.
+  - [x] Detener a tres M7. Reunir las piezas del mosaico en orden de desgaste. El cincel en manos de los dioses aparece al final.
+  - [x] Pisar los ocho pedales con dibujo de cuenco. Dejar quieto el del remo. La urdimbre desciende por la raíz hueca. Recibir **1.300 XP**, la **lanzadera de Cala** y el atajo a la playa.
+- [x] **Q8 · La piel de los nombres** · nivel 27 · Iria bajo A1 · requiere Q7.
+  - [x] Superar a tres M8 y usar la lanzadera para sacar ocho hebras del extremo inferior del telar. Asociarlas a las ocho huellas bajo el remo. La forma de cada cuenco coincide con una palma.
+  - [x] Entregar el tejido a Cala en la salida sur. Iria comprueba que la muesca de A1 le encaja en la cicatriz. Recibir **1.600 XP**, el **amuleto del noveno asiento** y el acceso a la caldera de Baphomet.
 - [ ] **Q9 · El noveno remo** · nivel 25–35 · Iria en el Oído del Bosque · requiere Q8.
-  - [ ] Tocar el agua con el remo, liberar a Sárak y derrotar a Baphomet en la caldera. Guardar la victoria antes de volver al puerto.
+  - [x] Tocar el agua con el remo, liberar a Sárak y derrotar a Baphomet en la caldera. Guardar la victoria antes de volver al puerto.
   - [ ] Sentarse con Iria ante el noveno plato en E2. Elegir «Quedarse» o «Repartir el remo» con la consecuencia visible en el diálogo. Recibir **1.200 XP**, la **apariencia de clase de la Última Barca**, el título **Testigo del silencio** y la **carta de la Bahía de Seda**.
 
 ### Desvíos opcionales
@@ -544,7 +546,7 @@ Las nuevas láminas usan el encargo común del apartado 05. Añadir una vista de
 
 **Integrar a Baphomet en el Oído del Bosque.** Bronce ya ocupa el Mirador. El [catálogo de caza](../src/hunt-catalog.js) fija el nivel de J3 en 22. El personaje llega entre los niveles 25 y 35, con una referencia de 30. Conservar la ficha aunque cambie el orden de las misiones. La [ruta de trabajo](05-PROXIMOS-PASOS.md) separa el acceso de desarrollo del encuentro de Q9.
 
-**Avance 6a y 6c–8c.** El [controlador de J3](../src/baphomet.js) utiliza el ejemplar y el reloj de la [población](../src/forest-population.js). La caldera tiene tres lomos de roca y una entrada segura al sur. En desarrollo, elige «Desafiar a Baphomet» desde el selector de personaje. La práctica lee el perfil elegido y descarta su progreso al salir. El paso 8d requiere revisión en partida.
+**Avance 6a y 6c–8c.** El [controlador de J3](../src/baphomet.js) utiliza el ejemplar y el reloj de la [población](../src/forest-population.js). La caldera tiene tres lomos de roca y una entrada segura al sur. En desarrollo, elige «Desafiar a Baphomet» desde el selector de personaje. La práctica lee el perfil elegido y descarta su progreso al salir. El paso 8d requiere revisión en partida. En campaña, entregar el tejido a Cala y liberar a Sárak en el pórtico sur habilita a J3 al cruzar al patio.
 
 **Avance 6b · Revisión del código.** Los valores de la [ficha J3](03-FICHAS-DEL-BESTIARIO.md#baphomet) coinciden con los del encuentro. Se mantienen los siguientes vínculos.
 
@@ -568,8 +570,8 @@ La secuencia física suma 0,754 s. Los tiempos de la tabla excluyen acercamiento
 ### Sárak · La cigarra de las ocho voces · Escena anterior al combate
 
 - [x] **Conservar la referencia de Sárak como criatura del relato.** Cigarra de 3,1 m de alto, 5,8 m de largo y 11,6 m de envergadura. Seis patas, cuatro alas de vidrio color vino y placas negras con forma de remo. Ocho celdas reflejan las cocinas de la Mesa. La novena es un hueco. Dibujar la hebra de cobre que une las placas al mango de la guadaña y la posición de las alas al soltarse.
-- [ ] **El noveno compás.** Iria alza el remo. Cada una de las ocho lámparas se apaga con una vibración del agua. Durante el silencio, el jugador suelta la hebra y Sárak vuela. Señalar la acción con la postura de Iria y una marca visible, también sin sonido. Permitir repetir el gesto sin daño. La escena se guarda una vez. Sárak carece de barra de vida, botín, XP y temporizador de reaparición.
-- [ ] **Inicio y retorno.** Esperar a que el jugador entre en el patio antes de iniciar la lucha. Si cae, reintentar desde el borde seguro sin repetir la escena. Al vencer, marcar Q9 como ganada antes de la cena. A los 15 s vuelve a aparecer Baphomet en su punto, listo para otro combate. Mantener la salida del patio y la conversación en E2 fuera de su alcance.
+- [x] **El noveno compás.** Iria alza el remo. Cada una de las ocho lámparas se apaga con una vibración del agua. Durante el silencio, el jugador suelta la hebra y Sárak vuela. Señalar la acción con la postura de Iria y una marca visible, también sin sonido. Permitir repetir el gesto sin daño. La escena se guarda una vez. Sárak carece de barra de vida, botín, XP y temporizador de reaparición.
+- [x] **Inicio y retorno.** Esperar a que el jugador entre en el patio antes de iniciar la lucha. Si cae, reintentar desde el borde seguro sin repetir la escena. Al vencer, marcar Q9 como ganada antes de la cena. A los 15 s vuelve a aparecer Baphomet en su punto, listo para otro combate. Mantener la salida del patio y la conversación en E2 fuera de su alcance.
 
 <a id="botin"></a>
 
@@ -577,7 +579,9 @@ La secuencia física suma 0,754 s. Los tiempos de la tabla excluyen acercamiento
 
 ### Recompensas equipables
 
-Proponer cuatro piezas para las ranuras de [equipo](../src/equipment.js). Entregarlas en la mochila una sola vez, sin sustituir lo que se lleva puesto. Los valores de una pieza reemplazan los de la que se quita. Cada casilla incluye el pedido de detalle para arte.
+- [x] Entregar una vez las cuatro piezas de [equipo](../src/equipment.js) en la mochila. Al equiparlas, sus valores reemplazan a los de la pieza retirada.
+
+Las cuatro casillas siguientes corresponden al diseño visual de cada pieza.
 
 - [ ] **Q2 · Anillo de junco** · anillo 1 o 2 · +4 AGI, +2 INT. Tres juncos trenzados en bronce con una gota de resina atrapada en el cierre. Pedir vista exterior, interior y escala en la mano abierta. El anillo de seda del Alba conserva la ventaja de alcance.
 - [ ] **Q3 · Botas del dique** · pies · +6 ARM, +2 FUE. Cuero oscuro, suela de caucho tallada como los surcos de A2 y cordón azafrán. Pedir versión para planta humana y para pie digitígrado con dedos libres. Mostrar flexión completa al caer de un salto.

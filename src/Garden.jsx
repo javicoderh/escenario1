@@ -38,6 +38,9 @@ import {createIsland} from './island-visual.js';
 import {createForest} from './forest-visual.js';
 import {createForestEncounter} from './forest-encounter.js';
 import {createBaphomet} from './baphomet.js';
+import {available,creditGuardian,forestObjective,forestPassage,finished,palmRope,pedalPosition,quests,
+  recordForestKill,releasedSarak,ritualBeat,solve,stations} from './forest-quests.js';
+import {createForestStory} from './forest-story-visual.js';
 import {WORLD_RADIUS,NAVIGATION_RADIUS} from './world-limits.js';
 import {FOREST,FOREST_SCALE,CALDERA,THUMB_DOCK,THUMB_MOORING,atForestMooring,restoreForestLocation,MOON_TREE,sites} from './forest.js';
 import {planSeaRoute,WEST_PASS} from './sea-route.js';
@@ -70,7 +73,7 @@ import { MAX_RAISE_RANK, nearestRemains, recordRemains, raiseSkeleton, skeletonB
 import {createArchery} from './archery.js';
 import {proficiencyStats,trainProficiency} from './proficiencies.js';
 import {createSoftPointsMaterial} from './soft-points.js';
-import {createSpiritFocus,FOCUS_RADIUS,PERFECT_RADIUS} from './spirit-focus.js';
+import {createSpiritFocus,FOCUS_RADIUS,PERFECT_RADIUS,MINDFULL_SPOT} from './spirit-focus.js';
 import {createSpiritAura} from './spirit-aura.js';
 import {createNecromancerEffects, NECROMANCER_EFFECTS} from './necromancer-effects.js';
 import {createNecromancerVisuals} from './necromancer-visuals.js';
@@ -285,13 +288,17 @@ export function Garden(props) {
       if(!target.training)combat.engaged=5;
       damageNumbers.show(object,dealt,type,camera,{critical,point,aura:combatStatsNow().spiritLevel>0});
       if(skeletons && target.hp===0) recordRemains(combat.necromancy,target,object.name,huntNow());
+      // La baja y el objetivo se escriben juntos, también para aliados y efectos secundarios.
+      if(target.hp===0&&target.slot&&inForestStory())recordForestKill(book,target);
       target.onHit?.(dealt,target.hp,impact,secondary);
       if (target.hp===0 && !target.training)awardHunt(target);
       return dealt;
     }
     function awardHunt(target){
+      if(target.guardian&&inForestStory())creditGuardian(book,combat.forestHunt.released);
       const reward=grantHuntXp(combat,target,combatStatsNow().trainingXp,storage);
       if(reward)lastHunt={...reward,until:actorTime+5};
+      else if(target.slot)saveCombat(combat);
     }
     if(combat.classId==='archer') sailing.orb.configureCombat({
       aim(ray){
@@ -329,12 +336,20 @@ export function Garden(props) {
     let exploration = readWorldProgress(storage), worldContent = [], migratedExploration = false, pendingDestination = null;
     let tutorial=readTutorial(exploration,storage);
     if(inPractice)tutorial.boatUnlocked=true;
+    if(tutorial.arrival&&combat.story.ending)tutorial.arrival=combat.story.ending;
+    const book=combat.forestQuest;
+    const inForestStory=()=>!inPractice&&tutorial.q1Started&&tutorial.boatUnlocked&&
+      !!combat.story.ending&&tutorial.arrival===combat.story.ending;
+    const questView=()=>forestObjective(book,sailing.state.position,targets);
+    let storyVisual=null,forestNotice=null,songStart=null,songTime=0,pressedPedal=-1;
+    if(inForestStory()&&creditGuardian(book,combat.forestHunt.released))saveCombat(combat);
     let folded=false,showHistory=false;
     persistTutorial();
     sailing.setIslandEnabled(true);
     sailing.setBoatUnlocked(tutorial.boatUnlocked);
     const currentStep=()=>campaignStep(tutorial,combat.story,sailing.character.active && !sailing.state.transit &&
-      (terrainHeight(sailing.state.position.x,sailing.state.position.z)!==null||onPier(sailing.state.position.x,sailing.state.position.z)));
+      (terrainHeight(sailing.state.position.x,sailing.state.position.z)!==null||onPier(sailing.state.position.x,sailing.state.position.z)),
+      'Q'+available(book)[0]);
     function lessonTarget(){
       return tutorialTarget(currentStep(),waterLotuses,{...sailing.state.position,
         onFoot:sailing.character.active,charge:resonance.energy/boatStats(resonance).capacity});
@@ -415,9 +430,14 @@ export function Garden(props) {
     for(let i=0;i<18;i++)route.add(new THREE.Mesh(routeGeometry,routeMaterial));
     let characterLift=CHARACTER_HOVER_CLEARANCE;
     let attacking=false, mindfocus=false, activeSpot=null;
+    function onAntlers(){
+      if(!sailing.character.active||!sailing.character.grounded)return false;
+      const {x,z}=stations.rest,p=sailing.state.position;
+      return Math.hypot(p.x-x,p.z-z)<1.36&&Math.abs(p.y-groundHeight(x,z))<.35;
+    }
     function beginFocus(spot=null){
       mindfocus=true;
-      spiritFocus.reset(spot);
+      spiritFocus.reset(onAntlers()?{type:MINDFULL_SPOT}:spot);
       setFocusProgress(proficiencyStats(combat.proficiencies,'spirit'));
     }
     function attemptSpiritFocus() {
@@ -558,11 +578,12 @@ export function Garden(props) {
       const key = `${item.id}:${item.energy.toFixed(1)}:${Math.ceil(item.refillLeft || 0)}:${connected}:${Math.round(x)}:${Math.round(y)}`;
       if (key !== hoverKey) { hoverKey = key; setHover({ lotus: { ...item }, connected, x, y }); }
     }
-    function enterCaldera(){
-      const {x,z}=CALDERA;
-      pet.selected=false;
-      sailing.startOnLand({x,z:z+29},THUMB_MOORING);
+    function arriveOnFoot(p){
+      const mooring=sailing.character.vessel.position;
+      cancelCombatOrder();pet.selected=false;mindfocus=false;pendingDestination=null;
+      sailing.startOnLand(p,inPractice?THUMB_MOORING:{x:mooring.x,z:mooring.z});
     }
+    const enterCaldera=()=>arriveOnFoot({x:CALDERA.x,z:CALDERA.z+29});
     if(inPractice)enterCaldera();
     else if(tutorial.boatUnlocked || savedProgress.location?.vessel)
       sailing.character.restoreLocation(restoreForestLocation(savedProgress,tutorial.arrival));
@@ -577,6 +598,62 @@ export function Garden(props) {
         lotuses: Object.fromEntries(waterLotuses.map(item => [item.id, { energy: item.energy, signature: item.signature, refillLeft: item.refillLeft, waitForExit: item.waitForExit }])) })); } catch {}
     }
     window.addEventListener('pagehide', saveEnergy);
+    function forestSnapshot(view){
+      const {id,key,other,stage,job,point,distance,near}=view;
+      const passage=forestPassage(book,sailing.state.position);
+      return {id,key,other,stage,job:{...job,parts:[...job.parts]},point,distance:Math.round(distance),near,
+        beat:ritualBeat(songTime,songStart),shortcut:passage?.name,rope:palmRope(book,sailing.state.position)?.name,
+        cleared:Object.keys(quests).filter(q=>finished(book,q)),
+        notice:forestNotice?.until>actorTime?forestNotice.text:null};
+    }
+    function forestAction(key,value){
+      if(!combatActive()||combat.hp<=0||!inForestStory()||sailing.character.sakura)return;
+      const view=questView(),p=sailing.state.position;
+      if(key!==view.key)return;
+      if(value==='branch'&&view.other){
+        book.branch=view.other;
+        tutorial=setHintClosed(tutorial,currentStep(),false);
+        forestNotice=null;persistTutorial();saveCombat(combat);
+        return;
+      }
+      if(value==='land'&&!sailing.character.active&&atForestMooring(p)){
+        arriveOnFoot(stations.pier);saveEnergy();return;
+      }
+      if(value==='route'){
+        if(!sailing.character.active){
+          const path=planSeaRoute(p,THUMB_MOORING,waterLotuses);
+          if(path)sailing.followRoute(path);
+        }else{
+          mindfocus=false;cancelCombatOrder();pet.selected=false;sailing.controlCompanion(null);
+          sailing.navigateTo(view.point);
+        }
+        return;
+      }
+      if(!sailing.character.active||!sailing.character.grounded||pet.selected||sailing.character.returning)return;
+      if(value==='shortcut'||value==='rope'){
+        const link=value==='rope'?palmRope(book,p):forestPassage(book,p);
+        if(link&&combat.engaged<=0){arriveOnFoot(link.to);saveEnergy();}
+        return;
+      }
+      if(!view.near)return;
+      const result=solve(book,view,value,{focus:mindfocus,beat:ritualBeat(songTime,songStart)});
+      if(!result)return;
+      if(result.start)songStart=songTime;
+      if(result.stop||view.stage.kind==='ritual'&&!result.start)songStart=null;
+      if(view.stage.kind==='focus')mindfocus=false;
+      creditGuardian(book,combat.forestHunt.released);
+      let message=result.message;
+      if(result.reward){
+        const {item,reward}=result;
+        if(item)combat.gear.bag[item]=(combat.gear.bag[item]??0)+1;
+        // El avance, el equipo y la XP comparten una única escritura de personaje.
+        grantCombatXp(combat,reward,storage);
+        message='Q'+view.id+' completada · +'+reward+' XP · '+view.quest.reward;
+        folded=false;
+      }else saveCombat(combat);
+      forestNotice=message?{text:message,until:actorTime+6}:null;
+      saveEnergy();
+    }
     function saveWhenHidden() {
       if (document.hidden) saveEnergy();
     }
@@ -695,7 +772,14 @@ export function Garden(props) {
         if (!combatActive()||combat.hp>0) return;
         const stats=combatStatsNow();
         combat.hp=stats.maxHp; combat.mana=stats.maxMana; combat.engaged=0;
-        if(inPractice)enterCaldera();
+        if(inPractice||(inForestStory()&&releasedSarak(book)&&
+          Math.hypot(sailing.state.position.x-CALDERA.x,sailing.state.position.z-CALDERA.z)<45))enterCaldera();
+        else if(inForestStory()&&sailing.character.active&&sailing.state.position.z<-1230&&
+          groundHeight(sailing.state.position.x,sailing.state.position.z)!==null){
+          const id=available(book)[0];
+          arriveOnFoot([null,stations.pier,stations.table,stations.dam,stations.bridge,stations.shop,
+            stations.doors,stations.mosaic,stations.palm,stations.oar][id]);
+        }
         else if(!tutorial.boatUnlocked || (sailing.character.onLand && !combat.story.ending)){
           const anchor=sailing.character.saveLocation().vessel;
           sailing.startInAlba();
@@ -825,6 +909,7 @@ export function Garden(props) {
         renderer.domElement.focus();
       },
       getTutorial:()=>tutorial,
+      forestAction,
       foldTutorial(value){folded=value;showHistory=false;},
       closeTutorial(id){
         if(id!==currentStep() || tutorial.closed.includes(id))return;
@@ -860,7 +945,7 @@ export function Garden(props) {
         if(!combatActive() || combat.hp<=0 || sailing.character.active)return false;
         const next=beginForestStory(tutorial,combat.story,sailing.state.position,exploration.checkpoints.includes(FIRST_LOTUS));
         if(next===tutorial)return false;
-        tutorial=next;persistTutorial();saveEnergy();
+        tutorial=next;persistTutorial();saveCombat(combat);saveEnergy();
         renderer.domElement.focus();return true;
       },
       receiveBoat(){
@@ -932,7 +1017,11 @@ export function Garden(props) {
         if (!options.current.navigating || !options.current.playing || options.current.infoOpen || contextLost) return false;
         if (!Number.isFinite(point?.x) || !Number.isFinite(point?.z) || Math.hypot(point.x, point.z) > NAVIGATION_RADIUS) return false;
         if (sailing.character.sakura || sailing.state.transit || (!sailing.character.onLand && (point.y ?? sailing.state.position.y)!==sailing.state.position.y)) return false;
-        if (point.id && !visibleWorldContent(exploration, worldContent).some(item => item.id === point.id)) return false;
+        if(point.id==='forest-objective'&&inForestStory()){
+          if(!sailing.character.active)return false;
+          point=questView().point;
+          mindfocus=false;
+        }else if (point.id && !visibleWorldContent(exploration, worldContent).some(item => item.id === point.id)) return false;
         if(!sailing.character.active && (point.type==='dock'||point.type==='temple'||point.id===FOREST.id)){
           const target=point.id===THUMB_DOCK.id||point.type==='temple'||point.id===FOREST.id?THUMB_MOORING:point.id==='zone-1-dock-alba'?MOORING:point;
           const course=planSeaRoute(sailing.state.position,target,waterLotuses);
@@ -1142,7 +1231,8 @@ export function Garden(props) {
         scene.add(mirador.group);
       }
       mirador?.update(awake&&navigating,combatActive(),dt,hero,chooseVictim,pet.deployed?pet.state.position:null,skeletons?.positions,camera,spawnOccupants);
-      const inArena=inPractice&&navigating&&!!hero&&Math.hypot(hero.x-CALDERA.x,hero.z-CALDERA.z)<45;
+      const arenaOpen=inPractice||inForestStory()&&releasedSarak(book);
+      const inArena=arenaOpen&&navigating&&!!hero&&Math.hypot(hero.x-CALDERA.x,hero.z-CALDERA.z)<(inPractice?45:32);
       if(inArena&&!baphomet){
         baphomet=createBaphomet(combat,registerCombatTarget,damagePlayer,saveCombat,renderer);
         scene.add(baphomet.group);
@@ -1154,8 +1244,11 @@ export function Garden(props) {
         woodland=createForestEncounter(combat,registerCombatTarget,damagePlayer,saveCombat,awardHunt);
         scene.add(woodland.group);
       }
+      const activeQuest=inForestStory()?available(book)[0]:null;
+      const waitingGuardian=activeQuest===3&&book.jobs[3].step<3?'J1':
+        activeQuest===6&&book.jobs[6].step<3?'J2':null;
       woodland?.update(combatActive(),dt,navigating?hero:null,chooseVictim,pet.deployed?pet.state.position:null,
-        skeletons?.positions??[],camera,spawnOccupants);
+        skeletons?.positions??[],camera,spawnOccupants,waitingGuardian);
       let startSwing=false;
       if (combatActive()) {
         const stats=combatStatsNow();
@@ -1213,11 +1306,30 @@ export function Garden(props) {
       }
       const step=currentStep(), tracking=!!hero && step?.startsWith('alba-');
       const atForest=!onFoot&&atForestMooring(boatState.position);
-      const objective=tracking?storyTarget(combat.story,hero,targets):null;
+      const mission=inForestStory()?questView():null;
+      const objective=tracking?storyTarget(combat.story,hero,targets):mission&&hero&&mission.stage.kind!=='won'?mission.point:null;
+      if(mission){
+        if(combatActive())songTime+=dt;
+        if(!mission.near||!hero||!sailing.character.grounded||ritualBeat(songTime,songStart)===null)songStart=null;
+        if(hero&&navigating&&hero.z<-1230&&!storyVisual){
+          storyVisual=createForestStory(scene,forest.gate);
+        }
+        storyVisual?.update(navigating?hero:null,book,mission,targets,actorTime,
+          ritualBeat(songTime,songStart),songStart===null?0:songTime-songStart);
+        if(hero&&mission.stage.kind==='pedals'&&mission.near&&sailing.character.grounded&&combatActive()){
+          let pad=-1;
+          for(let i=0;i<9;i++){
+            const p=pedalPosition(i);
+            if(Math.hypot(hero.x-p.x,hero.z-p.z)<.56)pad=i;
+          }
+          if(pad!==pressedPedal&&pad>=0)forestAction(mission.key,pad);
+          pressedPedal=pad;
+        }else pressedPedal=-1;
+      }
       island.update(navigating||editing,actorTime,combat.story);
       forest.group.visible=navigating||editing;
       const west=step==='V7'&&!onFoot&&boatState.position.z>WEST_PASS.z+5;
-      const guideTarget=objective || (step==='V7'&&boatState.destination) || (west?WEST_PASS:lessonTarget());
+      const guideTarget=objective || (mission&&mission.stage.kind!=='won'&&!onFoot?THUMB_MOORING:null) || (step==='V7'&&boatState.destination) || (west?WEST_PASS:lessonTarget());
       route.visible=navigating&&!!guideTarget;
       if(route.visible){
         const distance=Math.hypot(guideTarget.x-boatState.position.x,guideTarget.z-boatState.position.z);
@@ -1327,9 +1439,10 @@ export function Garden(props) {
         track.style.setProperty('--trail',String(-direction));
         const feedback=cooldown ? 'Fallo · '+Math.ceil(cooldown)+' s'
           : result==='perfect'?'Perfecto':result==='near'?'Semiperfecto':'Pulsa Shift en el círculo';
-        const combo=(activeSpot?'Mindfull Spot · ':'')+(streak?'Racha '+streak+' · ':'')+'Perfecta +'+nextPerfect;
+        const atSpot=!!activeSpot||onAntlers();
+        const combo=(atSpot?'Mindfull Spot · ':'')+(streak?'Racha '+streak+' · ':'')+'Perfecta +'+nextPerfect;
         if(focusCombo.current.textContent!==combo)focusCombo.current.textContent=combo;
-        panel.classList.toggle('on-sakura',!!activeSpot);
+        panel.classList.toggle('on-sakura',atSpot);
         if(focusMessage.current.textContent!==feedback) focusMessage.current.textContent=feedback;
         const score=reward?'+'+reward:'';
         if(focusScore.current.textContent!==score) focusScore.current.textContent=score;
@@ -1381,6 +1494,7 @@ export function Garden(props) {
         if (editing) o.onCameraPosition({ x: camera.position.x, y: camera.position.y, z: camera.position.z }); lastHud = now;
         const linked=waterLotuses.find(item=>item.id===resonance.linkId);
         if (navigating) o.onBoatState({ x: boatState.position.x, y:boatState.position.y, levelY:layerY, z: boatState.position.z, heading: boatState.heading,
+          forest:mission?forestSnapshot(mission):null,
           tutorial:{...tutorial,step,folded,showHistory,atForest,
             canMoor:atForest&&!!combat.story.ending&&exploration.checkpoints.includes(FIRST_LOTUS)&&!tutorial.arrival,
             atDock:atAlbaDock(boatState.position,sailing.character.grounded)},
@@ -1431,7 +1545,7 @@ export function Garden(props) {
       selectHighlight(null);
       saveEnergy();
       saveCombat(combat);
-      baphomet?.dispose();
+      storyVisual?.dispose();baphomet?.dispose();
       persistTutorial();dummy.dispose();island.dispose();encounter.dispose();wolves.dispose();golems.dispose();obsidianGolems.dispose();dragons.dispose();lunarDragons.dispose();mirador?.dispose();woodland?.dispose();pet.dispose();skeletons?.dispose();
       window.removeEventListener('pagehide', saveEnergy);
       document.removeEventListener('visibilitychange', saveWhenHidden);

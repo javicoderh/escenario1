@@ -18,6 +18,10 @@ export const ITEMS={
   staff:{name:'Bastón de jade',kind:'weapon',damage:4,twoHanded:true},
   ring:{name:'Anillo de seda',kind:'ring',rarity:'Común',agi:3,range:2},
   tideRing:{name:'Anillo de marea',kind:'ring',rarity:'Común',manaRegen:.3},
+  reedRing:{name:'Anillo de junco',kind:'ring',agi:4,int:2},
+  damBoots:{name:'Botas del dique',kind:'feet',armor:6,str:2},
+  channelGloves:{name:'Guantes de cauce',kind:'hands',armor:4,agi:4},
+  seatAmulet:{name:'Amuleto del noveno asiento',kind:'neck',str:6,int:4,resistance:14},
   charm:{name:'Amuleto del Alba',kind:'neck',rarity:'Inusual',str:2,int:4,damageMultiplier:1.1,resistance:8},
   wings:{name:'Alas del Alba',kind:'wings',manaRegen:.25},
 };

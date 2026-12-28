@@ -125,7 +125,7 @@ export function createForestEncounter(combat,register,damage,save,awardHunt){
   }
   for(const e of population.members)actors.push(create(e));
 
-  function update(active,dt,hero,choose,pet,allies,camera,occupants){
+  function update(active,dt,hero,choose,pet,allies,camera,occupants,waitingGuardian=null){
     if(!hero&&!group.visible)return;
     group.visible=!!hero;
     if(!hero){
@@ -173,7 +173,9 @@ export function createForestEncounter(combat,register,damage,save,awardHunt){
     const counts=new Map();
     for(const a of candidates){
       const e=a.enemy,n=counts.get(e.species)??0;
-      if(n<2&&a.range<=e.alert&&distance(a.target,e.home)<=e.leash)a.angry=true;
+      // Un guardián junto a las puertas espera al mecanismo. Si recibe un golpe, responde.
+      e.passive=e.species===waitingGuardian&&!a.angry;
+      if(!e.passive&&n<2&&a.range<=e.alert&&distance(a.target,e.home)<=e.leash)a.angry=true;
       if(a.angry)counts.set(e.species,n+1);
       if(!a.angry&&!a.move&&!e.motion&&a.range>26&&distance(e,e.home)<.3)continue;
       fight.update(a,dt,a.angry?a.target:null);

@@ -1,0 +1,141 @@
+{
+  "nombre": "Sárak, la cigarra de las ocho voces",
+  "referencia": "referencia.png",
+  "laminas": {},
+  "frente": "-Z",
+  "estandar": {
+    "referente": "orco-chaman",
+    "perfil": "criatura",
+    "identidad": {
+      "personalidad": "Canta bajo el dominio del cobre",
+      "silueta": "Seis patas, cuatro alas y hueco central. Envergadura 11,6 m.",
+      "rostro": "Ojos de miel entre placas de obsidiana.",
+      "superficie": "Membranas color vino, nervios y ocho celdas.",
+      "postura": "Carga sobre el primer par antes de levantar el abdomen."
+    },
+    "criterios": [
+      "forma",
+      "rostro",
+      "integracion",
+      "recorrido",
+      "dinamica",
+      "detalle"
+    ],
+    "dinamica": {
+      "volumenes": [],
+      "inercia": []
+    },
+    "detalle": {
+      "media": 10,
+      "lejana": 30,
+      "omitir": []
+    },
+    "recorrido": {
+      "divisiones": 30,
+      "ejes": [],
+      "alcance": [],
+      "suelo": []
+    },
+    "estudios": {
+      "reposo": {
+        "tipo": "gesto",
+        "fuente": "polilla-vitral/modelo.blend",
+        "tramo": "reposo 1–73, vuelo 74–96 y alerta 251–263",
+        "observacion": "La primera bisagra arranca antes del abanico y el centro gana altura después de batir.",
+        "adaptacion": "Carga sobre el primer par antes de levantar el abdomen.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.25,
+            "Intención"
+          ],
+          [
+            0.5,
+            "Acento"
+          ],
+          [
+            1,
+            "Recuperación"
+          ]
+        ]
+      },
+      "liberacion": {
+        "tipo": "desplazamiento",
+        "fuente": "polilla-vitral/modelo.blend",
+        "tramo": "reposo 1–73, vuelo 74–96 y alerta 251–263",
+        "observacion": "La primera bisagra arranca antes del abanico y el centro gana altura después de batir.",
+        "adaptacion": "Carga sobre el primer par antes de levantar el abdomen.",
+        "hitos": [
+          [
+            0,
+            "Apoyo"
+          ],
+          [
+            0.25,
+            "Intención"
+          ],
+          [
+            0.5,
+            "Acento"
+          ],
+          [
+            1,
+            "Salida"
+          ]
+        ]
+      }
+    }
+  },
+  "rasgos": [
+    "Seis patas, cuatro alas y hueco central. Envergadura 11,6 m.",
+    "Ojos de miel entre placas de obsidiana.",
+    "Membranas color vino, nervios y ocho celdas."
+  ],
+  "decisiones": [
+    "Carga sobre el primer par antes de levantar el abdomen.",
+    "Ocho celdas de luz, dos por ala."
+  ],
+  "medidas": {
+    "ancho": [],
+    "alto": [],
+    "fondo": []
+  },
+  "cortes": [],
+  "acabado": "",
+  "persistentes": [
+    "Centro",
+    "Cabeza"
+  ],
+  "poses": {
+    "reposo": {
+      "duracion": 4,
+      "ciclo": true,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "controles": [],
+      "estados": []
+    },
+    "liberacion": {
+      "duracion": 3,
+      "ciclo": false,
+      "fases": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "controles": [],
+      "estados": []
+    }
+  },
+  "presupuesto": {}
+}

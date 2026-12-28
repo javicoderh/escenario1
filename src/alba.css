@@ -44,6 +44,15 @@
 .alba-goal button { background:#b8ecbd14; padding:7px; border:1px solid var(--signal); border-radius:6px; }
 .alba-goal button:hover { background:#b8ecbd35; }
 .alba-goal button:disabled { opacity:.5; }
+.forest-goal { min-width:0; padding:6px 0 0; border:0; margin:0; gap:6px; }
+.forest-buttons,.forest-pads { display:grid; grid-template-columns:repeat(auto-fit,minmax(65px,1fr)); gap:4px; }
+.forest-pads { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.forest-goal button { padding:6px 3px; min-height:34px; overflow-wrap:anywhere; }
+.forest-goal .thread-lit { color:#ffcd80; }
+.forest-song { display:flex; justify-content:space-around; margin:7px 0; }
+.forest-song i { width:11px; height:15px; border:1px solid #997463; border-radius:50%; }
+.forest-song i.lit { background:#ffca63; box-shadow:0 0 8px #ffad42; }
+@media(pointer:coarse){ .forest-goal button { min-height:42px; } }
 @media(max-width:760px){
   .alba-journal { inset:55px auto auto 10px; width:min(260px,calc(100% - 158px)); font-size:11px; padding:8px; }
   .alba-heading b { font-size:13px; }

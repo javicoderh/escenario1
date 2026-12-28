@@ -27,11 +27,16 @@ export function WorldMap({ boatState, exploration, content, initialId, paused, s
   const playerLevel=boatState.levelY ?? boatState.y ?? 0;
   const [layerY,setLayerY]=useState(()=>content.find(point=>point.id===initialId)?.y ?? playerLevel);
   const known = visibleWorldContent(exploration, content).filter(point=>point.y===layerY);
+  const mission=boatState.forest;
+  if(mission&&mission.stage.kind!=='won'&&layerY===0)known.unshift({...mission.point,y:0,id:'forest-objective',type:'quest',zoneId:1,
+    name:'Q'+mission.id+' · '+mission.point.name,reveal:'zone',available:true});
   const selected = known.find(point => point.id === selectedId);
   const hunt=HUNTING_ZONES.findIndex(zone=>zone.id===selectedId);
   const {combat}=boatState;
   const advice=combat?.story?trainingAdvice(combat):null;
   const points = known.filter(point => filter === 'all' || point.type === filter);
+  // El objetivo encabeza la lista y queda por encima de los monumentos en el mapa.
+  const markers=points[0]?.id==='forest-objective'?[...points.slice(1),points[0]]:points;
   const list = points.filter(point => point.zoneId === zoneId);
   const zone = ZONES.find(zone => zone.id === zoneId);
   const origin = nearbyCheckpoint(exploration, content, boatState);
@@ -68,7 +73,7 @@ export function WorldMap({ boatState, exploration, content, initialId, paused, s
     const result = onTravel(selectedId);
     if (!result?.allowed) setMessage(result?.reason || 'No se pudo completar el viaje.');
   }
-  const toForest=!boatState.character?.active&&(selected?.type==='temple'||selected?.id===FOREST.id);
+  const toForest=!boatState.character?.active&&(selected?.type==='temple'||selected?.id===FOREST.id||selected?.id==='forest-objective');
   const target = toForest?{...THUMB_DOCK,type:'dock',y:0}:selected||water;
   const focus=selected??boatState,span=240/zoom;
   const corner=v=>Math.max(0,Math.min(240-span,120+v/MAP_UNIT-span/2));
@@ -98,13 +103,13 @@ export function WorldMap({ boatState, exploration, content, initialId, paused, s
             {layerY===0&&<MapCoasts known={known}/>}
             <g className="atlas-cardinals" pointerEvents="none"><text x="120" y="8">N</text><text x="232" y="122">E</text><text x="120" y="237">S</text><text x="8" y="122">O</text></g>
             {(boatState.energy?.lotuses || []).filter(item => item.visible !== false && item.y === layerY && item.energyRole === 'giver' && isCharted(exploration,item,layerY)).map(item => <circle key={item.id} cx={120+item.x/MAP_UNIT} cy={120+item.z/MAP_UNIT} r={.9*pin} fill="#efc78a" opacity=".65" pointerEvents="none"/>)}
-            {points.map(point => {
+            {markers.map(point => {
               const unlocked = exploration.checkpoints.includes(point.id), chosen = selectedId === point.id;
               return <g key={point.id} data-point-id={point.id} role="button" tabIndex={0} aria-label={`${point.name} · ${CONTENT_TYPES[point.type].singular}${point.type === 'great-lotus' ? unlocked ? ' · checkpoint activado' : ' · pendiente de restaurar' : ''}`}
                 className={`atlas-marker ${chosen ? 'selected' : ''} ${unlocked ? 'activated' : ''}`} transform={`translate(${120+point.x/MAP_UNIT} ${120+point.z/MAP_UNIT}) scale(${pin})`}
                 onClick={event => { event.stopPropagation(); select(point); }} onKeyDown={event => { if (['Enter', ' '].includes(event.key)) { event.preventDefault(); select(point); } }}>
                 <title>{point.name}{point.id===advice?.zoneId?' · Entrenamiento recomendado':''}</title>
-                {point.id===advice?.zoneId&&<circle r="4.6" fill="none" stroke="#ffd88c" strokeWidth=".6" pointerEvents="none"/>}
+                {(point.id===advice?.zoneId||point.id==='forest-objective')&&<circle r="4.6" fill="none" stroke="#ffd88c" strokeWidth=".6" pointerEvents="none"/>}
                 <circle r="5.3" className="atlas-hit"/><circle r="3.6" className="atlas-pin"/>
                 {point.type === 'hunting-zone' && <circle r={point.radius/(MAP_UNIT*pin)} fill="#ffa08314" stroke="#ffa08366" strokeWidth=".4" pointerEvents="none"/>}
                 <text textAnchor="middle" dominantBaseline="central">{CONTENT_TYPES[point.type].symbol}</text>

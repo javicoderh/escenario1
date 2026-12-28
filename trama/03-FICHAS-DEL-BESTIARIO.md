@@ -51,7 +51,7 @@ Cada entrada separa ficha, lámina y modelo jugable. Para cerrar un modelo, apli
   - [x] [Lámina complementaria de Baphomet](../Fabrica%20de%20modelos/referencias/bosque/J3-baphomet.png) · Se conserva el modelo existente.
 - [x] Ficha [SAR · Sárak, la cigarra de las ocho voces](#sarak) · Relato sin combate
   - [x] [Lámina de Sárak](../Fabrica%20de%20modelos/referencias/bosque/SAR-sarak.png)
-  - [ ] Crear el modelo 3D de Sárak.
+  - [x] Crear el [modelo 3D de Sárak](../Fabrica%20de%20modelos/ciclos/sarak.md).
 
 - [x] [Lámina de efectos sobre fondo transparente](../Fabrica%20de%20modelos/referencias/bosque/FX-bosque.png) · De izquierda a derecha, la primera fila corresponde a M1–M4, la segunda a M5–M8 y la última a J0–J3.
 

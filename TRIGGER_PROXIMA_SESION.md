@@ -1,10 +1,10 @@
-# Flamming Lottus · Próxima sesión · 27 de diciembre de 2026
+# Flamming Lottus · Próxima sesión · 28 de diciembre de 2026
 
-**Punto de reanudación · Rama local `experimental/12-capas-graficas` desde `4a478de`.** El usuario valoró favorablemente la isla ampliada del [paso 13b](trama/02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#paso-13b--primera-versión-en-la-rama-experimental). Después pidió completar el bestiario de combate por parejas y cada guardián o jefe por separado. Las cinco tandas están en el código. Seguir con sus observaciones de la [revisión en partida](trama/PRUEBAS-ALBA-BOSQUE.md#17--criaturas-y-guardianes-del-bosque). La campaña sigue al inicio de Q1.
+**Punto de reanudación · Rama local `main`.** El merge `a07547f` integró las doce capas, la isla ampliada y las cinco tandas del bestiario. La campaña continúa desde las amarras de Q1 hasta la victoria sobre Baphomet. Retomar con las observaciones del usuario sobre la [revisión en partida](trama/PRUEBAS-ALBA-BOSQUE.md#18--campaña-del-bosque). La siguiente entrega de historia es [18c](trama/05-PROXIMOS-PASOS.md#paso-18--activar-a-baphomet-y-cerrar-q9), cena en E2, decisión final y premios de Q9.
 
 **Gráficos.** El usuario valoró en partida la textura y las escamas del personaje, el halo de las alas, el mar y las sombras de las [doce capas](trama/02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#avance-en-la-rama-experimental). Ambos modos incluyen los lotos sin tallo, con variaciones y viento. El [ciclo del loto](Fabrica%20de%20modelos/ciclos/loto-de-agua.md) está en la vuelta 2. Siguen abiertas las mediciones de los [apartados 13 y 15](trama/PRUEBAS-ALBA-BOSQUE.md#15--comparación-gráfica). T2 ya tiene estanque reflectante. La pista de la novena silueta corresponde a Q4.
 
-**Etapa 11, grupo E.** E2–E4 suman 55 monstruos y dos guardianes en exploración. J3 se revisa por separado en la caldera de desarrollo. Las auditorías de movimiento, contacto y lectura visual siguen abiertas. Si el usuario quiere continuar con la campaña, preparar 13c y 14a, guardado y cuatro amarras de Q1.
+**Etapa 11, grupo E.** E2–E4 suman 55 monstruos y dos guardianes en exploración. E5 incorpora a Sárak para el rito y a Iria, Cala y Nilo. Sus diseños humanos son provisionales a partir del guion N1–N3. Las auditorías de movimiento, contacto y lectura visual siguen abiertas.
 
 ## 1 · Antes de hacer cambios
 
@@ -36,14 +36,14 @@
 | 4 | [J2 · Eira](Fabrica%20de%20modelos/ciclos/eira.md) | Dos apoyos, seis cauces, reflejo y cinta roja |
 | 5 | [J3 · Baphomet](Fabrica%20de%20modelos/ciclos/baphomet.md) | Patrulla, rocas, retirada y reintento en la caldera |
 
-Los seis expedientes nuevos de E3 y E4 tienen C1–C5 registradas. Confirmar C6–C8 en partida. Los guardianes guardan la liberación y reaparecen como ecos. Falta vincular los combates con las misiones. El grupo E5 incluye a Sárak e Iria, Cala y Nilo. Sárak es una escena sin combate.
+E3–E5 tienen C1–C5 registradas. Confirmar C6–C8 en partida. Las compuertas de Q3 y las puertas de Q6 reconocen liberaciones anteriores de Koru y Eira. Los guardianes reaparecen como ecos. Sárak queda fuera de la población de combate.
 
 ## 4 · Decisiones y pendientes que se conservan
 
-- **Isla II · Paso 13b.** [Plano](src/forest-plan.js) a escala horizontal √10. Centro en (690, −1710), a 1.400 m del Alba, amarre en (298, −1455), patio en (690, −1754). Mundo de 3 km de radio. Las partidas antiguas guardadas en tierra en el bosque se reubican en el Pulgar. Revisar trayectos, rendimiento, apoyos y colisiones antes de cerrar 13b. Quedan puntos seguros, interiores, atajos y misiones. Ver la [ruta de implementación](trama/05-PROXIMOS-PASOS.md).
-- **Campaña.** El viaje y el inicio de Q1 están disponibles. El diario sigue en 0/4 amarras. Vincular M1–M4 a las misiones Q1–Q4 corresponde a los pasos 14 y 15.
+- **Isla II · Paso 13b.** [Plano](src/forest-plan.js) a escala horizontal √10. Centro en (690, −1710), a 1.400 m del Alba, amarre en (298, −1455), patio en (690, −1754). Mundo de 3 km de radio. Las partidas antiguas guardadas en tierra en el bosque se reubican en el Pulgar. Revisar trayectos, rendimiento, apoyos y colisiones antes de cerrar 13b. Quedan los interiores, las rutas opcionales y la revisión de los puntos seguros. El cabo de Q1 y la raíz de Q7 se usan desde el diario. Ver la [ruta de implementación](trama/05-PROXIMOS-PASOS.md).
+- **Campaña.** Pasos 13c y 14a–18b implementados. En el Pulgar, hablar con Iria si hace falta y desembarcar. El [diario](src/ForestMission.jsx) y el mapa siguen el [progreso por personaje](src/forest-quests.js). Q4 y Q5 permiten ambos órdenes. Tras Q8, tocar el agua al sur de la caldera y soltar el cobre al apagarse las ocho voces. La liberación y la victoria se guardan por separado.
 - **Combate.** 11.1 y 11.2 están cerrados. 11.3 y 11.4 siguen en curso por acción. 11.5 requiere revisión en partida. En [E1 · Bronce](Fabrica%20de%20modelos/ciclos/bronce.md), la vuelta 4 corrigió el acercamiento lateral, el giro y el contacto de pinza y carrera. Queda [revisar ambos flancos en el Mirador](trama/PRUEBAS-ALBA-BOSQUE.md#9--bronce-en-el-mirador).
-- **Baphomet retomado en la quinta tanda.** Pasos 6–8c implementados. En el selector del servidor de desarrollo, pulsar **Desafiar a Baphomet · Práctica sin guardar**. El nivel y el equipo proceden del personaje elegido y el progreso se descarta al salir. Pendiente 8d. La entrada normal a J3 espera a Q8 y a la liberación de Sárak en los pasos 17–18.
+- **Baphomet.** En campaña aparece al entrar al patio con Sárak libre y permite reintentos desde el borde. En desarrollo sigue disponible **Desafiar a Baphomet · Práctica sin guardar**. La práctica descarta los cambios al salir. Pendientes 8d y la revisión del apartado 18.
 - **Referencias.** Los cuatro personajes jugables son provisionales. El orco chamán es la referencia técnica de la Fábrica y la [iguana dragón](Fabrica%20de%20modelos/ciclos/iguana-dragon.md) es el piloto del [estándar gráfico](trama/04-CICLO-DE-IDENTIDAD-Y-COMBATE.md#qué-define-el-piloto-del-estándar-gráfico). Su expediente conserva las aprobaciones de las vueltas anteriores. Si se vuelve a A1, retomar C6 tras la vuelta 26 con el regreso a guardia y el primer zarpazo tras Stomp y Aliento de tormenta.
 
 ## 5 · Forma de trabajo
