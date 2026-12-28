@@ -90,6 +90,12 @@ function History({boatState,sceneRef}){
   const {chapter,ending,plate,plateTaken}=boatState.combat.story;
   return <div className="alba-history">
     <button type="button" onClick={()=>sceneRef.current?.closeHistory()}>Volver al objetivo</button>
+    {boatState.forest?.siraBadge&&<details>
+      <summary>Huellas pequeñas · La insignia de Sira</summary>
+      <p>Desde la palma vi un destello en la arena. Al pisar la piedra, la luz saltó a otra. Conté ocho hasta el Bajío.</p>
+      <p>Bajo la novena dormía un cangrejo. En el hueco de su pinza reconocí el loto de Sira. Le dejé una concha del mismo tamaño. Ni se movió.</p>
+      <p>Fijé la insignia en lo alto del mástil. Ahora, cuando el velero se inclina, la luz del faro parece hacerme una seña.</p>
+    </details>}
     {boatState.forest?.cleared.map(id=><details key={id}><summary>✓ {quests[id].after?id:'Q'+id} · {quests[id].title}</summary>
       {id==='9'?<ForestEnding ending={boatState.forest.ending} classId={boatState.combat.classId}/>:
         <p>{id==='S4'&&boatState.forest.afterBattle?taleAfterBattle:quests[id].memory??quests[id].steps.at(-1).text}</p>}
@@ -107,14 +113,23 @@ function History({boatState,sceneRef}){
 
 export function Tutorial({boatState,sceneRef,disabled}){
   const t=boatState.tutorial;
-  if(!t || !t.step || t.closed.includes(t.step) || !boatState.combat?.hp)return null;
+  if(!boatState.combat?.hp)return null;
+  const forest=boatState.forest;
+  const find=forest?.stoneAction?<button className="sira-find" type="button" disabled={disabled}
+    onClick={()=>sceneRef.current?.forestAction(forest.key,forest.stoneAction)}>
+    {forest.stoneAction==='lift-stone'?'Levantar la piedra con cuidado':'Recoger la insignia sin despertar al cangrejo'}
+  </button>:forest?.foundBadge?<div className="sira-find" role="status">
+    <strong>Insignia de Sira en el mástil</strong>
+    <span>Nueva página en el diario · Huellas pequeñas</span>
+  </div>:null;
+  if(!t || !t.step || t.closed.includes(t.step))return find;
   const stage=boatState.story&&ALBA[boatState.story.chapter];
   const id=boatState.forest?.id;
   const title=quests[id]?.title??stage?.title??LESSONS[t.step]?.[0]??(t.step==='arrival'?'El noveno remo':t.step==='AL4'?'El regalo de Sira':'La señal de la farera');
   const heading=boatState.forest?.tracked?'Encargo · '+id:id?'Bosque · Q'+id+' · Nv. '+(id===9?'25–35':11+2*id):
     stage?'Alba · '+(boatState.story.chapter+1)+'/8 · Nv. '+albaLevel(boatState.story.chapter):'Cuna del Alba';
   const props={boatState,sceneRef,disabled};
-  return <section className={'alba-journal'+(t.folded?' folded':'')} aria-label="Misiones y tutoriales" style={{'--signal':stage?.light??'#a9ebd6'}}>
+  return <>{find}<section className={'alba-journal'+(t.folded?' folded':'')} aria-label="Misiones y tutoriales" style={{'--signal':stage?.light??'#a9ebd6'}}>
     <div className="journal-toolbar">
       <button className="alba-heading" aria-expanded={!t.folded} onClick={()=>sceneRef.current?.foldTutorial(!t.folded)}>
         <span>{t.folded?'Abrir objetivo':heading}</span><b>{title}</b>
@@ -127,5 +142,5 @@ export function Tutorial({boatState,sceneRef,disabled}){
       {t.step==='arrival'&&<TrainingAdvice combat={boatState.combat}/>}
       {t.showHistory&&<History {...props}/>}
     </>}
-  </section>;
+  </section></>;
 }

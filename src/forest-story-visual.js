@@ -9,6 +9,7 @@ import {stations,doorSite,finished,needed,pedalPosition,releasedSarak,threadOrde
 import {craft} from './forest-craft.js';
 import {disposeMeshes} from './world-guides.js';
 import {createTaleScenery} from './forest-tale-visual.js';
+import {createFootprintTrail} from './forest-footprints-visual.js';
 
 const gold='#ffc66a',jade='#51ffe0',ink='#30213b',silk='#db3e4d',wood='#965137';
 const floor=p=>forestGround(p.x,p.z)??0;
@@ -136,6 +137,7 @@ export function createForestStory(scene,gate){
   const models=new Map();
   const build={iria,cala,nilo,sarak};
   const updateTales=createTaleScenery(root);
+  const footprints=createFootprintTrail(root);
   let key='',wasBound=false,lifted=null;
   function figure(name,p,hero,time,pause=false){
     if(distance(hero,p)>72)return;
@@ -197,6 +199,7 @@ export function createForestStory(scene,gate){
       }
     }
     updateTales(book,time,viewer,night,salute);
+    footprints.update(book,time,viewer);
     hero??=viewer;
     const {id,stage,job,point}=v;
     const next=[v.key,job.parts.join(','),job.door,job.thread].join('/');
@@ -261,6 +264,7 @@ export function createForestStory(scene,gate){
   }
   return {update,dispose(){
     gate.disabled=true;
+    footprints.dispose();
     for(const model of models.values()){model.grupo.removeFromParent();model.liberar();}
     root.removeFromParent();disposeMeshes(root);
   }};

@@ -1,5 +1,5 @@
 import {THUMB_DOCK,THUMB_MOORING,forestPoint,BRIDGE,floors,CALDERA,sites,PALM,
-  SHOAL_START,NEEDLE,SHOAL_LENGTH,shoalPoint} from './forest-plan.js';
+  LOW_PASSES} from './forest-plan.js';
 import {forestHeight} from './forest-terrain.js';
 export * from './forest-plan.js';
 export {forestHeight};
@@ -7,14 +7,10 @@ export {forestHeight};
 // El apoyo de los pies y la ruta del velero consultan el mismo bajío que la escena.
 let lowTide=false;
 export function setForestTide(low){lowTide=low;}
-const sandbars=Array.from({length:25},(_,i)=>({...shoalPoint(i/24),id:'shoal-'+i,y:0,diameter:5.6,visible:true}));
+const sandbars=LOW_PASSES.flatMap((pass,j)=>Array.from({length:25},(_,i)=>({
+  ...pass.point(i/24),id:'shoal-'+j+'-'+i,y:0,diameter:pass.width,visible:true,
+})));
 export const shoalObstacles=()=>lowTide?sandbars:[];
-function aboveShoal(x,z){
-  const dx=x-SHOAL_START.x,dz=z-SHOAL_START.z;
-  const u=(NEEDLE.x-SHOAL_START.x)/SHOAL_LENGTH,v=(NEEDLE.z-SHOAL_START.z)/SHOAL_LENGTH;
-  const d=dx*u+dz*v;
-  return d>=0&&d<=SHOAL_LENGTH&&Math.abs(dx*v-dz*u)<2.8;
-}
 
 // La escalera asciende por el costado norte hasta el rellano entre las astas.
 export function antlerStep(x,z){
@@ -26,7 +22,7 @@ export function antlerStep(x,z){
 }
 export function forestGround(x,z){
   const land=forestHeight(x,z);
-  if(lowTide&&aboveShoal(x,z))return Math.max(1.04,land??0);
+  if(lowTide&&LOW_PASSES.some(pass=>pass.covers(x,z)))return Math.max(1.04,land??0);
   if(Math.abs(x-PALM.x)<=PALM.w/2&&Math.abs(z-PALM.z)<=PALM.d/2)return PALM.y;
   const stair=antlerStep(x,z);
   if(stair!==null)return Math.max(land??0,stair);

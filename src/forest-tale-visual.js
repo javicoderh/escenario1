@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {craft,seeded} from './forest-craft.js';
-import {NEEDLE,SHOAL_START,SHOAL_LENGTH,shoalPoint,sites} from './forest-plan.js';
+import {NEEDLE,NEEDLE_PASS,LOW_PASSES,sites} from './forest-plan.js';
 import {forestHeight} from './forest.js';
 import {finished,stations,defeatedBoss} from './forest-quests.js';
 import {buoy} from './forest-stories.js';
@@ -12,18 +12,17 @@ function kit(root,label,p,h){
   k.group.position.set(p.x,h??p.y,p.z);
   return k;
 }
-function passage(root){
-  const k=craft(root,'Bajío de la Aguja'),r=seeded(352);
-  const a=Math.atan2(NEEDLE.x-SHOAL_START.x,NEEDLE.z-SHOAL_START.z);
-  const p=shoalPoint(.5);
-  k.box(sand,p.x,.24,p.z,5.6,1.6,SHOAL_LENGTH,[0,a,0]);
+function passage(root,pass){
+  const k=craft(root,pass.name),r=seeded(352);
+  const a=pass.angle,p=pass.point(.5);
+  k.box(sand,p.x,.24,p.z,pass.width,1.6,pass.length,[0,a,0]);
   for(let i=0;i<62;i++){
-    const q=shoalPoint((i+.5)/62);
+    const q=pass.point((i+.5)/62);
     for(const sign of [-1,1]){
       const d=sign*(2.54+r()*.41);
       k.rock(i%3?sand:'#ca9568',q.x+Math.cos(a)*d,.46,q.z-Math.sin(a)*d,1.3+r(),1.27,2.46,[0,a,0]);
     }
-    if(i%3===0)k.oval('#fff2b9',q.x,1.055,q.z,.62,.04,1.2,[0,a,0]);
+    if(pass===NEEDLE_PASS&&i%3===0)k.oval('#fff2b9',q.x,1.055,q.z,.62,.04,1.2,[0,a,0]);
   }
   return k.finish();
 }
@@ -132,7 +131,10 @@ export function createTaleScenery(root){
   const awake=eyes.finish();
   let road,tree;
   return (s,time,p,night,salute)=>{
-    if(s.lowTide&&!road)road=passage(root);
+    if(s.lowTide&&!road){
+      road=new T.Group();root.add(road);
+      for(const pass of LOW_PASSES)passage(road,pass);
+    }
     if(road)road.visible=s.lowTide;
     if(s.ending==='share'&&!tree)tree=fig(root);
     awake.visible=s.ending==='stay'&&night>.47;

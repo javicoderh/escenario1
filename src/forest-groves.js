@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {FOREST,FOREST_SCALE as S,pathDistance,sites,CALDERA,MOON_TREE} from './forest-plan.js';
+import {FOREST,FOREST_SCALE as S,pathDistance,sites,CALDERA,MOON_TREE,SIRA_STONES} from './forest-plan.js';
 import {forestCenter} from './forest-population.js';
 import {forestHeight,riverBank} from './forest-terrain.js';
 import {craft,seeded} from './forest-craft.js';
@@ -12,6 +12,16 @@ const pollenVertex=forestShader('wood-pollen.vert'),pollenFragment=forestShader(
 const sitesToKeep=Object.values(sites);
 const clearings=Array.from({length:8},(_,i)=>forestCenter('M'+(i+1)));
 const distance=(p,x,z)=>Math.hypot(p.x-x,p.z-z);
+function alongTrail(x,z){
+  if(x<SIRA_STONES[0].x-7||x>SIRA_STONES.at(-1).x+7)return false;
+  for(let i=1;i<SIRA_STONES.length;i++){
+    const a=SIRA_STONES[i-1],b=SIRA_STONES[i];
+    if(x<a.x-7||x>b.x+7)continue;
+    const t=Math.max(0,Math.min(1,(x-a.x)/(b.x-a.x)));
+    if(Math.abs(z-a.z-t*(b.z-a.z))<7)return true;
+  }
+  return false;
+}
 const palette=['#de4158','#922244','#e65577','#c05590','#9c64bb','#6957a9','#457e78','#286760','#2d5659'];
 const blooms=['#fe4463','#ff7984','#f482bc','#fff3d5','#ffcf51','#9292fa','#55bffa'];
 function vacant(x,z,u,v,grass=false){
@@ -120,6 +130,7 @@ export function createGroves(group,solid){
   const stone=craft(group,'Estratos y peñascos');
   function tree(x,z,y,h,color,pine){
     stamp.position.set(x,y,z);stamp.rotation.set(0,rnd()*6.28,0);stamp.scale.setScalar(h);
+    if(alongTrail(x,z))return;
     stamp.updateMatrix();
     trees.push({x,z,y,pine,matrix:stamp.matrix.clone(),color:new T.Color(color)});
     solid(x,y-.45,z,1.31*h,4.75*h);
@@ -134,12 +145,15 @@ export function createGroves(group,solid){
     const grove=Math.sin(.093*u+.32*v)+Math.sin(.167*v-.05*u);
     const steep=Math.abs((forestHeight(x+2,z)??0)-y)>.94;
     if(steep||rnd()<.14){
-      const high=(steep?5:1.4)+rnd()*(ridge?6:2.5);
+      // Consumir la misma serie aleatoria aunque se deje libre el paso.
+      const high=(steep?5:1.4)+rnd()*(ridge?6:2.5),clear=alongTrail(x,z);
       for(let n=0;n<4;n++){
         const dx=x+(rnd()-.5)*5,dz=z+(rnd()-.5)*5,w=(2+rnd()*4);
-        stone.rock(red?'#463241':ridge?'#495271':'#52626a',dx,y,dz,w,high*(1.1+rnd()),w*.91,[.2,rnd()*3,.26]);
+        const height=high*(1.1+rnd()),angle=rnd()*3;
+        if(!clear)stone.rock(red?'#463241':ridge?'#495271':'#52626a',dx,y,dz,w,height,w*.91,[.2,angle,.26]);
       }
-      solid(x,y-1,z,5,high+1);continue;
+      if(!clear)solid(x,y-1,z,5,high+1);
+      continue;
     }
     if(!red&&rnd()>(meadow?.24:.66)+grove*.16)continue;
     const pine=!red&&ridge&&rnd()<.7;

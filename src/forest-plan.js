@@ -7,9 +7,22 @@ export const THUMB_DOCK={id:'zone-1-dock-pulgar',...forestPoint(-124,76),name:'E
 export const THUMB_MOORING={x:THUMB_DOCK.x,y:0,z:THUMB_DOCK.z+15};
 export const NEEDLE=forestPoint(139,-75);
 export const SHOAL_START=forestPoint(125,-53);
-export const SHOAL_LENGTH=Math.hypot(NEEDLE.x-SHOAL_START.x,NEEDLE.z-SHOAL_START.z);
-export const shoalPoint=t=>({x:SHOAL_START.x+(NEEDLE.x-SHOAL_START.x)*t,
-  z:SHOAL_START.z+(NEEDLE.z-SHOAL_START.z)*t});
+function sandbar(name,start,end){
+  const dx=end.x-start.x,dz=end.z-start.z,length=Math.hypot(dx,dz),width=5.6;
+  return {name,length,width,angle:Math.atan2(dx,dz),
+    point:t=>({x:start.x+dx*t,z:start.z+dz*t}),
+    covers(x,z){
+      const a=x-start.x,b=z-start.z,d=a*dx+b*dz;
+      return d>=0&&d<=length*length&&Math.abs(a*dz-b*dx)<width*.5*length;
+    },
+  };
+}
+export const NEEDLE_PASS=sandbar('Bajío de la Aguja',SHOAL_START,NEEDLE);
+const southPass=sandbar('Paso del Bajío',forestPoint(-48,110),forestPoint(-24.65,117));
+export const LOW_PASSES=[NEEDLE_PASS,southPass];
+// Ocho reflejos. La última losa queda sobre arena plana, justo al llegar al islote.
+export const SIRA_STONES=[forestPoint(-80,104),forestPoint(-72,106),forestPoint(-64,108),
+  forestPoint(-56,109),...[0,.24,.48,.72,.96].map(southPass.point)];
 export const FOREST_CONTENT=[FOREST,THUMB_DOCK].map((place,i)=>({
   ...place,zoneId:1,type:i?'dock':'island',reveal:'zone',available:true,y:0,
   discoveryRadius:i?36:154,visitRadius:i?19:85,

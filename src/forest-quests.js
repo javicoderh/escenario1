@@ -1,4 +1,4 @@
-import {BRIDGE,CALDERA,NEEDLE,THUMB_DOCK,sites,PALM} from './forest-plan.js';
+import {BRIDGE,CALDERA,NEEDLE,THUMB_DOCK,sites,PALM,SIRA_STONES} from './forest-plan.js';
 import {FOREST_ENEMIES,FOREST_REWARDS} from './hunt-catalog.js';
 import {forestCenter} from './forest-population.js';
 import {groundHeight} from './island.js';
@@ -93,10 +93,10 @@ export const threadOrder=[4,2,7,5,1,6,0,3];
 export const doors=[[0,1],[1,0],[0,1,1,0,2]];
 export const doorSite=i=>spot('Astas Huecas · puerta '+(i+1),offset(sites.T3,0,9.5+i*4.7),3.9);
 export const pedalPosition=i=>offset(stations.mosaic,(i%3-1)*1.56,(Math.floor(i/3)-1)*1.56);
+export const onPalm=p=>dist(p,PALM)<2.3&&Math.abs(p.y-PALM.y)<1;
 export function palmRope(s,position){
   if(!finished(s,1))return null;
-  if(dist(position,PALM)<2.3&&Math.abs(position.y-PALM.y)<1)
-    return {name:'Bajar por el cabo azafrán',to:stations.palm};
+  if(onPalm(position))return {name:'Bajar por el cabo azafrán',to:stations.palm};
   if(dist(position,stations.palm)<3.5)return {name:'Trepar a la palma por el cabo azafrán',to:PALM};
   return null;
 }
@@ -138,7 +138,12 @@ export function readForestQuest(raw){
     if(id==='S4'&&step===last)jobs[id].afterBattle=v?.afterBattle===true;
   }
   const s={jobs,branch:raw?.branch===5?5:4,tracked:null,lowTide:raw?.lowTide===true,
-    ending:jobs[9].step===lastStep(9)?raw.ending:null,outfit:raw?.outfit!==false};
+    ending:jobs[9].step===lastStep(9)?raw.ending:null,outfit:raw?.outfit!==false,h1:null};
+  const count=raw?.h1?.count;
+  if(finished(s,1)&&Number.isInteger(count)&&count>=0&&count<SIRA_STONES.length){
+    const lifted=count===SIRA_STONES.length-1&&raw.h1.lifted===true;
+    s.h1={count,lifted,badge:lifted&&raw.h1.badge===true};
+  }
   if(openTales(s).includes(raw?.tracked))s.tracked=raw.tracked;
   return s;
 }
@@ -186,7 +191,30 @@ export function creditGuardian(s,released){
 
 const dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 export function canWaitForTide(s,p){
-  return finished(s,1)&&(dist(p,stations.pier)<8||dist(p,stations.shop)<6);
+  return finished(s,1)&&(dist(p,stations.pier)<8||dist(p,stations.shop)<6||dist(p,stations.palm)<6);
+}
+
+// H1 se descubre por el paisaje. Nunca ocupa el objetivo seguido ni otorga XP.
+export function followReflections(s,p){
+  if(!s.lowTide||!finished(s,1))return false;
+  if(!s.h1){
+    if(!onPalm(p))return false;
+    s.h1={count:0,lifted:false,badge:false};
+    return true;
+  }
+  if(s.h1.count===SIRA_STONES.length-1||dist(p,SIRA_STONES[s.h1.count])>2.2)return false;
+  s.h1.count++;
+  return true;
+}
+export function stoneAction(s,p){
+  if(!s.lowTide||s.h1?.count!==SIRA_STONES.length-1||s.h1.badge||dist(p,SIRA_STONES.at(-1))>3)return null;
+  return s.h1.lifted?'take-badge':'lift-stone';
+}
+export function uncoverFootprints(s,p,action){
+  if(!action||action!==stoneAction(s,p))return false;
+  if(action==='lift-stone')s.h1.lifted=true;
+  else s.h1.badge=true;
+  return true;
 }
 export function wetLetter(s,p){
   const job=s.jobs.S2;

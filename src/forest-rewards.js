@@ -92,9 +92,33 @@ function embroidery(heron,ending){
   return map;
 }
 
+// El mismo loto esmaltado en la pinza del cangrejo y en el remate del mástil.
+export function siraBadge(parent,size){
+  const k=craft(parent,'Insignia de Sira');
+  k.oval(gold,0,0,0,1,1,.21);
+  k.oval(indigo,0,0,0,.88,.88,.26);
+  for(const face of [-1,1]){
+    for(let i=-2;i<=2;i++){
+      const a=i*.57;
+      k.oval(i===0?'#fff6d7':Math.abs(i)===1?'#ffad73':'#eb535b',
+        .19*Math.sin(a),.24*Math.cos(a)-.12,face*(.139-.012*Math.abs(i)),.155,.4,.068,[0,0,-a]);
+    }
+    k.oval(glass,0,-.103,face*.157,.129,.126,.054,null,'LIGHT');
+    k.oval(gold,0,-.24,face*.123,.39,.041,.042);
+  }
+  const group=k.finish();
+  group.scale.setScalar(size);
+  return group;
+}
+
 export function sailRewards(rig,geometry,crest){
-  let current='',cloth,thread;
-  function set(heron,ending){
+  let current='',cloth,thread,badge;
+  function set(heron,ending,sira){
+    if(sira&&!badge){
+      badge=siraBadge(rig,.61);
+      badge.position.y=5.08;
+    }
+    if(badge)badge.visible=sira;
     const key=heron||ending?String(heron)+ending:'';
     if(current===key)return;
     current=key;
