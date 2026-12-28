@@ -50,6 +50,7 @@ export function EquipmentPanel({combat,sceneRef}) {
         <div className="equipment-grid">
           <span title={'Oro · '+gp}><Coins size={20}/> {gp}</span>
           <span title={'Manzanas · '+apples}><Apple size={20}/> {apples}</span>
+          {!!combat.inventory.wingPrisms&&<span title="Prismas de ala"><Diamond size={20}/> {combat.inventory.wingPrisms}</span>}
           {Object.entries({...bag,sword:swords}).filter(([,count])=>count>0).map(([id,count])=>{
             const item=ITEMS[id], Icon=iconFor(item,null,id);
             return <button type="button" key={id} draggable={!locked} disabled={locked}

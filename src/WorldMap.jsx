@@ -29,7 +29,7 @@ export function WorldMap({ boatState, exploration, content, initialId, paused, s
   const known = visibleWorldContent(exploration, content).filter(point=>point.y===layerY);
   const mission=boatState.forest;
   if(mission&&mission.stage.kind!=='won'&&layerY===0)known.unshift({...mission.point,y:0,id:'forest-objective',type:'quest',zoneId:1,
-    name:'Q'+mission.id+' · '+mission.point.name,reveal:'zone',available:true});
+    name:(mission.tracked??'Q'+mission.id)+' · '+mission.point.name,reveal:'zone',available:true});
   const selected = known.find(point => point.id === selectedId);
   const hunt=HUNTING_ZONES.findIndex(zone=>zone.id===selectedId);
   const {combat}=boatState;
@@ -73,7 +73,8 @@ export function WorldMap({ boatState, exploration, content, initialId, paused, s
     const result = onTravel(selectedId);
     if (!result?.allowed) setMessage(result?.reason || 'No se pudo completar el viaje.');
   }
-  const toForest=!boatState.character?.active&&(selected?.type==='temple'||selected?.id===FOREST.id||selected?.id==='forest-objective');
+  const toForest=!boatState.character?.active&&(selected?.type==='temple'||selected?.id===FOREST.id||
+    selected?.id==='forest-objective'&&mission?.stage.kind!=='letter');
   const target = toForest?{...THUMB_DOCK,type:'dock',y:0}:selected||water;
   const focus=selected??boatState,span=240/zoom;
   const corner=v=>Math.max(0,Math.min(240-span,120+v/MAP_UNIT-span/2));

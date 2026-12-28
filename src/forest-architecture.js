@@ -122,7 +122,8 @@ function village(root,solid){
     solid(x,y,z-d*.41,w*.84,2.76,.22);
     if(p===sites.E2){
       kit.box(timber,x,y+.48,z,6.66,.19,1.2,null,'TIMBER');
-      for(const side of [-1,1])kit.box(ink,x+side*2.75,y+.22,z,.29,.5,.93);
+      for(const side of [-1,1])for(const edge of [-1,1])
+        kit.box(ink,x+side*2.75,y+.22,z+edge*.44,.25,.5,.24);
     }
     for(let i=0;i<8;i++){
       const a=x+(i-3.5)*w*.096,b=z-d*.37;

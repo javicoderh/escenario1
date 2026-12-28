@@ -81,7 +81,7 @@ export function setHintClosed(t,id,closed){
 }
 
 export function tutorialTarget(step,lotuses,position){
-  if(step==='arrival'||step?.startsWith('Q'))return null;
+  if(step==='arrival'||step?.startsWith('Q')||step?.startsWith('S'))return null;
   if(step==='V7')return position.onFoot?null:THUMB_MOORING;
   if(step==='AL4')return DOCK;
   if(step==='return-alba')return position.onFoot?DOCK:MOORING;

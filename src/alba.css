@@ -47,8 +47,15 @@
 .forest-goal { min-width:0; padding:6px 0 0; border:0; margin:0; gap:6px; }
 .forest-buttons,.forest-pads { display:grid; grid-template-columns:repeat(auto-fit,minmax(65px,1fr)); gap:4px; }
 .forest-pads { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.forest-corners { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.forest-corners .forest-bowl { display:inline-block; color:#ffe7ba; border-bottom:2px solid #e8bb73; border-radius:0 0 50% 50%; padding:0 3px 4px; }
 .forest-goal button { padding:6px 3px; min-height:34px; overflow-wrap:anywhere; }
 .forest-goal .thread-lit { color:#ffcd80; }
+.forest-tales { border-top:1px solid #b1deda4f; padding-top:6px; }
+.forest-tales summary { cursor:pointer; color:var(--signal); padding:5px 0; }
+.forest-tales button { width:100%; text-align:left; margin-top:4px; }
+.forest-goal button[aria-pressed=true] { background:#426457; border-color:#ffcd80; }
+.forest-ending { white-space:pre-line; }
 .forest-song { display:flex; justify-content:space-around; margin:7px 0; }
 .forest-song i { width:11px; height:15px; border:1px solid #997463; border-radius:50%; }
 .forest-song i.lit { background:#ffca63; box-shadow:0 0 8px #ffad42; }

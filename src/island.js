@@ -1,5 +1,5 @@
 import {ALBA} from './alba.js';
-import {forestGround,FOREST_OBSTACLES} from './forest.js';
+import {forestGround,FOREST_OBSTACLES,shoalObstacles} from './forest.js';
 
 export const ISLAND = {x:170,z:-410,radius:84,name:'Isla del Alba'};
 export const ISLAND_GRID = {size:190, segments:100};
@@ -37,6 +37,6 @@ export function groundHeight(x,z) {
   return onPier(x,z)?Math.max(terrain??0,1.25):terrain??forestGround(x,z);
 }
 export function islandObstacles(enabled) {
-  return enabled?[...FOREST_OBSTACLES,{id:'island-shore',x:ISLAND.x,y:0,z:ISLAND.z,diameter:ISLAND.radius*2,visible:true},
+  return enabled?[...FOREST_OBSTACLES,...shoalObstacles(),{id:'island-shore',x:ISLAND.x,y:0,z:ISLAND.z,diameter:ISLAND.radius*2,visible:true},
     ...Array.from({length:9},(_,i)=>({id:`island-pier-${i}`,x:DOCK.x,y:0,z:-307-i*4,diameter:7,visible:true}))]:[];
 }

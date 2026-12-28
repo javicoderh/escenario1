@@ -2,8 +2,9 @@ import React from 'react';
 import {LESSONS,FIRST_LOTUS} from './tutorial.js';
 import {ALBA, ALBA_ENDINGS, albaLevel, chapterReward} from './alba.js';
 import {trainingAdvice} from './island-story.js';
-import {ForestMission} from './ForestMission.jsx';
+import {ForestMission,ForestEnding} from './ForestMission.jsx';
 import {quests} from './forest-quests.js';
+import {taleAfterBattle} from './forest-stories.js';
 import './alba.css';
 
 function TrainingAdvice({combat}){
@@ -89,8 +90,10 @@ function History({boatState,sceneRef}){
   const {chapter,ending,plate,plateTaken}=boatState.combat.story;
   return <div className="alba-history">
     <button type="button" onClick={()=>sceneRef.current?.closeHistory()}>Volver al objetivo</button>
-    {boatState.forest?.cleared.map(id=><details key={id}><summary>✓ Q{id} · {quests[id].title}</summary>
-      <p>{quests[id].steps.at(-1).text}</p><strong>{quests[id].reward}</strong></details>)}
+    {boatState.forest?.cleared.map(id=><details key={id}><summary>✓ {quests[id].after?id:'Q'+id} · {quests[id].title}</summary>
+      {id==='9'?<ForestEnding ending={boatState.forest.ending} classId={boatState.combat.classId}/>:
+        <p>{id==='S4'&&boatState.forest.afterBattle?taleAfterBattle:quests[id].memory??quests[id].steps.at(-1).text}</p>}
+      <strong>{quests[id].reward}</strong></details>)}
     {ALBA.slice(0,chapter).map(item=><details key={item.id}><summary>{item.title}</summary><p>{item.memory}</p></details>)}
     {plate&&<details><summary>Placa de la guadaña · {plateTaken?'Recogida':'Registrada'}</summary>
       <p>Salió de la campana que dominaba a Bronce. Bajo el filo de la guadaña hay una estrella de cinco puntas, idéntica a la del bronce agrietado.</p>
@@ -108,7 +111,7 @@ export function Tutorial({boatState,sceneRef,disabled}){
   const stage=boatState.story&&ALBA[boatState.story.chapter];
   const id=boatState.forest?.id;
   const title=quests[id]?.title??stage?.title??LESSONS[t.step]?.[0]??(t.step==='arrival'?'El noveno remo':t.step==='AL4'?'El regalo de Sira':'La señal de la farera');
-  const heading=id?'Bosque · Q'+id+' · Nv. '+(id===9?'25–35':11+2*id):
+  const heading=boatState.forest?.tracked?'Encargo · '+id:id?'Bosque · Q'+id+' · Nv. '+(id===9?'25–35':11+2*id):
     stage?'Alba · '+(boatState.story.chapter+1)+'/8 · Nv. '+albaLevel(boatState.story.chapter):'Cuna del Alba';
   const props={boatState,sceneRef,disabled};
   return <section className={'alba-journal'+(t.folded?' folded':'')} aria-label="Misiones y tutoriales" style={{'--signal':stage?.light??'#a9ebd6'}}>

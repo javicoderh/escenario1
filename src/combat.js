@@ -12,7 +12,7 @@ import {DRAGON_SKILLS, DRAGON_SLOTS, DRAGON_TIME_EPSILON, learnDragonSkills, sto
 import {xpAtLevel} from './alba.js';
 import {huntNow,readDeadline,deathOf} from './hunt-time.js';
 import {readForestHunt} from './forest-population.js';
-import {readForestQuest} from './forest-quests.js';
+import {finished,readForestQuest} from './forest-quests.js';
 import {readStory,saveStory,storyKill,huntReward} from './island-story.js';
 export const MAX_SKILL_RANK = 20;
 export const STANDARD_ORB={cost:12,power:int=>24+1.6*int};
@@ -122,6 +122,9 @@ export function createCombat(save = {}, classId = 'archer',now=huntNow()) {
   }
   const dualWield=ranks.dualWield>0;
   const inventory=readInventory(save.inventory);
+  const forestQuest=readForestQuest(save.forestQuest);
+  // El prisma de Q4 figuraba solo en el diario en los perfiles anteriores a S3.
+  if(save.inventory?.wingPrisms===undefined&&finished(forestQuest,4))inventory.wingPrisms=1;
   const gear=readGear(save.gear,equipment,dualWield,classId,inventory);
   const state = { classId, xp, level, story:readStory(save.story), gear, inventory, dualWield, ranks, points, allocations, attributePoints, skillRules:2, cooldown: 0, tripleShotCooldown:0, attackTimer: 0, engaged: 0 };
   if (classId === 'shaman') Object.assign(state, { possession: 0, possessedItem: null, fusion: 0, fusionRequested: false, fireTarget:null, firePhase:0 });
@@ -148,7 +151,7 @@ export function createCombat(save = {}, classId = 'archer',now=huntNow()) {
     miradorHunt:readHunt(save.miradorHunt,now,{zone:HUNTING_ZONES[7],size:1}),
     baphometRespawnAt:legacy?0:readDeadline(save.baphometRespawnAt,now),
     forestHunt:readForestHunt(save.forestHunt,now),
-    forestQuest:readForestQuest(save.forestQuest),
+    forestQuest,
     petXp: Number.isSafeInteger(save.petXp) && save.petXp>=0 ? save.petXp : 0,
     petAuto: save.petAuto===true };
 }

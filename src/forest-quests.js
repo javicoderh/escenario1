@@ -1,13 +1,16 @@
-import {BRIDGE,CALDERA,THUMB_DOCK,sites,PALM} from './forest-plan.js';
+import {BRIDGE,CALDERA,NEEDLE,THUMB_DOCK,sites,PALM} from './forest-plan.js';
 import {FOREST_ENEMIES,FOREST_REWARDS} from './hunt-catalog.js';
 import {forestCenter} from './forest-population.js';
 import {groundHeight} from './island.js';
+import {tales,tusk,buoy,endings,dampLetter,taleAfterBattle} from './forest-stories.js';
 
 const offset=(p,x,z)=>({x:p.x+x,z:p.z+z});
 const spot=(name,p,r=5)=>({...p,name,r});
 export const stations={
   pier:spot('Embarcadero del Pulgar',offset(THUMB_DOCK,0,-2),7),
   table:spot('Casa de los Ocho',offset(sites.E2,0,1.8)),
+  needle:spot('Buzón del islote Aguja',NEEDLE,6),
+  tusk:spot('Colmillo del Elefante de las Tres Lluvias',tusk,4),
   dam:spot('Lluvia Guardada',offset(sites.T1,0,2)),
   tracks:spot('Barro del dique',offset(sites.J1,0,4),7),
   bridge:spot('Puente de la Costura',offset(BRIDGE,-9,0)),
@@ -75,11 +78,14 @@ export const quests={
     task('loom','Usa la lanzadera de Cala. Saca la hebra inferior y elige la huella con la misma forma de cuenco.','Extraer hebra','loom'),
     task('south','Cala recibe el tejido. Iria apoya el meñique en la piedra. La muesca encaja en su cicatriz. Desde la caldera llega una voz prestada.','Entregar el tejido a Cala'),
   ]},
-  9:{title:'El noveno remo',steps:[
+  9:{title:'El noveno remo',reward:'Testigo del silencio · Última Barca · Carta de la Bahía de Seda',steps:[
     task('oar','Iria · Sárak está atada a la guadaña. Cuenta las ocho voces. Suelta el cobre cuando se apaguen todas.','Tocar el agua con el remo','ritual'),
     guardian('J3','Sárak vuela libre. Cruza el pórtico y derrota a Baphomet en el patio.'),
-    task('oar','Baphomet ha caído. Iria recoge el remo. La victoria queda guardada. Puedes volver al patio para repetir el combate.',null,'won'),
+    task('table','Baphomet ha caído. Iria · Te guardé un sitio en la Casa de los Ocho. Esta noche, por fin, sé para quién era el noveno plato.','Sentarse con Iria','dinner'),
+    task('table','Iria · Si vuelvo a la piedra, el río recordará el camino. Si les enseño a remar, tal vez también pueda ser pasajera. ¿Qué haremos mañana?',null,'choice'),
+    task('table','La Mesa guarda tu decisión. Puedes terminar los encargos pendientes y volver al patio de Baphomet.',null,'won'),
   ]},
+  ...tales,
 };
 
 export const footprints=['Luna','Hoja','Espiral','Sol','Gota','Ala','Flor','Ojo'];
@@ -101,11 +107,14 @@ export function forestPassage(s,position){
   return null;
 }
 const unique=(a,n)=>Array.isArray(a)?[...new Set(a.filter(x=>Number.isInteger(x)&&x>=0&&x<n))]:[];
+const lastStep=id=>quests[id].steps.length-(Number(id)===9?1:0);
 export function readForestQuest(raw){
   const jobs={};
   for(const [id,q] of Object.entries(quests)){
-    const v=raw?.jobs?.[id],last=q.steps.length-(id==='9'?1:0);
-    const step=Number.isInteger(v?.step)&&v.step>=0&&v.step<=last?v.step:0;
+    const v=raw?.jobs?.[id],last=lastStep(id);
+    let step=Number.isInteger(v?.step)&&v.step>=0&&v.step<=last?v.step:0;
+    // El paso 2 de las partidas anteriores ya guardaba la victoria sobre J3.
+    if(id==='9'&&step===last&&!Object.hasOwn(endings,raw?.ending))step=2;
     const stage=q.steps[step];
     let parts=[];
     const d=stage?.kind==='doors'&&Number.isInteger(v?.door)&&v.door>=0&&v.door<3?v.door:0;
@@ -117,23 +126,33 @@ export function readForestQuest(raw){
       parts=[0,1].map(i=>[0,1,2,3].includes(v?.parts?.[i])?v.parts[i]:0);
     }else if(stage?.kind==='pedals'){
       parts=unique(v?.parts,9).filter(i=>i!==4).slice(0,7);
+    }else if(stage?.kind==='channels'){
+      parts=unique(v?.parts,3).slice(0,2);
     }else if(pattern||stage?.kind==='loom'){
       const order=pattern??threadOrder;
       while(parts.length<order.length-1&&v?.parts?.[parts.length]===order[parts.length])
         parts.push(order[parts.length]);
     }
     jobs[id]={step,door:d,thread:stage?.kind==='loom'&&v?.thread===true,parts};
+    if(id==='S2'&&step===1)jobs[id].wet=v?.wet===true;
+    if(id==='S4'&&step===last)jobs[id].afterBattle=v?.afterBattle===true;
   }
-  return {jobs,branch:raw?.branch===5?5:4};
+  const s={jobs,branch:raw?.branch===5?5:4,tracked:null,lowTide:raw?.lowTide===true,
+    ending:jobs[9].step===lastStep(9)?raw.ending:null,outfit:raw?.outfit!==false};
+  if(openTales(s).includes(raw?.tracked))s.tracked=raw.tracked;
+  return s;
 }
-export const finished=(s,id)=>s.jobs[id].step===quests[id].steps.length;
+export const finished=(s,id)=>s.jobs[id].step===lastStep(id);
 export const releasedSarak=s=>finished(s,8)&&s.jobs[9].step>=1;
-export const defeatedBoss=s=>releasedSarak(s)&&s.jobs[9].step===2;
+export const defeatedBoss=s=>releasedSarak(s)&&s.jobs[9].step>=2;
+export const openTales=s=>Object.keys(tales).filter(id=>finished(s,tales[id].after)&&!finished(s,id));
+export const trackedQuest=s=>s.tracked??('Q'+available(s)[0]);
 export function available(s){
   for(const id of [1,2,3])if(!finished(s,id))return [id];
   const pair=[s.branch,9-s.branch].filter(id=>!finished(s,id));
   if(pair.length)return pair;
-  return [6,7,8,9].filter(id=>!finished(s,id)).slice(0,1);
+  for(const id of [6,7,8])if(!finished(s,id))return [id];
+  return [9];
 }
 
 function advance(job){
@@ -166,9 +185,25 @@ export function creditGuardian(s,released){
 }
 
 const dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
-export function forestObjective(s,position,targets){
-  const [id,other]=available(s),job=s.jobs[id],quest=quests[id],stage=quest.steps[job.step];
+export function canWaitForTide(s,p){
+  return finished(s,1)&&(dist(p,stations.pier)<8||dist(p,stations.shop)<6);
+}
+export function wetLetter(s,p){
+  const job=s.jobs.S2;
+  if(job.step!==1||job.wet||p.y>.45||groundHeight(p.x,p.z)!==null)return false;
+  job.wet=true;
+  return true;
+}
+export function forestObjective(s,position,targets,aboard=false){
+  const [main,branch]=available(s),id=s.tracked??main,other=s.tracked?null:branch;
+  const job=s.jobs[id],quest=quests[id];
+  let stage=quest.steps[job.step];
+  if(id==='S2'&&job.wet)stage=dampLetter;
+  if(id==='S4'&&job.step===2&&defeatedBoss(s))stage={...stage,text:taleAfterBattle};
+  if(stage.kind==='ritual')stage={...stage,text:(finished(s,'S4')?
+    'La Mesa apaga las lámparas como en el ensayo. ':'Cala reparte los ocho hilos entre los comensales. ')+stage.text};
   let point=stage.kind==='doors'?doorSite(job.door):stations[stage.place],prey=null;
+  if(aboard&&stage.kind==='letter')point=buoy;
   if(stage.species){
     const name=FOREST_ENEMIES[stage.species].name;
     point={...forestCenter(stage.species),name};
@@ -179,8 +214,9 @@ export function forestObjective(s,position,targets){
     if(prey)point={x:prey.x,z:prey.z,name};
   }
   const distance=dist(position,point);
-  const near=!!stage.place&&distance<=point.r&&Math.abs(position.y-(groundHeight(point.x,point.z)??0))<3;
-  return {id,other,quest,stage,job,point,distance,near,key:id+'-'+job.step+'-'+job.door};
+  const near=!!stage.place&&distance<=point.r&&(aboard?point===buoy&&position.y===0:
+    Math.abs(position.y-(groundHeight(point.x,point.z)??0))<3);
+  return {id,main,other,quest,stage,job,point,distance,near,key:[id,job.step,job.door,stage.kind].join('-')};
 }
 
 // El ritmo solo corre durante el juego. Recargar permite empezar la cuenta de nuevo.
@@ -195,9 +231,24 @@ export function solve(s,view,value,{focus,beat}){
   const p=job.parts;
   const retry=message=>({message});
   let complete=false;
-  if(kind==='talk'||kind==='focus'){
+  if(kind==='talk'||kind==='focus'||kind==='letter'||kind==='dinner'){
     if(value!=='act'||kind==='focus'&&!focus)return;
     complete=true;
+  }else if(kind==='choice'){
+    if(value==='rise'){job.step=2;return {};}
+    if(!Object.hasOwn(endings,value)||s.ending)return;
+    s.ending=value;
+    complete=true;
+  }else if(kind==='dry'){
+    if(value!=='act')return;
+    job.wet=false;
+    return {message:'El pliego está seco. La tinta vuelve a brillar.'};
+  }else if(kind==='channels'){
+    if(!Number.isInteger(value)||value<0||value>2||p.includes(value))return;
+    p.push(value);complete=p.length===3;
+  }else if(kind==='wedges'||kind==='threads'){
+    if(value!==pattern[p.length])return retry(kind==='wedges'?'Prueba con la cuña más baja que queda.':'Busca el mismo dibujo en el cuenco.');
+    p.push(value);complete=p.length===pattern.length;
   }else if(kind==='bowls'){
     if(value!==8)return retry('Vuelve a contar los cuencos que ya están servidos.');
     complete=true;
@@ -239,6 +290,10 @@ export function solve(s,view,value,{focus,beat}){
   }else return;
   if(!complete)return {};
   advance(job);
-  if(finished(s,id))return {reward:FOREST_REWARDS['Q'+id],item:quests[id].item};
+  if(finished(s,id)){
+    if(id==='S4')job.afterBattle=defeatedBoss(s);
+    s.tracked=null;
+    return {reward:quests[id].xp??FOREST_REWARDS['Q'+id],item:quests[id].item};
+  }
   return {message:kind==='ritual'?'La hebra se suelta. Sárak alza el vuelo.':null};
 }

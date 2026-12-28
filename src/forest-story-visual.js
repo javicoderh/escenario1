@@ -8,6 +8,7 @@ import {forestGround} from './forest.js';
 import {stations,doorSite,finished,needed,pedalPosition,releasedSarak,threadOrder} from './forest-quests.js';
 import {craft} from './forest-craft.js';
 import {disposeMeshes} from './world-guides.js';
+import {createTaleScenery} from './forest-tale-visual.js';
 
 const gold='#ffc66a',jade='#51ffe0',ink='#30213b',silk='#db3e4d',wood='#965137';
 const floor=p=>forestGround(p.x,p.z)??0;
@@ -37,7 +38,7 @@ function props(group,view,book){
       k.box(ink,.07,.69,-.86,.11,.18,.63,[0,.3,0]);
     }
   }
-  if(place==='table'){
+  if(place==='table'&&id===2){
     if(job.step===2){
       for(const s of [-1,1])k.limb(wood,[s*.54,.56,-2.16],[s*.54,1.45,-2.16],.043);
       k.limb(gold,[-.54,1.45,-2.16],[.54,1.45,-2.16],.043);
@@ -134,6 +135,7 @@ export function createForestStory(scene,gate){
   root.name='El noveno remo';root.add(details);scene.add(root);
   const models=new Map();
   const build={iria,cala,nilo,sarak};
+  const updateTales=createTaleScenery(root);
   let key='',wasBound=false,lifted=null;
   function figure(name,p,hero,time,pause=false){
     if(distance(hero,p)>72)return;
@@ -181,12 +183,21 @@ export function createForestStory(scene,gate){
   });
   const wave=new T.Mesh(new T.RingGeometry(.946,1,60),new T.MeshBasicMaterial({color:0x92fff4,side:T.DoubleSide}));
   wave.rotation.x=-Math.PI/2;wave.position.y=.113;basin.add(wave);
-  function update(hero,book,v,targets,time,beat,elapsed){
+  function update(hero,book,v,targets,time,beat,elapsed,viewer,night,salute){
     gate.disabled=finished(book,3);
     bridge.visible=!gate.disabled;
     rope.visible=finished(book,1);
-    root.visible=!!hero&&hero.z<-1230;
+    root.visible=!!viewer&&viewer.z<-1230;
     if(!root.visible)return;
+    if(finished(book,'S1')&&!rope.userData.dyed){
+      rope.userData.dyed=true;
+      for(const mesh of rope.children){
+        for(let i=0;i<mesh.count;i++)mesh.setColorAt(i,new T.Color('#ff8b21'));
+        mesh.instanceColor.needsUpdate=true;
+      }
+    }
+    updateTales(book,time,viewer,night,salute);
+    hero??=viewer;
     const {id,stage,job,point}=v;
     const next=[v.key,job.parts.join(','),job.door,job.thread].join('/');
     if(key!==next){
@@ -222,8 +233,15 @@ export function createForestStory(scene,gate){
       npc('iria',stage.place==='south'?stations.south:stations.palm,-1);
       npc('cala',stations.south);
     }
-    if(id===9)npc('iria',stations.oar);
-    const bound=id===9&&!releasedSarak(book);
+    if(id===9&&job.step<2)npc('iria',stations.oar);
+    if(id==='S2')npc('nilo',stations.shop);
+    if(id==='S3')npc('iria',stations.tusk,-1);
+    if(id==='S1'||id==='S4'||id===9&&job.step>=2)npc('cala',stations.table);
+    if(id==='S4'||id===9&&job.step>=2||finished(book,'S4')&&distance(hero,stations.table)<48){
+      const m=npc('iria',stations.table,-1);
+      if(m&&salute<3)m.posar('saludo',salute/3,{delta:0,tiempo:time});
+    }
+    const bound=finished(book,8)&&!releasedSarak(book);
     if(wasBound&&!bound)lifted=time;
     wasBound=bound;
     basin.visible=bound;

@@ -3,6 +3,7 @@ import { addInkOutline, petalMaps } from './lotus.js';
 import { createBoatEnergy } from './boat-energy.js';
 import { createBoatBuoyancy } from './boat-buoyancy.js';
 import { sampleSeaWind } from './ocean-waves.js';
+import {sailRewards} from './forest-rewards.js';
 
 function hullGeometry() {
   const positions = [], uvs = [], indices = [];
@@ -163,6 +164,7 @@ export function createSailboat(renderer, palette = 'ember', { textureCache } = {
   // The same raised golden veins as the lotus become a small petal crest.
   const crestMaterial = new THREE.MeshStandardMaterial({ color: '#ffe1a1', emissive: '#ffbe5b', emissiveIntensity: .35, roughness: .4 });
   const crest = new THREE.Group(); crest.position.set(.9, 2.55, 0); rig.add(crest);
+  const rewards=sailRewards(rig,sailGeometry,crest);
   for (let i = 0; i < 5; i++) {
     const petal = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), crestMaterial);
     petal.scale.set(.08, .28, .025); petal.rotation.z = (i - 2) * .38;
@@ -185,6 +187,7 @@ export function createSailboat(renderer, palette = 'ember', { textureCache } = {
   return {
     group,
     lotusMount,
+    setForestRewards:rewards.set,
     setEnergy(charge) {
       const power = Number.isFinite(charge) ? THREE.MathUtils.clamp(charge, 0, 1) : 0;
       group.userData.power = power;
@@ -218,6 +221,7 @@ export function createSailboat(renderer, palette = 'ember', { textureCache } = {
         positions.setZ(i, sailDepth(u,v));
       }
       positions.needsUpdate = true; sailGeometry.computeVertexNormals();
+      rewards.update(time);
       const crestV = (crest.position.y-1.12)/3.65, width = 2.7*(1-crestV)+.025;
       const crestU = (crest.position.x-.08)/width;
       const slopeX = (sailDepth(crestU+.01,crestV)-sailDepth(crestU-.01,crestV))/(.02*width);
@@ -233,6 +237,6 @@ export function createSailboat(renderer, palette = 'ember', { textureCache } = {
       flag.needsUpdate=true; flagGeometry.computeVertexNormals();
       lanternMaterial.emissiveIntensity = .3 + chargeUniform.value * (.8 + Math.sin(time * 2) * .12);
     },
-    dispose() { textures.forEach(texture => texture.dispose()); },
+    dispose() { rewards.dispose();textures.forEach(texture => texture.dispose()); },
   };
 }

@@ -98,7 +98,7 @@ export function CharacterSheet({ combat, slots, sceneRef, keys, assign, changeKe
     onClick={event => { if (event.target === dialog.current) close(); }}>
     <div className="sheet-content">
       <div className="sheet-heading">
-        <div><small>{characterName} · Nivel {combat.level}</small>
+        <div><small>{characterName} · Nivel {combat.level}{combat.forestQuest?.ending?' · Testigo del silencio':''}</small>
           <h2 id="hero-sheet-title">{page === 'skills' ? 'Árbol de habilidades' : pages[page]}</h2></div>
         <button className="sheet-close" onClick={close} aria-label="Cerrar ficha de personaje"><X size={18}/></button>
       </div>

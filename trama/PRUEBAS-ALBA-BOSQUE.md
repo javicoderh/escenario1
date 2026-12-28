@@ -203,7 +203,17 @@ Selecciona **Entrar al juego**. Recupera la ayuda desde **Menú → Diario** si 
 - [ ] **Q8 · La piel de los nombres.** Hablar con Iria bajo A1, vencer a tres ninfas, extraer las hebras y unirlas con las ocho huellas. Probar una huella incorrecta y recargar con una hebra en la mano. Entregar el tejido a Cala al sur de A1.
 - [ ] **Premios e historial.** Revisar 7.900 XP de entregas aparte de la caza. Confirmar una unidad de anillo, botas, guantes y amuleto en la mochila, sin reemplazar el equipo actual. Revisar el historial, recargar y cambiar de personaje.
 - [ ] **Q9 · Sárak.** Antes de completar Q8 y liberar a Sárak, entrar en el patio y comprobar que J3 sigue ausente. En el pórtico sur (690, −1719), tocar el agua, soltar la hebra antes de tiempo y reintentar sin daño. Observar ocho lámparas, ondas y celdas. Soltar el cobre en los tres segundos de silencio y recargar antes de cruzar.
-- [ ] **Baphomet.** Entrar en el patio, caer y reintentar desde el borde sin repetir el rito. Ganar, recargar y revisar la victoria en el diario. Retirarse y volver tras 15 s. Repetir el combate y comprobar que solo cambia la recompensa de caza. La cena de Q9 queda para 18c.
+- [ ] **Baphomet.** Entrar en el patio, caer y reintentar desde el borde sin repetir el rito. Ganar, recargar y revisar la victoria en el diario. Retirarse y volver tras 15 s. Repetir el combate y comprobar que solo cambia la recompensa de caza.
+
+## 19 · Encargos y cena
+
+- [ ] **Diario.** Tras Q2, Q3, Q6 y Q8, abrir «Encargos opcionales». Cambiar de seguimiento durante un acertijo y volver a la campaña. Recargar con un encargo activo. Comprobar que se mantienen las estrofas y el orden de Q4 y Q5.
+- [ ] **S1 · Bajo la mesa.** Hablar con Cala en la Casa de los Ocho. Probar una cuña demasiado alta y recargar con dos encajadas. Completar la talla. Revisar los 400 XP, la mesa reparada y el color del cabo en A1.
+- [ ] **S2 · Una carta que flota.** Pedir el pliego a Nilo en E4. Rozar el mar, recargar y secarlo en el taller. Comparar en personajes distintos el vuelo, el trayecto a pie por el bajío y la navegación desde el Pulgar a la boya sur. Esperar la bajamar en E1 o E4 y recargar sobre el paso. Comprobar 500 XP y la garza en la vela.
+- [ ] **S3 · Agua para un ojo.** Hablar con Iria junto al colmillo de A2. Despejar un cauce y volver tras salir de la zona. Abrir los otros dos, desviar el agua y sentarse con Ctrl. Revisar la lluvia, el ojo, 600 XP y dos prismas adicionales en Equipo y botín.
+- [ ] **S4 · Los ocho de guardia.** Repartir los hilos en E2. Errar un cuenco y recargar a mitad. Escuchar el ensayo y repetir el saludo de Iria. Revisar 700 XP. En otra partida, dejar a Cala repartirlos durante el rito de Q9 y completar S4 después de la victoria para escuchar el relato de esa noche.
+- [ ] **Q9 · Cena.** Usar una partida con J3 vencido antes de esta entrega. Ir a E2 y sentarse ante el noveno plato. Consultar las dos opciones, levantarse, volver y recargar antes de confirmar. Comprobar que la elección solo se guarda al confirmarla.
+- [ ] **Finales.** Con «Quedarse», mirar los ojos de A1 al anochecer. Con «Repartir el remo», buscar la higuera de hojas blancas en otro personaje. Comprobar el título, la carta, el hilo de la vela y el acabado índigo de cada clase. Ocultar y volver a mostrar la apariencia sin alterar estadísticas. Revisar que los 1.200 XP se entreguen una sola vez, incluso al repetir J3. Completar encargos pendientes después del final.
 
 ## Revisión visual de las correcciones
 

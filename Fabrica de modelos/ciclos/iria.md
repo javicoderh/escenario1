@@ -1,8 +1,8 @@
 # Ciclo de movimiento · Iria, la remera
 
 **Expediente** · [Ficha](../modelos/iria/ficha.json) · [Guía técnica del chamán](../modelos/iria/referencia.png)
-**Alcance** · Reposo y escucha durante las interacciones del diario.
-**Reanudación** · Iteración 1 · C6 · Revisar la altura de la pala y el cambio de postura durante el silencio.
+**Alcance** · Reposo, escucha y saludo con remo en S4.
+**Reanudación** · Iteración 2 · C6 · Revisar la pala del remo en el saludo ante la mesa y la postura durante el silencio.
 
 ## Tareas del modelo
 
@@ -33,9 +33,11 @@ Estudio en Blender · [orco-chaman/modelo.blend](../modelos/orco-chaman/modelo.b
 |---|---|---|---|---|
 | reposo | Respiración de 4 s con el centro sobre los pies | Mirada y movimiento leve de brazos | Pendiente | Pendiente |
 | escucha | Ancla el remo con la derecha y escucha con la cabeza inclinada. | Al acercarse al diálogo cambia la inclinación de la cabeza y de los brazos. En Q9 marca los tres segundos de silencio | Pendiente | Pendiente |
+| saludo · cuadros 243–333 | El hombro derecho eleva el remo en un arco de 3 s, el torso sigue centrado y la cabeza asiente. Conserva el agarre de escucha | Al entregar S4 y al repetir el gesto en E2 | Pendiente | Pendiente |
 
 ## Bitácora de iteraciones
 
 | Vuelta y versión | Acción y vista | Evidencia física | Evidencia visual | Tarea siguiente |
 |---|---|---|---|---|
 | 1 · 28 de diciembre de 2026 | Reposo y escucha delante del jugador | Pendiente | Pendiente | C6 · Revisar la altura de la pala y el cambio de postura durante el silencio |
+| 2 · 28 de diciembre de 2026 | Saludo con remo en [S4](../../src/forest-story-visual.js), desde escucha y de vuelta a reposo | Pendiente | Pendiente | C6 · Revisar la altura de la pala y el espacio frente a la mesa |

@@ -5,6 +5,11 @@ export const FOREST={id:'zone-1-island-bosque',x:690,z:-1710,name:'Bosque de los
 export const forestPoint=(u,v)=>({x:FOREST.x+u*FOREST_SCALE,z:FOREST.z+v*FOREST_SCALE});
 export const THUMB_DOCK={id:'zone-1-dock-pulgar',...forestPoint(-124,76),name:'Embarcadero del Pulgar'};
 export const THUMB_MOORING={x:THUMB_DOCK.x,y:0,z:THUMB_DOCK.z+15};
+export const NEEDLE=forestPoint(139,-75);
+export const SHOAL_START=forestPoint(125,-53);
+export const SHOAL_LENGTH=Math.hypot(NEEDLE.x-SHOAL_START.x,NEEDLE.z-SHOAL_START.z);
+export const shoalPoint=t=>({x:SHOAL_START.x+(NEEDLE.x-SHOAL_START.x)*t,
+  z:SHOAL_START.z+(NEEDLE.z-SHOAL_START.z)*t});
 export const FOREST_CONTENT=[FOREST,THUMB_DOCK].map((place,i)=>({
   ...place,zoneId:1,type:i?'dock':'island',reveal:'zone',available:true,y:0,
   discoveryRadius:i?36:154,visitRadius:i?19:85,

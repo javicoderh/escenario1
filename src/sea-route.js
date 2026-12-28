@@ -1,6 +1,6 @@
 import { BOAT_RADIUS, NAVIGATION_RADIUS } from './boat-motion.js';
 import { islandObstacles, ISLAND } from './island.js';
-import { THUMB_MOORING } from './forest.js';
+import { THUMB_MOORING,forestPoint,NEEDLE } from './forest.js';
 
 export const WEST_PASS={x:ISLAND.x-ISLAND.radius-32,y:0,z:ISLAND.z};
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -46,6 +46,19 @@ function leg(start,end,obstacles){
 export function planSeaRoute(start,end,lotuses=[]){
   if(start.y!==0 || end.y!==0 || Math.hypot(end.x,end.z)>NAVIGATION_RADIUS)return null;
   const obstacles=[...islandObstacles(true),...lotuses.filter(l=>l.visible!==false&&l.y===0)];
+  // Bordear la costa sur evita buscar un paso entre los discos solapados de la isla.
+  const outbound=distance(start,THUMB_MOORING)<38&&distance(end,NEEDLE)<55;
+  if(outbound||distance(start,NEEDLE)<55&&distance(end,THUMB_MOORING)<38){
+    const bends=[[-135,134],[156,134],[156,-64]].map(([u,v])=>({...forestPoint(u,v),y:0}));
+    if(!outbound)bends.reverse();
+    const route=[];
+    for(const next of [...bends,end]){
+      const stretch=leg(route.at(-1)??start,next,obstacles);
+      if(!stretch)return null;
+      route.push(...stretch);
+    }
+    return route;
+  }
   const crossesAlba=(start.z-ISLAND.z)*(end.z-ISLAND.z)<0;
   const forestTrip=distance(end,THUMB_MOORING)<30||distance(start,THUMB_MOORING)<40;
   if(crossesAlba&&forestTrip){

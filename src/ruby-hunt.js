@@ -22,7 +22,8 @@ export const biteLaunch=slime=>(slime.species??slime.variant)===jade.id?.72:.66;
 
 const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
 export function readInventory(value) {
-  return { gp: count(value?.gp), swords: count(value?.swords), apples: count(value?.apples) };
+  return { gp: count(value?.gp), swords: count(value?.swords), apples: count(value?.apples),
+    ...(value?.wingPrisms!==undefined?{wingPrisms:count(value.wingPrisms)}:{}) };
 }
 
 export function readHunt(value, now, {zone=meadow,size=SLIME_COUNT,duration}={}) {

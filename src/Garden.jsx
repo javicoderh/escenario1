@@ -38,8 +38,11 @@ import {createIsland} from './island-visual.js';
 import {createForest} from './forest-visual.js';
 import {createForestEncounter} from './forest-encounter.js';
 import {createBaphomet} from './baphomet.js';
-import {available,creditGuardian,forestObjective,forestPassage,finished,palmRope,pedalPosition,quests,
-  recordForestKill,releasedSarak,ritualBeat,solve,stations} from './forest-quests.js';
+import {available,canWaitForTide,creditGuardian,forestObjective,forestPassage,finished,openTales,palmRope,pedalPosition,quests,
+  recordForestKill,releasedSarak,ritualBeat,solve,stations,trackedQuest,wetLetter} from './forest-quests.js';
+import {buoy} from './forest-stories.js';
+import {lastBoatAppearance} from './forest-rewards.js';
+import {SHOAL_START,setForestTide} from './forest.js';
 import {createForestStory} from './forest-story-visual.js';
 import {WORLD_RADIUS,NAVIGATION_RADIUS} from './world-limits.js';
 import {FOREST,FOREST_SCALE,CALDERA,THUMB_DOCK,THUMB_MOORING,atForestMooring,restoreForestLocation,MOON_TREE,sites} from './forest.js';
@@ -340,8 +343,9 @@ export function Garden(props) {
     const book=combat.forestQuest;
     const inForestStory=()=>!inPractice&&tutorial.q1Started&&tutorial.boatUnlocked&&
       !!combat.story.ending&&tutorial.arrival===combat.story.ending;
-    const questView=()=>forestObjective(book,sailing.state.position,targets);
-    let storyVisual=null,forestNotice=null,songStart=null,songTime=0,pressedPedal=-1;
+    const questView=()=>forestObjective(book,sailing.state.position,targets,!sailing.character.active);
+    setForestTide(inForestStory()&&book.lowTide);
+    let storyVisual=null,forestNotice=null,songStart=null,songTime=0,pressedPedal=-1,saluteAt=-Infinity;
     if(inForestStory()&&creditGuardian(book,combat.forestHunt.released))saveCombat(combat);
     let folded=false,showHistory=false;
     persistTutorial();
@@ -349,7 +353,7 @@ export function Garden(props) {
     sailing.setBoatUnlocked(tutorial.boatUnlocked);
     const currentStep=()=>campaignStep(tutorial,combat.story,sailing.character.active && !sailing.state.transit &&
       (terrainHeight(sailing.state.position.x,sailing.state.position.z)!==null||onPier(sailing.state.position.x,sailing.state.position.z)),
-      'Q'+available(book)[0]);
+      trackedQuest(book));
     function lessonTarget(){
       return tutorialTarget(currentStep(),waterLotuses,{...sailing.state.position,
         onFoot:sailing.character.active,charge:resonance.energy/boatStats(resonance).capacity});
@@ -430,14 +434,15 @@ export function Garden(props) {
     for(let i=0;i<18;i++)route.add(new THREE.Mesh(routeGeometry,routeMaterial));
     let characterLift=CHARACTER_HOVER_CLEARANCE;
     let attacking=false, mindfocus=false, activeSpot=null;
-    function onAntlers(){
+    function atForestFocus(){
       if(!sailing.character.active||!sailing.character.grounded)return false;
-      const {x,z}=stations.rest,p=sailing.state.position;
-      return Math.hypot(p.x-x,p.z-z)<1.36&&Math.abs(p.y-groundHeight(x,z))<.35;
+      const p=sailing.state.position;
+      const near=({x,z,r})=>Math.hypot(p.x-x,p.z-z)<r&&Math.abs(p.y-groundHeight(x,z))<.35;
+      return near(stations.rest)||book.jobs.S3.step>=3&&near(stations.tusk);
     }
     function beginFocus(spot=null){
       mindfocus=true;
-      spiritFocus.reset(onAntlers()?{type:MINDFULL_SPOT}:spot);
+      spiritFocus.reset(atForestFocus()?{type:MINDFULL_SPOT}:spot);
       setFocusProgress(proficiencyStats(combat.proficiencies,'spirit'));
     }
     function attemptSpiritFocus() {
@@ -495,6 +500,7 @@ export function Garden(props) {
     let boat = createSailboat(renderer, currentPalette, { textureCache }); scene.add(boat.group);
     let deckLotus = createBoatLotus(renderer, currentPalette, { textureCache, detail: 'medium' }); boat.lotusMount.add(deckLotus.group);
     const character = createCharacter(renderer,props.classId); boat.group.add(character.group);
+    let setLastBoat=null;
     const shamanShadow=sailing.character.usesBodyPhysics ? createShamanShadow(character.group) : null;
     if(shamanShadow)scene.add(shamanShadow.mesh);
     const spiritAura=createSpiritAura(character,1+skeletonBonuses(MAX_RAISE_RANK).capacity);
@@ -602,6 +608,9 @@ export function Garden(props) {
       const {id,key,other,stage,job,point,distance,near}=view;
       const passage=forestPassage(book,sailing.state.position);
       return {id,key,other,stage,job:{...job,parts:[...job.parts]},point,distance:Math.round(distance),near,
+        main:view.main,tales:openTales(book),tracked:book.tracked,ending:book.ending,outfit:book.outfit,
+        lowTide:book.lowTide,canWait:canWaitForTide(book,sailing.state.position),afterBattle:book.jobs.S4.afterBattle,
+        salute:finished(book,'S4')&&Math.hypot(sailing.state.position.x-stations.table.x,sailing.state.position.z-stations.table.z)<7,
         beat:ritualBeat(songTime,songStart),shortcut:passage?.name,rope:palmRope(book,sailing.state.position)?.name,
         cleared:Object.keys(quests).filter(q=>finished(book,q)),
         notice:forestNotice?.until>actorTime?forestNotice.text:null};
@@ -610,46 +619,70 @@ export function Garden(props) {
       if(!combatActive()||combat.hp<=0||!inForestStory()||sailing.character.sakura)return;
       const view=questView(),p=sailing.state.position;
       if(key!==view.key)return;
-      if(value==='branch'&&view.other){
-        book.branch=view.other;
+      if((value==='branch'&&view.other)||value==='main'||openTales(book).includes(value)){
+        if(value==='branch')book.branch=view.other;
+        else book.tracked=value==='main'?null:value;
+        songStart=null;pressedPedal=-1;mindfocus=false;pendingDestination=null;
+        cancelCombatOrder();sailing.stop();
         tutorial=setHintClosed(tutorial,currentStep(),false);
-        forestNotice=null;persistTutorial();saveCombat(combat);
+        forestNotice=null;showHistory=false;persistTutorial();saveCombat(combat);
+        return;
+      }
+      if(value==='outfit'&&book.ending){
+        book.outfit=!book.outfit;saveCombat(combat);
         return;
       }
       if(value==='land'&&!sailing.character.active&&atForestMooring(p)){
         arriveOnFoot(stations.pier);saveEnergy();return;
       }
-      if(value==='route'){
+      if(value==='route'||value==='shoal'){
         if(!sailing.character.active){
-          const path=planSeaRoute(p,THUMB_MOORING,waterLotuses);
+          const path=planSeaRoute(p,view.stage.kind==='letter'?buoy:THUMB_MOORING,waterLotuses);
           if(path)sailing.followRoute(path);
+          else forestNotice={text:'Busca agua libre en la superficie para trazar el rumbo.',until:actorTime+5};
         }else{
           mindfocus=false;cancelCombatOrder();pet.selected=false;sailing.controlCompanion(null);
-          sailing.navigateTo(view.point);
+          pendingDestination=value==='shoal'?SHOAL_START:view.point;
         }
         return;
       }
-      if(!sailing.character.active||!sailing.character.grounded||pet.selected||sailing.character.returning)return;
+      const delivery=!sailing.character.active&&view.stage.kind==='letter'&&view.near;
+      if(!delivery&&(!sailing.character.active||!sailing.character.grounded||pet.selected||sailing.character.returning))return;
+      if(value==='tide'&&canWaitForTide(book,p)&&combat.engaged<=0){
+        book.lowTide=!book.lowTide;setForestTide(book.lowTide);saveCombat(combat);
+        forestNotice={text:book.lowTide?'Bajamar · El camino a la Aguja ha emergido.':'Pleamar · El mar cubre el bajío.',until:actorTime+6};
+        return;
+      }
+      if(value==='salute'&&finished(book,'S4')&&Math.hypot(p.x-stations.table.x,p.z-stations.table.z)<7){
+        saluteAt=actorTime;return;
+      }
       if(value==='shortcut'||value==='rope'){
         const link=value==='rope'?palmRope(book,p):forestPassage(book,p);
         if(link&&combat.engaged<=0){arriveOnFoot(link.to);saveEnergy();}
         return;
       }
-      if(!view.near)return;
+      if(!view.near||((view.stage.kind==='choice'||view.stage.kind==='dinner')&&combat.engaged>0))return;
       const result=solve(book,view,value,{focus:mindfocus,beat:ritualBeat(songTime,songStart)});
       if(!result)return;
       if(result.start)songStart=songTime;
       if(result.stop||view.stage.kind==='ritual'&&!result.start)songStart=null;
       if(view.stage.kind==='focus')mindfocus=false;
+      if(view.stage.kind==='dinner'||delivery){
+        cancelCombatOrder();sailing.stop();mindfocus=false;
+        if(!delivery)arriveOnFoot(stations.table);
+      }
       creditGuardian(book,combat.forestHunt.released);
       let message=result.message;
       if(result.reward){
         const {item,reward}=result;
         if(item)combat.gear.bag[item]=(combat.gear.bag[item]??0)+1;
+        if(view.id==='S3'||view.id===4)combat.inventory.wingPrisms=(combat.inventory.wingPrisms??0)+(view.id==='S3'?2:1);
+        if(view.id==='S4')saluteAt=actorTime;
         // El avance, el equipo y la XP comparten una única escritura de personaje.
         grantCombatXp(combat,reward,storage);
-        message='Q'+view.id+' completada · +'+reward+' XP · '+view.quest.reward;
-        folded=false;
+        message=(view.quest.after?view.id:'Q'+view.id)+' completada · +'+reward+' XP · '+view.quest.reward;
+        folded=false;showHistory=false;
+        tutorial=setHintClosed(tutorial,currentStep(),false);persistTutorial();
       }else saveCombat(combat);
       forestNotice=message?{text:message,until:actorTime+6}:null;
       saveEnergy();
@@ -1018,7 +1051,12 @@ export function Garden(props) {
         if (!Number.isFinite(point?.x) || !Number.isFinite(point?.z) || Math.hypot(point.x, point.z) > NAVIGATION_RADIUS) return false;
         if (sailing.character.sakura || sailing.state.transit || (!sailing.character.onLand && (point.y ?? sailing.state.position.y)!==sailing.state.position.y)) return false;
         if(point.id==='forest-objective'&&inForestStory()){
-          if(!sailing.character.active)return false;
+          if(!sailing.character.active){
+            if(questView().stage.kind!=='letter')return false;
+            const course=planSeaRoute(sailing.state.position,buoy,waterLotuses);
+            if(!course)return false;
+            pendingDestination={course};return true;
+          }
           point=questView().point;
           mindfocus=false;
         }else if (point.id && !visibleWorldContent(exploration, worldContent).some(item => item.id === point.id)) return false;
@@ -1306,16 +1344,21 @@ export function Garden(props) {
       }
       const step=currentStep(), tracking=!!hero && step?.startsWith('alba-');
       const atForest=!onFoot&&atForestMooring(boatState.position);
+      if(hero&&combatActive()&&inForestStory()&&!sailing.character.returning&&wetLetter(book,hero)){
+        saveCombat(combat);
+        forestNotice={text:'El pliego se mojó. Nilo puede secarlo en el taller.',until:actorTime+6};
+      }
       const mission=inForestStory()?questView():null;
       const objective=tracking?storyTarget(combat.story,hero,targets):mission&&hero&&mission.stage.kind!=='won'?mission.point:null;
       if(mission){
         if(combatActive())songTime+=dt;
         if(!mission.near||!hero||!sailing.character.grounded||ritualBeat(songTime,songStart)===null)songStart=null;
-        if(hero&&navigating&&hero.z<-1230&&!storyVisual){
+        if(navigating&&boatState.position.z<-1230&&!storyVisual){
           storyVisual=createForestStory(scene,forest.gate);
         }
         storyVisual?.update(navigating?hero:null,book,mission,targets,actorTime,
-          ritualBeat(songTime,songStart),songStart===null?0:songTime-songStart);
+          ritualBeat(songTime,songStart),songStart===null?0:songTime-songStart,
+          navigating?boatState.position:null,atmosphere.light.night,actorTime-saluteAt);
         if(hero&&mission.stage.kind==='pedals'&&mission.near&&sailing.character.grounded&&combatActive()){
           let pad=-1;
           for(let i=0;i<9;i++){
@@ -1329,7 +1372,8 @@ export function Garden(props) {
       island.update(navigating||editing,actorTime,combat.story);
       forest.group.visible=navigating||editing;
       const west=step==='V7'&&!onFoot&&boatState.position.z>WEST_PASS.z+5;
-      const guideTarget=objective || (mission&&mission.stage.kind!=='won'&&!onFoot?THUMB_MOORING:null) || (step==='V7'&&boatState.destination) || (west?WEST_PASS:lessonTarget());
+      const seaGoal=mission?.stage.kind==='letter'?boatState.destination??buoy:THUMB_MOORING;
+      const guideTarget=objective || (mission&&mission.stage.kind!=='won'&&!onFoot?seaGoal:null) || (step==='V7'&&boatState.destination) || (west?WEST_PASS:lessonTarget());
       route.visible=navigating&&!!guideTarget;
       if(route.visible){
         const distance=Math.hypot(guideTarget.x-boatState.position.x,guideTarget.z-boatState.position.z);
@@ -1361,7 +1405,14 @@ export function Garden(props) {
       field.update(fieldLotuses, camera, t, now, detailBudget, lotusAnchor.visible ? 'water-lotus' : null);
       const targetScale = stats.scale;
       deckLotus.group.scale.setScalar(THREE.MathUtils.damp(deckLotus.group.scale.x, targetScale, 3, dt));
-      deckLotus.update(t, charge); boat.setEnergy(charge); boat.update(t, vesselState.velocity.length(), simulationDt,vesselState.position.y,wind,vesselState.velocity);
+      deckLotus.update(t, charge); boat.setEnergy(charge);
+      boat.setForestRewards(!!mission&&finished(book,'S2'),!!mission&&!!book.ending);
+      if(mission&&book.ending){
+        if(!setLastBoat&&(combat.classId!=='dragon'||character.loaded))
+          setLastBoat=lastBoatAppearance(character,combat.classId);
+        setLastBoat?.(book.outfit);
+      }
+      boat.update(t, vesselState.velocity.length(), simulationDt,vesselState.position.y,wind,vesselState.velocity);
       const motion=sailing.character.motion;
       if(onFoot) {
         if(character.group.parent!==scene)scene.add(character.group);
@@ -1385,7 +1436,10 @@ export function Garden(props) {
         aimAt(attackTarget,targets.get(attackTarget)?.centerY??0,attackAim);
       }
       if(journey?.mode==='climb')journey.fitTrunk(island.sakuraParts);
-      const pose={motion,camera,mindfocus,journey,seated:!onFoot,grounded:onFoot&&(sailing.character.grounded||!!journey?.walking),staffStowed:onFoot&&!attacking,
+      const dining=mission?.stage.kind==='choice'&&mission.near&&!folded&&!tutorial.closed.includes('Q9')&&
+        onFoot&&sailing.character.grounded&&!sailing.character.returning&&!pet.selected&&
+        boatState.velocity.length()<.1&&combat.engaged<=0;
+      const pose={motion,camera,mindfocus:mindfocus||dining,journey,seated:!onFoot,grounded:onFoot&&(sailing.character.grounded||!!journey?.walking),staffStowed:onFoot&&!attacking,
         possession:combat.possession,fusion:combat.fusion,firePhase:combat.firePhase,
         groundSpeedMultiplier:groundCombatStats.groundSpeedMultiplier,weapon:combat.gear.equipped.main ?? null,
         jumping:onFoot&&!journey&&!sailing.character.flying&&!sailing.character.grounded,
@@ -1439,7 +1493,7 @@ export function Garden(props) {
         track.style.setProperty('--trail',String(-direction));
         const feedback=cooldown ? 'Fallo · '+Math.ceil(cooldown)+' s'
           : result==='perfect'?'Perfecto':result==='near'?'Semiperfecto':'Pulsa Shift en el círculo';
-        const atSpot=!!activeSpot||onAntlers();
+        const atSpot=!!activeSpot||atForestFocus();
         const combo=(atSpot?'Mindfull Spot · ':'')+(streak?'Racha '+streak+' · ':'')+'Perfecta +'+nextPerfect;
         if(focusCombo.current.textContent!==combo)focusCombo.current.textContent=combo;
         panel.classList.toggle('on-sakura',atSpot);
@@ -1545,7 +1599,7 @@ export function Garden(props) {
       selectHighlight(null);
       saveEnergy();
       saveCombat(combat);
-      storyVisual?.dispose();baphomet?.dispose();
+      setForestTide(false);storyVisual?.dispose();baphomet?.dispose();
       persistTutorial();dummy.dispose();island.dispose();encounter.dispose();wolves.dispose();golems.dispose();obsidianGolems.dispose();dragons.dispose();lunarDragons.dispose();mirador?.dispose();woodland?.dispose();pet.dispose();skeletons?.dispose();
       window.removeEventListener('pagehide', saveEnergy);
       document.removeEventListener('visibilitychange', saveWhenHidden);

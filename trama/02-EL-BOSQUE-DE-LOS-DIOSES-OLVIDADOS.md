@@ -3,7 +3,7 @@
 **Flamming Lottus · Isla II · Zona I · Cuna del Alba**  
 **Guion de la subtrama «El noveno remo» · Diseño para revisión · Versión 3**
 
-**[Próximos pasos · 6–19](05-PROXIMOS-PASOS.md)** · La ruta principal llega hasta el combate de Q9. Los pasos 6–8 preparan el encuentro de desarrollo con Baphomet. El paso 18 lo habilita en la campaña de Q9.
+**[Próximos pasos · 6–19](05-PROXIMOS-PASOS.md)** · La ruta principal llega hasta la cena y los dos finales de Q9. Los pasos 6–8 preparan el encuentro de desarrollo con Baphomet. El paso 18 lo habilita en la campaña de Q9.
 
 > El personaje lanza el cabo desde su velero. Iria lo atrapa y lo ata a una columna de piedra cubierta de helechos. La marea baja. Aparece una uña del tamaño de un bote.  
 > —¿Siempre amarran aquí?  
@@ -37,7 +37,7 @@ Seguir el [orden de implementación y compatibilidad](#orden-de-implementación-
 - [x] 4b · Revisar la presentación de los tres lotos, el panel unificado, el botín y el diario. Registrar el salto en el momento del traslado incluso con la ayuda cerrada.
 - [x] 5 · Comprobar las cuatro clases y los dos finales hasta iniciar «El dedo del puerto», con guardados anteriores y visitas tempranas.
 
-**Estado al 28 de diciembre.** Las partidas con «Amarras liberadas · 0/4» continúan en el embarcadero. La [ruta principal](#ruta-principal) permite llegar hasta la primera victoria sobre Baphomet. Quedan la cena, la elección y los premios finales de Q9. La [revisión en partida](PRUEBAS-ALBA-BOSQUE.md#18--campaña-del-bosque) sigue abierta.
+**Estado al 28 de diciembre.** La [ruta principal](#ruta-principal) llega hasta los dos finales de Q9. Las partidas que guardaron la victoria de J3 continúan en la cena de E2. Los encargos S1–S4 son opcionales y siguen disponibles después de la elección. Quedan los secretos H1–H2 y la [revisión en partida](PRUEBAS-ALBA-BOSQUE.md#19--encargos-y-cena).
 
 **Verificación.** [Las pruebas del recorrido](../tests/campaign.test.js) simulan las bajas y los desplazamientos a los recuerdos. Ejercitan la progresión, el guardado, la navegación, las transferencias, el salto, el amarre y el inicio de Q1. En Edge se revisaron escenas concretas en escritorio y con ancho móvil. La compilación terminó correctamente. Al inicio había 13 fallos. Tras adaptar las pruebas de lotos y nenúfares al modelo local en curso, quedaban siete fallos de personajes.
 
@@ -216,9 +216,9 @@ La última diosa dejó una parte humana en tierra para seguir remando. Es **Iria
 - [ ] **Giro · Q6.** Tras calmar a la cierva, el jugador oye desde sus astas el mismo pulso que escuchó al meditar en el sakura lobo. Úmbar había guardado la pausa entre dos notas para que Sárak jamás aprendiera la canción completa. Reproducirla en silencio mediante Mind Focus revela que la novena persona era quien remaba.
 - [ ] **Acto III · El derecho a olvidar · Q7–Q8.** Un mosaico de T4 muestra a los propios dioses ofreciendo los cinceles. Iria reconoce la cicatriz de A1. Baphomet obliga a Sárak a cantar con la voz de la farera y le pide a Iria que termine la melodía. El jugador retira los ocho nombres humanos del telar antes de que la caldera los repita. **Iria** —Si vuelvo a ser ella, ¿quién se va a acordar de mí?
 - [ ] **Clímax · Q9.** Sárak abre las alas. En cada membrana se refleja una cocina. Los supervivientes apagan sus lámparas y el jugador libera a la cigarra en la pausa del noveno compás. Baphomet levanta la guadaña. La misma estrella tallada en el bronce del Mirador arde ahora entre sus cuernos. Al vencerlo, la última voz que se oye pertenece a Iria.
-- [ ] **Final «Quedarse».** Iria acepta volver a la piedra durante la noche para cuidar el paso. De día sigue cruzando el río. Cada viajero añade un hilo a su brazalete para devolverle un recuerdo al amanecer. A1 abre los ojos al anochecer. **Iria** —Mañana cuéntame cómo nos conocimos.
-- [ ] **Final «Repartir el remo».** Los ocho supervivientes aprenden el cruce. La carga pasa de una sola diosa al pueblo y el ferry cambia de manos cada noche. Iria conserva su vida humana y paga su primer pasaje. En A1 crece una higuera de hojas blancas. **Iria** —Hoy me toca mirar por la ventana.
-- [ ] **Epílogo.** En ambos finales, al desplegar la vela a contraluz se ve una costura que continúa fuera de la tela. El hilo entra en el mar. Nilo traza el próximo rumbo por **Jardín de Bruma**, zona II. La carta deja ver, más allá, la **Bahía de Seda**, zona III. El paisaje conserva la decisión. Los dos finales dejan todos los caminos y recompensas jugables disponibles.
+- [x] **Final «Quedarse».** Iria acepta volver a la piedra durante la noche para cuidar el paso. De día sigue cruzando el río. Cada viajero añade un hilo a su brazalete para devolverle un recuerdo al amanecer. A1 abre los ojos al anochecer. **Iria** —Mañana cuéntame cómo nos conocimos.
+- [x] **Final «Repartir el remo».** Los ocho supervivientes aprenden el cruce. La carga pasa de una sola diosa al pueblo y el ferry cambia de manos cada noche. Iria conserva su vida humana y paga su primer pasaje. En A1 crece una higuera de hojas blancas. **Iria** —Hoy me toca mirar por la ventana.
+- [x] **Epílogo.** En ambos finales, al desplegar la vela a contraluz se ve una costura que continúa fuera de la tela. El hilo entra en el mar. Nilo traza el próximo rumbo por **Jardín de Bruma**, zona II. La carta deja ver, más allá, la **Bahía de Seda**, zona III. El paisaje conserva la decisión. Los dos finales dejan todos los caminos y recompensas jugables disponibles.
 
 <a id="geografia"></a>
 
@@ -481,11 +481,13 @@ El [estado de cada misión](../src/forest-quests.js) se guarda por personaje jun
 - [x] **Q8 · La piel de los nombres** · nivel 27 · Iria bajo A1 · requiere Q7.
   - [x] Superar a tres M8 y usar la lanzadera para sacar ocho hebras del extremo inferior del telar. Asociarlas a las ocho huellas bajo el remo. La forma de cada cuenco coincide con una palma.
   - [x] Entregar el tejido a Cala en la salida sur. Iria comprueba que la muesca de A1 le encaja en la cicatriz. Recibir **1.600 XP**, el **amuleto del noveno asiento** y el acceso a la caldera de Baphomet.
-- [ ] **Q9 · El noveno remo** · nivel 25–35 · Iria en el Oído del Bosque · requiere Q8.
+- [x] **Q9 · El noveno remo** · nivel 25–35 · Iria en el Oído del Bosque · requiere Q8.
   - [x] Tocar el agua con el remo, liberar a Sárak y derrotar a Baphomet en la caldera. Guardar la victoria antes de volver al puerto.
-  - [ ] Sentarse con Iria ante el noveno plato en E2. Elegir «Quedarse» o «Repartir el remo» con la consecuencia visible en el diálogo. Recibir **1.200 XP**, la **apariencia de clase de la Última Barca**, el título **Testigo del silencio** y la **carta de la Bahía de Seda**.
+  - [x] Sentarse con Iria ante el noveno plato en E2. Elegir «Quedarse» o «Repartir el remo» con la consecuencia visible en el diálogo. Recibir **1.200 XP**, la **apariencia de clase de la Última Barca**, el título **Testigo del silencio** y la **carta de la Bahía de Seda**.
 
 ### Desvíos opcionales
+
+Los [encargos del diario](../src/forest-stories.js) se pueden alternar con la historia. El mapa sigue el seleccionado. Las cuatro entregas suman 2.200 XP. El [escenario](../src/forest-tale-visual.js) conserva la mesa reparada, los cauces y el cambio de la Barquera. Los premios de la cena incluyen el [acabado índigo por clase y la costura de la vela](../src/forest-rewards.js). Las láminas de objeto, el acabado carmesí y el taller siguen en el apartado 09.
 
 | Paso | Inicio y condición | Resolución | Premio único |
 |---|---|---|---|
@@ -496,13 +498,14 @@ El [estado de cada misión](../src/forest-quests.js) se guarda por personaje jun
 | H1 · Huellas pequeñas | Palma de A1, tras Q1 | Seguir ocho reflejos hacia el Bajío con la marea baja. Bajo la novena piedra duerme un cangrejo con la insignia de Sira. | Insignia para el velero y página de diario, 0 XP |
 | H2 · El ala que falta | Islote del Viento, tras Q5 | Alinear el borde del ala rota de A3 con el hueco de una roca desde la orilla. El ala se completa con la espuma. | Estampa del paisaje y tinte nacarado, 0 XP |
 
-- [ ] **S1 · Bajo la mesa.** Registrar cuñas colocadas y el cambio permanente del tablero.
-- [ ] **S2 · Una carta que flota.** Habilitar en E1 la opción de esperar la bajamar tras Q1. Comprobar los tres recorridos.
-- [ ] **S3 · Agua para un ojo.** Conservar cada canal despejado al salir de la zona.
-- [ ] **S4 · Los ocho de guardia.** Si se completa después de Q9, escuchar el relato de la noche de la lucha. Sin S4, Cala reparte los hilos durante el inicio de Q9.
+- [x] **S1 · Bajo la mesa.** Registrar cuñas colocadas y el cambio permanente del tablero.
+- [x] **S2 · Una carta que flota.** Esperar la bajamar tras Q1 en E1 o en el taller. Llevar el pliego a la Aguja en barco, a pie o en vuelo. El agua daña la tinta y Nilo la recupera.
+  - [ ] Comprobar los tres recorridos desde el taller y al recargar.
+- [x] **S3 · Agua para un ojo.** Conservar cada canal despejado al salir de la zona.
+- [x] **S4 · Los ocho de guardia.** Si se completa después de Q9, escuchar el relato de la noche de la lucha. Sin S4, Cala reparte los hilos durante el inicio de Q9.
 - [ ] **H1 · Huellas pequeñas.** Señalar el primer reflejo desde la palma sin rótulo de misión.
 - [ ] **H2 · El ala que falta.** Ofrecer alineación asistida cuando el ala entre en cuadro. Permitir descubrirla desde tierra.
-- [ ] **Persistencia.** Guardar por personaje la variante del Alba, los objetivos parciales, ambas estrofas independientes, los atajos, las entregas, la victoria y la decisión. Registrar cada entrega junto con su recompensa. Al reconectar entre victoria y final, cargar la cena. En partidas anteriores, iniciar el prólogo del bosque al llegar a E1 con los requisitos de entrada cumplidos. Conservar experiencia y equipo.
+- [x] **Persistencia.** Guardar por personaje la variante del Alba, los objetivos parciales, ambas estrofas independientes, los atajos, las entregas, la victoria y la decisión. Registrar cada entrega junto con su recompensa. Al reconectar entre victoria y final, cargar la cena. En partidas anteriores, iniciar el prólogo del bosque al llegar a E1 con los requisitos de entrada cumplidos. Conservar experiencia y equipo.
 
 <a id="jefes"></a>
 
