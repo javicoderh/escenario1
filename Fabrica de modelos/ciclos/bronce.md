@@ -37,6 +37,7 @@
 | Acción y variante | Fuente y tramo | Gesto y desplazamiento | Contacto y efecto | Física | Visual |
 |---|---|---|---|---|---|
 | reposo | J0, frente y perfil · 1–97 | Respiración de 3,2 s, palpos y ojos independientes | Ocho apoyos sobre suelo plano | Pendiente | Pendiente |
+| reposo · cangrejo del Bajío | [H1 · Huellas pequeñas](../../src/forest-footprints-visual.js) · instancia de la pose de J0 a ×0,23, unos 1,14 m de ancho | Ciclo de 6 s, ojos entornados y campana oculta. Duerme bajo la novena piedra | Decorativo, fuera del combate. Al recoger la insignia de la pinza, queda una concha | Pendiente | Pendiente |
 | pinza | J0, seis viñetas laterales · 98–152 | Aviso de 0,325 s, corte de 0,15 s y retorno de 0,425 s | La izquierda toma carga y la derecha cierra. Arrastre sobre tierra y 84 F durante el corte | Pendiente | Pendiente |
 | pinza · entrada por el costado | FiloD · 117,5–126,5 | Al entrar en 2,9 m pasa de perseguir a orientar el frente. Puede avisar cuando el blanco queda a ±23,75° del eje. | El sector queda fijo al avisar. Salir hacia la pinza pequeña sigue permitiendo esquivar. | Pendiente | Pendiente |
 | caminata | [Martinez, Full y Koehl, figs. 6–8](https://polypedal.berkeley.edu/publications/051_Martinez_UnderwaterPuntingbyanIntertidalCrab_JExpBiol_1998.pdf#page=8) · 153–174 | Paso lateral de 0,63 m en 0,70 s a +X, con raíz fija en el visor | D1, I2, D3 e I4 se relevan con el otro grupo. Cada apoyo dura el 56 % del ciclo | Pendiente | Pendiente |

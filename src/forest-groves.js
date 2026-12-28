@@ -71,6 +71,8 @@ function meadow(group,common){
       else color.set(red?'#9b3647':tuft>0?'#7fba66':'#438f73').multiplyScalar(.61+rnd()*.73);
       pose.position.set(x,y-.035,z);pose.rotation.y=rnd()*6.28;
       const h=(flower?.68:.49)*(.6+rnd()*.82);
+      if(z>SIRA_STONES[0].z-1.4&&z<SIRA_STONES.at(-1).z+1.4&&
+        SIRA_STONES.some(p=>distance(p,x,z)<1.4))continue;
       pose.scale.set(h*1.28,h,h*1.28);pose.updateMatrix();
       entries.push({flower,matrix:pose.matrix.clone(),color:color.clone()});
     }

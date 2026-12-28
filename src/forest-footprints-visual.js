@@ -12,6 +12,14 @@ const nearby=(a,b,r)=>(a.x-b.x)**2+(a.z-b.z)**2<r*r;
 // paralela a la cara superior, también en el encuentro con el banco de arena.
 function pebbles(root,points){
   const k=craft(root,'Piedras de marea'),up=new T.Vector3(0,1,0);
+  // Ocho incisiones a un lado del cabo, orientadas hacia la primera piedra.
+  for(let i=0;i<8;i++){
+    const t=i/7,side=i%2?1:-1;
+    const x=PALM.x-.56+1.87*t+side*.082,z=PALM.z-1.06+2.16*t-side*.071;
+    const rot=[0,.71+side*.28,0];
+    k.oval('#3b3445',x,PALM.y+.004,z,.089,.013,.217,rot);
+    k.oval('#61bcb5',x+.01,PALM.y+.011,z+.018,.047,.008,.14,rot);
+  }
   const wet=craft(root,'Agua entre las vetas');
   wet.oval('#58f4e5',0,.17,0,1.12,.03,.83,null,'LIGHT');
   wet.oval('#fff4bc',-.13,.19,0,.74,.036,.29,null,'LIGHT');
@@ -98,7 +106,8 @@ function ninthStone(parent,p){
       .066,.086,.234,[0,-a,0]);
   }
   const shell=shellKit.finish();
-  let crab,openedAt;
+  // Al recargar una piedra ya levantada, mostrarla directamente en su sitio final.
+  let crab,closedAt=-Infinity;
   function update(h,time,viewer){
     root.visible=nearby(viewer,p,55);
     if(!root.visible)return;
@@ -110,8 +119,8 @@ function ninthStone(parent,p){
       root.add(crab.grupo);
       crab.listo.catch(error=>console.error('Cangrejo del Bajío',error));
     }
-    if(h.lifted)openedAt??=time;
-    const t=h.lifted?T.MathUtils.smoothstep(time-openedAt,0,.8):0;
+    if(!h.lifted)closedAt=time;
+    const t=T.MathUtils.smoothstep(time-closedAt,0,.8);
     lid.position.set(0,.37*Math.sin(t*Math.PI),t*1.55);
     lid.rotation.x=-t*.68;
     rim.visible=ready;
@@ -136,8 +145,9 @@ export function createFootprintTrail(parent){
   root.name='Huellas pequeñas';parent.add(root);
   let points,light,pool,ninth;
   const palm=high(PALM);
+  palm.x+=1.31;palm.z+=1.1;
   function update(s,time,viewer){
-    root.visible=!!s.h1&&s.lowTide&&nearby(viewer,SIRA_STONES[4],165);
+    root.visible=!!s.h1&&s.lowTide&&nearby(viewer,SIRA_STONES[Math.floor(last/2)],165);
     if(!root.visible)return;
     // Esperar a la bajamar antes de consultar el suelo de los pasos.
     if(!points){

@@ -3,7 +3,7 @@
 **Flamming Lottus · 28 de diciembre de 2026**
 [Plan de la isla II](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md) · [Ciclo de movimiento](04-CICLO-DE-IDENTIDAD-Y-COMBATE.md) · [Bestiario](03-FICHAS-DEL-BESTIARIO.md#indice) · [Revisión en partida](PRUEBAS-ALBA-BOSQUE.md)
 
-**Prioridad actual.** Revisar [Q1–Q9](PRUEBAS-ALBA-BOSQUE.md#18--campaña-del-bosque) y [los encargos y la cena](PRUEBAS-ALBA-BOSQUE.md#19--encargos-y-cena). El siguiente contenido de 19a son los secretos H1–H2. Quedan abiertas la revisión de 13b, la práctica de 8d y las auditorías de los encuentros.
+**Prioridad actual.** Revisar [Q1–Q9](PRUEBAS-ALBA-BOSQUE.md#18--campaña-del-bosque) y [los encargos y la cena](PRUEBAS-ALBA-BOSQUE.md#19--encargos-y-cena). [H1 · Huellas pequeñas](PRUEBAS-ALBA-BOSQUE.md#20--huellas-pequeñas) queda para revisión en partida. El siguiente contenido de 19a es H2 · El ala que falta. Quedan abiertas la revisión de 13b, la práctica de 8d y las auditorías de los encuentros.
 
 Esta ruta continúa los pasos 1–5 del plan principal. Los números con letra identifican entregas de esta lista. Las referencias 11.3–11.5 corresponden al apartado de combate. Al terminar una entrega, marcar su casilla y anotar la evidencia en el expediente del modelo o en el apartado de producción correspondiente. Actualizar el siguiente paso al interrumpir la sesión. Conservar abiertas las comprobaciones que dependen de la revisión del jugador.
 
@@ -11,7 +11,7 @@ Esta ruta continúa los pasos 1–5 del plan principal. Los números con letra i
 
 | Área | Hecho | Pendiente |
 |---|---|---|
-| Campaña | Q1–Q9, cena con Iria, ambos finales y cuatro encargos opcionales | H1–H2 y revisión por clase |
+| Campaña | Q1–Q9, cena con Iria, ambos finales, cuatro encargos opcionales y H1 | H2 y revisión por clase |
 | Etapa 11 | 11.1 y 11.2 completos. [Nueve tareas del grupo A](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#grupo-a--contacto-en-movimiento-y-recepción--26-de-diciembre-de-2026) terminadas | 11.3 y 11.4 en curso. 11.5 requiere revisión en juego |
 | Modelos | [Iguana](../Fabrica%20de%20modelos/ciclos/iguana-dragon.md) C1–C3. [Baphomet](../Fabrica%20de%20modelos/ciclos/baphomet.md) y [chamán](../Fabrica%20de%20modelos/ciclos/orco-chaman.md) C1–C2 | Completar las fases por acción y variante. Registrar física y lectura visual por separado |
 | Jefes | Bronce en el Mirador, Koru y Eira en el bosque y [Baphomet](../src/baphomet.js) en la caldera de Q9 y en práctica | Revisar 8d, los ecos, los reintentos y la primera victoria |
@@ -123,7 +123,8 @@ El usuario adelantó la primera versión de 13b en la rama experimental y confir
 
 - [ ] **19a** Integrar [S1–S4 y H1–H2](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#desvíos-opcionales) al abrirse sus requisitos. Mantenerlos opcionales y conservar sus efectos tras recargar.
   - [x] **S1–S4.** Cuñas de la mesa, pliego de la Aguja, ojo del elefante y ocho hilos de la Mesa. Premios y progreso por personaje.
-  - [ ] **H1–H2.** Huellas pequeñas y El ala que falta.
+  - [x] **H1 · Huellas pequeñas.** Bajamar desde A1, ocho reflejos y novena piedra. Insignia de Sira en el mástil y página del diario por personaje.
+  - [ ] **H2 · El ala que falta.** Alinear el ala de A3 con la roca del islote del Viento.
 - [ ] **19b** Completar equipo por clase, materiales, taller y botín. Separar los ingredientes de misión de las existencias del taller. Revisar los [premios por misión](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#ruta-principal).
 - [ ] **19c** Recorrer la campaña con las cuatro clases, guardados nuevos y anteriores, ambos órdenes de Q4 y Q5 y ambos finales. Comparar nivel de llegada a Bronce (10–15) y Baphomet (25–35), tiempo de combate y necesidad de farmeo.
 - [ ] **19d** Cerrar las tareas globales [11.3, 11.4 y 11.5](02-EL-BOSQUE-DE-LOS-DIOSES-OLVIDADOS.md#seguimiento-de-combate) solo al cubrir también M1–M8 y J0–J3. Tras cualquier cambio del terreno definitivo, repetir las revisiones de contacto y cámara afectadas.

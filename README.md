@@ -393,6 +393,8 @@ Tras entregar el tejido de Q8, toca el agua al sur de la caldera (X 690, Z −17
 
 **Encargos opcionales.** Abre el diario y despliega **Encargos opcionales**. Cala ofrece S1 tras Q2 y S4 tras Q8 en la Casa de los Ocho. Nilo ofrece S2 tras Q3 en el taller. Iria ofrece S3 tras Q6 junto al colmillo del elefante. Puedes cambiar de encargo y volver a la historia sin perder avances. Para llevar el pliego a pie a la Aguja, espera la bajamar en el muelle o en el taller. También puedes volar o entregar desde el velero junto a la boya. Consulta el [recorrido por misión](trama/PRUEBAS-ALBA-BOSQUE.md#19--encargos-y-cena).
 
+**Una pista en la costa.** Tras Q1, espera la bajamar junto al cabo azafrán de la Barquera. Sube a la palma y mira hacia el sureste. Puedes seguir el destello sin abandonar tu encargo.
+
 **Práctica de Baphomet.** En el servidor de desarrollo, selecciona tu personaje y pulsa **Desafiar a Baphomet · Práctica sin guardar**. Aparecerás 29 m al sur del jefe con el nivel y el equipo del perfil. Si caes, reapareces en el borde del patio. Al salir al menú se descarta el progreso de la práctica, incluidos objetos, experiencia y posición.
 
 Coordenadas: **X** crece hacia el este, **Z** hacia el sur y **Y** hacia arriba. El origen `(0, 0, 0)` está en el centro del área al nivel del mar. Las cinco cotas están separadas por 15 metros:

@@ -610,9 +610,9 @@ export function Garden(props) {
       const c=sailing.character;
       return c.active&&c.grounded&&!c.returning&&!c.sakura&&!pet.selected&&combat.hp>0;
     }
-    function faceFirstReflection(){
+    function faceFirstReflection(descending=false){
       const p=sailing.state.position;
-      if(!book.lowTide||book.h1?.count||!onPalm(p))return;
+      if(!book.lowTide||book.h1?.count||!(onPalm(p)||descending&&book.h1))return;
       sailing.state.heading=Math.atan2(p.x-SIRA_STONES[0].x,p.z-SIRA_STONES[0].z);
       sailing.focus();
     }
@@ -679,7 +679,11 @@ export function Garden(props) {
       }
       if(value==='shortcut'||value==='rope'){
         const link=value==='rope'?palmRope(book,p):forestPassage(book,p);
-        if(link&&combat.engaged<=0){arriveOnFoot(link.to);faceFirstReflection();saveEnergy();}
+        if(link&&combat.engaged<=0){
+          arriveOnFoot(link.to);
+          if(value==='rope')faceFirstReflection(link.to===stations.palm);
+          saveEnergy();
+        }
         return;
       }
       if(!view.near||((view.stage.kind==='choice'||view.stage.kind==='dinner')&&combat.engaged>0))return;
@@ -1373,7 +1377,7 @@ export function Garden(props) {
       const objective=tracking?storyTarget(combat.story,hero,targets):mission&&hero&&mission.stage.kind!=='won'?mission.point:null;
       if(mission){
         if(combatActive())songTime+=dt;
-        if(combatActive()&&exploringOnFoot()&&followReflections(book,hero)){
+        if(hero&&combatActive()&&exploringOnFoot()&&followReflections(book,hero)){
           saveCombat(combat);saveEnergy();
         }
         if(!mission.near||!hero||!sailing.character.grounded||ritualBeat(songTime,songStart)===null)songStart=null;

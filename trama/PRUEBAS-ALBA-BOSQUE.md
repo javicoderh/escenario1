@@ -215,6 +215,14 @@ Selecciona **Entrar al juego**. Recupera la ayuda desde **Menú → Diario** si 
 - [ ] **Q9 · Cena.** Usar una partida con J3 vencido antes de esta entrega. Ir a E2 y sentarse ante el noveno plato. Consultar las dos opciones, levantarse, volver y recargar antes de confirmar. Comprobar que la elección solo se guarda al confirmarla.
 - [ ] **Finales.** Con «Quedarse», mirar los ojos de A1 al anochecer. Con «Repartir el remo», buscar la higuera de hojas blancas en otro personaje. Comprobar el título, la carta, el hilo de la vela y el acabado índigo de cada clase. Ocultar y volver a mostrar la apariencia sin alterar estadísticas. Revisar que los 1.200 XP se entreguen una sola vez, incluso al repetir J3. Completar encargos pendientes después del final.
 
+## 20 · Huellas pequeñas
+
+- [ ] **Descubrimiento.** Antes de completar Q1, visitar la palma de la Barquera en A1. Tras Q1, comparar la pleamar con la bajamar. Esperar junto al cabo azafrán, en el embarcadero o en el taller. Trepar por el cabo. Comprobar que el primer destello se ve desde la palma y al bajar, sin título de misión.
+- [ ] **Recorrido.** Seguir a pie los ocho reflejos hacia el sureste. Probar a saltar uno y a llegar directamente a la última piedra. El brillo debe seguir en el reflejo pendiente. Revisar las pendientes y la entrada al paso de arena con las cuatro clases.
+- [ ] **Guardado.** Cambiar el encargo seguido y recargar en mitad del paso. Volver a A1, esperar la pleamar y luego la bajamar. Revisar que el paso se oculta y reaparece junto con el reflejo pendiente. Comparar con otro personaje y con una partida anterior a H1.
+- [ ] **Novena piedra.** Cerrar el diario, levantar la piedra y recargar. Debe quedar abierta. Ver al cangrejo dormido con la insignia en la pinza, sin barra de vida ni selección de combate. Recoger la insignia y volver para ver la concha.
+- [ ] **Premio.** Comparar la XP antes y después. Abrir Menú → Diario y leer «Huellas pequeñas» una sola vez en el historial. Comprobar el loto a ambos lados del mástil junto a la garza de S2 y el hilo de Q9. Recargar y volver al Bajío para confirmar que el premio se conserva y no se repite.
+
 ## Revisión visual de las correcciones
 
 - [ ] **Cazadora.** Observa los codos al caminar, las muñecas al volar y las alas al apuntar. Mira desde atrás y de perfil cómo la mano acompaña la cuerda y se separa al soltarla.
