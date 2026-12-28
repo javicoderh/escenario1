@@ -4,6 +4,7 @@ import {createGroves} from './forest-groves.js';
 import {forestSolids} from './forest-solids.js';
 import {createShrines} from './forest-architecture.js';
 import {createMonuments} from './forest-monuments.js';
+import {createWindVista} from './forest-wind.js';
 import {createCaldera} from './forest-caldera.js';
 import {createDam} from './forest-dam.js';
 import {createChannels} from './forest-channels.js';
@@ -23,6 +24,7 @@ export function createForest(){
   createDam(group,solid);
   createChannels(group);
   const monuments=createMonuments(group,solid);
+  const vista=createWindVista(group,solid);
   const caldera=createCaldera(group,solid);
 
   // El centro queda despejado para el desembarco. Agrupar los tablones y las amarras.
@@ -42,7 +44,7 @@ export function createForest(){
     });
     group.add(batch);
   }
-  return {group,gate,update(camera,time,light,wind,settings){
+  return {group,gate,vista,update(camera,time,light,wind,settings){
     const range=Math.hypot(camera.position.x-FOREST.x,camera.position.z-FOREST.z);
     monuments.visible=range<878;
     caldera.visible=range<1300;

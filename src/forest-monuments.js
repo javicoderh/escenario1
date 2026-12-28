@@ -63,7 +63,13 @@ function elephant(k,{x,y,z},solid){
   solid(x,y-.3,z,5.11,4.5);
 }
 
-function heron(k,{x,y,z},solid){
+// A3 y su imagen en el agua comparten la misma fractura. El otro extremo
+// sigue cubriendo el taller. Las cinco remeras perdidas solo aparecen en H2.
+export const BROKEN_AT=10;
+export function quill(s,i){
+  return [s*(.92+i*.46),5.52+Math.sin(i*.17)*1.58,-i*.11];
+}
+export function heron(k,{x,y,z},solid){
   k.limb(stone,[x,y-.63,z],[x,y+5.93,z],.44);
   k.oval(stone,x,y+5.3,z,3.08,2.42,4.41);
   const neck=[[0,5.3,1.3],[-.18,6.53,1.91],[.51,7.53,.95],[.61,8.96,1.44]];
@@ -76,13 +82,13 @@ function heron(k,{x,y,z},solid){
   k.limb('#dd1e3a',[x+.61,y+8.65,z+5.7],[x+.19,y+4.66,z+5.9],.055);
   for(const s of [-1,1]){
     k.oval(dark,x+.61+s*.61,y+9.13,z+1.69,.21,.27,.28);
-    for(let i=0;i<15;i++){
-      const r=i*.46;
-      k.oval(i%3?light:stone,x+s*(.92+r),y+5.52+Math.sin(i*.17)*1.58,z-i*.11,
+    for(let i=0;i<(s<0?BROKEN_AT:15);i++){
+      const [dx,dy,dz]=quill(s,i);
+      k.oval(i%3?light:stone,x+dx,y+dy,z+dz,
         1.25,.77,5.2-i*.22,[.09*i,-s*.29,.37*s]);
     }
   }
-  solid(x,y,z,1,7);
+  solid?.(x,y,z,1,7);
 }
 
 function stag(k,{x,y,z},solid){

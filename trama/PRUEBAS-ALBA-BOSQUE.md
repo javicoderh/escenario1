@@ -223,6 +223,14 @@ Selecciona **Entrar al juego**. Recupera la ayuda desde **Menú → Diario** si 
 - [ ] **Novena piedra.** Cerrar el diario, levantar la piedra y recargar. Debe quedar abierta. Ver al cangrejo dormido con la insignia en la pinza, sin barra de vida ni selección de combate. Recoger la insignia y volver para ver la concha.
 - [ ] **Premio.** Comparar la XP antes y después. Abrir Menú → Diario y leer «Huellas pequeñas» una sola vez en el historial. Comprobar el loto a ambos lados del mástil junto a la garza de S2 y el hilo de Q9. Recargar y volver al Bajío para confirmar que el premio se conserva y no se repite.
 
+## 21 · El ala que falta
+
+- [ ] **Acceso.** Visitar el islote del Viento al noroeste antes y después de terminar Q5. Comprobar ambos órdenes de Q4 y Q5 y una partida antigua. Revisar la pista de Nilo en el recuerdo de Q5 y la fractura del ala en A3.
+- [ ] **Desde tierra.** En la orilla sureste del islote, buscar la pluma en el suelo, cerca de X 389 y Z −2042. Mirar al sureste. Comprobar que la ayuda aparece al entrar el borde del ala en cuadro, incluso con el diario cerrado. En vuelo, a bordo y al controlar al compañero no debe completarse.
+- [ ] **Encuadre manual.** Girar la cámara y moverse lateralmente hasta hacer coincidir el extremo del ala con el hueco entre las puntas de nácar. Desviar la vista a mitad del proceso y volver a alinearla durante 1,55 s. Revisar la espuma y las cinco plumas con luz de día y de noche.
+- [ ] **Encuadre asistido.** En otro personaje, pulsar «Alinear el ala con el hueco de la roca». Interrumpir con movimiento, arrastre o zoom. Repetir sin intervenir. Revisar el regreso a la cámara normal, la lectura en pantalla estrecha y la posición del personaje.
+- [ ] **Premios.** La XP y el seguimiento del encargo deben mantenerse. Abrir Menú → Diario → El ala que falta. Guardar la estampa, quitar el tinte, recargar y volver a aplicarlo. Comprobar la vela y el gallardete junto al bordado de S2, el hilo de Q9 y la insignia de H1. Volver al islote y verificar que la entrega no se repite.
+
 ## Revisión visual de las correcciones
 
 - [ ] **Cazadora.** Observa los codos al caminar, las muñecas al volar y las alas al apuntar. Mira desde atrás y de perfil cómo la mano acompaña la cuerda y se separa al soltarla.

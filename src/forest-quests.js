@@ -53,7 +53,8 @@ export const quests={
     task('pool','Orienta ambos espejos hacia las marcas fijas. La sombra indica la línea de la borda incluso bajo las nubes.','Girar','mirrors'),
     task('pool','La novena figura toca el agua con la palma. El vidrio canta dos notas, una grave y otra aguda.','Calcar la mano'),
   ]},
-  5:{title:'El reverso de la vela',reward:'Estrofa del hilo · carrete carmesí',steps:[
+  5:{title:'El reverso de la vela',reward:'Estrofa del hilo · carrete carmesí',
+    memory:'En el reverso de la vela, un brazo sostiene el remo desde fuera de la barca. Nilo señala una pluma bordada. «Al noroeste hay un islote que llaman del Viento. Desde su orilla sureste, hasta la piedra recuerda cómo se vuela».',steps:[
     task('shop','Nilo · Sira bordaba el viaje al revés. Necesito hilo de tres panteras para levantar la costura.','Ayudar a Nilo'),
     hunt('M5',3,'Ovillos recuperados','Busca los ovillos entre los líquenes de tres panteras distintas.'),
     puzzle('wing','Enhebra las plumas de la garza con la hebra roja, desde la más baja hasta la punta.',['Media','Punta','Baja'],[2,0,1]),
@@ -144,6 +145,8 @@ export function readForestQuest(raw){
     const lifted=count===SIRA_STONES.length-1&&raw.h1.lifted===true;
     s.h1={count,lifted,badge:lifted&&raw.h1.badge===true};
   }
+  // La estampa acredita el hallazgo aunque se guarde el tinte.
+  s.h2=finished(s,5)&&raw?.h2?.stamp===true?{stamp:true,pearl:raw.h2.pearl!==false}:null;
   if(openTales(s).includes(raw?.tracked))s.tracked=raw.tracked;
   return s;
 }
@@ -214,6 +217,11 @@ export function uncoverFootprints(s,p,action){
   if(!action||action!==stoneAction(s,p))return false;
   if(action==='lift-stone')s.h1.lifted=true;
   else s.h1.badge=true;
+  return true;
+}
+export function collectWindPrint(s){
+  if(!finished(s,5)||s.h2)return false;
+  s.h2={stamp:true,pearl:true};
   return true;
 }
 export function wetLetter(s,p){

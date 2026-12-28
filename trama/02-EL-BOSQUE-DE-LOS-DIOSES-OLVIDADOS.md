@@ -37,7 +37,7 @@ Seguir el [orden de implementación y compatibilidad](#orden-de-implementación-
 - [x] 4b · Revisar la presentación de los tres lotos, el panel unificado, el botín y el diario. Registrar el salto en el momento del traslado incluso con la ayuda cerrada.
 - [x] 5 · Comprobar las cuatro clases y los dos finales hasta iniciar «El dedo del puerto», con guardados anteriores y visitas tempranas.
 
-**Estado al 28 de diciembre.** La [ruta principal](#ruta-principal) llega hasta los dos finales de Q9. Las partidas que guardaron la victoria de J3 continúan en la cena de E2. Los encargos S1–S4 son opcionales y siguen disponibles después de la elección. [H1](PRUEBAS-ALBA-BOSQUE.md#20--huellas-pequeñas) se descubre desde la palma de A1 tras Q1. Quedan H2 y la [revisión en partida](PRUEBAS-ALBA-BOSQUE.md#19--encargos-y-cena).
+**Estado al 28 de diciembre.** La [ruta principal](#ruta-principal) llega hasta los dos finales de Q9. Las partidas que guardaron la victoria de J3 continúan en la cena de E2. Los encargos S1–S4 son opcionales y siguen disponibles después de la elección. [H1](PRUEBAS-ALBA-BOSQUE.md#20--huellas-pequeñas) se descubre desde la palma de A1 tras Q1. [H2](PRUEBAS-ALBA-BOSQUE.md#21--el-ala-que-falta) se descubre tras Q5 desde el islote del Viento. Queda la [revisión en partida](PRUEBAS-ALBA-BOSQUE.md#19--encargos-y-cena).
 
 **Verificación.** [Las pruebas del recorrido](../tests/campaign.test.js) simulan las bajas y los desplazamientos a los recuerdos. Ejercitan la progresión, el guardado, la navegación, las transferencias, el salto, el amarre y el inicio de Q1. En Edge se revisaron escenas concretas en escritorio y con ancho móvil. La compilación terminó correctamente. Al inicio había 13 fallos. Tras adaptar las pruebas de lotos y nenúfares al modelo local en curso, quedaban siete fallos de personajes.
 
@@ -504,7 +504,7 @@ Los [encargos del diario](../src/forest-stories.js) se pueden alternar con la hi
 - [x] **S3 · Agua para un ojo.** Conservar cada canal despejado al salir de la zona.
 - [x] **S4 · Los ocho de guardia.** Si se completa después de Q9, escuchar el relato de la noche de la lucha. Sin S4, Cala reparte los hilos durante el inicio de Q9.
 - [x] **H1 · Huellas pequeñas.** Con la bajamar, la palma de A1 muestra el [primer reflejo](../src/forest-footprints-visual.js) sin rótulo de misión. Se guardan los ocho reflejos en orden, la apertura de la novena piedra y la recogida de la insignia de Sira. El loto aparece en el mástil y se añade una página al diario. Otorga 0 XP.
-- [ ] **H2 · El ala que falta.** Ofrecer alineación asistida cuando el ala entre en cuadro. Permitir descubrirla desde tierra.
+- [x] **H2 · El ala que falta.** Tras Q5, la orilla sureste del islote del Viento permite [alinear el ala con el hueco](../src/forest-wind.js) a mano o con ayuda de cámara. La cresta tapa A3, así que el agua muestra su imagen sobre el rumbo de la estatua. La espuma completa las cinco plumas. El diario conserva la estampa descargable y el tinte nacarado de la vela y el gallardete. Otorga 0 XP.
 - [x] **Persistencia.** Guardar por personaje la variante del Alba, los objetivos parciales, ambas estrofas independientes, los atajos, las entregas, la victoria y la decisión. Registrar cada entrega junto con su recompensa. Al reconectar entre victoria y final, cargar la cena. En partidas anteriores, iniciar el prólogo del bosque al llegar a E1 con los requisitos de entrada cumplidos. Conservar experiencia y equipo.
 
 <a id="jefes"></a>

@@ -1,4 +1,4 @@
-import {FOREST,FOREST_COAST,FOREST_SCALE,SITES,MOON_TREE} from './forest-plan.js';
+import {FOREST,FOREST_COAST,FOREST_SCALE,SITES,MOON_TREE,WIND_PERCH} from './forest-plan.js';
 
 const {sin,cos,exp,abs,max,min,sqrt}=Math;
 export function ramp(a,b,x){
@@ -39,8 +39,7 @@ export function riverBank(u,v){
   return section?abs(u-section.u)*FOREST_SCALE-section.width:Infinity;
 }
 
-function relief(x,z){
-  const inside=coastDistance(x,z);
+function relief(x,z,inside=coastDistance(x,z)){
   if(inside<0)return max(-3,inside*.45);
   const u=(x-FOREST.x)/FOREST_SCALE,v=(z-FOREST.z)/FOREST_SCALE;
   const peak=(a,b,width)=>exp(-((u-a)**2+(v-b)**2)/(width*width));
@@ -80,6 +79,13 @@ function relief(x,z){
   const beach=1-ramp(0,29,inside);
   return .18+max(.9,h-.18)*(1-beach)+.81*ramp(0,9,inside)*beach;
 }
+function shore(x,z){
+  const inside=coastDistance(x,z),natural=relief(x,z,inside);
+  // Una lengua de roca baja para mirar desde tierra, con caída suave hacia el mar.
+  const shelf=(x-WIND_PERCH.x)**2+(z-WIND_PERCH.z)**2;
+  if(shelf<22**2)return mix(natural,3.15,(1-ramp(13,22,sqrt(shelf)))*ramp(0,6,inside));
+  return natural;
+}
 
 // Malla de 2 m. La misma diagonal que PlaneGeometry para el apoyo de pies,
 // la inclinación de monstruos, el desembarco y el aterrizaje en vuelo.
@@ -88,15 +94,23 @@ const stride=HALF_X+1;
 const heights=new Float32Array(stride*(HALF_Z+1)).fill(NaN);
 export function terrainVertex(x,z){
   const i=((z-FOREST.z+HALF_Z)/2)*stride+(x-FOREST.x+HALF_X)/2;
-  if(Number.isNaN(heights[i]))heights[i]=relief(x,z);
+  if(Number.isNaN(heights[i]))heights[i]=shore(x,z);
   return heights[i];
 }
-export function forestHeight(x,z){
+function sampleHeight(x,z,vertex){
   const dx=x-FOREST.x,dz=z-FOREST.z;
   if(abs(dx)>=HALF_X||abs(dz)>=HALF_Z||coastDistance(x,z)<0)return null;
   const a=FOREST.x+2*Math.floor(dx/2),b=FOREST.z+2*Math.floor(dz/2);
-  const s=(x-a)/2,t=(z-b)/2,h1=terrainVertex(a+2,b),h2=terrainVertex(a,b+2);
-  const h=s+t<=1?(1-s-t)*terrainVertex(a,b)+s*h1+t*h2:
-    (s+t-1)*terrainVertex(a+2,b+2)+(1-t)*h1+(1-s)*h2;
+  const s=(x-a)/2,t=(z-b)/2,h1=vertex(a+2,b),h2=vertex(a,b+2);
+  const h=s+t<=1?(1-s-t)*vertex(a,b)+s*h1+t*h2:
+    (s+t-1)*vertex(a+2,b+2)+(1-t)*h1+(1-s)*h2;
   return max(.12,h);
+}
+export const forestHeight=(x,z)=>sampleHeight(x,z,terrainVertex);
+// La distribución aleatoria de árboles usa el relieve anterior al recorte
+// del mirador. Así una variación de pendiente aquí no mueve el resto del bosque.
+const originalVertex=(x,z)=>Math.fround(relief(x,z));
+export function groveHeight(x,z){
+  return (x-WIND_PERCH.x)**2+(z-WIND_PERCH.z)**2<25**2?
+    sampleHeight(x,z,originalVertex):forestHeight(x,z);
 }

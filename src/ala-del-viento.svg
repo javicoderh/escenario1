@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title">
+  <title id="title">El ala que falta · Islote del Viento</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#142044"/><stop offset=".42" stop-color="#525586"/>
+      <stop offset=".8" stop-color="#e28c90"/><stop offset="1" stop-color="#ffce8e"/>
+    </linearGradient>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#4896ac"/><stop offset=".3" stop-color="#167587"/><stop offset="1" stop-color="#101d40"/>
+    </linearGradient>
+    <linearGradient id="pearl" x2=".48" y2="1">
+      <stop stop-color="#fff8ce"/><stop offset=".48" stop-color="#f9bdc5"/><stop offset="1" stop-color="#88f9ec"/>
+    </linearGradient>
+    <linearGradient id="wing" x1=".8" y1="0" x2=".2" y2="1">
+      <stop stop-color="#fff5ce"/><stop offset=".6" stop-color="#ceccdd"/><stop offset="1" stop-color="#8092bd"/>
+    </linearGradient>
+    <radialGradient id="halo"><stop stop-color="#ffce87"/><stop offset="1" stop-color="#ffc298" stop-opacity="0"/></radialGradient>
+    <path id="star" d="M0-11Q1-1 8 0Q1 1 0 11Q-1 1-8 0Q-1-1 0-11" fill="#fffacb"/>
+    <path id="foam" d="M0 0Q34 3 56-17Q42 6 24 10Q8 13 0 0Z" fill="url(#pearl)" stroke="#feffdb" stroke-width="2"/>
+    <path id="ripples" d="M0 0h88l-27 3H8Zm65 10h81l-28 3H83Zm-27 8h38l-20 3Z"/>
+    <path id="pine" d="M0 0l-18 1 12-17-6 3 9-16-5 2 8-19 9 19-6-2 12 16-8-3L20 1Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H960V409H0Z"/>
+  <circle fill="url(#halo)" cx="415" cy="235" r="230"/>
+  <circle fill="#ffda99" cx="415" cy="235" r="139"/>
+  <path fill="#fff1bb" d="M302 154A139 139 0 0 1 548 194Q516 111 436 110Q358 98 302 154M266 210h172l-120 5h-83Zm192-50h149l-99 4H390Z"/>
+  <g fill="#ffc3ab" opacity=".62">
+    <path d="M0 168Q82 167 96 153T180 149L286 159 136 167H0M0 178h197l-80 5H0M545 213l100-8q20-15 49-5l58 6-110 11Z"/>
+    <path d="M597 98l101-5 33-14 149-5 80-17v29L767 98Zm-54 12h108l-39 4h-85Z"/>
+  </g>
+  <use href="#star" x="121" y="82"/><use href="#star" x="198" y="121"/><use href="#star" x="569" y="92"/>
+  <use href="#star" x="493" y="53"/><use href="#star" x="707" y="145"/><use href="#star" x="250" y="56"/>
+  <g fill="#ffe6ad"><circle cx="65" cy="120" r="3"/><circle cx="158" cy="61" r="2"/><circle cx="623" cy="150" r="2"/><circle cx="657" cy="70" r="4"/><circle cx="339" cy="84" r="3"/><circle cx="528" cy="122" r="2"/><circle cx="209" cy="78" r="1.5"/></g>
+  <path fill="#8c6a8b" d="M0 306L116 210l89 92 27-11 71 57 113 46 108-57 54-56 23 19 119-119 240 103v129H0Z"/>
+  <path fill="#494776" d="M0 237l73 49 34-8 85 68 61-12 62 37 114 28 140-30 78-80 64-8 120-89 129 22v196H0Z"/>
+  <path fill="#202c52" d="M0 299l87 46 71 9 76 34 90 13 97 12H0Zm549 107 107-36 35-26 98-51 171-31v152Z"/>
+  <g fill="#202c52">
+    <use href="#pine" x="58" y="346"/><use href="#pine" x="84" y="355"/><use href="#pine" transform="translate(123 361) scale(.63)"/>
+    <use href="#pine" transform="translate(147 361) scale(.8)"/><use href="#pine" transform="translate(175 371) scale(.59)"/>
+    <use href="#pine" x="703" y="342"/><use href="#pine" x="681" y="357"/>
+  </g>
+  <path fill="url(#sea)" d="M0 401H960V640H0Z"/>
+  <path fill="#ffcf95" d="M273 403h317l-146 8 97 4-176 6 130 7-88 4 104 5-163 1 51-11-94-4 80-9Z"/>
+  <g fill="#ffd7a8"><use href="#ripples" x="347" y="447"/><use href="#ripples" transform="translate(300 499) scale(1.5)"/><use href="#ripples" x="269" y="569"/></g>
+  <g fill="#7cdaca"><use href="#ripples" x="71" y="430"/><use href="#ripples" x="539" y="505"/><use href="#ripples" x="181" y="477"/><use href="#ripples" x="385" y="550"/><use href="#ripples" x="569" y="421"/></g>
+  <g stroke="#232845" stroke-linejoin="round" stroke-width="4">
+    <path fill="#59648a" d="M401 310l12 74-11 75 24 1 12-77-10-79Zm30 6 25 42 20-5-30-57Z"/>
+    <path fill="url(#wing)" d="M448 267Q501 222 541 220l43 7-18 9 11 7-28 10 15 7-67 31-51 12Z"/>
+    <path fill="url(#wing)" d="M345 343l34-46q22-52 82-44 44 0 19 43-25 35-96 28l-23 19 4-13Z"/>
+    <path fill="url(#wing)" d="M431 286C525 270 396 229 409 179Q416 143 378 148L344 164Q355 132 397 126L448 99 424 132Q453 139 446 179C442 221 545 248 475 293Z"/>
+    <path fill="#f5a44f" d="M363 149l-115 46 115-30 17-13Z"/>
+    <path fill="#e24b43" d="M366 136l40-21-14 15 37-10-31 16Z"/>
+    <path fill="url(#wing)" d="M415 283Q355 213 290 230C211 249 151 215 96 179Q123 228 181 255l-54-12q28 32 108 45l-50 5q45 27 107 19l-32 15q64 12 106-21l-9 17q43-5 58-40Z"/>
+  </g>
+  <path fill="#657698" d="M401 285Q359 231 273 255l-65-6q52 27 113 23l-20 13 50-4-12 10Z"/>
+  <circle fill="#26203a" cx="379" cy="146" r="5"/>
+  <path d="M250 195C214 271 271 365 222 411S312 481 327 510Q370 562 181 606" fill="none" stroke="#ff4347" stroke-width="5"/>
+  <path fill="#162340" fill-rule="evenodd" d="M602 640l-4-74 65-66-55-53 14-80-53-76-14-72 23-58 81-55 74 10 47 38 33 106-15 54 31 72 55 46 76-16v224ZM586 243q5 60 69 77l67-27 17-58-29-67-64-13-49 32Z"/>
+  <path fill="#455679" d="M557 219l19-58 83-55 74 10-34 17-59-3-45 27ZM748 207l24 48-51 85-43 5 52-40Zm-153 94 76 52-34 21Zm167 103 46 15-26 57-63 7Z"/>
+  <path fill="#ad7987" d="M575 169l55-50 28-13 72 11-95 9Zm-18 53 10 63 20 10Zm163 83 26-44-35 48Z"/>
+  <g>
+    <use href="#foam" transform="translate(553 233) rotate(-12) scale(2.1 1.7)"/>
+    <use href="#foam" transform="translate(563 240) rotate(1) scale(2.6 1.9)"/>
+    <use href="#foam" transform="translate(570 252) rotate(14) scale(2.4 1.6)"/>
+    <use href="#foam" transform="translate(562 260) rotate(24) scale(1.8 1.3)"/>
+    <use href="#foam" transform="translate(550 269) rotate(32) scale(1.5 1.3)"/>
+  </g>
+  <path fill="#7df1df" d="M0 493q159 57 313-12-89 61-193 43l80 20q-115 2-200-19Zm423 107q86-12 156-40t106-1q-40-7-99 27t-163 14Z"/>
+  <path fill="#0d1731" d="M0 564l55-36 82 8 80 70 176 34H0Zm540 76 102-65 93 9 99-90 126-44v190Z"/>
+  <path fill="#eb875f" d="M605 324l53 24-12 9 5 42-21-35-10 26 1-43Z"/>
+  <use href="#star" x="676" y="218"/><use href="#star" x="627" y="174"/><use href="#star" x="580" y="254"/>
+  <use href="#star" x="334" y="411"/><use href="#star" x="487" y="486"/>
+  <g stroke="#ffe5ab" fill="none"><rect x="14" y="14" width="932" height="612" rx="16" stroke-width="4"/><rect x="23" y="23" width="914" height="594" rx="10"/></g>
+</svg>

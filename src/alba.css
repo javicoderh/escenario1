@@ -60,6 +60,10 @@ button.sira-find { cursor:pointer; }
 button.sira-find:is(:hover,:focus-visible) { background:#135157; }
 div.sira-find { pointer-events:none; }
 .sira-find span { font-size:12px; color:#b6ece0; }
+.sira-find progress { width:100%; accent-color:#a8f2e4; }
+.wind-print img { display:block; width:100%; border-radius:5px; }
+.wind-print a { display:inline-block; color:#a8f2e4; margin:6px 0; }
+.wind-print button { margin:6px 0; }
 .alba-goal { display:grid; gap:4px; padding-top:7px; }
 .alba-goal span,.alba-goal small { color:#acd2cb; }
 .alba-training { display:grid; gap:3px; margin-top:8px; padding-top:7px; border-top:1px solid #b1deda4f; }

@@ -21,6 +21,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   let yaw = state.heading + .25, pitch = .32, distance = 12, desiredDistance = 12;
   let surfaceHeight = 0, cameraHeight = 0, cameraTransfer = null;
   let shoulder=0;
+  let vista=null;
   let returnFromTree=false,frameSeat=false,climbOrbit=0,manualOrbit=false;
   const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   const followTarget = new THREE.Vector3();
@@ -70,7 +71,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     character.arrive(state.position.y);
     startCameraTransfer(displacement);
   }, onOrbChange);
-  const clear = () => { keys.clear(); verticalInput=0;running=false; helm.set(0, 0); dragging = false; lookGesture = null; orb.cancelAim(); };
+  const clear = () => { vista=null;keys.clear(); verticalInput=0;running=false; helm.set(0, 0); dragging = false; lookGesture = null; orb.cancelAim(); };
   let gameHasKeyboard=false;
   const insideGame=element=>element===canvas || !!focusScope.contains?.(element);
   const trackGameClick=event=>{
@@ -182,6 +183,7 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   };
   const context = event => { if (enabled) event.preventDefault(); };
   function zoom(factor) {
+    vista=null;
     if(character.sakura?.mode==='climb')manualOrbit=true;
     const minimum = character.active && !companion ? CHARACTER_MIN_DISTANCE : BOAT_MIN_DISTANCE;
     desiredDistance = THREE.MathUtils.clamp(desiredDistance * factor, minimum, MAX_DISTANCE);
@@ -255,6 +257,18 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
     followTarget.z-=Math.cos(yaw)*.55*frame;
     desiredCamera.set(Math.sin(orbit) * Math.cos(angle), Math.sin(angle), Math.cos(orbit) * Math.cos(angle))
       .multiplyScalar(distance*(1-.14*frame)).add(followTarget);
+    // La ayuda mueve únicamente la cámara. Cualquier gesto devuelve el control.
+    if(vista){
+      vista.left-=dt;
+      if(snap||cameraTransfer||!followingHero||!character.grounded||dragging||keys.size||
+        helm.lengthSq()||state.destination||orb.state.aiming||vista.left<=0)vista=null;
+      else{
+        const w=reducedMotion?.matches?1:Math.min(THREE.MathUtils.smoothstep(6-vista.left,0,.62),
+          THREE.MathUtils.smoothstep(vista.left,0,.65));
+        desiredCamera.lerp(vista.eye,w);
+        followTarget.lerp(vista.target,w);
+      }
+    }
     // At short range, world-space lag can put the camera inside a retreating character.
     const lag = followingHero ? THREE.MathUtils.smoothstep(distance, 2, BOAT_MIN_DISTANCE) : 1;
     const follow = 1 - lag * Math.exp(-7 * dt);
@@ -286,6 +300,11 @@ export function createSailingControls(camera, canvas, lotus, onStatus, onOrbChan
   }
   return {
     state, stop, holdGround, orb, navigateTo, character,
+    frameVista(eye,target){
+      holdGround();clear();
+      vista={eye,target,left:6};
+    },
+    get framingVista(){return !!vista;},
     followRoute(points){
       if(!points?.length||character.active||!navigateTo(points[0]))return false;
       state.velocity.set(0,0,0);

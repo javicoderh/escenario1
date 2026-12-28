@@ -395,6 +395,8 @@ Tras entregar el tejido de Q8, toca el agua al sur de la caldera (X 690, Z −17
 
 **Una pista en la costa.** Tras Q1, espera la bajamar junto al cabo azafrán de la Barquera. Sube a la palma y mira hacia el sureste. Puedes seguir el destello sin abandonar tu encargo.
 
+**Una pista en el bordado.** Después de Q5, vuelve a leer el recuerdo de Nilo en Menú → Diario. Busca una pluma en la orilla sureste del islote del Viento, al noroeste del bosque. Desde tierra puedes encuadrar la vista a mano o usar la ayuda de cámara.
+
 **Práctica de Baphomet.** En el servidor de desarrollo, selecciona tu personaje y pulsa **Desafiar a Baphomet · Práctica sin guardar**. Aparecerás 29 m al sur del jefe con el nivel y el equipo del perfil. Si caes, reapareces en el borde del patio. Al salir al menú se descarta el progreso de la práctica, incluidos objetos, experiencia y posición.
 
 Coordenadas: **X** crece hacia el este, **Z** hacia el sur y **Y** hacia arriba. El origen `(0, 0, 0)` está en el centro del área al nivel del mar. Las cinco cotas están separadas por 15 metros:

@@ -83,7 +83,7 @@ export function createSailboat(renderer, palette = 'ember', { textureCache } = {
   const cradle = new THREE.Mesh(new THREE.CylinderGeometry(.22, .27, .08, 32), gold);
   cradle.position.set(0, .57, .8); group.add(cradle);
   const electricity = createBoatEnergy(); group.add(electricity.group);
-  const chargeUniform = { value: 0 }, timeUniform = { value: 0 };
+  const chargeUniform = { value: 0 }, timeUniform = { value: 0 }, pearlUniform = { value: 0 };
   function tube(points, radius, material = gold) {
     const curve = new THREE.CatmullRomCurve3(points);
     const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, radius, 7, false), material); group.add(mesh); return mesh;
@@ -128,7 +128,19 @@ export function createSailboat(renderer, palette = 'ember', { textureCache } = {
   sailMaterial.onBeforeCompile = shader => {
     silkCompile(shader);
     shader.uniforms.boatCharge = chargeUniform; shader.uniforms.boatTime = timeUniform;
-    shader.fragmentShader = 'uniform float boatCharge; uniform float boatTime;\n' + shader.fragmentShader;
+    shader.uniforms.boatPearl = pearlUniform;
+    shader.fragmentShader = 'uniform float boatCharge; uniform float boatTime; uniform float boatPearl;\n' + shader.fragmentShader;
+    // Teñir solo la seda. El delineado, las costuras y los bordados se aplican después.
+    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+      #include <map_fragment>
+      if (boatPearl > 0.5) {
+        float tilt = abs(dot(normalize(vNormal), normalize(vViewPosition)));
+        float tide = 0.5 + 0.5 * cos(6.0 * tilt + vMapUv.y * 5.0 + 0.4 * sin(vMapUv.x * 16.0));
+        vec3 nacre = mix(vec3(0.36, 0.88, 0.95), vec3(1.0, 0.70, 0.86), tide);
+        float threadLight = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
+        diffuseColor.rgb = mix(nacre, vec3(1.0, 0.96, 0.82), 0.48 * tilt) * (0.56 + 0.52 * threadLight);
+      }
+    `);
     shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
       vec2 circuitUV = vMapUv;
       float circuitAA = max(fwidth(circuitUV.x), 0.001);
@@ -145,7 +157,7 @@ export function createSailboat(renderer, palette = 'ember', { textureCache } = {
       #include <opaque_fragment>
     `);
   };
-  sailMaterial.customProgramCacheKey = () => 'lotus-silk-cyber-circuits-v1';
+  sailMaterial.customProgramCacheKey = () => 'lotus-silk-cyber-circuits-v2';
   const rows = 40, columns = 28, vertices = [], uvs = [], indices = [];
   for (let row = 0; row <= rows; row++) {
     const v = row / rows;
@@ -187,7 +199,10 @@ export function createSailboat(renderer, palette = 'ember', { textureCache } = {
   return {
     group,
     lotusMount,
-    setForestRewards:rewards.set,
+    setForestRewards(heron,ending,sira,pearl){
+      rewards.set(heron,ending,sira);
+      pearlUniform.value=pearl?1:0;
+    },
     setEnergy(charge) {
       const power = Number.isFinite(charge) ? THREE.MathUtils.clamp(charge, 0, 1) : 0;
       group.userData.power = power;

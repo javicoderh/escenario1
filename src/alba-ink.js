@@ -52,7 +52,12 @@ const fragmentShader=`
     #ifdef INK
       paint=vec3(.019,.008,.026);
     #endif
-    gl_FragColor=vec4(paint,1.);
+    #ifdef SEA_MIRAGE
+      float edge=1.-clamp(abs(normalize(worldNormal).y),0.,1.);
+      gl_FragColor=vec4(paint+vec3(.04,.18,.21)*edge*edge*edge,.82);
+    #else
+      gl_FragColor=vec4(paint,1.);
+    #endif
     #include <colorspace_fragment>
     #include <fog_fragment>
   }`;

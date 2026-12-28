@@ -5,6 +5,7 @@ import {trainingAdvice} from './island-story.js';
 import {ForestMission,ForestEnding} from './ForestMission.jsx';
 import {quests} from './forest-quests.js';
 import {taleAfterBattle} from './forest-stories.js';
+import windPrint from './ala-del-viento.svg';
 import './alba.css';
 
 function TrainingAdvice({combat}){
@@ -86,10 +87,20 @@ function Journey({boatState,sceneRef,disabled}){
   </>;
 }
 
-function History({boatState,sceneRef}){
+function History({boatState,sceneRef,disabled}){
   const {chapter,ending,plate,plateTaken}=boatState.combat.story;
   return <div className="alba-history">
     <button type="button" onClick={()=>sceneRef.current?.closeHistory()}>Volver al objetivo</button>
+    {boatState.forest?.windPrint&&<details className="wind-print">
+      <summary>El ala que falta · Islote del Viento</summary>
+      <img src={windPrint} alt="La Garza extiende un ala de espuma entre las montañas y el ojo de piedra."/>
+      <a href={windPrint} download="El ala que falta.svg">Guardar estampa</a>
+      <p>En el taller conté cinco plumas rotas. Hoy las vi enteras en el hueco de una roca. Duraron lo que tarda una ola en deshacerse.</p>
+      <button type="button" disabled={disabled} aria-pressed={boatState.forest.pearl}
+        onClick={()=>sceneRef.current?.forestAction(boatState.forest.key,'pearl')}>
+        {boatState.forest.pearl?'Quitar':'Aplicar'} tinte nacarado del velero
+      </button>
+    </details>}
     {boatState.forest?.siraBadge&&<details>
       <summary>Huellas pequeñas · La insignia de Sira</summary>
       <p>Desde la palma vi un destello en la arena. Al pisar la piedra, la luz saltó a otra. Conté ocho hasta el Bajío.</p>
@@ -111,17 +122,33 @@ function History({boatState,sceneRef}){
   </div>;
 }
 
-export function Tutorial({boatState,sceneRef,disabled}){
-  const t=boatState.tutorial;
-  if(!boatState.combat?.hp)return null;
-  const forest=boatState.forest;
-  const find=forest?.stoneAction?<button className="sira-find" type="button" disabled={disabled}
-    onClick={()=>sceneRef.current?.forestAction(forest.key,forest.stoneAction)}>
+function Discovery({forest,sceneRef,disabled}){
+  if(!forest)return null;
+  const act=value=>sceneRef.current?.forestAction(forest.key,value);
+  if(forest.foundPrint)return <div className="sira-find" role="status">
+    <strong>El ala que falta</strong>
+    <span>Estampa y tinte nacarado · Menú → Diario</span>
+  </div>;
+  if(forest.alignment>0)return <div className="sira-find">
+    <span>Mantén el ala en el hueco</span>
+    <progress aria-label="Alineación del ala" max="1" value={forest.alignment}/>
+  </div>;
+  if(forest.canAlign)return <button className="sira-find" type="button" disabled={disabled}
+    onClick={()=>act('align-wing')}>Alinear el ala con el hueco de la roca</button>;
+  if(forest.stoneAction)return <button className="sira-find" type="button" disabled={disabled}
+    onClick={()=>act(forest.stoneAction)}>
     {forest.stoneAction==='lift-stone'?'Levantar la piedra con cuidado':'Recoger la insignia sin despertar al cangrejo'}
-  </button>:forest?.foundBadge?<div className="sira-find" role="status">
+  </button>;
+  return forest.foundBadge?<div className="sira-find" role="status">
     <strong>Insignia de Sira en el mástil</strong>
     <span>Nueva página en el diario · Huellas pequeñas</span>
   </div>:null;
+}
+
+export function Tutorial({boatState,sceneRef,disabled}){
+  const t=boatState.tutorial;
+  if(!boatState.combat?.hp)return null;
+  const find=<Discovery forest={boatState.forest} sceneRef={sceneRef} disabled={disabled}/>;
   if(!t || !t.step || t.closed.includes(t.step))return find;
   const stage=boatState.story&&ALBA[boatState.story.chapter];
   const id=boatState.forest?.id;

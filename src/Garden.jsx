@@ -38,7 +38,7 @@ import {createIsland} from './island-visual.js';
 import {createForest} from './forest-visual.js';
 import {createForestEncounter} from './forest-encounter.js';
 import {createBaphomet} from './baphomet.js';
-import {available,canWaitForTide,creditGuardian,forestObjective,forestPassage,finished,followReflections,onPalm,
+import {available,canWaitForTide,collectWindPrint,creditGuardian,forestObjective,forestPassage,finished,followReflections,onPalm,
   openTales,palmRope,pedalPosition,quests,stoneAction,uncoverFootprints,
   recordForestKill,releasedSarak,ritualBeat,solve,stations,trackedQuest,wetLetter} from './forest-quests.js';
 import {buoy} from './forest-stories.js';
@@ -347,7 +347,7 @@ export function Garden(props) {
     const questView=()=>forestObjective(book,sailing.state.position,targets,!sailing.character.active);
     setForestTide(inForestStory()&&book.lowTide);
     let storyVisual=null,forestNotice=null,songStart=null,songTime=0,pressedPedal=-1,saluteAt=-Infinity;
-    let stoneLiftedAt=-Infinity,badgeFoundAt=-Infinity;
+    let stoneLiftedAt=-Infinity,badgeFoundAt=-Infinity,printFoundAt=-Infinity;
     if(inForestStory()&&creditGuardian(book,combat.forestHunt.released))saveCombat(combat);
     let folded=false,showHistory=false;
     persistTutorial();
@@ -622,6 +622,9 @@ export function Garden(props) {
       return {id,key,other,stage,job:{...job,parts:[...job.parts]},point,distance:Math.round(distance),near,
         main:view.main,tales:openTales(book),tracked:book.tracked,ending:book.ending,outfit:book.outfit,
         siraBadge:!!book.h1?.badge,foundBadge:actorTime-badgeFoundAt<6,
+        windPrint:!!book.h2,pearl:!!book.h2?.pearl,foundPrint:actorTime-printFoundAt<6,
+        canAlign:forest.vista.inFrame&&!book.h2&&!sailing.framingVista,
+        alignment:book.h2?0:forest.vista.progress,
         stoneAction:exploringOnFoot()&&actorTime-stoneLiftedAt>.85?stoneAction(book,sailing.state.position):null,
         lowTide:book.lowTide,canWait:canWaitForTide(book,sailing.state.position),afterBattle:book.jobs.S4.afterBattle,
         salute:finished(book,'S4')&&Math.hypot(sailing.state.position.x-stations.table.x,sailing.state.position.z-stations.table.z)<7,
@@ -644,6 +647,15 @@ export function Garden(props) {
       }
       if(value==='outfit'&&book.ending){
         book.outfit=!book.outfit;saveCombat(combat);
+        return;
+      }
+      if(value==='pearl'&&book.h2){
+        book.h2.pearl=!book.h2.pearl;saveCombat(combat);return;
+      }
+      if(value==='align-wing'){
+        if(finished(book,5)&&!book.h2&&exploringOnFoot()&&combat.engaged<=0&&!mindfocus){
+          forest.vista.assist(p,camera,sailing);
+        }
         return;
       }
       if(value==='land'&&!sailing.character.active&&atForestMooring(p)){
@@ -1374,6 +1386,11 @@ export function Garden(props) {
         forestNotice={text:'El pliego se mojó. Nilo puede secarlo en el taller.',until:actorTime+6};
       }
       const mission=inForestStory()?questView():null;
+      const observing=mission&&combatActive()&&exploringOnFoot()&&combat.engaged<=0&&!mindfocus;
+      if(forest.vista.update(!!mission&&finished(book,5),!!book.h2,observing?hero:null,
+        navigating?boatState.position:editing?camera.position:null,camera,actorTime,dt)&&collectWindPrint(book)){
+        printFoundAt=actorTime;saveCombat(combat);saveEnergy();
+      }
       const objective=tracking?storyTarget(combat.story,hero,targets):mission&&hero&&mission.stage.kind!=='won'?mission.point:null;
       if(mission){
         if(combatActive())songTime+=dt;
@@ -1434,7 +1451,7 @@ export function Garden(props) {
       const targetScale = stats.scale;
       deckLotus.group.scale.setScalar(THREE.MathUtils.damp(deckLotus.group.scale.x, targetScale, 3, dt));
       deckLotus.update(t, charge); boat.setEnergy(charge);
-      boat.setForestRewards(!!mission&&finished(book,'S2'),!!mission&&!!book.ending,!!mission&&!!book.h1?.badge);
+      boat.setForestRewards(!!mission&&finished(book,'S2'),!!mission&&!!book.ending,!!mission&&!!book.h1?.badge,!!mission&&!!book.h2?.pearl);
       if(mission&&book.ending){
         if(!setLastBoat&&(combat.classId!=='dragon'||character.loaded))
           setLastBoat=lastBoatAppearance(character,combat.classId);

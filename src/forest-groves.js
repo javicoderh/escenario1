@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {FOREST,FOREST_SCALE as S,pathDistance,sites,CALDERA,MOON_TREE,SIRA_STONES} from './forest-plan.js';
+import {FOREST,FOREST_SCALE as S,pathDistance,sites,CALDERA,MOON_TREE,SIRA_STONES,WIND_PERCH} from './forest-plan.js';
 import {forestCenter} from './forest-population.js';
-import {forestHeight,riverBank} from './forest-terrain.js';
+import {forestHeight,groveHeight,riverBank} from './forest-terrain.js';
 import {craft,seeded} from './forest-craft.js';
 import {treeGeometry,meadowGeometry} from './forest-botany.js';
 import {forestShader} from './forest-shaders.js';
@@ -12,7 +12,8 @@ const pollenVertex=forestShader('wood-pollen.vert'),pollenFragment=forestShader(
 const sitesToKeep=Object.values(sites);
 const clearings=Array.from({length:8},(_,i)=>forestCenter('M'+(i+1)));
 const distance=(p,x,z)=>Math.hypot(p.x-x,p.z-z);
-function alongTrail(x,z){
+function nearSecret(x,z){
+  if(distance(WIND_PERCH,x,z)<22)return true;
   if(x<SIRA_STONES[0].x-7||x>SIRA_STONES.at(-1).x+7)return false;
   for(let i=1;i<SIRA_STONES.length;i++){
     const a=SIRA_STONES[i-1],b=SIRA_STONES[i];
@@ -71,6 +72,7 @@ function meadow(group,common){
       else color.set(red?'#9b3647':tuft>0?'#7fba66':'#438f73').multiplyScalar(.61+rnd()*.73);
       pose.position.set(x,y-.035,z);pose.rotation.y=rnd()*6.28;
       const h=(flower?.68:.49)*(.6+rnd()*.82);
+      if(distance(WIND_PERCH,x,z)<2.1)continue;
       if(z>SIRA_STONES[0].z-1.4&&z<SIRA_STONES.at(-1).z+1.4&&
         SIRA_STONES.some(p=>distance(p,x,z)<1.4))continue;
       pose.scale.set(h*1.28,h,h*1.28);pose.updateMatrix();
@@ -132,7 +134,7 @@ export function createGroves(group,solid){
   const stone=craft(group,'Estratos y peñascos');
   function tree(x,z,y,h,color,pine){
     stamp.position.set(x,y,z);stamp.rotation.set(0,rnd()*6.28,0);stamp.scale.setScalar(h);
-    if(alongTrail(x,z))return;
+    if(nearSecret(x,z))return;
     stamp.updateMatrix();
     trees.push({x,z,y,pine,matrix:stamp.matrix.clone(),color:new T.Color(color)});
     solid(x,y-.45,z,1.31*h,4.75*h);
@@ -141,14 +143,14 @@ export function createGroves(group,solid){
   // Distribución estable de bosques, claros y afloramientos entre rutas.
   for(let i=-23;i<=23;i++)for(let j=-22;j<=22;j++){
     const x=FOREST.x+20*(i+rnd()*.78),z=FOREST.z+20*(j+rnd()*.78);
-    const u=(x-FOREST.x)/S,v=(z-FOREST.z)/S,y=forestHeight(x,z);
+    const u=(x-FOREST.x)/S,v=(z-FOREST.z)/S,y=groveHeight(x,z);
     if(y===null||y<.6||!vacant(x,z,u,v)||distance(MOON_TREE,x,z)<32)continue;
     const r=distance(CALDERA,x,z),ridge=y>22,red=r<130,meadow=v>39;
     const grove=Math.sin(.093*u+.32*v)+Math.sin(.167*v-.05*u);
-    const steep=Math.abs((forestHeight(x+2,z)??0)-y)>.94;
+    const steep=Math.abs((groveHeight(x+2,z)??0)-y)>.94;
     if(steep||rnd()<.14){
       // Consumir la misma serie aleatoria aunque se deje libre el paso.
-      const high=(steep?5:1.4)+rnd()*(ridge?6:2.5),clear=alongTrail(x,z);
+      const high=(steep?5:1.4)+rnd()*(ridge?6:2.5),clear=nearSecret(x,z);
       for(let n=0;n<4;n++){
         const dx=x+(rnd()-.5)*5,dz=z+(rnd()-.5)*5,w=(2+rnd()*4);
         const height=high*(1.1+rnd()),angle=rnd()*3;
